@@ -1,0 +1,39 @@
+# --- .NET / Visual Studio ---
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa]rm64/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
+*.rsuser
+*.cache
+*.log
+*.binlog
+TestResults/
+[Tt]est[Rr]esult*/
+coverage*/
+*.coverage
+*.coveragexml
+artifacts/
+publish/
+*.nupkg
+*.snupkg
+.DS_Store
+Thumbs.db
+
+# --- Données utilisateur : ne JAMAIS versionner ---
+*.impotsource
+*.impotsource.bak
+donnees-utilisateur/
+
+# PDF interdits hors docs/ ; avis d'imposition interdits partout (y compris docs/)
+*.pdf
+!docs/**/*.pdf
+**/avis*.pdf

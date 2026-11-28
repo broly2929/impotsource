@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\ImpotSource.Core\ImpotSource.Core.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ImpotSource.Regles</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Millesimes\2025\bareme.json" LogicalName="ImpotSource.Regles.Millesimes.2025.bareme.json" />
+    <EmbeddedResource Include="Millesimes\2025\quotient-familial.json" LogicalName="ImpotSource.Regles.Millesimes.2025.quotient-familial.json" />
+    <EmbeddedResource Include="Millesimes\2025\decote.json" LogicalName="ImpotSource.Regles.Millesimes.2025.decote.json" />
+    <EmbeddedResource Include="Millesimes\2025\cehr.json" LogicalName="ImpotSource.Regles.Millesimes.2025.cehr.json" />
+    <EmbeddedResource Include="Millesimes\2025\cdhr.json" LogicalName="ImpotSource.Regles.Millesimes.2025.cdhr.json" />
+    <EmbeddedResource Include="Millesimes\2025\abattements.json" LogicalName="ImpotSource.Regles.Millesimes.2025.abattements.json" />
+    <EmbeddedResource Include="Millesimes\2025\deductions.json" LogicalName="ImpotSource.Regles.Millesimes.2025.deductions.json" />
+    <EmbeddedResource Include="Millesimes\2025\rcm.json" LogicalName="ImpotSource.Regles.Millesimes.2025.rcm.json" />
+    <EmbeddedResource Include="Millesimes\2025\plus-values.json" LogicalName="ImpotSource.Regles.Millesimes.2025.plus-values.json" />
+    <EmbeddedResource Include="Millesimes\2025\foncier.json" LogicalName="ImpotSource.Regles.Millesimes.2025.foncier.json" />
+    <EmbeddedResource Include="Millesimes\2025\prelevements-sociaux.json" LogicalName="ImpotSource.Regles.Millesimes.2025.prelevements-sociaux.json" />
+    <EmbeddedResource Include="Millesimes\2025\rfr.json" LogicalName="ImpotSource.Regles.Millesimes.2025.rfr.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ImpotSource.Regles.Tests" />
+  </ItemGroup>
+
+</Project>

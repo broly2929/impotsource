@@ -1,0 +1,29 @@
+<Project>
+
+  <!-- Paramètres communs à tous les projets ImpotSource. -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <LangVersion>latest</LangVersion>
+    <Deterministic>true</Deterministic>
+    <NeutralLanguage>fr-FR</NeutralLanguage>
+    <Authors>Broly</Authors>
+    <Copyright>Copyright (c) 2026 Broly</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+
+  <!-- Projets de tests : nom se terminant par ".Tests". -->
+  <PropertyGroup>
+    <EstProjetDeTests Condition="$(MSBuildProjectName.EndsWith('.Tests'))">true</EstProjetDeTests>
+    <EstApplication Condition="'$(MSBuildProjectName)' == 'ImpotSource.App'">true</EstApplication>
+  </PropertyGroup>
+
+  <!-- Bibliothèques (Core, Regles, Optimiseur) : pas de culture implicite, pas d'usings implicites. -->
+  <PropertyGroup Condition="'$(EstProjetDeTests)' != 'true' and '$(EstApplication)' != 'true'">
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest</AnalysisLevel>
+  </PropertyGroup>
+
+</Project>

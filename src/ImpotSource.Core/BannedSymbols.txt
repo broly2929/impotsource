@@ -1,0 +1,12 @@
+P:System.DateTime.Now;Moteur pur : la date doit être fournie en paramètre.
+P:System.DateTime.UtcNow;Moteur pur : la date doit être fournie en paramètre.
+P:System.DateTime.Today;Moteur pur : la date doit être fournie en paramètre.
+P:System.DateTimeOffset.Now;Moteur pur : la date doit être fournie en paramètre.
+P:System.DateTimeOffset.UtcNow;Moteur pur : la date doit être fournie en paramètre.
+P:System.Globalization.CultureInfo.CurrentCulture;Culture implicite interdite : utiliser CultureInfo.InvariantCulture.
+P:System.Globalization.CultureInfo.CurrentUICulture;Culture implicite interdite : utiliser CultureInfo.InvariantCulture.
+T:System.Random;Moteur déterministe : aucun aléa.
+T:System.Environment;Moteur pur : aucun accès à l'environnement.
+T:System.Console;Moteur pur : aucune entrée/sortie.
+N:System.IO;Moteur pur : aucune entrée/sortie.
+N:System.Net;Application 100 % locale : aucun accès réseau.

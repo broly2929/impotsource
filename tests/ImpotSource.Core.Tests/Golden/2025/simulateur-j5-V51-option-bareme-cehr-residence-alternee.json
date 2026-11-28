@@ -1,0 +1,36 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V51",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 1,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 0
+  },
+  "Capitaux": {
+    "Case2DC": 400000,
+    "Case2BH": 400000,
+    "OptionBareme": true
+  },
+  "Attendu": {
+    "NombreParts": 1.25,
+    "RevenuFiscalReference": 372800,
+    "RevenuBrutGlobal": 240000,
+    "CsgDeductible": 27200,
+    "RevenuNetImposable": 212800,
+    "DroitsSimples": 71380,
+    "Cehr": 3684,
+    "Cdhr": 0,
+    "ImpotAvantCredits": 75064
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : situation C avec enfant, saisie : H = 1 (un enfant en résidence alternée) ; 2DC 400000 ; 2BH 400000 ; 2OP cochée ; résultats : parts 1,25 ; revenu fiscal de référence 372800 ; revenu brut global 240000 ; CSG déductible 27200 ; revenu net imposable 212800 ; droits simples 71380 ; CEHR 3684 ; CDHR 0 ; impôt avant crédits 75064 (cas V51, docs/decisions.md D18)"
+}

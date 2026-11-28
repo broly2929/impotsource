@@ -1,0 +1,21 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Situation": {
+    "Situation": "Veuf",
+    "EnfantsExclusifs": 1,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "RevenuImposable": 60000,
+  "ImpotAvantDecoteAttendu": 3672,
+  "NombrePartsAttendu": 2.5,
+  "Plafonne": true,
+  "ImpotAvecPartsAttendu": 3410,
+  "Source": "Brochure pratique IR 2026, chapitre Calcul de l'impôt, p. 376, exemple chiffré : veuf, 1 enfant, 2,5 parts, plafonnement puis réduction de 2 011, revenu imposable 60 000 € — https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf ; impôt avant décote (décote nulle)"
+}

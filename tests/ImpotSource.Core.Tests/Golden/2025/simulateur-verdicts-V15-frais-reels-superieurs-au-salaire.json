@@ -1,0 +1,27 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V15",
+  "Situation": {
+    "Situation": "Marie",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 10000,
+    "FraisReels": 15000
+  },
+  "Declarant2": {
+    "Salaires": 30000
+  },
+  "Attendu": {
+    "RevenuNetImposable": 22000
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : saisie : situation M, 1AJ 10000, 1AK 15000, 1BJ 30000 ; résultats : revenu net imposable 22000 (cas V15, docs/fiscal/a-verifier-simulateur.md)"
+}

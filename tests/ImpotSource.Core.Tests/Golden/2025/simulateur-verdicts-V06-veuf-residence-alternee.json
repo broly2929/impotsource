@@ -1,0 +1,25 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V06",
+  "Situation": {
+    "Situation": "Veuf",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 1,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 66667
+  },
+  "Attendu": {
+    "RevenuNetImposable": 60000,
+    "NombreParts": 2.25,
+    "ImpotAvantCredits": 4575
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : saisie : situation V, H = 1, 1AJ 66667 (sans 1AK) ; résultats : revenu net imposable 60000 ; 2,25 parts ; impôt 4575 (cas V06, docs/fiscal/a-verifier-simulateur.md)"
+}

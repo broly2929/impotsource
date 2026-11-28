@@ -1,0 +1,37 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V41a",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 1,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 0
+  },
+  "Capitaux": {
+    "Case2DC": 310007,
+    "Case2BH": 310007
+  },
+  "Attendu": {
+    "RevenuFiscalReference": 310007,
+    "Pfu": 39681,
+    "Cehr": 1800,
+    "Cdhr": 6525,
+    "ImpotAvantCredits": 48006,
+    "CdhrDetail": {
+      "Cotisation20": 62001,
+      "DecoteCdhr": 12495,
+      "ApresDecote": 49506,
+      "ImpotRecalcule": 42981
+    }
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : situation C avec enfant, saisie : H = 1 (un enfant en résidence alternée) ; 2DC 310007 ; 2BH 310007 ; résultats : revenu fiscal de référence 310007 ; impôt proportionnel (PFU) 39681 ; CEHR 1800 ; CDHR 6525 ; impôt avant crédits 48006 ; détail CDHR Cotisation20 62001, DecoteCdhr 12495, ApresDecote 49506, ImpotRecalcule 42981 (cas V41a, docs/decisions.md D18)"
+}

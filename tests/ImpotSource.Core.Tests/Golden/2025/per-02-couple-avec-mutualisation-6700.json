@@ -1,0 +1,9 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Mutualisation": true,
+  "Declarant1": { "Cotisations": 1500, "PlafondAnnee": 1637, "NonUtilisesN1": 1200, "NonUtilisesN2": 0, "NonUtilisesN3": 0 },
+  "Declarant2": { "Cotisations": 5200, "PlafondAnnee": 4637, "NonUtilisesN1": 0, "NonUtilisesN2": 0, "NonUtilisesN3": 0 },
+  "DeductionTotaleAttendue": 6700,
+  "Source": "Brochure pratique IR 2026, fichier 12-charges_ded_rev_225a236, p. 233-234, exemple E1 avec mutualisation (case 6QR cochée), consultée le 2026-11-28 : plafonds additionnés 7 474, cotisations additionnées 6 700, déduction 6 700 (774 restent reportables). Répartition par année du reliquat de 1 200 non donnée par l'exemple : portée en N-1 (sans effet sur la déduction). URL : https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/12-charges_ded_rev_225a236.pdf"
+}

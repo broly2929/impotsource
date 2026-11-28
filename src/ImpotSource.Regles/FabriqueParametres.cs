@@ -1,0 +1,459 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using ImpotSource.Core;
+
+namespace ImpotSource.Regles;
+
+/// <summary>Charge les paramètres fiscaux figés par millésime (ressources incorporées, sans culture implicite).</summary>
+public static class FabriqueParametres
+{
+    private static readonly JsonSerializerOptions Options = new() { PropertyNameCaseInsensitive = true };
+
+    /// <summary>Barème de l'impôt (CGI art. 197 I-1) pour les revenus du millésime donné.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Millésime sans paramètres.</exception>
+    /// <exception cref="InvalidDataException">Fichier de paramètres invalide.</exception>
+    public static ParametresBareme Bareme(int millesime)
+        => Charger(LireRessource(millesime, "bareme", "Aucun barème pour ce millésime."), millesime);
+
+    /// <summary>Quotient familial et plafonnement (CGI art. 194, 195, 197 I-2) pour les revenus du millésime donné, avec le barème.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Millésime sans paramètres.</exception>
+    /// <exception cref="InvalidDataException">Fichier de paramètres invalide.</exception>
+    public static ParametresQuotientFamilial QuotientFamilial(int millesime)
+        => ChargerQuotientFamilial(
+            LireRessource(millesime, "quotient-familial", "Aucun paramètre de quotient familial pour ce millésime."), millesime, Bareme(millesime));
+
+    /// <summary>Décote (CGI art. 197 I-4 a) pour les revenus du millésime donné ; arrondi du barème.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Millésime sans paramètres.</exception>
+    /// <exception cref="InvalidDataException">Fichier de paramètres invalide.</exception>
+    public static ParametresDecote Decote(int millesime)
+        => ChargerDecote(LireRessource(millesime, "decote", "Aucun paramètre de décote pour ce millésime."), millesime, Bareme(millesime).Arrondi);
+
+    /// <summary>Contribution exceptionnelle sur les hauts revenus (CGI art. 223 sexies) pour les revenus du millésime donné ; arrondi du barème.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Millésime sans paramètres.</exception>
+    /// <exception cref="InvalidDataException">Fichier de paramètres invalide.</exception>
+    public static ParametresCehr Cehr(int millesime)
+        => ChargerCehr(LireRessource(millesime, "cehr", "Aucun paramètre de CEHR pour ce millésime."), millesime, Bareme(millesime).Arrondi);
+
+    /// <summary>Contribution différentielle sur les hauts revenus (CGI art. 224) pour les revenus du millésime donné ; arrondi du barème.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Millésime sans paramètres.</exception>
+    /// <exception cref="InvalidDataException">Fichier de paramètres invalide.</exception>
+    public static ParametresCdhr Cdhr(int millesime)
+        => ChargerCdhr(LireRessource(millesime, "cdhr", "Aucun paramètre de CDHR pour ce millésime."), millesime, Bareme(millesime).Arrondi);
+
+    /// <summary>Paramètres de l'impôt avant réductions : quotient familial (avec barème) et décote.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Millésime sans paramètres.</exception>
+    /// <exception cref="InvalidDataException">Fichier de paramètres invalide.</exception>
+    public static ParametresImpot Impot(int millesime) => new(QuotientFamilial(millesime), Decote(millesime));
+
+    /// <summary>
+    /// Abattements et déductions du revenu imposable (CGI art. 83 3°, 157 bis, 158 5 a, 156 II 2°, 193) pour les revenus du millésime donné.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">Millésime sans paramètres.</exception>
+    /// <exception cref="InvalidDataException">Fichier de paramètres invalide.</exception>
+    public static ParametresRevenuImposable RevenuImposable(int millesime)
+        => ChargerRevenuImposable(
+            LireRessource(millesime, "abattements", "Aucun paramètre d'abattements pour ce millésime."),
+            LireRessource(millesime, "deductions", "Aucun paramètre de déductions pour ce millésime."), millesime);
+
+    /// <summary>Revenus de capitaux mobiliers (CGI art. 200 A, 158 3 2°) : taux du PFU et abattement des dividendes.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Millésime sans paramètres.</exception>
+    /// <exception cref="InvalidDataException">Fichier de paramètres invalide.</exception>
+    public static ParametresRcm Rcm(int millesime)
+        => ChargerRcm(LireRessource(millesime, "rcm", "Aucun paramètre de RCM pour ce millésime."), millesime);
+
+    /// <summary>Plus-values de cession de valeurs mobilières (CGI art. 200 A 1 A 2°).</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Millésime sans paramètres.</exception>
+    /// <exception cref="InvalidDataException">Fichier de paramètres invalide.</exception>
+    public static ParametresPlusValues PlusValues(int millesime)
+        => ChargerPlusValues(LireRessource(millesime, "plus-values", "Aucun paramètre de plus-values pour ce millésime."), millesime);
+
+    /// <summary>Revenus fonciers (CGI art. 32 1, 156 I 3°).</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Millésime sans paramètres.</exception>
+    /// <exception cref="InvalidDataException">Fichier de paramètres invalide.</exception>
+    public static ParametresFoncier Foncier(int millesime)
+        => ChargerFoncier(LireRessource(millesime, "foncier", "Aucun paramètre de revenus fonciers pour ce millésime."), millesime);
+
+    /// <summary>Prélèvements sociaux sur les revenus du patrimoine et CSG déductible.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Millésime sans paramètres.</exception>
+    /// <exception cref="InvalidDataException">Fichier de paramètres invalide.</exception>
+    public static ParametresPrelevementsSociaux PrelevementsSociaux(int millesime)
+        => ChargerPrelevementsSociaux(LireRessource(millesime, "prelevements-sociaux", "Aucun paramètre de prélèvements sociaux pour ce millésime."), millesime);
+
+    /// <summary>Revenu fiscal de référence (CGI art. 1417 IV 1°).</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Millésime sans paramètres.</exception>
+    /// <exception cref="InvalidDataException">Fichier de paramètres invalide.</exception>
+    public static ParametresRfr Rfr(int millesime)
+        => ChargerRfr(LireRessource(millesime, "rfr", "Aucun paramètre de RFR pour ce millésime."), millesime);
+
+    /// <summary>Paramètres des revenus catégoriels du jalon J5.</summary>
+    public static ParametresCategories Categories(int millesime)
+        => new(Rcm(millesime), PlusValues(millesime), Foncier(millesime), PrelevementsSociaux(millesime), Rfr(millesime));
+
+    /// <summary>Tous les paramètres du calcul de l'impôt d'un foyer (impôt, revenu imposable, CEHR, CDHR, revenus catégoriels).</summary>
+    public static ParametresFoyer Foyer(int millesime)
+        => new(Impot(millesime), RevenuImposable(millesime), Cehr(millesime), Cdhr(millesime), Categories(millesime));
+
+    private static string LireRessource(int millesime, string fichier, string messageAbsent)
+    {
+        var nom = string.Create(CultureInfo.InvariantCulture, $"ImpotSource.Regles.Millesimes.{millesime}.{fichier}.json");
+        using var flux = typeof(FabriqueParametres).Assembly.GetManifestResourceStream(nom)
+            ?? throw new ArgumentOutOfRangeException(nameof(millesime), millesime, messageAbsent);
+        using var lecteur = new StreamReader(flux);
+        return lecteur.ReadToEnd();
+    }
+
+    private static readonly string[] ClesQuotientFamilial =
+    {
+        "partsCelibataireDivorceVeuf", "partsMarieOuPacse", "majorationEnfantRang1Et2", "majorationEnfantRang3EtPlus",
+        "coefficientResidenceAlternee", "demiPartEnfantInvalide", "partSupplementaireVeuf", "majorationCaseT",
+        "majorationCaseTResidenceAlterneeSeule", "demiPartArticle195", "plafondDemiPart", "plafondParentIsolePremierePart",
+        "plafondCaseL", "reductionDemiPartInvaliditeAncienCombattant", "reductionVeufAvecEnfants",
+    };
+
+    private static readonly string[] ClesDecote = { "forfaitPersonneSeule", "forfaitImpositionCommune", "coefficient" };
+
+    private static readonly string[] ClesCehr =
+    {
+        "seuilTranche1PersonneSeule", "seuilTranche2PersonneSeule", "seuilTranche1ImpositionCommune", "seuilTranche2ImpositionCommune",
+        "tauxTranche1", "tauxTranche2", "coefficientLissage",
+    };
+
+    private static readonly string[] ClesCdhr =
+    {
+        "seuilPersonneSeule", "seuilImpositionCommune", "tauxMinimal", "majorationPersonneACharge", "majorationImpositionCommune",
+        "plafondDecotePersonneSeule", "plafondDecoteImpositionCommune", "coefficientDecote",
+    };
+
+    private static readonly string[] ClesRcm = { "tauxPfuImpotRevenu", "tauxAbattementDividendes" };
+
+    private static readonly string[] ClesPlusValues = { "tauxAbattementPlusValuesAuPfu" };
+
+    private static readonly string[] ClesFoncier = { "seuilMicroFoncier", "tauxAbattementMicroFoncier", "plafondDeficitFoncierRevenuGlobal" };
+
+    private static readonly string[] ClesPrelevementsSociaux =
+    {
+        "tauxCsgPatrimoine", "tauxCsgRevenusFonciers", "tauxCrds", "tauxPrelevementSolidarite", "tauxCsgDeductible",
+    };
+
+    private static readonly string[] ClesRfr = { "coefficientReintegrationAbattements" };
+
+    private static readonly string[] ClesAbattements =
+    {
+        "tauxDeductionSalaires", "minimumDeductionSalaires", "plafondDeductionSalaires", "tauxAbattementPensions", "minimumAbattementPensions",
+        "plafondAbattementPensions", "abattementSpecialMontant1", "abattementSpecialSeuil1", "abattementSpecialMontant2", "abattementSpecialSeuil2",
+        "arrondiRevenuImposable",
+    };
+
+    private static readonly string[] ClesDeductions = { "plafondPensionEnfantMajeur", "coefficientPlafondEnfantMarieOuChargeDeFamille" };
+
+    /// <summary>
+    /// Lecture stricte d'un fichier « une clé = un paramètre sourcé » : JSON lisible et non vide, aucune clé inconnue,
+    /// aucune clé absente ou null, chaque paramètre avec valeur, millésime cohérent, référence et date AAAA-MM-JJ.
+    /// </summary>
+    private static Func<string, ParametreFiscal> LireParametres(string json, string fichier, int millesime, string[] cles)
+    {
+        Dictionary<string, ParametreDto?>? dto;
+        try
+        {
+            dto = JsonSerializer.Deserialize<Dictionary<string, ParametreDto?>>(json, Options);
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidDataException($"{fichier}.json illisible : " + ex.Message, ex);
+        }
+
+        if (dto is null)
+        {
+            throw new InvalidDataException($"{fichier}.json vide.");
+        }
+
+        var attendu = string.Create(CultureInfo.InvariantCulture, $"revenus {millesime} / imposition {millesime + 1}");
+        foreach (var cle in dto.Keys)
+        {
+            if (!cles.Contains(cle, StringComparer.OrdinalIgnoreCase))
+            {
+                throw new InvalidDataException($"Paramètre inconnu « {cle} ».");
+            }
+        }
+
+        return cle =>
+        {
+            var d = dto.FirstOrDefault(kv => string.Equals(kv.Key, cle, StringComparison.OrdinalIgnoreCase)).Value
+                ?? throw new InvalidDataException($"Paramètre « {cle} » absent ou null.");
+            var valeur = Exiger(d.Valeur, "valeur", cle);
+            return new ParametreFiscal(valeur, Source(d.Millesime, d.Reference, d.DateVerification, cle, attendu));
+        };
+    }
+
+    internal static ParametresQuotientFamilial ChargerQuotientFamilial(string json, int millesime, ParametresBareme bareme)
+    {
+        var lire = LireParametres(json, "quotient-familial", millesime, ClesQuotientFamilial);
+        try
+        {
+            return new ParametresQuotientFamilial(
+                bareme,
+                lire(ClesQuotientFamilial[0]), lire(ClesQuotientFamilial[1]), lire(ClesQuotientFamilial[2]),
+                lire(ClesQuotientFamilial[3]), lire(ClesQuotientFamilial[4]), lire(ClesQuotientFamilial[5]),
+                lire(ClesQuotientFamilial[6]), lire(ClesQuotientFamilial[7]), lire(ClesQuotientFamilial[8]),
+                lire(ClesQuotientFamilial[9]), lire(ClesQuotientFamilial[10]), lire(ClesQuotientFamilial[11]),
+                lire(ClesQuotientFamilial[12]), lire(ClesQuotientFamilial[13]), lire(ClesQuotientFamilial[14]));
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidDataException("Paramètres de quotient familial incohérents : " + ex.Message, ex);
+        }
+    }
+
+    internal static ParametresDecote ChargerDecote(string json, int millesime, ParametreArrondi arrondi)
+    {
+        var lire = LireParametres(json, "decote", millesime, ClesDecote);
+        try
+        {
+            return new ParametresDecote(lire(ClesDecote[0]), lire(ClesDecote[1]), lire(ClesDecote[2]), arrondi);
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidDataException("Paramètres de décote incohérents : " + ex.Message, ex);
+        }
+    }
+
+    internal static ParametresCehr ChargerCehr(string json, int millesime, ParametreArrondi arrondi)
+    {
+        var lire = LireParametres(json, "cehr", millesime, ClesCehr);
+        try
+        {
+            return new ParametresCehr(
+                lire(ClesCehr[0]), lire(ClesCehr[1]), lire(ClesCehr[2]), lire(ClesCehr[3]), lire(ClesCehr[4]), lire(ClesCehr[5]), lire(ClesCehr[6]), arrondi);
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidDataException("Paramètres de CEHR incohérents : " + ex.Message, ex);
+        }
+    }
+
+    internal static ParametresCdhr ChargerCdhr(string json, int millesime, ParametreArrondi arrondi)
+    {
+        var lire = LireParametres(json, "cdhr", millesime, ClesCdhr);
+        try
+        {
+            return new ParametresCdhr(
+                lire(ClesCdhr[0]), lire(ClesCdhr[1]), lire(ClesCdhr[2]), lire(ClesCdhr[3]), lire(ClesCdhr[4]),
+                lire(ClesCdhr[5]), lire(ClesCdhr[6]), lire(ClesCdhr[7]), arrondi);
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidDataException("Paramètres de CDHR incohérents : " + ex.Message, ex);
+        }
+    }
+
+    internal static ParametresRcm ChargerRcm(string json, int millesime)
+    {
+        var lire = LireParametres(json, "rcm", millesime, ClesRcm);
+        try
+        {
+            return new ParametresRcm(lire(ClesRcm[0]), lire(ClesRcm[1]));
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidDataException("Paramètres de RCM incohérents : " + ex.Message, ex);
+        }
+    }
+
+    internal static ParametresPlusValues ChargerPlusValues(string json, int millesime)
+    {
+        var lire = LireParametres(json, "plus-values", millesime, ClesPlusValues);
+        try
+        {
+            return new ParametresPlusValues(lire(ClesPlusValues[0]));
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidDataException("Paramètres de plus-values incohérents : " + ex.Message, ex);
+        }
+    }
+
+    internal static ParametresFoncier ChargerFoncier(string json, int millesime)
+    {
+        var lire = LireParametres(json, "foncier", millesime, ClesFoncier);
+        try
+        {
+            return new ParametresFoncier(lire(ClesFoncier[0]), lire(ClesFoncier[1]), lire(ClesFoncier[2]));
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidDataException("Paramètres de revenus fonciers incohérents : " + ex.Message, ex);
+        }
+    }
+
+    internal static ParametresPrelevementsSociaux ChargerPrelevementsSociaux(string json, int millesime)
+    {
+        var lire = LireParametres(json, "prelevements-sociaux", millesime, ClesPrelevementsSociaux);
+        try
+        {
+            return new ParametresPrelevementsSociaux(
+                lire(ClesPrelevementsSociaux[0]), lire(ClesPrelevementsSociaux[1]), lire(ClesPrelevementsSociaux[2]),
+                lire(ClesPrelevementsSociaux[3]), lire(ClesPrelevementsSociaux[4]));
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidDataException("Paramètres de prélèvements sociaux incohérents : " + ex.Message, ex);
+        }
+    }
+
+    internal static ParametresRfr ChargerRfr(string json, int millesime)
+    {
+        var lire = LireParametres(json, "rfr", millesime, ClesRfr);
+        try
+        {
+            return new ParametresRfr(lire(ClesRfr[0]));
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidDataException("Paramètres de RFR incohérents : " + ex.Message, ex);
+        }
+    }
+
+    internal static ParametresRevenuImposable ChargerRevenuImposable(string jsonAbattements, string jsonDeductions, int millesime)
+    {
+        var abattements = LireParametres(jsonAbattements, "abattements", millesime, ClesAbattements);
+        var deductions = LireParametres(jsonDeductions, "deductions", millesime, ClesDeductions);
+        var arrondi = abattements(ClesAbattements[10]);
+        try
+        {
+            if (arrondi.Valeur != 0.5m)
+            {
+                throw new ArgumentException("La fraction d'euro comptée pour 1 est 0,50 (CGI art. 193).");
+            }
+
+            return new ParametresRevenuImposable(
+                abattements(ClesAbattements[0]), abattements(ClesAbattements[1]), abattements(ClesAbattements[2]), abattements(ClesAbattements[3]),
+                abattements(ClesAbattements[4]), abattements(ClesAbattements[5]), abattements(ClesAbattements[6]), abattements(ClesAbattements[7]),
+                abattements(ClesAbattements[8]), abattements(ClesAbattements[9]), deductions(ClesDeductions[0]), deductions(ClesDeductions[1]),
+                new ParametreArrondi(arrondi.Source));
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidDataException("Paramètres de revenu imposable incohérents : " + ex.Message, ex);
+        }
+    }
+
+    internal static ParametresBareme Charger(string json, int millesime)
+    {
+        BaremeDto? dto;
+        try
+        {
+            dto = JsonSerializer.Deserialize<BaremeDto>(json, Options);
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidDataException("bareme.json illisible : " + ex.Message, ex);
+        }
+
+        if (dto is null)
+        {
+            throw new InvalidDataException("bareme.json vide.");
+        }
+
+        if (dto.Tranches is null || dto.Tranches.Count == 0)
+        {
+            throw new InvalidDataException("Champ « tranches » absent ou vide.");
+        }
+
+        if (dto.Arrondi is null)
+        {
+            throw new InvalidDataException("Champ « arrondi » absent.");
+        }
+
+        var attendu = string.Create(CultureInfo.InvariantCulture, $"revenus {millesime} / imposition {millesime + 1}");
+        var tranches = new List<TrancheBareme>();
+        for (var i = 0; i < dto.Tranches.Count; i++)
+        {
+            var lieu = string.Create(CultureInfo.InvariantCulture, $"tranches[{i}]");
+            var t = dto.Tranches[i] ?? throw new InvalidDataException($"{lieu} absent (null).");
+            var seuilBas = Exiger(t.SeuilBas, "seuilBas", lieu);
+            var taux = Exiger(t.Taux, "taux", lieu);
+            try
+            {
+                tranches.Add(new TrancheBareme(seuilBas, taux, Source(t.Millesime, t.Reference, t.DateVerification, lieu, attendu)));
+            }
+            catch (ArgumentException ex)
+            {
+                throw new InvalidDataException($"{lieu} invalide : {ex.Message}", ex);
+            }
+        }
+
+        var a = dto.Arrondi;
+        var arrondi = new ParametreArrondi(Source(a.Millesime, a.Reference, a.DateVerification, "arrondi", attendu));
+        try
+        {
+            return new ParametresBareme(tranches, arrondi);
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidDataException("Barème incohérent : " + ex.Message, ex);
+        }
+    }
+
+    private static SourceFiscale Source(string? millesime, string? reference, string? date, string lieu, string millesimeAttendu)
+    {
+        Exiger(millesime, "millesime", lieu);
+        Exiger(reference, "reference", lieu);
+        Exiger(date, "dateVerification", lieu);
+        if (!DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+        {
+            throw new InvalidDataException($"{lieu}.dateVerification « {date} » n'est pas au format AAAA-MM-JJ.");
+        }
+
+        if (!string.Equals(millesime, millesimeAttendu, StringComparison.Ordinal))
+        {
+            throw new InvalidDataException($"{lieu}.millesime « {millesime} » différent du millésime demandé « {millesimeAttendu} ».");
+        }
+
+        return new SourceFiscale(millesime!, reference!, date!);
+    }
+
+    private static void Exiger(string? valeur, string champ, string lieu)
+    {
+        if (string.IsNullOrWhiteSpace(valeur))
+        {
+            throw new InvalidDataException($"{lieu}.{champ} absent ou vide.");
+        }
+    }
+
+    private static decimal Exiger(decimal? valeur, string champ, string lieu)
+        => valeur ?? throw new InvalidDataException($"{lieu}.{champ} absent.");
+
+    private sealed class BaremeDto
+    {
+        public List<TrancheDto>? Tranches { get; set; }
+        public ArrondiDto? Arrondi { get; set; }
+    }
+
+    private sealed class TrancheDto
+    {
+        public decimal? SeuilBas { get; set; }
+        public decimal? Taux { get; set; }
+        public string? Millesime { get; set; }
+        public string? Reference { get; set; }
+        public string? DateVerification { get; set; }
+    }
+
+    private sealed class ParametreDto
+    {
+        public decimal? Valeur { get; set; }
+        public string? Millesime { get; set; }
+        public string? Reference { get; set; }
+        public string? DateVerification { get; set; }
+    }
+
+    private sealed class ArrondiDto
+    {
+        public string? Millesime { get; set; }
+        public string? Reference { get; set; }
+        public string? DateVerification { get; set; }
+    }
+}

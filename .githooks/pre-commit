@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Hook pre-commit ImpotSource : refuse tout commit contenant des données utilisateur.
+# Activation (une fois par clone) : git config core.hooksPath .githooks
+set -euo pipefail
+exec bash "$(git rev-parse --show-toplevel)/tools/garde-donnees.sh" --indexes

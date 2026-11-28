@@ -1,0 +1,35 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V43",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 30000
+  },
+  "PlusValues": {
+    "Case3VG": 300
+  },
+  "Attendu": {
+    "RevenuFiscalReference": 27300,
+    "Pfu": 38,
+    "ImpotAvantCredits": 1602,
+    "PrelevementsSociaux": {
+      "BaseCsgCrds1110": 300,
+      "MontantCsgCrds1110": 33,
+      "BaseSolidarite": 300,
+      "MontantSolidarite": 23,
+      "Total": 56
+    }
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : situation C, saisie : 1AJ 30000 ; 3VG 300 ; résultats : revenu fiscal de référence 27300 ; impôt proportionnel (PFU) 38 ; impôt avant crédits 1602 ; prélèvements sociaux 56 (cas V43, docs/decisions.md D18)"
+}

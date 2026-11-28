@@ -1,0 +1,27 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{csproj,props,targets,slnf,json,yml,yaml,xml}]
+indent_size = 2
+
+[*.cs]
+# Culture implicite interdite (sans effet hors bibliothèques, où les analyseurs sont actifs).
+dotnet_diagnostic.CA1304.severity = error
+dotnet_diagnostic.CA1305.severity = error
+dotnet_diagnostic.CA1307.severity = error
+dotnet_diagnostic.CA1309.severity = error
+dotnet_diagnostic.CA1310.severity = error
+dotnet_diagnostic.CA1311.severity = error
+
+[tools/*.sh]
+end_of_line = lf
+
+[.githooks/*]
+end_of_line = lf

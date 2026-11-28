@@ -1,0 +1,23 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": true,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "RevenuImposable": 40000,
+  "ImpotAvantDecoteAttendu": 4025,
+  "NombrePartsAttendu": 1.5,
+  "Plafonne": true,
+  "ImpotAvecPartsAttendu": 2486,
+  "ImpotReferenceAttendu": 5103.99,
+  "PlafondAttendu": 1079,
+  "Source": "Brochure pratique IR 2026, chapitre Calcul de l'impôt, p. 373, exemple chiffré : case L, 1,5 part, revenu imposable 40 000 € — https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf ; impôt avant décote (décote nulle)"
+}

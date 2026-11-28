@@ -1,0 +1,19 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Situation": {
+    "Situation": "Marie",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "ImpotAvantDecoteAttendu": 2140,
+  "DecoteAttendue": 514.65,
+  "ImpotApresDecoteAttendu": 1625,
+  "Source": "Brochure pratique IR 2026, chapitre Calcul de l'impôt, p. 371, exemple rédigé de la décote : couple, impôt avant décote 2 140 € (donné), décote 514,65 € (affichée 515), impôt après décote 1 625 € ; revenu imposable non donné : golden sur la seule décote — https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf"
+}

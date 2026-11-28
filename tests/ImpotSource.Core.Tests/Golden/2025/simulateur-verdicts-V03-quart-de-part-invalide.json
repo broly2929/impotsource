@@ -1,0 +1,27 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V03",
+  "Situation": {
+    "Situation": "Marie",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 1,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 1,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 111111
+  },
+  "Declarant2": {},
+  "Attendu": {
+    "RevenuNetImposable": 100000,
+    "NombreParts": 2.5,
+    "DroitsSimples": 14401,
+    "ImpotAvantCredits": 13500
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : saisie : situation M, 1AJ 111111 (sans 1AK), H = 1, I = 1 ; résultats : revenu net imposable 100000 ; 2,5 parts ; droits simples 14401 ; réduction d'impôt 901 ; impôt 13500 (cas V03, docs/fiscal/a-verifier-simulateur.md)"
+}

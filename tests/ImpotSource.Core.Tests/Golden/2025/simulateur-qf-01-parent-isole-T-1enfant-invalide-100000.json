@@ -1,0 +1,21 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 1,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 1,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": true,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "RevenuImposable": 100000,
+  "NombrePartsAttendu": 2.5,
+  "DroitsSimplesAttendu": 18732,
+  "ReductionComplementaireAttendue": 1801,
+  "ImpotAttendu": 16931,
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : situation C, case T, 1 enfant à charge invalide, 1AJ = 111 111 ; 1 personne à charge, 2,5 parts, revenu net imposable 100 000, droits simples 18 732, réduction d'impôt complémentaire 1 801, impôt avant crédits 16 931 (docs/decisions.md D16, cas V04)"
+}

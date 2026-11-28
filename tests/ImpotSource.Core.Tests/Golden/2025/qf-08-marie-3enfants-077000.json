@@ -1,0 +1,23 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Situation": {
+    "Situation": "Marie",
+    "EnfantsExclusifs": 3,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "RevenuImposable": 77000,
+  "ImpotAvantDecoteAttendu": 3366,
+  "NombrePartsAttendu": 4,
+  "Plafonne": false,
+  "ImpotAvecPartsAttendu": 3366,
+  "ImpotReferenceAttendu": 9307.98,
+  "PlafondAttendu": 7228,
+  "Source": "Brochure pratique IR 2026, chapitre Calcul de l'impôt, p. 378, exemple chiffré : marié ou pacsé, 3 enfants, 4 parts, revenu imposable 77 000 € — https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf ; impôt avant décote (décote nulle)"
+}

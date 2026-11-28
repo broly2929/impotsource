@@ -1,0 +1,22 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Situation": {
+    "Situation": "Marie",
+    "EnfantsExclusifs": 2,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "RevenuImposable": 54000,
+  "ImpotAvantDecoteAttendu": 2112,
+  "NombrePartsAttendu": 3,
+  "Plafonne": false,
+  "ImpotAvecPartsAttendu": 2112,
+  "ImpotReferenceAttendu": 3388,
+  "Source": "Brochure pratique IR 2026, chapitre Calcul de l'impôt, p. 371, exemple rédigé : marié ou pacsé, 2 enfants, 3 parts (exemple rédigé ; impôt brut de l'exemple rédigé : la table p. 378 donne 1 585 après décote) — https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf ; impôt avant décote (revenu imposable 54 000 €)"
+}

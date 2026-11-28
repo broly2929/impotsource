@@ -1,0 +1,29 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V38",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 333340
+  },
+  "Attendu": {
+    "RevenuFiscalReference": 318785,
+    "RevenuNetImposable": 318785,
+    "DroitsSimples": 119977,
+    "Cehr": 2064,
+    "ImpotAvantCredits": 122041,
+    "ImpotNet": 122041,
+    "Cdhr": 0
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : situation C, saisie : 1AJ 333340 ; résultats : revenu fiscal de référence 318785 ; revenu net imposable 318785 ; droits simples 119977 ; CEHR 2064 ; impôt avant crédits 122041 ; impôt sur le revenu net (négatif = restitution) 122041 ; CDHR 0 (cas V38, docs/decisions.md D18)"
+}

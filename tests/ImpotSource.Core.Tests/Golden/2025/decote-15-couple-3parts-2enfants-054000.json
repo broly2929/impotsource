@@ -1,0 +1,20 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Situation": {
+    "Situation": "Marie",
+    "EnfantsExclusifs": 2,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "RevenuImposable": 54000,
+  "ImpotAvantDecoteAttendu": 2112,
+  "DecoteAttendue": 527.32,
+  "ImpotApresDecoteAttendu": 1585,
+  "Source": "Brochure pratique IR 2026, chapitre Calcul de l'impôt, p. 371 (exemple rédigé : impôt brut 2 112 €, décote 527,32 €) et p. 378 (table : 1 585 € après décote) ; couple, 2 enfants, 3 parts, revenu imposable 54 000 € (identique au golden qf-05) — https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf"
+}

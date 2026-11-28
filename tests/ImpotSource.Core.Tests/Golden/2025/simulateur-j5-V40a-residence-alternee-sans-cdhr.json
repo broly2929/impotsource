@@ -1,0 +1,35 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V40a",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 1,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 0
+  },
+  "Capitaux": {
+    "Case2DC": 300000,
+    "Case2BH": 300000,
+    "Case2CK": 38400
+  },
+  "Attendu": {
+    "NombreParts": 1.25,
+    "RevenuFiscalReference": 300000,
+    "Pfu": 38400,
+    "Cehr": 1500,
+    "Cdhr": 0,
+    "ImpotAvantCredits": 39900,
+    "Credit2CK": 38400,
+    "ImpotNet": 1500
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : situation C avec enfant, saisie : H = 1 (un enfant en résidence alternée) ; 2DC 300000 ; 2BH 300000 ; 2CK 38400 (équivalent du cas V12) ; résultats : parts 1,25 ; revenu fiscal de référence 300000 ; impôt proportionnel (PFU) 38400 ; CEHR 1500 ; CDHR 0 ; impôt avant crédits 39900 ; crédit 2CK 38400 ; impôt sur le revenu net (négatif = restitution) 1500 (cas V40a, docs/decisions.md D18)"
+}

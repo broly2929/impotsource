@@ -1,0 +1,37 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V32a",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 0
+  },
+  "Capitaux": {
+    "Case2TR": 1000,
+    "Case2BH": 1000,
+    "Case2CK": 128
+  },
+  "Attendu": {
+    "RevenuFiscalReference": 1000,
+    "RevenuNetImposable": 0,
+    "DroitsSimples": 0,
+    "Pfu": 128,
+    "ImpotAvantCredits": 128,
+    "Credit2CK": 128,
+    "ImpotNet": 0,
+    "PrelevementsSociaux": {
+      "Total": 0
+    }
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : situation C, saisie : 2TR 1000 ; 2BH 1000 ; 2CK 128 ; résultats : revenu fiscal de référence 1000 ; revenu net imposable 0 ; droits simples 0 ; impôt proportionnel (PFU) 128 ; impôt avant crédits 128 ; crédit 2CK 128 ; impôt sur le revenu net (négatif = restitution) 0 ; prélèvements sociaux 0 (cas V32a, docs/decisions.md D18)"
+}

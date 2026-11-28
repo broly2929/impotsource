@@ -1,0 +1,142 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace ImpotSource.Core;
+
+/// <summary>Nature du plafond applicable à une majoration de parts (CGI art. 197 I-2).</summary>
+public enum NaturePlafond
+{
+    /// <summary>Plafond par demi-part (1er alinéa).</summary>
+    Generale,
+
+    /// <summary>Parent isolé, case T (2e alinéa) : enfants et majoration T.</summary>
+    ParentIsole,
+
+    /// <summary>Case L (3e alinéa).</summary>
+    CaseL,
+
+    /// <summary>Invalidité ou ancien combattant (1er alinéa, avec réduction complémentaire du 4e alinéa).</summary>
+    InvaliditeAncienCombattant,
+
+    /// <summary>Part supplémentaire du veuf avec enfant (1er alinéa, avec réduction complémentaire du 5e alinéa).</summary>
+    Veuf,
+}
+
+/// <summary>Majoration de parts avec la nature de plafond qui lui est applicable.</summary>
+public sealed record Majoration(string Libelle, decimal Parts, NaturePlafond Nature, string Reference);
+
+/// <summary>Nombre de parts, décomposition en parts de base et majorations, et trace.</summary>
+public sealed record ResultatParts(
+    decimal NombreParts, decimal PartsBase, IReadOnlyList<Majoration> Majorations, IReadOnlyList<LigneTrace> Trace);
+
+/// <summary>Nombre de parts de quotient familial (CGI art. 194 et 195). Fonction pure.</summary>
+public static class Parts
+{
+    public static ResultatParts Calculer(SituationFoyer situation, ParametresQuotientFamilial parametres)
+    {
+        ArgumentNullException.ThrowIfNull(situation);
+        ArgumentNullException.ThrowIfNull(parametres);
+
+        var marie = situation.Situation == SituationFamiliale.Marie;
+        var parametreBase = marie ? parametres.PartsMarieOuPacse : parametres.PartsCelibataireDivorceVeuf;
+        var partsBase = parametreBase.Valeur;
+        var enfants = situation.EnfantsExclusifs + situation.EnfantsResidenceAlternee;
+        var natureEnfant = situation.CaseT ? NaturePlafond.ParentIsole : NaturePlafond.Generale;
+        var coefRa = parametres.CoefficientResidenceAlternee;
+        var majorations = new List<Majoration>();
+
+        // Rang de chaque enfant : les enfants à charge exclusive d'abord, puis ceux en résidence alternée (CGI art. 194 I).
+        for (var rang = 1; rang <= enfants; rang++)
+        {
+            var parametreRang = rang <= 2 ? parametres.MajorationEnfantRang1Et2 : parametres.MajorationEnfantRang3EtPlus;
+            if (rang <= situation.EnfantsExclusifs)
+            {
+                majorations.Add(new Majoration(
+                    Texte($"Enfant à charge exclusive, rang {rang}"), parametreRang.Valeur, natureEnfant, parametreRang.Source.Reference));
+            }
+            else
+            {
+                majorations.Add(new Majoration(
+                    Texte($"Enfant en résidence alternée, rang {rang}"), parametreRang.Valeur * coefRa.Valeur, natureEnfant,
+                    parametreRang.Source.Reference + " ; " + coefRa.Source.Reference));
+            }
+        }
+
+        var invalide = parametres.DemiPartEnfantInvalide;
+        for (var i = 1; i <= situation.InvalidesExclusifs; i++)
+        {
+            majorations.Add(new Majoration(
+                Texte($"Enfant invalide à charge exclusive, n° {i}"), invalide.Valeur, NaturePlafond.InvaliditeAncienCombattant, invalide.Source.Reference));
+        }
+
+        for (var i = 1; i <= situation.InvalidesResidenceAlternee; i++)
+        {
+            majorations.Add(new Majoration(
+                Texte($"Enfant invalide en résidence alternée, n° {i}"), invalide.Valeur * coefRa.Valeur, NaturePlafond.InvaliditeAncienCombattant,
+                invalide.Source.Reference + " ; " + coefRa.Source.Reference));
+        }
+
+        if (situation.Situation == SituationFamiliale.Veuf && enfants > 0)
+        {
+            var v = parametres.PartSupplementaireVeuf;
+            majorations.Add(new Majoration("Part supplémentaire du veuf ayant un enfant à charge", v.Valeur, NaturePlafond.Veuf, v.Source.Reference));
+        }
+
+        if (situation.CaseT)
+        {
+            var seulEnResidenceAlternee = situation.EnfantsExclusifs == 0 && situation.EnfantsResidenceAlternee == 1;
+            var t = seulEnResidenceAlternee ? parametres.MajorationCaseTResidenceAlterneeSeule : parametres.MajorationCaseT;
+            majorations.Add(new Majoration("Majoration du parent isolé (case T)", t.Valeur, NaturePlafond.ParentIsole, t.Source.Reference));
+        }
+
+        var demiPart195 = parametres.DemiPartArticle195;
+        var decl = situation.ConditionDeclarant;
+        var conj = situation.ConditionConjoint;
+        if (marie)
+        {
+            // 195-3 (+0,5) et 195-4 (+1) : une demi-part par conjoint invalide.
+            if (decl == ConditionPersonnelle.Invalidite)
+            {
+                majorations.Add(new Majoration(
+                    "Invalidité du déclarant (art. 195-3 ou 195-4)", demiPart195.Valeur, NaturePlafond.InvaliditeAncienCombattant, demiPart195.Source.Reference));
+            }
+
+            if (conj == ConditionPersonnelle.Invalidite)
+            {
+                majorations.Add(new Majoration(
+                    "Invalidité du conjoint (art. 195-3 ou 195-4)", demiPart195.Valeur, NaturePlafond.InvaliditeAncienCombattant, demiPart195.Source.Reference));
+            }
+
+            // 195-6 : une seule demi-part, non cumulable avec 195-3 et 195-4.
+            var aucunInvalide = decl != ConditionPersonnelle.Invalidite && conj != ConditionPersonnelle.Invalidite;
+            if (aucunInvalide && (decl == ConditionPersonnelle.AncienCombattant || conj == ConditionPersonnelle.AncienCombattant))
+            {
+                majorations.Add(new Majoration(
+                    "Conjoint ancien combattant de plus de 74 ans (art. 195-6)", demiPart195.Valeur, NaturePlafond.InvaliditeAncienCombattant, demiPart195.Source.Reference));
+            }
+        }
+        else if (decl != ConditionPersonnelle.Aucune)
+        {
+            // Une seule demi-part même si plusieurs cas sont réunis (art. 195-1) ; nature la plus favorable lorsque la case L est aussi cochée
+            // (NON SOURCÉ : choix à confirmer au simulateur officiel en J8, voir D13).
+            var libelle = decl == ConditionPersonnelle.Invalidite
+                ? (enfants > 0 ? "Invalidité du déclarant ayant un enfant à charge (art. 195-5)" : "Invalidité du déclarant (art. 195-1 c, d, d bis)")
+                : "Ancien combattant de plus de 74 ans (art. 195-1 f)";
+            majorations.Add(new Majoration(libelle, demiPart195.Valeur, NaturePlafond.InvaliditeAncienCombattant, demiPart195.Source.Reference));
+        }
+        else if (situation.CaseL)
+        {
+            majorations.Add(new Majoration("Case L (art. 195-1 a, b, e)", demiPart195.Valeur, NaturePlafond.CaseL, demiPart195.Source.Reference));
+        }
+
+        var total = partsBase + majorations.Sum(m => m.Parts);
+        var trace = new List<LigneTrace> { new("Parts de base", 0m, 0m, partsBase, parametreBase.Source.Reference) };
+        trace.AddRange(majorations.Select(m => new LigneTrace(m.Libelle, 0m, 0m, m.Parts, m.Reference)));
+        trace.Add(new LigneTrace(
+            "Nombre de parts du foyer", 0m, 0m, total, parametreBase.Source.Reference + " ; " + demiPart195.Source.Reference));
+        return new ResultatParts(total, partsBase, majorations, trace);
+    }
+
+    private static string Texte(FormattableString texte) => texte.ToString(System.Globalization.CultureInfo.InvariantCulture);
+}

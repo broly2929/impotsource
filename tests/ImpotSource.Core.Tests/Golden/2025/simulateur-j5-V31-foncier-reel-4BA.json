@@ -1,0 +1,38 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V31",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 30000
+  },
+  "Fonciers": {
+    "Case4BA": 8000,
+    "Case4BD": 3000
+  },
+  "Attendu": {
+    "RevenuFiscalReference": 32000,
+    "RevenuBrutGlobal": 32000,
+    "RevenuNetImposable": 32000,
+    "DroitsSimples": 2704,
+    "ImpotNet": 2704,
+    "PrelevementsSociaux": {
+      "BaseCsgCrds970": 5000,
+      "MontantCsgCrds970": 485,
+      "BaseSolidarite": 5000,
+      "MontantSolidarite": 375,
+      "Total": 860
+    }
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : situation C, saisie : 1AJ 30000 ; 4BA 8000 ; 4BD 3000 ; résultats : revenu fiscal de référence 32000 ; revenu brut global 32000 ; revenu net imposable 32000 ; droits simples 2704 ; impôt sur le revenu net (négatif = restitution) 2704 ; prélèvements sociaux 860 (cas V31, docs/decisions.md D18)"
+}

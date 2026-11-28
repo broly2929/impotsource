@@ -1,0 +1,26 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V13",
+  "Situation": {
+    "Situation": "Marie",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 3000
+  },
+  "Declarant2": {
+    "Salaires": 200000
+  },
+  "Attendu": {
+    "RevenuNetImposable": 187936
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : saisie : situation M, 1AJ 3000, 1BJ 200000 ; résultats : revenu net imposable 187936 (cas V13, docs/fiscal/a-verifier-simulateur.md)"
+}

@@ -1,0 +1,17 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 3,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 1,
+    "CaseT": true,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "NombrePartsAttendu": 2.75,
+  "Source": "Brochure pratique IR 2026, chapitre Situation du foyer, p. 82, exemple : célibataire vivant seul (case T), 3 enfants en résidence alternée dont 1 invalide : 2,75 parts — https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/05-situation_foyer_75a84.pdf"
+}

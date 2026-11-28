@@ -1,0 +1,20 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "RevenuImposable": 17500,
+  "ImpotAvantDecoteAttendu": 649,
+  "DecoteAttendue": 603.3275,
+  "ImpotApresDecoteAttendu": 46,
+  "Source": "Brochure pratique IR 2026, chapitre Calcul de l'impôt, p. 374 (table des personnes seules, 1 part), revenu imposable 17 500 € : impôt après décote 46 € ; impôt avant décote recalculé depuis le barème sourcé (non imprimé dans la brochure) — https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf"
+}

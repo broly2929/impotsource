@@ -1,0 +1,23 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 2,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": true,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "RevenuImposable": 100000,
+  "ImpotAvantDecoteAttendu": 18732,
+  "NombrePartsAttendu": 2.5,
+  "Plafonne": true,
+  "ImpotAvecPartsAttendu": 12759.975,
+  "ImpotReferenceAttendu": 24800.52,
+  "PlafondAttendu": 6069,
+  "Source": "Brochure pratique IR 2026, chapitre Calcul de l'impôt, p. 375, exemple chiffré : parent isolé (case T), 2 enfants, 2,5 parts, revenu imposable 100 000 € — https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf ; impôt avant décote (décote nulle)"
+}

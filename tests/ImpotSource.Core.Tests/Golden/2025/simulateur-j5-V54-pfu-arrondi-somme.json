@@ -1,0 +1,42 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V54",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 0
+  },
+  "Capitaux": {
+    "Case2TR": 1003,
+    "Case2BH": 1003
+  },
+  "PlusValues": {
+    "Case3VG": 1003
+  },
+  "Attendu": {
+    "RevenuFiscalReference": 2006,
+    "RevenuNetImposable": 0,
+    "DroitsSimples": 0,
+    "Pfu": 257,
+    "ImpotAvantCredits": 257,
+    "ImpotNet": 257,
+    "PrelevementsSociaux": {
+      "BaseCsgCrds1110": 1003,
+      "MontantCsgCrds1110": 111,
+      "BaseSolidarite": 1003,
+      "MontantSolidarite": 75,
+      "Total": 186
+    }
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : situation C, saisie : 2TR 1003 ; 2BH 1003 ; 3VG 1003 ; résultats : revenu fiscal de référence 2006 ; revenu net imposable 0 ; droits simples 0 ; impôt proportionnel (PFU) 257 ; impôt avant crédits 257 ; impôt sur le revenu net (négatif = restitution) 257 ; prélèvements sociaux 186 (CSG-CRDS 11,10 % base 1003 → 111, solidarité base 1003 → 75) (cas V54, docs/decisions.md D18)"
+}

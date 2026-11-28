@@ -1,0 +1,11 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Mutualisation": false,
+  "Declarant1": { "Cotisations": 1500, "PlafondAnnee": 1637, "NonUtilisesN1": 1200, "NonUtilisesN2": 0, "NonUtilisesN3": 0 },
+  "Declarant2": { "Cotisations": 5200, "PlafondAnnee": 4637, "NonUtilisesN1": 0, "NonUtilisesN2": 0, "NonUtilisesN3": 0 },
+  "DeductionDeclarant1Attendue": 1500,
+  "DeductionDeclarant2Attendue": 4637,
+  "DeductionTotaleAttendue": 6137,
+  "Source": "Brochure pratique IR 2026, fichier 12-charges_ded_rev_225a236, p. 233-234, exemple E1 sans mutualisation (case 6QR non cochée), consultée le 2026-11-28 : Monsieur, plafond disponible 2 837 (1 637 + 1 200 de reliquat), cotisation 1 500, déduction 1 500 ; Madame, plafond disponible 4 637, cotisation 5 200, déduction 4 637 (563 perdus) ; total 6 137. Répartition par année du reliquat de 1 200 non donnée par l'exemple : portée en N-1 (sans effet sur la déduction). Plafond de Madame porté en entier sur l'année. URL : https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/12-charges_ded_rev_225a236.pdf"
+}

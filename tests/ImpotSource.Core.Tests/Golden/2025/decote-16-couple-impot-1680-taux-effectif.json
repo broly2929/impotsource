@@ -1,0 +1,19 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Situation": {
+    "Situation": "Marie",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "ImpotAvantDecoteAttendu": 1680,
+  "DecoteAttendue": 722.8,
+  "ImpotApresDecoteAttendu": 957,
+  "Source": "Brochure pratique IR 2026, chapitre Prélèvement à la source et divers, p. 332, exemple du taux effectif : couple, impôt avant décote 1 680 € (1 680,33 € non arrondi, donné), décote 722,80 € (affichée 723), impôt après décote 957 € ; revenu imposable non exploitable (taux effectif) : golden sur la seule décote — https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/17-divers_321a336.pdf"
+}

@@ -1,0 +1,50 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V45",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 30000
+  },
+  "Capitaux": {
+    "Case2DC": 8000,
+    "Case2TR": 2000,
+    "Case2BH": 10000,
+    "OptionBareme": true
+  },
+  "PlusValues": {
+    "Case3VG": 5000,
+    "Case3SG": 2500
+  },
+  "Fonciers": {
+    "Case4BA": 3000
+  },
+  "Attendu": {
+    "RevenuFiscalReference": 44320,
+    "RevenuBrutGlobal": 39300,
+    "CsgDeductible": 680,
+    "RevenuNetImposable": 38620,
+    "DroitsSimples": 4690,
+    "ImpotNet": 4690,
+    "PrelevementsSociaux": {
+      "BaseCsgCrds1110": 5000,
+      "MontantCsgCrds1110": 555,
+      "BaseCsgCrds970": 3000,
+      "MontantCsgCrds970": 291,
+      "BaseSolidarite": 8000,
+      "MontantSolidarite": 600,
+      "Total": 1446
+    }
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : situation C, saisie : 1AJ 30000 ; 2DC 8000 ; 2TR 2000 ; 2BH 10000 ; 3VG 5000 ; 3SG 2500 ; 4BA 3000 ; 2OP cochée ; résultats : revenu fiscal de référence 44320 ; revenu brut global 39300 ; CSG déductible 680 ; revenu net imposable 38620 ; droits simples 4690 ; impôt sur le revenu net (négatif = restitution) 4690 ; prélèvements sociaux 1446 (cas V45, docs/decisions.md D18)"
+}

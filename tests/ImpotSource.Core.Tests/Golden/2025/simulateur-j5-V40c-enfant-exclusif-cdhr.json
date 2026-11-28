@@ -1,0 +1,31 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V40c",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 1,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 0
+  },
+  "Capitaux": {
+    "Case2DC": 310000,
+    "Case2BH": 310000
+  },
+  "Attendu": {
+    "NombreParts": 1.5,
+    "Pfu": 39680,
+    "Cehr": 1800,
+    "Cdhr": 6520,
+    "ImpotAvantCredits": 48000
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : situation C avec enfant, saisie : F = 1 (un enfant à charge exclusive) ; 2DC 310000 ; 2BH 310000 ; résultats : parts 1,5 ; impôt proportionnel (PFU) 39680 ; CEHR 1800 ; CDHR 6520 ; impôt avant crédits 48000 (cas V40c, docs/decisions.md D18)"
+}

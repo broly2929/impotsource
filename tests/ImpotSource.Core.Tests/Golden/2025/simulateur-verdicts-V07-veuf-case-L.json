@@ -1,0 +1,25 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V07",
+  "Situation": {
+    "Situation": "Veuf",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": true,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 44444
+  },
+  "Attendu": {
+    "RevenuNetImposable": 40000,
+    "NombreParts": 1.5,
+    "ImpotAvantCredits": 4025
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : saisie : situation V, case L, 1AJ 44444 (sans 1AK) ; résultats : revenu net imposable 40000 ; 1,5 part ; impôt 4025 (cas V07, docs/fiscal/a-verifier-simulateur.md)"
+}

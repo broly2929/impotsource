@@ -1,0 +1,43 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V42",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 30000
+  },
+  "PlusValues": {
+    "Case3VG": 1005
+  },
+  "Fonciers": {
+    "Case4BE": 10005
+  },
+  "Attendu": {
+    "RevenuFiscalReference": 35008,
+    "RevenuBrutGlobal": 34003,
+    "RevenuNetImposable": 34003,
+    "DroitsSimples": 3305,
+    "Pfu": 129,
+    "ImpotAvantCredits": 3434,
+    "PrelevementsSociaux": {
+      "BaseCsgCrds1110": 1005,
+      "MontantCsgCrds1110": 112,
+      "BaseCsgCrds970": 7003,
+      "MontantCsgCrds970": 679,
+      "BaseSolidarite": 8008,
+      "MontantSolidarite": 601,
+      "Total": 1392
+    }
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : situation C, saisie : 1AJ 30000 ; 4BE 10005 ; 3VG 1005 ; résultats : revenu fiscal de référence 35008 ; revenu brut global 34003 ; revenu net imposable 34003 ; droits simples 3305 ; impôt proportionnel (PFU) 129 ; impôt avant crédits 3434 ; prélèvements sociaux 1392 (cas V42, docs/decisions.md D18)"
+}

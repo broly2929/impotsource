@@ -1,0 +1,43 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V50",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 30000
+  },
+  "Capitaux": {
+    "Case2DC": 1000,
+    "Case2TR": 1000
+  },
+  "PlusValues": {
+    "Case3VG": 1000
+  },
+  "Attendu": {
+    "RevenuFiscalReference": 30000,
+    "RevenuNetImposable": 27000,
+    "DroitsSimples": 1694,
+    "Decote": 130,
+    "Pfu": 384,
+    "ImpotAvantCredits": 1948,
+    "ImpotNet": 1948,
+    "PrelevementsSociaux": {
+      "BaseCsgCrds1110": 3000,
+      "MontantCsgCrds1110": 333,
+      "BaseSolidarite": 3000,
+      "MontantSolidarite": 225,
+      "Total": 558
+    }
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : situation C, saisie : 1AJ 30000 ; 2DC 1000 ; 2TR 1000 ; 3VG 1000 ; résultats : revenu fiscal de référence 30000 ; revenu net imposable 27000 ; droits simples 1694 ; décote 130 ; impôt proportionnel (PFU) 384 ; impôt avant crédits 1948 ; impôt sur le revenu net (négatif = restitution) 1948 ; prélèvements sociaux 558 (cas V50, docs/decisions.md D18)"
+}

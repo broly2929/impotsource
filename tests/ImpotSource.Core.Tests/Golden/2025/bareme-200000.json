@@ -1,0 +1,8 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "NombreParts": 1,
+  "RevenuImposable": 200000,
+  "ImpotBrutAttendu": 66524,
+  "Source": "Brochure pratique IR 2026, chapitre Calcul de l'impôt, p. 374, table Personnes seules, colonne 1 part — https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf ; valeur égale à l'impôt brut car décote nulle"
+}

@@ -1,0 +1,28 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V48",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 30000
+  },
+  "Capitaux": {
+    "OptionBareme": true
+  },
+  "PlusValues": {
+    "Case3VG": 2000,
+    "Case3SG": 3000
+  },
+  "Refus": "Calcul impossible : LE MONTANT DE 3SG NE PEUT EXCEDER LE MONTANT DE 3VG",
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : situation C, saisie : 1AJ 30000 ; 3VG 2000 ; 3SG 3000 ; 2OP cochée ; résultat du simulateur : « Calcul impossible : LE MONTANT DE 3SG NE PEUT EXCEDER LE MONTANT DE 3VG » (saisie refusée, aucun calcul) (cas V48, docs/decisions.md D18)"
+}

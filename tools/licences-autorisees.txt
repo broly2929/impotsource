@@ -1,0 +1,16 @@
+# Licences autorisées pour les paquets NuGet (directs et transitifs) d'ImpotSource.
+# Interdites : GPL, AGPL, LGPL, CeCILL et toute licence commerciale ou non libre.
+#
+# Section 1 — identifiants SPDX acceptés (un par ligne).
+MIT
+Apache-2.0
+BSD-2-Clause
+BSD-3-Clause
+MS-PL
+
+# Section 2 — paquets dont le .nuspec ne porte pas d'expression SPDX,
+# vérifiés manuellement (format : paquet@version = SPDX ; justification).
+# Épinglés par version : toute mise à jour impose une nouvelle vérification.
+paquet: mono.cecil@0.11.3 = MIT ; licenseUrl opensource.org/licenses/mit-license.php, dépôt jbevain/cecil sous MIT (vérifié le 2026-11-28)
+paquet: netarchtest.rules@1.3.2 = MIT ; nuspec sans licence, dépôt BenMorris/NetArchTest sous MIT (vérifié le 2026-11-28)
+paquet: xunit.abstractions@2.0.3 = Apache-2.0 ; licenseUrl vers license.txt du dépôt xunit/xunit, Apache-2.0 (vérifié le 2026-11-28)

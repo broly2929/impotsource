@@ -1,0 +1,34 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V52",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 10000
+  },
+  "Fonciers": {
+    "Case4BC": 5000
+  },
+  "PerDeclarant1": {
+    "Cotisations": 10000,
+    "PlafondAnnee": 20000
+  },
+  "Attendu": {
+    "RevenuFiscalReference": 4000,
+    "RevenuBrutGlobal": 4000,
+    "Charges": 4000,
+    "DeductionPer": 4000,
+    "RevenuNetImposable": 0
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : situation C, saisie : 1AJ 10000 ; 4BC 5000 ; 6NS 10000 ; plafond PER du déclarant 1 de l'année : 20000 ; résultats : revenu fiscal de référence 4000 ; revenu brut global 4000 ; charges 4000 ; déduction PER effective 4000 ; revenu net imposable 0 (cas V52, docs/decisions.md D18)"
+}

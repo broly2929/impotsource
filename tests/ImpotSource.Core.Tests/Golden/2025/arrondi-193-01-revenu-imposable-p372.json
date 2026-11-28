@@ -1,0 +1,10 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": [
+    { "Entree": 1597.30, "Attendu": 1597 },
+    { "Entree": 1597.50, "Attendu": 1598 },
+    { "Entree": 1597.75, "Attendu": 1598 }
+  ],
+  "Source": "Brochure pratique IR 2026, chapitre Calcul de l'impôt, p. 372, exemple E4 d'arrondi du revenu imposable (CGI art. 193 : arrondi à l'euro le plus proche, 0,50 compté pour 1), consultée le 2026-11-28 : 1 597,30 devient 1 597 ; 1 597,50 devient 1 598 ; 1 597,75 devient 1 598. URL : https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf"
+}

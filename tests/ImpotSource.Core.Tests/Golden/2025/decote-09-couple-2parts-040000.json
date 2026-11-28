@@ -1,0 +1,20 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Situation": {
+    "Situation": "Marie",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "RevenuImposable": 40000,
+  "ImpotAvantDecoteAttendu": 1848,
+  "DecoteAttendue": 646.78,
+  "ImpotApresDecoteAttendu": 1201,
+  "Source": "Brochure pratique IR 2026, chapitre Calcul de l'impôt, p. 378 (table des mariés ou pacsés, 2 parts), revenu imposable 40 000 € : impôt après décote 1 201 € ; impôt avant décote recalculé depuis le barème sourcé (non imprimé dans la brochure) — https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf"
+}

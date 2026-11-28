@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\ImpotSource.Core\ImpotSource.Core.csproj" />
+    <ProjectReference Include="..\ImpotSource.Regles\ImpotSource.Regles.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ImpotSource.Optimiseur</RootNamespace>
+  </PropertyGroup>
+
+</Project>

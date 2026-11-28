@@ -1,0 +1,33 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V44",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 30000
+  },
+  "Capitaux": {
+    "Case2DC": 10125,
+    "Case2BH": 10125,
+    "OptionBareme": true
+  },
+  "Attendu": {
+    "RevenuFiscalReference": 36436,
+    "RevenuBrutGlobal": 33075,
+    "CsgDeductible": 689,
+    "RevenuNetImposable": 32386,
+    "DroitsSimples": 2820,
+    "ImpotNet": 2820
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : situation C, saisie : 1AJ 30000 ; 2DC 10125 ; 2BH 10125 ; 2OP cochée ; résultats : revenu fiscal de référence 36436 ; revenu brut global 33075 ; CSG déductible 689 ; revenu net imposable 32386 ; droits simples 2820 ; impôt sur le revenu net (négatif = restitution) 2820 (cas V44, docs/decisions.md D18)"
+}

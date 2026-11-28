@@ -1,0 +1,36 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V53b",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 1000
+  },
+  "Capitaux": {
+    "Case2DC": 10000,
+    "Case2BH": 10000,
+    "OptionBareme": true
+  },
+  "PerDeclarant1": {
+    "Cotisations": 10000,
+    "PlafondAnnee": 20000
+  },
+  "Charges6DE": 3000,
+  "Attendu": {
+    "RevenuFiscalReference": 6811,
+    "RevenuBrutGlobal": 6491,
+    "DeductionPer": 2811,
+    "RevenuNetImposable": 0
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : situation C, saisie : 1AJ 1000 ; 2DC 10000 ; 2BH 10000 ; 2OP cochée ; 6DE 3000 ; 6NS 10000 ; plafond PER de l'année : 20000 ; résultats : revenu fiscal de référence 6811 ; revenu brut global 6491 ; déduction PER effective 2811 ; revenu net imposable 0 (cas V53b, docs/decisions.md D18)"
+}

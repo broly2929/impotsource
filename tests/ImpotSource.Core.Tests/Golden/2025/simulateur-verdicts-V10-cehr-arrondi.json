@@ -1,0 +1,28 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V10",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 320050,
+    "FraisReels": 20000
+  },
+  "Attendu": {
+    "RevenuNetImposable": 300050,
+    "RevenuFiscalReference": 300050,
+    "DroitsSimples": 111546,
+    "Cehr": 1502,
+    "ImpotAvantCredits": 113048
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : saisie : 1AJ 320050, 1AK 20000 ; résultats : revenu fiscal de référence 300050 ; droits simples 111546 ; CEHR 1502 ; impôt avant crédits 113048 (cas V10, docs/fiscal/a-verifier-simulateur.md)"
+}

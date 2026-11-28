@@ -1,0 +1,29 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V09",
+  "Situation": {
+    "Situation": "Marie",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 20000
+  },
+  "Declarant2": {
+    "Salaires": 20000
+  },
+  "Attendu": {
+    "RevenuNetImposable": 36000,
+    "NombreParts": 2,
+    "DroitsSimples": 1408,
+    "ImpotAvantCredits": 562
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : saisie : situation M (pas de date de décès dans le modèle complet), 1AJ 20000, 1BJ 20000 ; résultats : revenu net imposable 36000 ; 2 parts ; droits simples 1408 ; décote 846 ; impôt 562 (cas V09, docs/fiscal/a-verifier-simulateur.md)"
+}

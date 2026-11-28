@@ -1,0 +1,17 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Situation": {
+    "Situation": "Marie",
+    "EnfantsExclusifs": 2,
+    "EnfantsResidenceAlternee": 1,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 1,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "NombrePartsAttendu": 3.75,
+  "Source": "Brochure pratique IR 2026, chapitre Situation du foyer, p. 82, exemple : couple marié, 2 enfants à charge exclusive et 1 enfant en résidence alternée invalide : 3,75 parts — https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/05-situation_foyer_75a84.pdf"
+}

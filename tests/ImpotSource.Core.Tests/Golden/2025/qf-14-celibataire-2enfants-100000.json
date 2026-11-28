@@ -1,0 +1,23 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 2,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "RevenuImposable": 100000,
+  "ImpotAvantDecoteAttendu": 21187,
+  "NombrePartsAttendu": 2,
+  "Plafonne": true,
+  "ImpotAvecPartsAttendu": 16207.98,
+  "ImpotReferenceAttendu": 24800.52,
+  "PlafondAttendu": 3614,
+  "Source": "Brochure pratique IR 2026, chapitre Calcul de l'impôt, p. 374, exemple chiffré : célibataire (concubin), 2 enfants, 2 parts, revenu imposable 100 000 € — https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf ; impôt avant décote (décote nulle)"
+}

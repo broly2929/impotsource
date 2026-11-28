@@ -1,0 +1,28 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V20",
+  "Situation": {
+    "Situation": "Marie",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Pensions": 20000,
+    "PlusDe65Ans": true
+  },
+  "Declarant2": {
+    "Pensions": 10000,
+    "PlusDe65Ans": true
+  },
+  "Attendu": {
+    "RevenuNetImposable": 24178
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/, consulté le 2026-11-28 : saisie : situation M, déclarants nés avant le 1.1.1961, 1AS 20000, 1BS 10000 ; résultats : revenu net imposable 24178 (cas V20, docs/fiscal/a-verifier-simulateur.md)"
+}
