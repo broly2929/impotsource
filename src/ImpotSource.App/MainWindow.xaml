@@ -4,8 +4,42 @@
         xmlns:p="clr-namespace:ImpotSource.Presentation;assembly=ImpotSource.Presentation"
         Title="{Binding TitreFenetre}"
         Width="1280" Height="820" MinWidth="1000" MinHeight="600"
-        FontFamily="Segoe UI" FontSize="14">
+        FontFamily="Segoe UI" FontSize="14"
+        Closing="SurFermeture">
+    <Window.CommandBindings>
+        <CommandBinding Command="ApplicationCommands.Open" Executed="SurOuvrir" CanExecute="SurPeutLancer" />
+        <CommandBinding Command="ApplicationCommands.Save" Executed="SurEnregistrer" CanExecute="SurPeutLancer" />
+        <CommandBinding Command="ApplicationCommands.SaveAs" Executed="SurEnregistrerSous" CanExecute="SurPeutLancer" />
+    </Window.CommandBindings>
+    <Window.InputBindings>
+        <!-- Ctrl+O et Ctrl+S sont les gestes par défaut d'Open et de Save ; SaveAs n'en a pas. -->
+        <KeyBinding Key="S" Modifiers="Ctrl+Shift" Command="ApplicationCommands.SaveAs" />
+    </Window.InputBindings>
+    <!-- Dérivation du mot de passe en cours (D29) : contenu désactivé et curseur d'attente. -->
     <DockPanel>
+        <DockPanel.Style>
+            <Style TargetType="DockPanel">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Document.CalculEnCours}" Value="True">
+                        <Setter Property="IsEnabled" Value="False" />
+                        <Setter Property="Cursor" Value="Wait" />
+                        <Setter Property="ForceCursor" Value="True" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </DockPanel.Style>
+
+        <!-- Menu Fichier (D28) : les commandes sont traitées par DocumentFoyer (Presentation). -->
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_Fichier">
+                <MenuItem Header="_Ouvrir…" Command="ApplicationCommands.Open" InputGestureText="Ctrl+O" />
+                <MenuItem Header="_Enregistrer" Command="ApplicationCommands.Save" InputGestureText="Ctrl+S" />
+                <MenuItem Header="Enregistrer _sous…" Command="ApplicationCommands.SaveAs" InputGestureText="Ctrl+Maj+S" />
+            </MenuItem>
+            <MenuItem Header="_Aide">
+                <MenuItem Header="À _propos d'ImpotSource…" Click="SurAPropos" />
+            </MenuItem>
+        </Menu>
 
         <!-- Mention légale permanente (SPEC § 1) : toujours visible, non masquable. -->
         <Border DockPanel.Dock="Top" Background="#1F2A44" Padding="14,8" AutomationProperties.Name="Mention légale">

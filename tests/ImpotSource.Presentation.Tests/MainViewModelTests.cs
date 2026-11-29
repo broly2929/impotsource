@@ -111,7 +111,7 @@ public class MainViewModelTests
     public void Titre_de_fenetre_construit_a_partir_du_millesime()
     {
         var vm = new MainViewModel(Outils.Parametres);
-        Assert.Equal("ImpotSource \u2014 " + vm.Millesime, vm.TitreFenetre);
+        Assert.Equal("ImpotSource " + InformationsApplication.Version + " \u2014 " + vm.Millesime, vm.TitreFenetre);
         Assert.Contains("2025", vm.TitreFenetre, StringComparison.Ordinal);
     }
 

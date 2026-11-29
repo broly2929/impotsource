@@ -15,4 +15,14 @@
     <RootNamespace>ImpotSource.App</RootNamespace>
   </PropertyGroup>
 
+  <!-- Publication de l'exécutable autonome (D30) : appliquée seulement avec un RuntimeIdentifier (tools/publier-exe.* passe -r win-x64) ;
+       la construction ordinaire (dotnet build / test) n'est pas modifiée. Pas de ReadyToRun ni de trimming (non pris en charge par WPF).
+       DebugType=embedded et ContinuousIntegrationBuild=true concernent aussi les bibliothèques : les scripts les passent en propriétés globales. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
 </Project>

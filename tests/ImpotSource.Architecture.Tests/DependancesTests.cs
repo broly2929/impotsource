@@ -112,8 +112,35 @@ public class DependancesTests
         Assert.Empty(Assemblies.References(Assemblies.Presentation).Intersect(interdites));
     }
 
+    /// <summary>Seul espace de noms de Presentation admis à toucher le système de fichiers (D28) : un seul type de stockage local.</summary>
+    private const string EspaceDisque = "ImpotSource.Presentation.Enregistrement.Disque";
+
+    [Fact]
+    public void Presentation_contient_le_stockage_disque_et_l_espace_Enregistrement()
+    {
+        // Garde-fou : une règle « hors Disque » sur un espace vide, ou une règle réseau qui ne verrait pas Enregistrement, ne prouverait rien.
+        var disque = Types.InAssembly(Assemblies.Presentation).That().ResideInNamespace(EspaceDisque).GetTypes()
+            .Where(t => !t.IsDefined(typeof(System.Runtime.CompilerServices.CompilerGeneratedAttribute), false)).ToList();
+        Assert.Single(disque);
+        Assert.NotEmpty(Types.InAssembly(Assemblies.Presentation).That().ResideInNamespace("ImpotSource.Presentation.Enregistrement").And().DoNotResideInNamespace(EspaceDisque).GetTypes());
+    }
+
+    [Fact]
+    public void Presentation_hors_stockage_disque_ne_depend_pas_de_System_IO()
+    {
+        var resultat = Types.InAssembly(Assemblies.Presentation)
+            .That().DoNotResideInNamespace(EspaceDisque)
+            .ShouldNot()
+            .HaveDependencyOn("System.IO")
+            .GetResult();
+
+        AssertRespectee(resultat, $"Presentation ne doit pas dépendre de System.IO hors de {EspaceDisque} (D28)");
+
+        // Les types de System.IO (File, Path, Stream…) vivent dans System.Runtime : aucune assembly « System.IO.* » (FileSystem.Watcher, Pipes…) n'est référencée.
+        Assert.DoesNotContain(Assemblies.References(Assemblies.Presentation), r => r.StartsWith("System.IO.", StringComparison.Ordinal));
+    }
+
     [Theory]
-    [InlineData("System.IO")]
     [InlineData("System.Net")]
     [InlineData("System.Windows")]
     public void Presentation_ne_depend_pas_de_l_espace_de_noms(string espaceDeNoms)
@@ -123,7 +150,7 @@ public class DependancesTests
             .HaveDependencyOn(espaceDeNoms)
             .GetResult();
 
-        AssertRespectee(resultat, $"Presentation ne doit pas dépendre de {espaceDeNoms} (aucune E/S en J10)");
+        AssertRespectee(resultat, $"Presentation ne doit pas dépendre de {espaceDeNoms} (D27, D28)");
         Assert.DoesNotContain(Assemblies.References(Assemblies.Presentation), r => r.StartsWith(espaceDeNoms + ".", StringComparison.Ordinal));
     }
 

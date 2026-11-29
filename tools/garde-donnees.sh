@@ -6,7 +6,7 @@
 #   bash tools/garde-donnees.sh --indexes  # contrôle uniquement les fichiers indexés pour le commit (hook pre-commit)
 #
 # Échoue (code 1) si un fichier contrôlé :
-#   - correspond à *.impotsource, *.impotsource.bak, donnees-utilisateur/, avis*.pdf, ou *.pdf hors docs/ ;
+#   - correspond à *.impotsource, *.impotsource.bak, *.impotsource.tmp, donnees-utilisateur/, avis*.pdf, ou *.pdf hors docs/ ;
 #   - se trouve sous tests/**/Golden/ sans le marqueur "FoyerFictif": true ;
 #   - (mode --indexes seulement) l'auteur du commit en cours n'a pas une adresse noreply GitHub
 #     de la forme <id>+<login>@users.noreply.github.com.
@@ -51,7 +51,7 @@ while IFS= read -r -d '' fichier; do
   nom="${fichier##*/}"
 
   case "$fichier" in
-    *.impotsource|*.impotsource.bak)
+    *.impotsource|*.impotsource.bak|*.impotsource.tmp)
       signaler "$fichier" "fichier de dossier utilisateur (*.impotsource)" ;;
   esac
 

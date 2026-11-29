@@ -24,6 +24,7 @@ public sealed class ChampSaisie : INotifyPropertyChanged, INotifyDataErrorInfo
     internal ChampSaisie(DefinitionChamp definition, string texteInitial)
     {
         _definition = definition;
+        TexteInitial = texteInitial;
         _texte = texteInitial;
         _obligatoire = definition.Obligation == Obligation.Toujours;
         _visible = !definition.ReserveCouple;
@@ -36,6 +37,9 @@ public sealed class ChampSaisie : INotifyPropertyChanged, INotifyDataErrorInfo
 
     /// <summary>Appelé à chaque modification de <see cref="Texte"/> : le formulaire revalide tous les champs.</summary>
     internal event Action? TexteModifie;
+
+    /// <summary>Texte du champ à la création (vide, ou « C » pour la situation) : un champ dont le texte en diffère est enregistré (D28).</summary>
+    internal string TexteInitial { get; }
 
     /// <summary>Code de la case (« 1AJ »).</summary>
     public string Code => _definition.Code;

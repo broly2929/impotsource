@@ -1,6 +1,6 @@
 # État courant — ImpotSource
 
-_Dernière mise à jour : 2026-11-29 (J10 partie 2 : vues WPF de `ImpotSource.App`, compilées mais non exécutées ; prochain : vérification manuelle sous Windows, puis clôture de J10)_
+_Dernière mise à jour : 2026-11-29 (J12 : exécutable Windows autonome, D30, voir « J12 — exécutable Windows autonome » ; avant : J11 : enregistrement du foyer, D28, commité ; App vue seulement par compilation ; prochain : test manuel sous Windows par Broly, voir « Étapes de test manuel sous Windows »)_
 
 ## J0 — socle (n'attend plus que la première CI Windows)
 
@@ -331,3 +331,219 @@ J10 :
 - `LiaisonsXamlTests` ne contrôle que le premier niveau des chemins contre l'union des types de contexte (limite documentée).
 - Le `MessageEtat` « Calcul refusé : … » et `MessageRefus` répètent le même texte dans le panneau en cas de refus.
 - Commande de contrôle de compilation de l'App sous Linux (`-p:EnableWindowsTargeting=true`, D27) à ajouter au tableau des commandes de CLAUDE.md.
+
+### Clôture du 2026-11-29 (2) : CI Windows verte, correctif licences confirmé
+- Commit de clôture `3867859` (parent `65cf502`), poussé vers `origin/main` en fast-forward ; CI run 46250920251 : construction, tests (solution complète, Release), garde des données et vérification des licences NuGet tous verts (« verif-licences : OK (16 paquets) »).
+- Ligne de diagnostic lue dans le log Windows : `packageFolders` = `{"C:\\Users\\runneradmin\\.nuget\\packages\\":{},"C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages":{}}` : deux dossiers, celui de Visual Studio vide ; le `.nuspec` est trouvé dans le cache utilisateur, ce qui confirme la cause (dossier vide trié avant le cache) et le correctif (parcours de tous les dossiers).
+- Ligne de diagnostic temporaire retirée de `tools/verif-licences.sh` (sur `travail`, poussée vers `archive` seulement) ; la remarque correspondante de « Remarques non bloquantes » est soldée pour son premier point (reste : contrôle explicite d'un tableau vide, test CRLF / espaces).
+
+## J11 — enregistrement du foyer (partie A : Presentation) (2026-11-29)
+Application de D28 dans `ImpotSource.Presentation` ; aucune règle fiscale (pas d'entrée CHANGELOG-FISCAL) ; Core, Regles, Optimiseur et golden inchangés. Non commité.
+
+### Fait
+- `Enregistrement/` : `FormatFichier` (format v1 sur `byte[]`, AES-256-GCM avec l'en-tête en donnée associée, PBKDF2-HMAC-SHA256 600 000 itérations fixées par la version, HKDF, vérificateur en temps constant, modes 1 et 2), `ProtectionDocument` (clé AES, sel, vérificateur ; jamais le mot de passe), `ContenuFoyer` (JSON `{"contenu":1,"millesime":…,"champs":{…}}`, seuls les champs différents de leur valeur initiale), `MotifErreur` / `EnregistrementException` (messages en français), interfaces `IProtectionCompte`, `IDialogues`, `IStockageFoyer`, orchestration `DocumentFoyer` (Ouvrir, Enregistrer, Enregistrer sous, `PeutFermer`, `Modifie`, `CheminCourant`, `DerniereErreur`) attaché par `MainViewModel.AttacherDocument` ; `TitreFenetre` devient « nom* — ImpotSource — … » (« Sans titre » sans fichier).
+- `Enregistrement/Disque/StockageLocal.cs` : seul fichier de Presentation utilisant `System.IO` (`#pragma warning disable RS0030`, commentaire citant D28) ; écriture limitée à `<racine>/ImpotSource`, `..` résolus avant contrôle, extension `.impotsource`, refus sous un `.git`, écriture atomique par `.impotsource.tmp`, lecture limitée à 16 Mio.
+- Architecture : règle `System.IO` restreinte à l'espace `Disque` (avec garde-fou), `System.Net` et `System.Windows` interdits partout, `SourcesPresentationTests` (RS0030 supprimé nulle part ailleurs). `.gitignore` et `garde-donnees.sh` refusent aussi `*.impotsource.tmp`.
+- Tests : format (disposition octet par octet, déchiffrement indépendant, falsification par zone, troncature, ajout), contenu, stockage disque (dossier temporaire hors dépôt), orchestration (doubles de dialogues et de stockage), aller-retour sur tous les golden J8 rejoués (mode compte) et trois en mode mot de passe, aucun `*.impotsource*` sous le dépôt.
+
+### Reste (partie B, App, vu seulement sous Windows)
+- Implémentation DPAPI de `IProtectionCompte` (`ProtectedData`, `CurrentUser`, entropie « ImpotSource.Enregistrement.v1 »), dialogues (`OpenFileDialog`, `SaveFileDialog`, fenêtre de mot de passe à `PasswordBox`, confirmation d'abandon), menu Fichier (Ctrl+O, Ctrl+S, Ctrl+Maj+S), appel de `PeutFermer()` à la fermeture, racine `Environment.GetFolderPath(LocalApplicationData)` injectée dans `StockageLocal`.
+
+### Précisions de lecture de D28 (à confirmer)
+- Une falsification des données de protection du mode 1 (blob, octet bas de la longueur) est signalée « protection du compte indisponible » : DPAPI refuse un blob altéré comme un blob d'un autre compte, les deux cas sont indiscernables ; seule une longueur hors de 1 à 4 096 donne « fichier corrompu ».
+- Un fichier de plus de 16 Mio est refusé avec le motif « format non reconnu » (message précisant la limite) : D28 n'a pas de motif propre.
+- La confirmation d'abandon précède le choix du fichier à ouvrir — soldé par D29 (décision de Broly).
+
+### Retouches après revue de J11 partie A (2026-11-29)
+- **Bloquant corrigé** : `string.Normalize` levait `ArgumentException` sur un substitut Unicode isolé. Nouveau motif dédié `MotDePasseCaractereInvalide` (plus net que de réutiliser « trop court » ou « incorrect » : le message diffère) : à l'enregistrement, « Le mot de passe contient un caractère non valide. » puis redemande dans la boucle du dialogue de protection ; à l'ouverture, traité comme « mot de passe incorrect » (redemande).
+- `FormatFichier` : clé de contenu du mode 1 effacée dans un `finally` ; clé dérivée effacée avant le refus d'un vérificateur faux ; `CryptographicException` et `PlatformNotSupportedException` du chiffrement traduites en « écriture impossible » (non testables sous Linux : contrôle par relecture).
+- `ChoixProtection` : `ToString()` masque mot de passe et confirmation. `ContenuFoyer` : version de contenu puis millésime contrôlés avant les propriétés et champs inconnus. `DocumentFoyer.Enregistrer` sur un chemin hors du dossier ImpotSource bascule sur « Enregistrer sous » sans message d'erreur.
+- Tests : littéraux NFC par échappements avec `Assert.NotEqual` ; `SourcesPresentationTests` interdit aussi `#pragma warning disable` sans code et analyse `.globalconfig`, `.ruleset`, ainsi que `.editorconfig` et `Directory.Build.*` de la racine jusqu'au projet (rouge prouvé par injection temporaire d'un `.globalconfig`, d'une ligne dans `.editorconfig` et d'un pragma nu, retirés) ; garde-fou Disque : `Assert.Single` sur les types non générés par le compilateur.
+
+### Remarques non bloquantes reportées (J11 partie A)
+- Liens symboliques et jonctions non résolus par le confinement (limite admise).
+- Détection `.git` sur tous les parents : refus si le profil Windows est lui-même un dépôt (conforme à D28, à signaler à Broly).
+- `.tmp` orphelin après un crash, non nettoyé.
+- Comptage des 8 caractères en runes : un emoji composé compte pour plusieurs caractères.
+- Lecture d'un chemin UNC possible (accès SMB).
+- Confirmation d'abandon avant le choix du fichier : à trancher par Broly — soldé par D29 (décision de Broly).
+- `Modifie` reste vrai après une modification annulée (retour manuel à la valeur initiale).
+- En-tête mode 1 tronqué entre 11 et 14 octets : « corrompu ».
+
+## J11 — partie B : App (2026-11-29)
+Branchement de l'enregistrement du foyer (D28) dans `ImpotSource.App`. Aucune règle fiscale (pas d'entrée CHANGELOG-FISCAL) ; Core, Regles, Optimiseur et golden inchangés. Non commité.
+**Vu seulement par compilation** (`dotnet build src/ImpotSource.App/ImpotSource.App.csproj -p:EnableWindowsTargeting=true` : 0 avertissement, 0 erreur) et par les tests d'architecture sur les sources ; **à vérifier sous Windows**.
+
+### Fait
+- **Presentation (TDD, retouches de la seconde revue)** : `FormatFichier` traduit aussi `NotSupportedException` (dont `PlatformNotSupportedException`) de `IProtectionCompte.Proteger` / `Deproteger` en « protection du compte indisponible », et celle du chiffrement en « écriture impossible » ; à l'ouverture, celle de `new AesGcm` donne « fichier illisible : déchiffrement indisponible » (non testable sous Linux : relecture). Contrat d'`IProtectionCompte` mis à jour. Mode 1 : clé de contenu effacée aussi si `Proteger` échoue ou si le blob est refusé (le `try` commence avant) ; mode 2 : clé et vérificateur attendu effacés si `Dechiffrer` échoue ; `ProtectionDocument.Effacer()` appelé si `ContenuFoyer.Lire` refuse le contenu. `DocumentFoyer.Enregistrer` : tout autre refus de `VerifierEcriture` passe par l'échec générique (message affiché, pas d'exception). `IDialogues.ChoisirProtection(ModeProtection modePropose, string? messageErreur)` : présélection du mode courant du document (compte sans document), puis du dernier choix refusé dans la boucle. Test de la bascule Enregistrer vers Enregistrer sous puis annulation : chemin, mode et indicateur inchangés.
+- **`ContenuFoyer.Serialiser`** : le `catch` d'origine était **inatteignable** (le sérialiseur remplace en silence un substitut isolé par U+FFFD, il ne lève rien : texte altéré à l'insu de l'utilisateur). Remplacé par un contrôle UTF-8 strict explicite avant sérialisation, refus `ContenuInvalide` nommant le champ ; test avec `"\uD800"`.
+- **App** : `ProtectionDpapi` (`ProtectedData`, `CurrentUser`, entropie UTF-8 « ImpotSource.Enregistrement.v1 », aucun paquet) ; `DialoguesWindows` (`OpenFileDialog`, `SaveFileDialog` filtre « Dossier ImpotSource (*.impotsource)|*.impotsource », extension par défaut, dossier initial fourni ; `MessageBox` Oui/Non pour l'abandon, erreurs) ; `FenetreProtection` (compte par défaut ou mot de passe, deux `PasswordBox`, message de la saisie précédente, présélection) et `FenetreMotDePasse` (message d'erreur) **sans aucune liaison** : contrôles renseignés par le constructeur, `PasswordBox.Password` lu seulement à la validation ; `MainWindow` : menu Fichier (Ouvrir Ctrl+O, Enregistrer Ctrl+S, Enregistrer sous Ctrl+Maj+S via `KeyBinding`), `CommandBindings`, gestionnaires d'une instruction, `Closing` vers `PeutFermer()`, `StockageLocal` sur `Environment.GetFolderPath(LocalApplicationData)`.
+- **Architecture** : `EnregistrementAppTests` (aucune `PasswordBox` liée ni préremplie, avec test du détecteur ; aucune journalisation dans App ; menu Fichier, trois `CommandBinding`, `KeyBinding` Ctrl+Maj+S, `Closing` ; DPAPI `CurrentUser` et entropie ; dialogues et filtre). `SourcesAppTests` et `LiaisonsXamlTests` inchangés et verts.
+
+### Étapes de test manuel sous Windows (à faire par Broly)
+1. Lancer l'application, saisir un foyer fictif (0DA, 1AJ, Situation) : le titre devient « Sans titre* — ImpotSource — … ».
+2. Fichier, Enregistrer (Ctrl+S) : dialogue de fichier ouvert sur `%LOCALAPPDATA%\ImpotSource` (**à la toute première utilisation, ce dossier n'existe pas encore** : Windows ouvre son dossier par défaut ; naviguer jusqu'à `%LOCALAPPDATA%`, créer le dossier `ImpotSource` dans le dialogue et y entrer ; aux utilisations suivantes, le dialogue s'y ouvre directement) ; nom `foyer`, puis fenêtre de protection : « Compte Windows » est présélectionné ; valider. Le titre devient « foyer.impotsource — … » sans astérisque.
+3. Modifier une case, Ctrl+S : aucun dialogue, titre sans astérisque après. Fermer et relancer, Fichier, Ouvrir (Ctrl+O) : même saisie, même résultat.
+4. Enregistrer sous (Ctrl+Maj+S) sous un autre nom, choisir « Mot de passe » : saisir deux mots de passe différents (message « différentes »), un de moins de 8 caractères (message), puis un valide de 8 caractères ou plus ; la fenêtre se rouvre avec « Mot de passe » présélectionné après un refus, **les deux champs de mot de passe étant vides**.
+5. Fermer, relancer, Ouvrir ce fichier : saisir un mauvais mot de passe (message « Mot de passe incorrect », nouvel essai), puis le bon : la saisie est restituée ; Ctrl+S ne redemande pas le mot de passe.
+6. Ouvrir un fichier, l'enregistrer, le fermer ; en modifier **un octet** à l'éditeur hexadécimal puis l'ouvrir : le **dernier octet** du fichier (étiquette ou chiffré) donne « Fichier corrompu ou falsifié » ; l'un des 8 premiers octets (« IMPOTSRC ») donne « Format non reconnu » ; les octets 9 et 10, « version non prise en charge » ; l'octet 11, « mode inconnu » ; un octet de l'en-tête au-delà (blob DPAPI de longueur variable en mode compte, sel ou vérificateur en mode mot de passe) donne « Protection du compte indisponible » ou « Mot de passe incorrect » (limite admise par D28) ; en général, selon l'octet touché, **un message d'erreur et jamais de plantage**. Le foyer en cours n'est pas modifié.
+7. Enregistrer sous en choisissant un dossier **hors** de `%LOCALAPPDATA%\ImpotSource` (Bureau, Documents) : message « Emplacement refusé », rien n'est écrit. Idem avec une extension autre que `.impotsource` et sous un dossier contenant `.git`.
+8. Saisir une modification sans l'enregistrer puis fermer la fenêtre (croix, Alt+F4) : confirmation Oui/Non (Non par défaut) ; Non garde l'application ouverte, Oui ferme. Même confirmation pour Ouvrir avec modifications. Aucune confirmation si rien n'est modifié.
+9. Copier un fichier en mode compte sur un autre compte Windows (ou une autre machine) et l'ouvrir : message « Protection du compte indisponible… autre compte ou autre machine ». Le même fichier en mode mot de passe s'ouvre avec le mot de passe.
+10. Ouvrir un fichier hors de `%LOCALAPPDATA%\ImpotSource` (admis en lecture), modifier, Ctrl+S : le dialogue « Enregistrer sous » s'ouvre sans message d'erreur.
+11. Vérifier que le menu Fichier et les raccourcis fonctionnent au clavier (Alt+F, lecteur d'écran : noms des deux `PasswordBox`), et qu'aucun fichier `*.impotsource.tmp` ne reste après un enregistrement.
+12. Annulation à chaque dialogue (Échap et bouton Annuler : choix de fichier, protection, mot de passe, confirmation) : rien ne change (titre, chemin, mode, saisie).
+13. Fenêtre de mot de passe : Entrée valide, Échap annule. Même contrôle dans la fenêtre de protection.
+14. Saisir des modifications, Ouvrir un autre dossier, répondre « Non » à la confirmation : le foyer reste, sans dialogue de fichier.
+15. Taper une valeur dans un champ **sans quitter le champ**, puis Ctrl+S : la valeur en cours est enregistrée (rouvrir pour le vérifier).
+16. Ctrl+Maj+S au clavier ouvre « Enregistrer sous » (et Ctrl+O, Ctrl+S, les gestes d'Ouvrir et d'Enregistrer).
+17. Enregistrer un fichier en mode mot de passe, puis « Enregistrer sous » en mode compte : le nouveau fichier s'ouvre sans mot de passe ; l'ancien reste ouvrable avec son mot de passe.
+18. Focus initial : fenêtre de mot de passe, curseur dans la zone de saisie ; fenêtre de protection, curseur sur le bouton radio « Compte Windows » (ou dans la zone de mot de passe si « Mot de passe » est présélectionné).
+19. Mot de passe accentué de plus de 8 caractères (par exemple « Éléphant énorme ») : enregistrer, rouvrir avec le même mot de passe saisi au clavier : accepté.
+20. Mode mot de passe : noter le délai perceptible de PBKDF2 (600 000 itérations) à l'enregistrement et à l'ouverture ; la fenêtre ne répond plus pendant ce délai (pas de curseur d'attente, voir remarques ci-dessous).
+21. Vérifier que `ProtectedData` est bien résolu à l'exécution (enregistrement en mode compte réussi, pas de `FileNotFoundException` ni de `TypeLoadException`).
+
+### Points à confirmer sous Windows
+- Que `System.Security.Cryptography.ProtectedData` est bien résolu par le framework Windows Desktop à l'exécution (la compilation passe sans paquet).
+- Le focus clavier du menu (les `CommandBindings` sont sur la fenêtre) et la présélection des deux `RadioButton` (gérée au constructeur de `FenetreProtection`, pas en XAML, pour éviter un événement `Checked` avant la fin de `InitializeComponent`).
+- Choix : code-behind des fenêtres de dialogue sans liaison (constructeur qui renseigne les contrôles) plutôt qu'un ViewModel : évite d'étendre `LiaisonsXamlTests` et garde les mots de passe hors de toute liaison.
+
+### Retouches après revue de J11 partie B (2026-11-29)
+- Validateur : le test DPAPI exige maintenant l'entropie comme argument de `Protect` et de `Unprotect` (regex sur l'appel complet) ; test de la fermeture (`e.Cancel = !_document.PeutFermer()` dans le gestionnaire de `Closing` nommé par le XAML). Rouge prouvé par mutation temporaire, restaurée : entropie `null` dans `Protect`, puis dans `Unprotect` ; `!` retiré ; `e.Cancel` retiré.
+- Focus initial par `FocusManager.SetFocusedElement` (mot de passe, ou bouton radio coché / zone de mot de passe selon la présélection) ; `Vider()` des `PasswordBox` appelé par `DialoguesWindows` dans un `finally` après lecture (validation ou annulation) ; contrôle de sources.
+- `DocumentFoyer` : la protection remplacée (ouverture ou enregistrement réussi) est effacée, sauf si c'est le même objet (Enregistrer) ; testé par réflexion sur la clé. Non testé : l'effacement de la protection de mode 2 créée par le dialogue quand `Ecrire` échoue (l'objet n'est exposé ni par l'API ni par les doubles : relecture).
+- `ChiffrementIndisponible` : nouveau motif, message « Chiffrement AES-GCM indisponible sur cet ordinateur : … », utilisé à l'écriture et au déchiffrement pour `NotSupportedException`. Non testable : aucun moyen d'induire `PlatformNotSupportedException` dans `AesGcm` sous Linux sans couture d'injection (relecture).
+- Test `Effacer_met_a_zero_la_cle…` : dernière ligne remplacée par une assertion explicite (aucune exception, mode inchangé).
+
+### Remarques non bloquantes reportées (J11 partie B)
+- `SessionEnding` non géré : à l'arrêt de Windows avec des modifications non enregistrées, Windows signale que l'application « empêche l'arrêt ».
+- PBKDF2 (600 000 itérations) exécuté sur le thread de l'interface, sans curseur d'attente (à inscrire au backlog).
+- Aucun filet `DispatcherUnhandledException` : une exception imprévue ferme l'application.
+- La construction du document dans le constructeur de `MainWindow` n'est pas citée à la lettre par D28 (qui admet `InitializeComponent`, `DataContext` et des gestionnaires d'une instruction).
+Seconde revue (J11 partie B) :
+- Tests manquants : protection courante intacte après un échec d'`EnregistrerSous` (écriture en échec) ou d'`Enregistrer` ; ouverture dont `ContenuFoyer.Lire` refuse le contenu (protection courante conservée) ; effacement de la protection créée par le dialogue quand l'écriture échoue (non observable, relu seulement).
+- L'ordre « lecture des `PasswordBox` puis `Vider()` » n'est prouvé que par un contrôle de sources (regex) ; la preuve réelle est l'étape manuelle 4.
+- Étapes manuelles 2 et 6 précisées par l'orchestrateur (dossier `ImpotSource` absent avant le premier enregistrement ; message selon l'octet modifié).
+
+## Étape 0 de J12 (2026-11-29)
+Mise en oeuvre de D29 (aucune règle fiscale, aucun golden modifié, pas d'entrée CHANGELOG-FISCAL). Trois sous-sujets, fichiers distincts.
+- **A. Dérivation PBKDF2 hors du thread de l'interface** : `DocumentFoyer.OuvrirAsync`, `EnregistrerAsync`, `EnregistrerSousAsync` (`Task<bool>`) remplacent les méthodes synchrones ; les deux dérivations
+  (`ProtectionDocument.DepuisMotDePasse`, `FormatFichier.Ouvrir(entete, motDePasse)`) passent par `Executeur` (`Task.Run` par défaut, remplaçable en test, `internal`), attendues sans `ConfigureAwait(false)`.
+  `CalculEnCours` (notifié) : vrai pendant la dérivation ; toute nouvelle opération renvoie faux sans dialogue ni effet ; `PeutFermer()` renvoie faux sans dialogue. `InternalsVisibleTo` ajouté
+  à Presentation pour `ImpotSource.Presentation.Tests`. App : gestionnaires `async void` d'une instruction, `CanExecute` (`!CalculEnCours`) sur les trois `CommandBinding`, `DataTrigger` XAML sur
+  `Document.CalculEnCours` (contenu désactivé, curseur `Wait` avec `ForceCursor`). Tests : `CalculEnCoursTests` (13), tests existants adaptés en `async`, contrôles de sources dans `EnregistrementAppTests`.
+- **B. Filet global d'exceptions** : `MessageErreurInattendue.Construire(exception, fatale)` (Presentation) : texte fixe et `GetType().Name` seulement (`AggregateException` à une seule cause : type de la cause) ;
+  `App.xaml.cs` abonne `DispatcherUnhandledException` (traitée), `AppDomain.CurrentDomain.UnhandledException` (message), `TaskScheduler.UnobservedTaskException` (observée, message par le Dispatcher). `e.IsTerminating` choisit le message « fatale » ; boîtes modales affichées par une seule méthode privée, avec la fenêtre principale chargée pour propriétaire sur le thread de l'interface, sans propriétaire sinon (jamais `DefaultDesktopOnly`).
+  Aucun journal. Tests : `MessageErreurInattendueTests` (8) et contrôle de sources d'`App.xaml.cs` (abonnements présents, aucun usage du message, de la pile, des données ni de `ToString()` de l'exception).
+- **C. Test manquant de J11** : `ProtectionConserveeApresEchecTests` : après un échec d'écriture (`EnregistrerAsync`, `EnregistrerSousAsync` en compte et en mot de passe), chemin, mode, protection (même objet, clé non
+  effacée) et indicateur `Modifie` inchangés.
+- **Vu par compilation seulement, exécution à tester sous Windows** (l'App n'est compilée sous Linux que par `dotnet build src/ImpotSource.App/ImpotSource.App.csproj -p:EnableWindowsTargeting=true`, hors `ImpotSource.Linux.slnf` ; son exécution n'est vue que sous Windows) : curseur d'attente et contenu désactivé (`DataTrigger`), `CanExecute` des commandes et menu grisé, `async void` et reprise sur le thread de l'interface avant les
+  dialogues, les trois événements du filet. Limite connue : WPF réévalue `CanExecute` sur ses propres événements d'entrée, pas sur `PropertyChanged` ; un raccourci clavier lancé pendant le calcul est de toute façon refusé
+  par `DocumentFoyer` (renvoie faux sans effet).
+- **Étapes de test manuel Windows** :
+  1. Enregistrer sous en mode mot de passe : pendant la dérivation (quelques centaines de ms), le curseur est un sablier, le contenu et le menu sont inactifs, puis tout redevient actif (le focus clavier n'est pas rendu au champ à la fin du calcul : noter le comportement). Idem à l'ouverture d'un fichier en mode mot de passe,
+     et à chaque nouvel essai après un mot de passe incorrect.
+  2. Double clic rapide sur « Enregistrer » (ou Ctrl+S répété) pendant la dérivation : un seul enregistrement, aucun second dialogue.
+  3. Fermer la fenêtre pendant la dérivation : rien ne se passe (pas de dialogue) ; après la dérivation, la fermeture se comporte normalement.
+  4. Filet d'exceptions (build de test temporaire levant une exception dans un gestionnaire, puis dans une tâche non attendue, puis dans un thread) : boîte « erreur inattendue » avec le nom du type seulement, l'application continue (cas 1),
+     se ferme (cas 3) ; aucun fichier écrit. Retirer ensuite l'exception de test.
+
+- **Validation** : validateur OK (Core 1083, Regles 529, Optimiseur 88, Architecture 48, Presentation 617 ; App compilée sans avertissement ; mutations rouges puis restaurées : `ConfigureAwait(false)`, `ForceCursor`, propriétaire des boîtes, `exception.Message`) ; reviewer sans bloquant après deux retouches (la seconde : retrait de `MessageBoxOptions.DefaultDesktopOnly`, qui supprimait le propriétaire et la modalité).
+
+### Remarques non bloquantes reportées (étape 0 de J12)
+- `EnregistrementAppTests` : `Assert.Contains("Dispatcher", …)` est tautologique (contenu dans « DispatcherUnhandledException ») ; viser `Dispatcher.BeginInvoke(`.
+- Aucun contrôle de sources ne vérifie que le gestionnaire `AppDomain.UnhandledException` passe `surThreadInterface: false` et les deux autres `true` (invariant : aucun accès à `MainWindow` hors du thread de l'interface).
+- `Afficher` peut échouer si la fenêtre principale est en cours de fermeture (cas rare, non traité).
+- Étape manuelle 4 à compléter visuellement : boîte modale rattachée à la fenêtre principale pour le gestionnaire et la tâche, sans propriétaire pour le thread.
+- Le focus clavier n'est pas rendu au champ à la fin du calcul (contenu désactivé puis réactivé).
+
+## J12 — exécutable Windows autonome (2026-11-29)
+Spécification : D30 (SPEC § 8 amendé). Aucune règle fiscale, aucun golden modifié, pas d'entrée CHANGELOG-FISCAL. Non commité à l'écriture de cette section (l'orchestrateur commite).
+
+### Fait
+- **Version, source unique** : `Directory.Build.props` porte `<Version>0.12.0</Version>`, `IncludeSourceRevisionInInformationalVersion=false`, `Product`, `Company`, `Description`.
+  `ImpotSource.App.csproj` : `SelfContained`, `PublishSingleFile`, `IncludeNativeLibrariesForSelfExtract`, `EnableCompressionInSingleFile` seulement quand un `RuntimeIdentifier` est donné
+  (la construction ordinaire est inchangée) ; `DebugType=embedded` et `ContinuousIntegrationBuild=true` sont passés en propriétés globales par les scripts (ils concernent aussi les bibliothèques).
+- **Presentation** : `InformationsApplication` (nom, version lue par réflexion de `AssemblyInformationalVersion`, texte MIT en constante, composants tiers), `APropos` (contenu de la fenêtre),
+  `MainViewModel.APropos`. Titre : « ImpotSource 0.12.0 — Revenus 2025 — imposition 2026 » (préfixe « nom* — » de D28 conservé). Tests : `AProposTests` (version = Directory.Build.props lu par le test,
+  titre, texte MIT = `LICENSE`, mention légale, composants) ; titres de `MainViewModelTests` et `DocumentFoyerTests` adaptés. Rouge : erreurs de compilation (types absents), puis vert.
+- **App** : menu « Aide » > « À propos d'ImpotSource… » (`SurAPropos`, une instruction), fenêtre modale `FenetreAPropos` (TextBox en lecture seule, défilante, bouton Fermer `IsCancel`/`IsDefault` : Échap ferme).
+  Contrôles de sources : `AProposAppTests` (menu, fenêtre, liaison `TexteComplet`) ; `LiaisonsXamlTests` connaît `APropos`. Compilation de l'App : 0 avertissement, 0 erreur.
+- **Scripts** : `tools/publier-exe.sh` (Linux, Git Bash) et `tools/publier-exe.ps1` (Windows, CI) : sortie par défaut `artifacts/publication/` (ignoré), option `-o` / `-Sortie`, refus d'un dossier suivi par git,
+  `ImpotSource-<version>-win-x64.exe`, `.sha256` (format sha256sum), `THIRD-PARTY-NOTICES.txt` généré (LICENSE des deux runtimes et THIRD-PARTY-NOTICES du runtime .NET, recopiés tels quels, versions lues de
+  `project.assets.json`). Affichage : SDK, runtime embarqué, taille, SHA-256. `tools/fumee-exe.ps1` : test de fumée Windows.
+- **Licences** : `tools/verif-licences.sh` contrôle aussi les `downloadDependencies` (22 paquets, dont 5 téléchargés hors graphe : runtime .NET, Windows Desktop et AspNetCore, hôte, ref ; tous MIT). Test de capture
+  `tools/tests/verif-licences-download-dependencies.sh` (rouge avec l'ancien script : un faux paquet et une licence hors liste n'étaient pas vus ; vert avec le nouveau).
+- **CI** (effet à la prochaine clôture ; déclencheur et `permissions: contents: read` inchangés) : publication, verif-licences, test de fumée, SHA-256 dans le résumé du job, artefact `ImpotSource-<version>-win-x64`.
+- **Garde** : `*.exe` ajouté au `.gitignore` ; `artifacts/` déjà ignoré ; aucun `.exe`, `.sha256` ni `THIRD-PARTY-NOTICES.txt` suivi par git.
+
+### Mesures (publication croisée Linux, SDK 10.0.115, runtime 10.0.15)
+- Taille : 65 125 657 octets (62,1 Mo), fichier unique, sans `.pdb`. SHA-256 : `e31fab81e9ee48fcc5f1a73678a08a586535c237f58ef94bc811db5d75db4a9e` (deux exécutions du script : même empreinte).
+  L'empreinte d'une publication sous Windows (CI) diffère : ressources de version Win32 et hôte Windows.
+
+### Vu seulement par compilation ou lecture (non exécutable sous Linux)
+- Toute l'App : fenêtre « À propos » et menu Aide (compilés, jamais affichés) ; `tools/publier-exe.ps1` et `tools/fumee-exe.ps1` (`pwsh` absent de la VM : syntaxe non vérifiée) ; le YAML de la CI (syntaxe lue, jamais exécuté) ;
+  les ressources de version Win32 (`ProductVersion`) ; le lancement de l'exécutable.
+
+### SmartScreen (exécutable non signé)
+- Au premier lancement, Windows affiche « Windows a protégé votre ordinateur » (éditeur inconnu). Avant de passer outre, vérifier l'empreinte :
+  `Get-FileHash` rend des majuscules : comparer sans tenir compte de la casse (réponse attendue : `True`) :
+  `(Get-FileHash .\ImpotSource-0.12.0-win-x64.exe -Algorithm SHA256).Hash -ieq (Get-Content .\ImpotSource-0.12.0-win-x64.exe.sha256).Split(' ')[0]`
+  (la valeur figure aussi dans le résumé du job de CI).
+  Puis « Informations complémentaires » puis « Exécuter quand même ». Variante : clic droit sur le fichier, Propriétés, case « Débloquer » (Unblock-File), valider.
+  Un fichier téléchargé dans un zip d'artefact porte la marque d'origine web : « Débloquer » avant d'extraire le zip évite la marque sur l'exécutable.
+
+### Où récupérer l'exécutable après la prochaine clôture
+- GitHub, dépôt, onglet **Actions**, run « CI » du commit de clôture, section **Artifacts**, artefact `ImpotSource-0.12.0-win-x64` (zip à extraire : exe, `.sha256`, `THIRD-PARTY-NOTICES.txt`).
+  Le téléchargement d'un artefact exige d'être **connecté à GitHub** (accès en lecture au dépôt) ; l'artefact **expire** (90 jours par défaut) : relancer la CI ou republier au besoin.
+- Lancer les scripts `.ps1` avec **pwsh 7** (`pwsh -File tools/publier-exe.ps1`), et non avec `powershell.exe` 5.1 (Windows PowerShell).
+
+### Étapes de test manuel sous Windows
+1. Double clic sur l'exécutable (après contrôle de l'empreinte) : la fenêtre s'ouvre (premier lancement plus long : extraction des bibliothèques natives).
+2. Le titre est « ImpotSource 0.12.0 — Revenus 2025 — imposition 2026 » ; après Fichier > Ouvrir ou Enregistrer, il est précédé du nom du dossier.
+3. Aide > À propos d'ImpotSource… : nom, version, millésime, mention légale, licence MIT, composants tiers ; texte défilant et non modifiable ; Fermer et Échap ferment ; la fenêtre principale est inaccessible tant qu'elle est ouverte.
+4. Propriétés de l'exécutable > Détails : version du produit 0.12.0.
+5. Aucun fichier créé à côté de l'exécutable (copier l'exe dans un dossier vide, lancer, fermer, regarder le dossier).
+6. Dossier d'extraction de l'hôte : `%TEMP%\.net\ImpotSource-…` (supprimable sans risque, recréé au lancement suivant).
+7. Facultatif : `pwsh tools/fumee-exe.ps1 -Exe <chemin> -VersionAttendue 0.12.0`.
+
+### Retouches J12 après validation et revue
+- Tests de la source unique : `AProposTests` (version = Directory.Build.props, SemVer `x.y.z` sans suffixe) et `VersionUniqueTests` (Architecture : une seule balise `<Version>`, aucune autre balise de version dans les `.props`/`.csproj`/`.targets` de src/ et tests/).
+  Mutations contrôlées (rouges) : lecture de `AssemblyVersion` ou constante « 0.0.0 » dans `InformationsApplication` ; `<Version>9.9.9</Version>` ajouté à un csproj ; puis restauration. Aucune valeur « 0.12.0 » figée dans un test.
+- `tools/fumee-exe.ps1` : `Get-Instantane` (dossiers), attente du handle ET du titre, `$LASTEXITCODE` de `git status`, millésime en paramètre passé par la CI ; CI : scripts appelés directement, backticks du résumé harmonisés.
+
+- **Validation** : validateur OK (Core 1083, Regles 529, Optimiseur 88, Architecture 54, Presentation 622 ; App sans avertissement ; publication 65 125 657 octets, SHA-256 `e31fab81…a4e` stable ; verif-licences OK, 22 paquets ;
+  tests de `tools/tests` conformes ; mutations de la version rouges : lecture faussée, seconde balise `<Version>`, version non SemVer) ; reviewer sans bloquant (deux passes, scripts `.ps1` et CI relus ligne à ligne, jamais exécutés).
+
+### Remarques non bloquantes reportées (J12)
+- `VersionUniqueTests` filtre `bin/` et `obj/` sur le chemin absolu (un clone sous un dossier nommé `bin` ferait échouer le test) ; un `[assembly: AssemblyVersion(…)]` dans un `.cs` n'est pas détecté.
+- `AProposTests.Racine()` duplique `DossierTemporaire.RacineDuDepot()` ; le SemVer sans suffixe interdit toute préversion (cohérent avec D30).
+- `LiaisonsXamlTests` valide contre l'union des types de contexte : chaque type ajouté l'affaiblit un peu (« Nom » → « NomInconnu » dans le test du détecteur).
+- `tools/fumee-exe.ps1` : `StartsWith` et `Contains` sur la version acceptent `0.12.01` (comparaison ordinale et exacte préférable) ; suppression du dossier temporaire hors `finally`.
+- `.ps1` en UTF-8 sans BOM (accents) : corrects sous pwsh 7 seulement (documenté) ; un BOM les rendrait lisibles par `powershell.exe` 5.1.
+- `tools/publier-exe.ps1 -Sortie` hors du dépôt : `git ls-files` échoue et le script s'arrête (le `.sh` tolère ce cas).
+- « Revenus 2025 » figure dans la CI et `fumee-exe.ps1` en plus de `MainViewModel` : à mettre à jour à chaque millésime.
+- `ProductVersion` suppose les ressources Win32 renseignées par la publication Windows : premier point à surveiller à la première CI.
+- D30, « restauration verrouillée sur le RID » : il s'agit d'une restauration avec RID, sans fichier de verrouillage.
+
+### Backlog inscrit par J12
+- Icône propre au projet (dessinée pour lui, sans élément tiers) ; icône par défaut en J12 (D30).
+- Signature de code et GitHub Release : différées (D30, SPEC § 8).
+
+## Backlog (demandes de Broly du 2026-11-29)
+Ordre de Broly, non réordonné. La feuille de route existante (SPEC § 4, jalons J0 à J10 ; « Travaux futurs » ci-dessus ; « Reste » de J10) est conservée telle quelle ; les doublons sont signalés en regard de chaque point.
+1. **Exécutable Windows autonome**, téléchargeable, sans git ni .NET à installer.
+   Doublon : SPEC § 8 et D9 (exécutable autonome signé, publié sur GitHub Releases, sans mise à jour automatique).
+   **Traité par J12 (D30)**, sauf la signature et la GitHub Release (différées, voir « J12 — exécutable Windows autonome »).
+2. **Import du PDF de la déclaration des impôts** pour pré-remplir d'une année à l'autre (fichier local, jamais dans le dépôt).
+   Doublon partiel : SPEC § 5 « Préremplissage depuis l'avis N-1 » et « Import de l'avis (D7) » (import local d'un PDF d'**avis** en v1.x) ; la demande porte sur la **déclaration**. `garde-donnees.sh` refuse déjà tout `*.pdf` hors `docs/`.
+3. **Recherche par mot clé dans l'application** (code ou libellé de case). Nouveau.
+4. **Navigation par modules (bandeau)** :
+   - déclaration IR (existant, J0 à J10) ;
+   - déclaration LMNP faisant le travail d'un expert-comptable : recettes, charges, amortissements, micro ou réel, calcul des cases 5ND, 5NG, 5NA… et des déficits 5GA à 5GJ, report vers l'IR. Suppose de trancher D10 (ouverte). Doublon : D4, D10, SPEC § 10 (« micro-BIC/BNC et LMNP avant v2 ») ;
+   - taxe foncière, avec les mêmes fonctionnalités que l'IR. Nouveau ; hors du périmètre actuel de SPEC (§ 2 : impôt sur le revenu seul) : amendement de SPEC et décision à prévoir.
+5. **Déjà prévus** (doublons, rappelés pour mémoire) :
+   - rattachement d'un enfant majeur dans l'optimiseur : « Travaux futurs » ci-dessus et SPEC § 2 « Optimiseur (D24) » (hors v1) ;
+   - E2 dans la trace de `RegularisationPas` : « Remarques non bloquantes reportées », étape 0 de J10 ;
+   - relecture des libellés contre la notice 2042 : « Remarques non bloquantes reportées », J10 ;
+   - cas ouverts V88, V89, V94, V95, V96 : `docs/fiscal/a-verifier-simulateur.md` (V96 aussi dans « Travaux futurs »).

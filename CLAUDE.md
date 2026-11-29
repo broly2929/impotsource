@@ -49,7 +49,9 @@ Après toute retouche consécutive à un KO, le validateur ET le reviewer sont r
 | Construire (VM Linux) | `dotnet build ImpotSource.Linux.slnf` |
 | Tester (VM Linux) | `dotnet test ImpotSource.Linux.slnf` |
 | Garde des données | `bash tools/garde-donnees.sh` |
-| Licences NuGet | `bash tools/verif-licences.sh` (après restauration) |
+| Licences NuGet | `bash tools/verif-licences.sh` (après restauration ; paquets runtime compris après une publication) |
+| Compiler l'App (VM Linux, sans l'exécuter) | `dotnet build src/ImpotSource.App/ImpotSource.App.csproj -p:EnableWindowsTargeting=true` (0 avertissement) |
+| Publier l'exe (VM Linux) | `bash tools/publier-exe.sh` |
 | Pousser | `git push archive travail` |
 
 `ImpotSource.Linux.slnf` exclut l'application WPF ; la solution complète `ImpotSource.sln` n'est construite

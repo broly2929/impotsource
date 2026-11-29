@@ -1,0 +1,25 @@
+<Window x:Class="ImpotSource.App.FenetreProtection"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Protection du dossier"
+        Width="460" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" FontSize="14">
+    <!-- Aucune liaison : les mots de passe ne sont lus de PasswordBox.Password qu'à la validation (D28). -->
+    <StackPanel Margin="16">
+        <TextBlock x:Name="Message" Style="{StaticResource TexteErreur}" Margin="0,0,0,10" Visibility="Collapsed" />
+        <RadioButton x:Name="ChoixCompte" GroupName="Mode" Margin="0,0,0,2" Checked="SurChoix"
+                     Content="Compte Windows (recommandé) : fichier lisible par votre seul compte, sur cet ordinateur" />
+        <RadioButton x:Name="ChoixMotDePasse" GroupName="Mode" Margin="0,6,0,6" Checked="SurChoix"
+                     Content="Mot de passe : fichier portable (8 caractères au moins)" />
+        <StackPanel x:Name="ZoneMotDePasse" Margin="22,0,0,10">
+            <TextBlock Text="Mot de passe" Margin="0,0,0,2" />
+            <PasswordBox x:Name="Mot" AutomationProperties.Name="Mot de passe" Padding="3" Margin="0,0,0,6" />
+            <TextBlock Text="Confirmation" Margin="0,0,0,2" />
+            <PasswordBox x:Name="Confirmation" AutomationProperties.Name="Confirmation du mot de passe" Padding="3" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button Content="Enregistrer" IsDefault="True" MinWidth="90" Margin="0,0,8,0" Click="SurValider" />
+            <Button Content="Annuler" IsCancel="True" MinWidth="90" />
+        </StackPanel>
+    </StackPanel>
+</Window>

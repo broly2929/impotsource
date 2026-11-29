@@ -31,9 +31,11 @@ Thumbs.db
 # --- Données utilisateur : ne JAMAIS versionner ---
 *.impotsource
 *.impotsource.bak
+*.impotsource.tmp
 donnees-utilisateur/
 
 # PDF interdits hors docs/ ; avis d'imposition interdits partout (y compris docs/)
 *.pdf
 !docs/**/*.pdf
 **/avis*.pdf
+*.exe

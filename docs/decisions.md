@@ -596,3 +596,96 @@ une décision avant de coder »). Aucune règle fiscale nouvelle ; aucun golden 
   `dotnet build src/ImpotSource.App/ImpotSource.App.csproj -p:EnableWindowsTargeting=true` (XAML compilé, exécution impossible) ; l'affichage et l'exécution ne
   sont vus que sous Windows.
 
+
+## D28 — Enregistrement du foyer (jalon J11) : format `.impotsource` v1, chiffrement, emplacement — 2026-11-29
+**Statut** : adoptée par l'orchestrateur le 2026-11-29 sur consigne de Broly (J11 : « si un point manque [à SPEC § 7], créer une décision avant de coder, avec des
+primitives .NET uniquement »). Précise D5, D6 et SPEC § 7 ; amende D27 sur deux points (E/S confinées dans Presentation, code-behind d'App). Aucune règle fiscale ; aucun golden modifié.
+- **Manques de SPEC § 7** : algorithme, dérivation de la clé, format du fichier, gestion des versions, emplacement du code d'E/S (D27 interdit `System.IO` dans Presentation).
+- **Primitives** : BCL .NET 10 seulement — `AesGcm`, `Rfc2898DeriveBytes.Pbkdf2`, `HKDF`, `RandomNumberGenerator`, `CryptographicOperations.FixedTimeEquals`, `System.Text.Json` ;
+  DPAPI par `System.Security.Cryptography.ProtectedData`, fourni par le framework partagé Windows Desktop (`Microsoft.WindowsDesktop.App`) : **aucun paquet NuGet ajouté**,
+  `verif-licences.sh` inchangé. `RandomNumberGenerator` est un aléa cryptographique, distinct de `System.Random` (toujours banni).
+- **Contenu en clair** : JSON UTF-8 `{"contenu":1,"millesime":2025,"champs":{"<code>":"<texte saisi>",…}}` : le texte brut de chaque champ du `FormulaireSaisie` (cases et alternatives de
+  l'optimiseur) dont la valeur diffère de la valeur initiale ; au chargement, tous les champs sont remis à leur valeur initiale puis renseignés (une seule revalidation, un seul recalcul).
+  L'aller-retour porte sur la saisie, non sur un résultat : le résultat est recalculé par le moteur. Refus : `contenu` ≠ 1, millésime différent de celui du ViewModel, code de champ inconnu,
+  JSON invalide. Aucune date ni information machine dans le fichier.
+- **Chiffrement** : AES-256-GCM, nonce aléatoire de 12 octets à chaque enregistrement, étiquette de 16 octets ; **l'en-tête entier (octets 0 à la fin des données de protection)
+  est la donnée associée** : toute modification d'un octet de l'en-tête ou du chiffré est détectée.
+- **Mode 1, compte Windows (défaut, D6)** : clé de contenu aléatoire de 32 octets, protégée par DPAPI (`DataProtectionScope.CurrentUser`, entropie complémentaire UTF-8
+  « ImpotSource.Enregistrement.v1 ») ; nouvelle clé à chaque enregistrement. Fichier lisible par le seul compte Windows qui l'a écrit, sur la même machine.
+- **Mode 2, mot de passe (option, D6)** : remplace DPAPI (fichier portable d'un compte ou d'une machine à l'autre). Mot de passe normalisé NFC, encodé UTF-8, 8 caractères au moins,
+  saisi deux fois à l'enregistrement. Clé maîtresse = PBKDF2-HMAC-SHA256 (sel aléatoire de 16 octets, **600 000 itérations, fixées par la version 1 du format**, non lues du fichier),
+  32 octets ; clé AES = HKDF-Expand(SHA-256, maîtresse, 32, « ImpotSource v1 cle ») ; vérificateur = HKDF-Expand(SHA-256, maîtresse, 32, « ImpotSource v1 verificateur »),
+  stocké dans l'en-tête et comparé en temps constant : il distingue un mot de passe faux d'un fichier falsifié. Le mot de passe n'est pas conservé en mémoire : après ouverture ou
+  enregistrement, seuls la clé AES, le sel et le vérificateur le sont, pour « Enregistrer » sans redemande.
+- **Format v1** (entiers little-endian) :
+  `0` magie ASCII « IMPOTSRC » (8) ; `8` version du format, uint16 = 1 ; `10` mode, octet (1 = compte Windows, 2 = mot de passe) ;
+  mode 1 : `11` longueur du blob DPAPI, uint32 (1 à 4 096), puis le blob ; mode 2 : `11` sel (16), `27` vérificateur (32) ;
+  puis nonce (12), étiquette (16), chiffré (reste). Fichier limité à 16 Mio à la lecture.
+- **Erreurs d'ouverture** (motif et message en français, ViewModel inchangé en cas d'échec) : fichier introuvable ou illisible ; format non reconnu (magie absente, fichier trop court) ;
+  version de format inconnue (« version N non prise en charge, version maximale 1 ») ; mode de protection inconnu ; mot de passe incorrect (vérificateur différent) ;
+  protection du compte indisponible (DPAPI refuse : autre compte Windows ou autre machine) ; fichier corrompu ou falsifié (longueurs incohérentes, étiquette GCM invalide) ;
+  contenu invalide (JSON, version de contenu, millésime, champ inconnu). Sel ou vérificateur falsifiés sont signalés comme « mot de passe incorrect » (limite admise).
+- **Emplacement (SPEC § 7, à la lettre)** : enregistrement **uniquement** dans `%LOCALAPPDATA%\ImpotSource` (ou un sous-dossier), extension `.impotsource` ; tout autre
+  chemin est refusé avec un message. Refus supplémentaire si le chemin ou l'un de ses parents contient un dossier `.git` (jamais sous un clone). Écriture atomique : fichier
+  temporaire `<nom>.impotsource.tmp` dans le même dossier puis remplacement. Ouverture : depuis n'importe quel dossier (lecture seule). Le dossier racine est fourni par App
+  (`Environment.GetFolderPath(LocalApplicationData)`), injecté dans Presentation (tests : dossier temporaire hors dépôt). `.gitignore` et `garde-donnees.sh` refusent aussi `*.impotsource.tmp`.
+- **Architecture (amende D27)** : format, chiffrement, contenu et orchestration (Ouvrir, Enregistrer, Enregistrer sous) dans `ImpotSource.Presentation`, espace de noms
+  `ImpotSource.Presentation.Enregistrement`, testables sous Linux. `System.IO` n'est admis que dans l'espace de noms `ImpotSource.Presentation.Enregistrement.Disque` (stockage
+  local, un type) : test d'architecture restreint en conséquence, et suppression de l'analyseur d'API bannies (RS0030) limitée à ce seul fichier, contrôlée par un test de sources.
+  `System.Net`, `System.Windows` et WPF restent interdits dans tout Presentation. Interfaces injectées : protection du compte (DPAPI), dialogues (choix de fichier, mode de
+  protection et mot de passe, confirmation d'abandon des modifications, message d'erreur). App : implémentation DPAPI et dialogues (`Microsoft.Win32.OpenFileDialog` /
+  `SaveFileDialog`, fenêtre de mot de passe à `PasswordBox`), menu Fichier (Ouvrir Ctrl+O, Enregistrer Ctrl+S, Enregistrer sous Ctrl+Maj+S) ; le code-behind d'App peut contenir
+  des gestionnaires d'événements d'une instruction déléguant au ViewModel ou aux services (en plus de `InitializeComponent` et du `DataContext`). Les interdits de `SourcesAppTests`
+  (réseau, `System.IO`, `File.`, `Directory.`, `Process.Start`, `PackageReference`, `Registry`) restent en vigueur pour App.
+- **État du document** : chemin courant, indicateur « modifié » (titre de fenêtre suffixé d'un astérisque), confirmation avant d'abandonner des modifications (ouverture d'un autre
+  dossier, fermeture de la fenêtre). « Enregistrer » sans chemin courant équivaut à « Enregistrer sous ».
+- **Réseau** : aucun ; contrôlé par les tests d'architecture existants (Presentation sans `System.Net`) et `SourcesAppTests`.
+
+## D29 — Reliquats de J11 : confirmation d'abandon, dérivation hors du thread de l'interface, filet global d'exceptions — 2026-11-29
+**Statut** : adoptée par l'orchestrateur le 2026-11-29 sur consigne de Broly (étape 0 de J12). Précise D28 par renvoi, sans le réécrire. Aucune règle fiscale ; aucun golden modifié.
+- **Confirmation d'abandon (décision de Broly, 2026-11-29)** : à l'ouverture d'un autre dossier, la confirmation d'abandon des modifications **précède** le choix du fichier
+  (comportement de J11, conservé). Solde la « précision de lecture » et la remarque non bloquante correspondantes de J11 partie A (`docs/state.md`).
+- **Dérivation du mot de passe hors du thread de l'interface** : les deux dérivations PBKDF2 de D28 (création de la protection par mot de passe à l'enregistrement, ouverture d'un
+  fichier en mode 2) s'exécutent sur un thread de travail (`Task.Run`), attendues de façon asynchrone ; les dialogues restent sur le thread de l'interface (reprise par le contexte
+  de synchronisation). `DocumentFoyer` expose `OuvrirAsync`, `EnregistrerAsync`, `EnregistrerSousAsync` et un indicateur `CalculEnCours` (notifié) ; pendant un calcul, une nouvelle
+  opération est refusée sans effet (pas de double clic), `PeutFermer()` renvoie faux sans dialogue. App : commandes Ouvrir / Enregistrer / Enregistrer sous désactivées, contenu de la
+  fenêtre principale désactivé et curseur d'attente tant que `CalculEnCours` est vrai. `Task.Run` (thread de travail unique, séquentiel) n'est pas un parallélisme au sens de D24 :
+  `System.Threading.Tasks.Parallel` reste banni.
+- **Filet global d'exceptions** (App) : `Application.DispatcherUnhandledException` (exception marquée traitée : l'application continue, la saisie peut être enregistrée),
+  `AppDomain.CurrentDomain.UnhandledException` (fin inévitable : message seulement), `TaskScheduler.UnobservedTaskException` (exception marquée observée, message). Le message est
+  construit par Presentation (testable sous Linux) : texte fixe en français et **nom du type** de l'exception seulement, **jamais** son `Message`, sa pile ni ses données (un message
+  du moteur peut contenir des montants du foyer). **Aucun journal**, aucun fichier écrit, aucun envoi.
+- **Code-behind d'App** : les gestionnaires du filet (App.xaml.cs) comptent deux ou trois instructions (marquer traité / observé, afficher le message) ; exception admise à la règle « une instruction » de D28, limitée à ces trois gestionnaires et à une méthode d'affichage privée.
+
+## D30 — Exécutable Windows autonome (jalon J12) : publication, version, licences du runtime, CI — 2026-11-29
+**Statut** : adoptée par l'orchestrateur le 2026-11-29 sur consigne de Broly (J12 : « si un point manque [à SPEC § 8 et D9], décision avant de coder »). Précise D9 et SPEC § 8 ;
+diffère deux de leurs points (signature, GitHub Releases). Aucune règle fiscale ; aucun golden modifié.
+- **Manques de SPEC § 8 / D9** : mode de déploiement, fichier unique, architectures, ReadyToRun, trimming, nom et version de l'exécutable, icône, reproductibilité, licences du runtime embarqué.
+- **Déploiement** : `dotnet publish` de `ImpotSource.App`, **autonome** (`--self-contained`), **fichier unique** (`PublishSingleFile`), bibliothèques natives incluses dans le fichier
+  (`IncludeNativeLibrariesForSelfExtract`), **compression** du contenu (`EnableCompressionInSingleFile` : 65 Mo au lieu de 140 Mo mesurés le 2026-11-29, décompression en mémoire au lancement).
+  Les bibliothèques natives de WPF sont extraites par l'hôte .NET au premier lancement dans `%TEMP%\.net\…` (dossier de l'hôte, hors du dossier de l'exécutable) ; aucun autre
+  fichier n'est écrit. Aucun .NET, aucun git à installer ; lancement par double clic.
+- **Architecture** : **win-x64 seule**. win-arm64 non publiée en J12 (Windows 11 sur Arm exécute les binaires x64 par émulation) ; à reprendre sur demande.
+- **ReadyToRun : non** (les assemblies du runtime sont déjà précompilées dans les paquets runtime ; gain marginal sur nos cinq assemblies). **Trimming : non** (non pris en charge par WPF).
+- **Nom** : `ImpotSource-<version>-win-x64.exe` (renommage du fichier publié ; le nom d'assembly `ImpotSource.App` est inchangé : les tests d'architecture le citent).
+- **Version, source unique** : `<Version>` dans `Directory.Build.props` (SemVer ; avant la v1, `0.<jalon>.<correctif>` : **0.12.0**) ; `IncludeSourceRevisionInInformationalVersion=false`
+  (pas de hash git dans la version : même version sur `travail` et `main`). Lue à l'exécution par Presentation (attribut `AssemblyInformationalVersion` de son assembly, toutes les assemblies
+  partageant la même source) ; le **millésime** est celui du ViewModel (« Revenus 2025 — imposition 2026 »). Affichage : **titre** « ImpotSource 0.12.0 — Revenus 2025 — imposition 2026 »
+  (précédé du nom du dossier, D28) et fenêtre **« À propos »** (menu Aide) : nom, version, millésime, mention légale de SPEC § 1, licence MIT (texte de `LICENSE`), composants tiers
+  embarqués (runtime .NET et Windows Desktop, MIT) avec renvoi à `THIRD-PARTY-NOTICES.txt`. Les ressources de version Win32 de l'exécutable (`FileVersion`, `ProductVersion`) ne sont
+  renseignées que par une publication **sous Windows** (CI) ; la publication croisée depuis Linux sert au contrôle du développeur seulement.
+- **Icône** : icône par défaut en J12 ; une icône propre au projet (dessinée pour lui, sans élément tiers) est inscrite au backlog.
+- **Reproductibilité** : `Deterministic` (déjà), `ContinuousIntegrationBuild=true` (chemins de sources normalisés), `DebugType=embedded` (aucun `.pdb` à côté de l'exécutable),
+  restauration verrouillée sur le RID ; à SDK identique, deux publications donnent la même empreinte SHA-256 (contrôlé par double publication). Le script affiche la version du SDK
+  et celle du runtime embarqué.
+- **Script** : `tools/publier-exe.ps1` (Windows, CI) et `tools/publier-exe.sh` (Linux, publication croisée) : sortie par défaut dans `artifacts/publication/` (ignoré par `.gitignore`),
+  affichage de la taille et de l'empreinte SHA-256, fichier `<exe>.sha256` (format `sha256sum`), `THIRD-PARTY-NOTICES.txt` généré.
+- **Licences du runtime embarqué** : les paquets runtime (`downloadDependencies` des `project.assets.json` : `Microsoft.NETCore.App.Runtime.win-x64`,
+  `Microsoft.WindowsDesktop.App.Runtime.win-x64`, hôte, etc.) sont contrôlés par `tools/verif-licences.sh` comme les autres paquets (expression SPDX du `.nuspec`, liste blanche).
+  `THIRD-PARTY-NOTICES.txt` est **généré à la publication** depuis les paquets runtime réellement embarqués (fichiers `LICENSE` et `THIRD-PARTY-NOTICES` des paquets, recopiés tels quels,
+  versions citées) : il accompagne l'exécutable (dossier de publication, artefact de CI) et n'est pas versionné (il suit exactement la version du runtime embarquée).
+- **CI** (effet à la prochaine clôture) : après les tests, publication sous Windows par `tools/publier-exe.ps1`, contrôle des licences (runtime compris), **test de fumée** de
+  l'exécutable publié (copié hors du dépôt : démarrage, fenêtre principale affichée, titre et `ProductVersion` cohérents avec `<Version>`, aucun fichier créé à côté de l'exécutable ni
+  sous le dépôt), puis **artefact du run** `ImpotSource-<version>-win-x64` : exécutable, `.sha256`, `THIRD-PARTY-NOTICES.txt`. **Pas de GitHub Release automatique** (à décider avec Broly).
+- **Signature de code : non faite en J12** (pas de certificat) : SmartScreen avertit au premier lancement (« Windows a protégé votre ordinateur », éditeur inconnu) ; procédure de
+  contournement et contrôle de l'empreinte documentés dans `docs/state.md`. SPEC § 8 (« signé », « GitHub Releases ») reste la cible ; amendé de façon incrémentale pour le signaler.

@@ -1,0 +1,42 @@
+using System.Text;
+
+namespace ImpotSource.Presentation.Enregistrement;
+
+/// <summary>Choix fait dans le dialogue de protection : mode, et mot de passe saisi deux fois (mode 2). La confirmation est comparée par <see cref="DocumentFoyer"/>.</summary>
+public sealed record ChoixProtection(ModeProtection Mode, string? MotDePasse, string? Confirmation)
+{
+    /// <summary>Le mot de passe et sa confirmation n'apparaissent jamais dans <c>ToString()</c> (journaux, débogueur).</summary>
+    private bool PrintMembers(StringBuilder builder)
+    {
+        builder.Append("Mode = ").Append(Mode);
+        return true;
+    }
+}
+
+/// <summary>
+/// Dialogues de l'enregistrement (D28), injectés : App les implémente (<c>OpenFileDialog</c>, <c>SaveFileDialog</c>, fenêtre de mot de passe à <c>PasswordBox</c>) ; les tests, par
+/// des doubles scriptés. Chaque méthode qui rend <c>null</c> signifie que l'utilisateur a annulé.
+/// </summary>
+public interface IDialogues
+{
+    /// <summary>Choix du fichier à ouvrir (n'importe quel dossier) ; null si annulé.</summary>
+    string? ChoisirFichierAOuvrir();
+
+    /// <summary>Choix du fichier à enregistrer, dans <paramref name="dossierInitial"/> (extension <c>.impotsource</c> ajoutée par le dialogue) ; null si annulé.</summary>
+    string? ChoisirFichierAEnregistrer(string dossierInitial, string nomSuggere);
+
+    /// <summary>
+    /// Choix du mode de protection et, en mode mot de passe, saisie avec confirmation ; <paramref name="modePropose"/> est le mode à présélectionner (mode courant du document,
+    /// ou dernier choix refusé) ; <paramref name="messageErreur"/> explique le refus de la saisie précédente ; null si annulé.
+    /// </summary>
+    ChoixProtection? ChoisirProtection(ModeProtection modePropose, string? messageErreur);
+
+    /// <summary>Mot de passe d'ouverture ; <paramref name="messageErreur"/> non nul après un mot de passe incorrect (nouvel essai) ; null pour abandonner.</summary>
+    string? DemanderMotDePasseOuverture(string? messageErreur);
+
+    /// <summary>Vrai si l'utilisateur accepte d'abandonner les modifications non enregistrées.</summary>
+    bool ConfirmerAbandonModifications();
+
+    /// <summary>Affiche un message d'erreur en français.</summary>
+    void AfficherErreur(string message);
+}

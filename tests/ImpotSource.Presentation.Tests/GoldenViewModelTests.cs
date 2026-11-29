@@ -14,7 +14,7 @@ namespace ImpotSource.Presentation.Tests;
 /// </summary>
 public class GoldenViewModelTests
 {
-    private static string Dossier => Path.Combine(AppContext.BaseDirectory, "Golden");
+    internal static string Dossier => Path.Combine(AppContext.BaseDirectory, "Golden");
 
     /// <summary>Golden rejoués contre les valeurs du simulateur : célibataire salarié, couples avec enfants, pensions (bornes de 65 ans), RCM au PFU et option 2OP,
     /// foncier micro et réel, réductions et crédits, PAS et acomptes, restitutions.</summary>
@@ -39,15 +39,15 @@ public class GoldenViewModelTests
         }
     }
 
-    private static JsonDocument Lire(string cas) => JsonDocument.Parse(File.ReadAllText(Path.Combine(Dossier, $"simulateur-j8-{cas}.json")));
+    internal static JsonDocument Lire(string cas) => JsonDocument.Parse(File.ReadAllText(Path.Combine(Dossier, $"simulateur-j8-{cas}.json")));
 
     private static bool ACouple(JsonElement saisie) => saisie.GetProperty("Situation").GetString() is "M" or "O";
 
     /// <summary>Vrai si la saisie porte 0DA (et 0DB pour un couple) : seules ces saisies sont rejouées (D27 : année de naissance obligatoire).</summary>
-    private static bool AAnnees(JsonElement saisie) => saisie.TryGetProperty("0DA", out _) && (!ACouple(saisie) || saisie.TryGetProperty("0DB", out _));
+    internal static bool AAnnees(JsonElement saisie) => saisie.TryGetProperty("0DA", out _) && (!ACouple(saisie) || saisie.TryGetProperty("0DB", out _));
 
     /// <summary>Remplit les champs avec le texte que l'utilisateur taperait (nombre JSON tel qu'écrit, « oui » pour une case cochée).</summary>
-    private static MainViewModel Rejouer(JsonElement saisie)
+    internal static MainViewModel Rejouer(JsonElement saisie)
     {
         var vm = new MainViewModel(Outils.Parametres);
         using (vm.GrouperModifications())

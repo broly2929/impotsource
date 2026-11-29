@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Linq;
 using ImpotSource.Core;
 using ImpotSource.Optimiseur;
+using ImpotSource.Presentation.Enregistrement;
 using ImpotSource.Regles;
 
 namespace ImpotSource.Presentation;
@@ -34,6 +35,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
 {
     private readonly ParametresFoyer _parametres;
     private readonly Func<EntreeOptimisation, ParametresFoyer, ResultatOptimisation> _optimiser;
+    private readonly string _titreBase;
+    private string _titreFenetre;
+    private DocumentFoyer? _document;
     private string _messageVariantes = string.Empty;
     private EtatCalcul _etat;
     private string _messageEtat = string.Empty;
@@ -75,7 +79,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
         var annee = parametres.ReductionsCredits.AnneeRevenus;
         Formulaire = new FormulaireSaisie(annee);
         Millesime = string.Create(CultureInfo.InvariantCulture, $"Revenus {annee} — imposition {annee + 1}");
-        TitreFenetre = "ImpotSource \u2014 " + Millesime;
+        _titreBase = InformationsApplication.Nom + " " + InformationsApplication.Version + " \u2014 " + Millesime;
+        APropos = new APropos(Millesime);
+        _titreFenetre = _titreBase;
         SectionFoyer = Groupe(SectionSaisie.Foyer, "Foyer");
         SectionRevenus = Groupe(SectionSaisie.Revenus, "Revenus");
         SectionCharges = Groupe(SectionSaisie.Charges, "Charges");
@@ -95,8 +101,40 @@ public sealed class MainViewModel : INotifyPropertyChanged
     /// <summary>« Revenus 2025 — imposition 2026 ».</summary>
     public string Millesime { get; }
 
-    /// <summary>Titre de la fenêtre : « ImpotSource — Revenus 2025 — imposition 2026 ».</summary>
-    public string TitreFenetre { get; }
+    /// <summary>Contenu de la fenêtre « À propos » (D30).</summary>
+    public APropos APropos { get; }
+
+    /// <summary>
+    /// Titre de la fenêtre : « ImpotSource 0.12.0 — Revenus 2025 — imposition 2026 » (version : D30) ; avec un document attaché (<see cref="AttacherDocument"/>) : « foyer.impotsource* — ImpotSource 0.12.0 — … »
+    /// (nom du fichier ou « Sans titre », suffixé d'un astérisque si la saisie est modifiée).
+    /// </summary>
+    public string TitreFenetre => _titreFenetre;
+
+    /// <summary>Document courant (D28) ; null tant qu'<see cref="AttacherDocument"/> n'a pas été appelé.</summary>
+    public DocumentFoyer? Document => _document;
+
+    /// <summary>Attache l'enregistrement du foyer (D28) : stockage, protection du compte et dialogues fournis par App (ou des doubles en test). Une seule fois.</summary>
+    public DocumentFoyer AttacherDocument(IStockageFoyer stockage, IProtectionCompte compte, IDialogues dialogues)
+    {
+        if (_document is not null)
+        {
+            throw new InvalidOperationException("Un document est déjà attaché.");
+        }
+
+        _document = new DocumentFoyer(this, stockage, compte, dialogues);
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Document)));
+        return _document;
+    }
+
+    internal void DefinirTitreDocument(string nom, bool modifie)
+    {
+        var titre = nom + (modifie ? "*" : string.Empty) + " \u2014 " + _titreBase;
+        if (!string.Equals(titre, _titreFenetre, StringComparison.Ordinal))
+        {
+            _titreFenetre = titre;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TitreFenetre)));
+        }
+    }
 
     public FormulaireSaisie Formulaire { get; }
 

@@ -145,12 +145,16 @@ explication dans `docs/decisions.md`.
   `"FoyerFictif": true` ; contrôle par `tools/garde-donnees.sh` (hook pre-commit et CI).
 - Dossiers utilisateur stockés dans `%LOCALAPPDATA%\ImpotSource` (extension `.impotsource`).
 - **Chiffrement local DPAPI par défaut** (compte Windows) ; **mot de passe en option**.
+- Format, algorithmes, dérivation de clé, emplacement du code et erreurs d'ouverture : **D28** (AES-256-GCM ; DPAPI ou PBKDF2-HMAC-SHA256 ; format `.impotsource` v1).
 - Aucune communication réseau, aucune télémétrie.
 
 ## 8. Distribution (D9)
 
 - Exécutable autonome (self-contained), **signé**, publié sur **GitHub Releases**.
 - **Pas de mise à jour automatique.**
+- **J12 (D30)** : exécutable unique `ImpotSource-<version>-win-x64.exe` (autonome, fichier unique compressé, win-x64), publié par `tools/publier-exe.ps1` / `tools/publier-exe.sh`
+  et joint comme artefact à chaque run de CI (avec son SHA-256 et `THIRD-PARTY-NOTICES.txt`) ; version unique dans `Directory.Build.props`, affichée dans le titre et « À propos ».
+  **Pas encore signé ni publié sur GitHub Releases** (à décider avec Broly) : avertissement SmartScreen attendu, voir `docs/state.md`.
 
 ## 9. Agents et CI
 

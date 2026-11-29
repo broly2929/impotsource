@@ -40,3 +40,48 @@ jobs:
 
       - name: Vérification des licences NuGet
         run: bash tools/verif-licences.sh
+
+      # --- Exécutable Windows autonome (D30) : pas de release, artefact du run seulement. ---
+      - name: Version de l'application (Directory.Build.props, source unique)
+        id: version
+        run: |
+          version="$(sed -n 's|.*<Version>\([^<]*\)</Version>.*|\1|p' Directory.Build.props | head -1 | tr -d '\r' | xargs)"
+          [ -n "$version" ]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Publication de l'exécutable autonome (win-x64)
+        shell: pwsh
+        run: ./tools/publier-exe.ps1
+
+      - name: Vérification des licences NuGet (paquets runtime compris)
+        run: bash tools/verif-licences.sh
+
+      - name: Test de fumée de l'exécutable publié
+        shell: pwsh
+        run: ./tools/fumee-exe.ps1 -Exe "artifacts/publication/ImpotSource-${{ steps.version.outputs.version }}-win-x64.exe" -VersionAttendue "${{ steps.version.outputs.version }}" -Millesime "Revenus 2025"
+
+      - name: Empreinte SHA-256 dans le résumé du job
+        shell: pwsh
+        run: |
+          $dossier = 'artifacts/publication'
+          $exe = "ImpotSource-${{ steps.version.outputs.version }}-win-x64.exe"
+          $octets = (Get-Item (Join-Path $dossier $exe)).Length
+          $sha = (Get-Content (Join-Path $dossier "$exe.sha256") -TotalCount 1).Split(' ')[0]
+          @(
+            "### $exe",
+            '',
+            "- Taille : $octets octets",
+            ('- SHA-256 : `' + $sha + '`'),
+            '- Vérification : `Get-FileHash -Algorithm SHA256 <fichier>` (comparer sans tenir compte de la casse)',
+            '- Non signé : SmartScreen avertit au premier lancement (voir docs/state.md).'
+          ) | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+
+      - name: Artefact du run (exécutable, empreinte, avis tiers)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ImpotSource-${{ steps.version.outputs.version }}-win-x64
+          path: |
+            artifacts/publication/ImpotSource-${{ steps.version.outputs.version }}-win-x64.exe
+            artifacts/publication/ImpotSource-${{ steps.version.outputs.version }}-win-x64.exe.sha256
+            artifacts/publication/THIRD-PARTY-NOTICES.txt
+          if-no-files-found: error

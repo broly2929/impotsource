@@ -4,7 +4,8 @@
 #
 # Prérequis : restauration effectuée (dotnet restore / build) ; jq installé.
 # Usage : bash tools/verif-licences.sh
-# Source : fichiers obj/project.assets.json de src/ et tests/, puis .nuspec du cache NuGet.
+# Source : fichiers obj/project.assets.json de src/ et tests/, puis .nuspec du cache NuGet. Contrôle aussi les downloadDependencies
+# (paquets runtime, hôte, refs téléchargés par une publication autonome, D30), avec la même logique.
 set -Eeuo pipefail
 trap 'echo "verif-licences : arrêt inattendu ligne $LINENO (commande : $BASH_COMMAND)" >&2' ERR
 
@@ -63,10 +64,11 @@ for assets in "${fichiers_assets[@]}"; do
     [[ -z "$d" ]] && continue
     dossiers_paquets+=("$(chemin_posix "$d")")
   done <<<"$(tr -d '\r' <<<"$dossiers_bruts")"
-  # Diagnostic temporaire (à retirer après confirmation sous Windows).
-  echo "diag packageFolders $assets : $(jq -c '.packageFolders' "$assets")" >&2
-  liste_paquets="$(jq -r '.libraries | to_entries[] | select(.value.type == "package") | [.key, .value.path] | @tsv' "$assets")" \
-    || { echo "verif-licences : jq a échoué sur $assets (libraries)" >&2; exit 2; }
+  # Paquets de .libraries, puis paquets téléchargés hors graphe (downloadDependencies : paquets runtime embarqués par une publication autonome, hôte, refs ; D30).
+  # Leur version est de la forme « [10.0.15, 10.0.15] » ; chemin dans le cache : <id en minuscules>/<version>.
+  liste_paquets="$(jq -r '(.libraries | to_entries[] | select(.value.type == "package") | [.key, .value.path] | @tsv),
+      ([.project.frameworks[]?.downloadDependencies[]? | (.version | capture("^\\[(?<v>[^, \\]]+)").v) as $v | [(.name + "/" + $v), ((.name | ascii_downcase) + "/" + $v)]] | .[] | @tsv)' "$assets")" \
+    || { echo "verif-licences : jq a échoué sur $assets (libraries, downloadDependencies)" >&2; exit 2; }
   liste_paquets="$(tr -d '\r' <<<"$liste_paquets")"
   while IFS=$'\t' read -r nom chemin; do
     [[ -z "$nom" ]] && continue   # <<<"" produit une ligne vide quand il n'y a aucun paquet

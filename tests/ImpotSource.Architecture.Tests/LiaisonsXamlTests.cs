@@ -22,7 +22,7 @@ public class LiaisonsXamlTests
     private static readonly Type[] TypesContexte =
     [
         typeof(MainViewModel), typeof(GroupeChamps), typeof(ChampSaisie), typeof(OptionChoix), typeof(LigneResultat), typeof(LigneTraceAffichee), typeof(LigneVariante),
-        typeof(EffetMarginalAffiche), typeof(PointMarginalAffiche), typeof(ErreurSaisie), typeof(FormulaireSaisie),
+        typeof(EffetMarginalAffiche), typeof(PointMarginalAffiche), typeof(ErreurSaisie), typeof(FormulaireSaisie), typeof(APropos),
     ];
 
     private static readonly Regex Liaison = new(@"\{Binding(?<corps>[^}]*)\}", RegexOptions.CultureInvariant);
@@ -152,7 +152,7 @@ public class LiaisonsXamlTests
     {
         var fautif = new[]
         {
-            ("a.xaml", "<TextBlock Text=\"{Binding Lignez}\"/><TextBlock Text=\"{Binding Path=Erreurr, Mode=OneWay}\"/><ComboBox DisplayMemberPath=\"Nom\"/>"
+            ("a.xaml", "<TextBlock Text=\"{Binding Lignez}\"/><TextBlock Text=\"{Binding Path=Erreurr, Mode=OneWay}\"/><ComboBox DisplayMemberPath=\"NomInconnu\"/>"
                 + "<TextBlock Text=\"{x:Static p:Libelles.Inconnu}\"/><DataTrigger Binding=\"{Binding Type}\" Value=\"Texte\"/>"
                 + "<DataTrigger Value=\"Inconnue\" Binding=\"{Binding Section}\"/>"),
         };
