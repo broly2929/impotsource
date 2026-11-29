@@ -94,14 +94,16 @@ public sealed partial class DocumentFoyer
     }
 
     /// <summary>Extraction puis analyse (thread de travail) : les octets sont effacés par l'extracteur, le texte extrait ne sort pas de cette méthode.</summary>
-    private static ResultatAnalyse AnalyserPdf(byte[] octets, int annee) => AnalyseDeclaration.Analyser(ExtracteurPdf.Extraire(octets), annee);
+    private static ResultatAnalyse AnalyserPdf(byte[] octets, int annee) => AnalyseDeclaration.Analyser(ExtracteurPdf.ExtraireMots(octets), annee);
 
     /// <summary>Remet tous les champs à leur valeur initiale puis renseigne les cases reprises et à vérifier ; le document devient un nouveau foyer non enregistré, modifié.</summary>
     private void Appliquer(ImportDeclaration import)
     {
         var champs = import.LignesAppliquees.ToDictionary(l => l.Code, l => l.Valeur, StringComparer.Ordinal);
         var aVerifier = import.Lignes.Where(l => l.Statut == StatutImport.AVerifier).Select(l => l.Code).ToHashSet(StringComparer.Ordinal);
-        Charger(champs, aVerifier, import.AnneePrecedente ? RevueImport.LibelleAnneePrecedente : RevueImport.LibelleAVerifier);
+        // Situation de famille non lue (D36) : le champ est vidé (jamais laissé à une saisie antérieure ni remis à « C ») et marqué « À saisir » ; la validation existante tient le calcul « Incomplet ».
+        var aSaisir = champs.ContainsKey(Catalogue.CodeSituation) ? null : new HashSet<string>(StringComparer.Ordinal) { Catalogue.CodeSituation };
+        Charger(champs, aVerifier, import.AnneePrecedente ? RevueImport.LibelleAnneePrecedente : RevueImport.LibelleAVerifier, aSaisir);
 
         var avaitChemin = _chemin is not null;
         var avaitMode = _protection is not null;

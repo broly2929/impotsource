@@ -1,0 +1,205 @@
+using ImpotSource.Presentation.Import;
+using ImpotSource.Presentation.Import.Empreinte;
+
+namespace ImpotSource.Presentation.Tests.Import.Empreinte;
+
+/// <summary>Format 3 de l'empreinte (D34, D36, D37) : en-tête fixe, une section par page, une ligne par ligne extraite, aucun nom de fichier ni date.</summary>
+public class FormatEmpreinteTests
+{
+    private static SegmentPositionne S(int x, string texte) => new(x, texte);
+
+    private static ExtractionPositionnee Extraction(params PagePositionnee[] pages) => new(pages, false);
+
+    [Fact]
+    public void L_en_tete_est_fixe_et_rappelle_la_version_le_format_et_la_legende()
+    {
+        var lignes = FormatEmpreinte.Produire(Extraction(), "9.8.7").Split('\n');
+
+        Assert.Equal("# Empreinte anonymisée ImpotSource 9.8.7 (format 3)", lignes[0]);
+        Assert.All(lignes.Take(10), l => Assert.StartsWith("#", l, StringComparison.Ordinal));
+        var legende = string.Join("\n", lignes.Take(10));
+        Assert.Contains("9", legende, StringComparison.Ordinal);
+        Assert.Contains("X", legende, StringComparison.Ordinal);
+        Assert.Contains("{U+XXXX}", legende, StringComparison.Ordinal);
+        Assert.Contains("[y=NNN]", legende, StringComparison.Ordinal);
+        Assert.Contains("[x=NNN]", legende, StringComparison.Ordinal);
+        Assert.Contains("points PDF arrondis", legende, StringComparison.Ordinal);
+        Assert.Contains("situation de famille", legende, StringComparison.Ordinal);
+        Assert.Contains("oui/non", legende, StringComparison.Ordinal);
+        Assert.Contains("parent isolé", legende, StringComparison.Ordinal);
+        Assert.Contains("résidence alternée", legende, StringComparison.Ordinal);
+        Assert.Contains("initiales", legende, StringComparison.Ordinal);
+        Assert.Contains("nombre de chiffres", legende, StringComparison.Ordinal);
+        Assert.Contains("largeur", legende, StringComparison.Ordinal);
+        Assert.Contains("nom identique à un mot admis", legende, StringComparison.Ordinal);
+        Assert.Contains("sauf dans les codes de case", legende, StringComparison.Ordinal);
+        Assert.Contains("nom « Parent »", legende, StringComparison.Ordinal);
+        Assert.Contains("{police=Nom}", legende, StringComparison.Ordinal);
+        Assert.Contains("{x=NNN.N y=NNN.N}", legende, StringComparison.Ordinal);
+        Assert.Contains("Relisez et retouchez", legende, StringComparison.Ordinal);
+        Assert.Contains("Aucun nom de fichier, aucune métadonnée du PDF, aucune date de génération.", legende, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Chaque_page_a_son_titre_et_chaque_ligne_ses_positions_et_son_texte_anonymise()
+    {
+        var texte = FormatEmpreinte.Produire(Extraction(
+            new PagePositionnee(1, [new LignePositionnee(800, [S(40, "Dupont Jean")]), new LignePositionnee(786, [S(40, "1AJ Salaires - Déclarant 1"), S(300, "12 345")])]),
+            new PagePositionnee(2, [new LignePositionnee(5, [S(7, "1BJ")])])), "1.0.0");
+
+        var corps = texte.Split('\n').Where(l => !l.StartsWith('#')).ToArray();
+        Assert.Equal(
+            ["=== page 1 ===", "[y=800] [x=040] X X", "[y=786] [x=040] 1AJ Salaires - Déclarant 9 [x=300] 99 999", "=== page 2 ===", "[y=005] [x=007] 1BJ", string.Empty],
+            corps);
+    }
+
+    [Fact]
+    public void Les_espaces_speciales_au_niveau_ligne_sont_visibles_y_compris_U_202F()
+    {
+        var u202f = char.ConvertFromUtf32(0x202F);
+        var u00a0 = char.ConvertFromUtf32(0x00A0);
+        var texte = FormatEmpreinte.Produire(Extraction(new PagePositionnee(1, [new LignePositionnee(100, [S(10, "1AJ 12" + u00a0 + "345 4" + u202f + "567")])])), "1.0.0");
+
+        Assert.Contains("[y=100] [x=010] 1AJ 99{U+00A0}999 9{U+202F}999", texte, StringComparison.Ordinal);
+        Assert.DoesNotContain(u202f, texte, StringComparison.Ordinal);
+        Assert.DoesNotContain(u00a0, texte, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Une_extraction_tronquee_porte_une_mention_de_troncature_avec_le_plafond()
+    {
+        var texte = FormatEmpreinte.Produire(new ExtractionPositionnee([new PagePositionnee(1, [new LignePositionnee(1, [S(1, "x")])])], true), "1.0.0");
+
+        Assert.Contains("=== tronqué : plafond de 20000 lignes atteint ===", texte, StringComparison.Ordinal);
+        Assert.Equal(20_000, FormatEmpreinte.MaxLignes);
+    }
+
+    [Fact]
+    public void Aucune_mention_de_troncature_sans_depassement_et_la_sortie_est_deterministe()
+    {
+        var extraction = Extraction(new PagePositionnee(1, [new LignePositionnee(1, [S(1, "x")])]));
+
+        var a = FormatEmpreinte.Produire(extraction, "1.0.0");
+
+        Assert.DoesNotContain("tronqué", a.Split('\n').Skip(8), StringComparer.Ordinal);
+        Assert.Equal(a, FormatEmpreinte.Produire(extraction, "1.0.0"));
+    }
+
+    [Fact]
+    public void L_en_tete_ne_contient_ni_nom_de_fichier_ni_date_ni_extension_de_fichier()
+    {
+        var entete = string.Join("\n", FormatEmpreinte.Produire(Extraction(), "1.0.0").Split('\n').Where(l => l.StartsWith('#')));
+
+        Assert.DoesNotContain(".pdf", entete, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotMatch(@"\d{4}-\d{2}-\d{2}|\d{2}/\d{2}/\d{4}", entete);
+    }
+
+    // --- Symboles isolés et police (D36, format 2) ---------------------------------------------------------------------------------------------------
+
+    private static string Ligne(string texte, string? police) => Assert.Single(
+        FormatEmpreinte.Produire(Extraction(new PagePositionnee(2, [new LignePositionnee(780, [new SegmentPositionne(147, texte, police)])])), "1.0.0").Split('\n'), l => l.StartsWith("[y=", StringComparison.Ordinal));
+
+    [Theory]
+    [InlineData("\u2713", "Helvetica", "[y=780] [x=147] {U+2713} {police=Helvetica}")]
+    [InlineData("\u25A0", "ABCDEF+ZapfDingbats", "[y=780] [x=147] {U+25A0} {police=ZapfDingbats}")]
+    [InlineData("\u2714", "ZapfDingbats", "[y=780] [x=147] {U+2714} {police=ZapfDingbats}")]
+    [InlineData("\U0001F5F8", "Wingdings", "[y=780] [x=147] {U+1F5F8} {police=Wingdings}")]
+    [InlineData("\uF0FC", "Wingdings", "[y=780] [x=147] {U+F0FC} {police=Wingdings}")]
+    [InlineData("\u00FC", "Wingdings", "[y=780] [x=147] {U+00FC} {police=Wingdings}")]
+    public void Un_symbole_isole_est_ecrit_en_point_de_code_avec_sa_police(string texte, string? police, string attendu) => Assert.Equal(attendu, Ligne(texte, police));
+
+    [Theory]
+    [InlineData("x", "Helvetica", "[y=780] [x=147] X {police=Helvetica}")]
+    [InlineData("X", "Arial-BoldMT", "[y=780] [x=147] X {police=Arial-BoldMT}")]
+    [InlineData("M", "ABCDEF+Arial,Bold", "[y=780] [x=147] M {police=Arial,Bold}")]
+    [InlineData("M", null, "[y=780] [x=147] M {police=?}")]
+    [InlineData("\u00E9", null, "[y=780] [x=147] X {police=?}")]
+    [InlineData("\u00C9", "Helvetica", "[y=780] [x=147] X {police=Helvetica}")]
+    [InlineData("\u00C7", "Helvetica", "[y=780] [x=147] Ç {police=Helvetica}")]
+    public void Une_lettre_isolee_suit_la_regle_de_D34_et_porte_sa_police(string texte, string? police, string attendu) => Assert.Equal(attendu, Ligne(texte, police));
+
+    [Fact]
+    public void Un_chiffre_isole_reste_9_sans_police() => Assert.Equal("[y=780] [x=147] 9", Ligne("4", "ZapfDingbats"));
+
+    [Fact]
+    public void Un_segment_de_plusieurs_caracteres_ou_une_espace_speciale_seule_n_ont_pas_de_police()
+    {
+        Assert.Equal("[y=780] [x=147] 1AJ", Ligne("1AJ", "Helvetica"));
+        Assert.Equal("[y=780] [x=147] {U+00A0}", Ligne("\u00A0", "Helvetica"));
+        Assert.Equal("[y=780] [x=147] ??", Ligne("\u2713\u2713", "Helvetica"));
+    }
+
+    [Theory]
+    [InlineData("ABCDEF+Evil{police=x}\nname", "Evil?police?x??name")]
+    [InlineData("Zapf Dingbats/../é", "Zapf?Dingbats?????")]
+    [InlineData("ABCDEF+", "?")]
+    [InlineData("", "?")]
+    [InlineData("abcdef+Minuscules", "abcdef?Minuscules")]
+    [InlineData("ABCDEFG+Sept", "ABCDEFG?Sept")]
+    [InlineData("Un_nom-tres,long_0123456789_0123456789_0123456789_0123456789", "Un_nom-tres,long_0123456789_0123456789_0")]
+    public void Le_nom_de_police_est_assaini(string police, string attendu) => Assert.Equal("[y=780] [x=147] {U+2713} {police=" + attendu + "}", Ligne("\u2713", police));
+
+    // --- Position du glyphe (D37, format 3) ----------------------------------------------------------------------------------------------------------
+
+    private static string LigneDe(int page, SegmentPositionne segment) => Assert.Single(
+        FormatEmpreinte.Produire(Extraction(new PagePositionnee(page, [new LignePositionnee(778, [segment])])), "1.0.0").Split('\n'), l => l.StartsWith("[y=", StringComparison.Ordinal));
+
+    [Fact]
+    public void Une_lettre_de_case_en_fin_de_segment_pointille_porte_la_position_de_son_glyphe_au_dixieme()
+    {
+        Assert.EndsWith(" {x=157.0 y=777.6}", LigneDe(2, new SegmentPositionne(37, "Enfants . . . . F", "DaxPro", 157.04, 777.64)), StringComparison.Ordinal);
+        Assert.EndsWith(" {x=293.5 y=777.7}", LigneDe(1, new SegmentPositionne(177, "Mots ........ C", null, 293.46, 777.66)), StringComparison.Ordinal);
+        Assert.EndsWith(" {x=157.0 y=777.0}", LigneDe(2, new SegmentPositionne(37, "Mots \u2026 M", null, 157, 777)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Un_segment_d_un_seul_caractere_visible_porte_la_position_de_son_glyphe()
+    {
+        Assert.Equal("[y=778] [x=147] {U+2713} {police=Helvetica} {x=147.0 y=780.4}", LigneDe(2, new SegmentPositionne(147, "\u2713", "Helvetica", 147.0, 780.4)));
+        Assert.Equal("[y=778] [x=147] X {police=Helvetica} {x=147.0 y=780.4}", LigneDe(2, new SegmentPositionne(147, "X", "Helvetica", 147.0, 780.4)));
+        Assert.Equal("[y=778] [x=557] 9 {x=557.2 y=709.4}", LigneDe(2, new SegmentPositionne(557, "3", "Helvetica", 557.2, 709.4)));
+    }
+
+    [Theory]
+    [InlineData("Salaires")]
+    [InlineData("12345")]
+    [InlineData("Dupont J")]
+    [InlineData("Dupont . . . Jean")]
+    [InlineData("1AJ")]
+    public void Un_mot_de_libelle_ou_de_saisie_de_plusieurs_caracteres_ne_recoit_pas_de_position(string texte)
+    {
+        var ligne = LigneDe(2, new SegmentPositionne(40, texte, "Helvetica", 99.9, 88.8));
+
+        Assert.DoesNotContain("{x=", ligne, StringComparison.Ordinal);
+        Assert.DoesNotContain("99.9", ligne, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Les_positions_de_glyphe_ne_concernent_que_les_pages_1_et_2()
+    {
+        Assert.DoesNotContain("{x=", LigneDe(3, new SegmentPositionne(147, "\u2713", "Helvetica", 147.0, 780.4)), StringComparison.Ordinal);
+        Assert.DoesNotContain("{x=", LigneDe(3, new SegmentPositionne(37, "Enfants . . . F", null, 157.0, 777.0)), StringComparison.Ordinal);
+        Assert.Contains("{x=", LigneDe(1, new SegmentPositionne(147, "\u2713", "Helvetica", 147.0, 780.4)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Un_segment_sans_position_de_glyphe_n_en_porte_pas()
+    {
+        Assert.DoesNotContain("{x=", LigneDe(2, new SegmentPositionne(37, "Enfants . . . F")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void La_position_est_ecrite_en_culture_invariante()
+    {
+        var courante = System.Globalization.CultureInfo.CurrentCulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("fr-FR");
+            Assert.EndsWith(" {x=157.5 y=777.6}", LigneDe(2, new SegmentPositionne(37, "Enfants . . . F", null, 157.5, 777.6)), StringComparison.Ordinal);
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = courante;
+        }
+    }
+}

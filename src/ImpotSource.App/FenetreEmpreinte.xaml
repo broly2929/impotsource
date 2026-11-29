@@ -1,0 +1,26 @@
+<Window x:Class="ImpotSource.App.FenetreEmpreinte"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Empreinte anonymisée d'un PDF de déclaration"
+        Width="1000" Height="680" MinWidth="720" MinHeight="420" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" FontSize="14">
+    <!-- DataContext : ApercuEmpreinte (Presentation), posé par DialoguesWindows. Le texte est en lecture seule ; rien n'est copié ni enregistré sans clic sur Copier ou Enregistrer…. Fermer est le bouton par défaut et Échap. -->
+    <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+            <TextBlock Text="{Binding Statut}" Foreground="{StaticResource CouleurSecondaire}" Margin="0,0,0,8" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Copier" Click="SurCopier" MinWidth="110" Margin="0,0,10,0" />
+                <Button Content="Enregistrer…" Click="SurEnregistrer" MinWidth="110" Margin="0,0,10,0" />
+                <Button Content="Fermer" IsDefault="True" IsCancel="True" MinWidth="110" />
+            </StackPanel>
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <TextBlock Text="{Binding Avertissement}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{StaticResource CouleurErreur}" />
+        </StackPanel>
+
+        <TextBox Text="{Binding Texte, Mode=OneWay}" IsReadOnly="True" IsReadOnlyCaretVisible="True" FontFamily="Consolas, Courier New" FontSize="13"
+                 TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                 AutomationProperties.Name="Empreinte anonymisée du PDF" />
+    </DockPanel>
+</Window>

@@ -29,12 +29,36 @@ internal static class PdfDeTest
     internal static byte[] Declaration(int millesime, params string[] lignes) =>
         Creer(["FOYER FICTIF - document genere par ImpotSource", $"DECLARATION DES REVENUS {millesime}", "Formulaire 2042", .. lignes]);
 
-    /// <summary>Un célibataire né en 1980 avec un salaire, une case inconnue (1CJ) et une case sans valeur.</summary>
+    /// <summary>PDF fictif de texte positionné (x, y, texte) : une liste d'éléments par page, dans l'ordre fourni.</summary>
+    internal static byte[] Positionne(params (double X, double Y, string Texte)[][] pages)
+    {
+        var builder = new PdfDocumentBuilder();
+        var police = builder.AddStandard14Font(Standard14Font.Helvetica);
+        foreach (var elements in pages)
+        {
+            var page = builder.AddPage(595, 842);
+            foreach (var (x, y, texte) in elements)
+            {
+                page.AddText(texte, 9, new PdfPoint(x, y), police);
+            }
+        }
+
+        return builder.Build();
+    }
+
+    /// <summary>
+    /// Déclaration en ligne fictive (structure D35) : titre et « 2042 » en page 1 ; « Celibataire ........ C » coché (X deux points plus haut, flux inversé) en page 2 ; récapitulatif en page 3
+    /// avec un salaire (1AJ), un code inconnu (1CJ), 7UD (sens changeant), 7UF et une case sans valeur (1BJ).
+    /// </summary>
     internal static byte[] DeclarationStandard(int millesime = 2025) =>
-        Declaration(millesime,
-            "1 ETAT CIVIL", "Date de naissance 01 01 1980",
-            "A Situation du foyer fiscal", "Celibataire ..... C X",
-            "Traitements et salaires ..... 1AJ 40 000 ........ 1BJ",
-            "Une case ..... 1CJ 500",
-            "Dons ..... 7UD 200 ........ 7UF 100");
+        Positionne(
+            [(40, 810, "FOYER FICTIF - document genere par ImpotSource"), (40, 780, $"Declaration en ligne des revenus {millesime}"), (40, 766, "Formulaire 2042")],
+            [(147, 780, "X"), (40, 778, "Celibataire ........ C")],
+            [
+                (40, 780, "1AJ Salaires - Declarant 1 : 40000"),
+                (40, 766, "1BJ Salaires - Declarant 2"),
+                (40, 752, "1CJ Une case inconnue : 500"),
+                (40, 738, "7UD Dons - periode : 200"),
+                (40, 724, "7UF Dons aux autres organismes : 100"),
+            ]);
 }

@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Publie l'exécutable Windows autonome d'ImpotSource (D30) : fichier unique, win-x64, compressé. Même comportement que tools/publier-exe.sh.
 .DESCRIPTION

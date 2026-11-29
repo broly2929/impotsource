@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Test de fumée de l'exécutable publié (D30) ; Windows seulement (CI, poste de test manuel).
 .DESCRIPTION

@@ -73,12 +73,12 @@ public class ImportDeclarationDocumentTests
         Assert.True(await b.Document.ImporterDeclarationAsync());
 
         Assert.Equal("C", b.Vm.Formulaire["Situation"].Texte);
-        Assert.Equal("1980", b.Vm.Formulaire["0DA"].Texte);
+        Assert.Equal(string.Empty, b.Vm.Formulaire["0DA"].Texte);   // année de naissance : non importée en v1 (D35), à saisir
         Assert.Equal("40000", b.Vm.Formulaire["1AJ"].Texte);
         Assert.Equal("200", b.Vm.Formulaire["7UD"].Texte);
         Assert.Equal("100", b.Vm.Formulaire["7UF"].Texte);
         Assert.Equal(string.Empty, b.Vm.Formulaire["1BJ"].Texte);
-        Assert.Equal(EtatCalcul.Calcule, b.Vm.Etat);
+        Assert.Equal(EtatCalcul.Incomplet, b.Vm.Etat);   // l'année de naissance (0DA) n'est pas importée en v1 : à saisir (D35)
         Assert.Null(b.Document.DerniereErreurImport);
         Assert.Empty(b.Dialogues.Erreurs);
     }
@@ -92,7 +92,7 @@ public class ImportDeclarationDocumentTests
         Assert.True(await b.Document.ImporterDeclarationAsync());
 
         var attendu = new MainViewModel(Outils.Parametres);
-        Outils.Remplir(attendu, ("Situation", "C"), ("0DA", "1980"), ("1AJ", "40000"), ("7UD", "200"), ("7UF", "100"));
+        Outils.Remplir(attendu, ("Situation", "C"), ("1AJ", "40000"), ("7UD", "200"), ("7UF", "100"));
         Assert.Equal(Textes(attendu), Textes(b.Vm));
     }
 
@@ -145,7 +145,7 @@ public class ImportDeclarationDocumentTests
         Assert.NotEmpty(Marques(b.Vm));
 
         var manuel = new MainViewModel(Outils.Parametres);
-        Outils.Remplir(manuel, ("Situation", "C"), ("0DA", "1980"), ("1AJ", "40000"), ("7UD", "200"), ("7UF", "100"));
+        Outils.Remplir(manuel, ("Situation", "C"), ("1AJ", "40000"), ("7UD", "200"), ("7UF", "100"));
 
         // Contenu D28 inchangé : seuls les textes sont enregistrés, aucune marque.
         Assert.Equal(ContenuFoyer.Serialiser(manuel.Formulaire), ContenuFoyer.Serialiser(b.Vm.Formulaire));
@@ -222,11 +222,16 @@ public class ImportDeclarationDocumentTests
         var b = new Banc().Preparer(PdfDeTest.DeclarationStandard());
         Assert.True(await b.Document.ImporterDeclarationAsync());
         b.Dialogues.Confirmations.Enqueue(true);
-        b.Preparer(PdfDeTest.Declaration(2025, "1 ETAT CIVIL", "Date de naissance 01 01 1980", "Traitements et salaires ..... 1BJ 5"));
+        b.Preparer(PdfDeTest.Positionne(
+            [(40, 780, "Declaration en ligne des revenus 2025"), (40, 766, "Formulaire 2042")],
+            [],
+            [(40, 780, "1BJ Salaires - Declarant 2 : 5")]));
 
         Assert.True(await b.Document.ImporterDeclarationAsync());
 
-        Assert.Equal(["1BJ"], Marques(b.Vm));
+        // Ce second PDF n'a pas de page 2 : la situation, non lue, est « À saisir » (D36) ; les marques du premier import ont disparu.
+        Assert.Equal(["Situation", "1BJ"], Marques(b.Vm));
+        Assert.Equal(RevueImport.LibelleASaisir, b.Vm.Formulaire["Situation"].LibelleAVerifier);
     }
 
     [Fact]
@@ -367,11 +372,12 @@ public class ImportDeclarationDocumentTests
         var revue = Assert.Single(b.Dialogues.RevuesRecues);
         Assert.Equal(2025, revue.Millesime);
         Assert.False(revue.AnneePrecedente);
-        Assert.Equal(["0DA", "1AJ", "1CJ", "7UD", "7UF", "Situation"], revue.Lignes.Select(l => l.Code).Order(StringComparer.Ordinal).ToArray());
-        Assert.Equal(2, revue.NombreRepris);
+        Assert.Equal(["0DA", "1AJ", "1BJ", "1CJ", "7UD", "7UF", "Situation"], revue.Lignes.Select(l => l.Code).Order(StringComparer.Ordinal).ToArray());
+        Assert.Equal(1, revue.NombreRepris);
         Assert.Equal(3, revue.NombreAVerifier);
-        Assert.Equal(1, revue.NombreIgnores);
-        Assert.Contains(revue.Lignes, l => l.Code == "1CJ" && l.StatutBrut == StatutImport.Ignore);
+        Assert.Equal(3, revue.NombreIgnores);   // 0DA (D39 : libellé « date de naissance » absent), 1CJ (code non reconnu), 1BJ (ligne sans « : » : code non lu) ; situation C : aucune ligne 0DB
+        Assert.Contains(revue.Lignes, l => l.Code == "1CJ" && l.StatutBrut == StatutImport.Ignore && l.Motif!.Contains("code non reconnu", StringComparison.Ordinal));
+        Assert.Contains(revue.Lignes, l => l.Code == "0DA" && l.StatutBrut == StatutImport.Ignore && l.Motif!.Contains("à saisir", StringComparison.Ordinal));
     }
 
     // --- Erreurs : message, ViewModel inchangé, aucune revue -----------------------------------------------------------------------------------------
@@ -449,6 +455,110 @@ public class ImportDeclarationDocumentTests
 
         Assert.Null(b.Document.DerniereErreurImport);
         Assert.Contains(nameof(DocumentFoyer.DerniereErreurImport), notifications);
+    }
+
+    // --- Situation non lue (D36) ---------------------------------------------------------------------------------------------------------------------
+
+    private static ResultatAnalyse ImportSansSituation() => ResultatAnalyse.Reussi(new ImportDeclaration(2025, false,
+    [
+        new LigneImport("Situation", "Situation de famille", string.Empty, StatutImport.Ignore, "signalé : aucune situation cochée, situation non importée"),
+        new LigneImport("1AJ", "Salaires - déclarant 1", "40000", StatutImport.AVerifier, null),
+    ]));
+
+    [Fact]
+    public async Task Une_situation_non_lue_est_videe_marquee_a_saisir_et_le_calcul_reste_incomplet()
+    {
+        // La situation préalablement saisie (M) est remise à zéro par l'import, jamais remplacée par la valeur initiale « C ».
+        var b = new Banc().Saisir(("Situation", "M"), ("0DA", "1970"), ("0DB", "1972")).Preparer(PdfDeTest.DeclarationStandard());
+        b.Dialogues.Confirmations.Enqueue(true);
+        b.Document.Analyseur = (_, _) => ImportSansSituation();
+
+        Assert.True(await b.Document.ImporterDeclarationAsync());
+
+        var situation = b.Vm.Formulaire["Situation"];
+        Assert.Equal(string.Empty, situation.Texte);
+        Assert.True(situation.AVerifier);
+        Assert.Equal("À saisir", situation.LibelleAVerifier);
+        Assert.NotEqual(RevueImport.LibelleAVerifier, situation.LibelleAVerifier);
+        Assert.Equal("Situation de famille obligatoire.", situation.Erreur);
+        Assert.Equal(EtatCalcul.Incomplet, b.Vm.Etat);
+        // Les montants sont appliqués et marqués « à vérifier » comme d'habitude.
+        Assert.Equal("40000", b.Vm.Formulaire["1AJ"].Texte);
+        Assert.Equal(RevueImport.LibelleAVerifier, b.Vm.Formulaire["1AJ"].LibelleAVerifier);
+        Assert.Equal(["1AJ", "Situation"], Marques(b.Vm).Order(StringComparer.Ordinal).ToArray());
+        Assert.True(b.Document.Modifie);
+    }
+
+    [Fact]
+    public async Task La_marque_a_saisir_disparait_des_que_la_situation_est_saisie()
+    {
+        var b = new Banc().Preparer(PdfDeTest.DeclarationStandard());
+        b.Document.Analyseur = (_, _) => ImportSansSituation();
+        Assert.True(await b.Document.ImporterDeclarationAsync());
+
+        b.Vm.Formulaire["Situation"].Texte = "M";
+
+        Assert.False(b.Vm.Formulaire["Situation"].AVerifier);
+        Assert.Equal(string.Empty, b.Vm.Formulaire["Situation"].LibelleAVerifier);
+        Assert.Null(b.Vm.Formulaire["Situation"].Erreur);
+    }
+
+    [Fact]
+    public async Task La_marque_a_saisir_n_est_pas_enregistree_et_un_second_import_avec_situation_la_leve()
+    {
+        var b = new Banc().Preparer(PdfDeTest.DeclarationStandard());
+        b.Document.Analyseur = (_, _) => ImportSansSituation();
+        Assert.True(await b.Document.ImporterDeclarationAsync());
+        b.Dialogues.FichiersAEnregistrer.Enqueue(CheminFoyer);
+        b.Dialogues.Protections.Enqueue(new ChoixProtection(ModeProtection.CompteWindows, null, null));
+
+        Assert.True(await b.Document.EnregistrerSousAsync());
+
+        // Le fichier enregistré porte une situation vide ; rouvert, il ne porte aucune marque « À saisir ».
+        var relu = new Banc().Preparer(PdfDeTest.DeclarationStandard());
+        relu.Stockage.Fichiers[CheminFoyer] = b.Stockage.Fichiers[CheminFoyer];
+        relu.Dialogues.FichiersAOuvrir.Enqueue(CheminFoyer);
+        Assert.True(await relu.Document.OuvrirAsync());
+        Assert.Equal(string.Empty, relu.Vm.Formulaire["Situation"].Texte);
+        Assert.DoesNotContain("Situation", Marques(relu.Vm));
+
+        // Second import, avec situation reprise : la marque est levée et M est renseigné.
+        b.Dialogues.Confirmations.Enqueue(true);
+        b.Dialogues.FichiersPdf.Enqueue(CheminPdf);
+        b.Dialogues.Revues.Enqueue(true);
+        b.Document.Analyseur = (_, _) => ResultatAnalyse.Reussi(new ImportDeclaration(2025, false, [new LigneImport("Situation", "Situation de famille", "M", StatutImport.Repris, null)]));
+        Assert.True(await b.Document.ImporterDeclarationAsync());
+        Assert.Equal("M", b.Vm.Formulaire["Situation"].Texte);
+        Assert.False(b.Vm.Formulaire["Situation"].AVerifier);
+        Assert.Equal(string.Empty, b.Vm.Formulaire["Situation"].LibelleAVerifier);
+    }
+
+    [Fact]
+    public async Task Une_situation_lue_est_reprise_sans_marque_a_saisir()
+    {
+        var b = new Banc().Preparer(PdfDeTest.DeclarationStandard());
+        b.Document.Analyseur = (_, _) => ResultatAnalyse.Reussi(new ImportDeclaration(2025, false, [new LigneImport("Situation", "Situation de famille", "M", StatutImport.Repris, null)]));
+
+        Assert.True(await b.Document.ImporterDeclarationAsync());
+
+        Assert.Equal("M", b.Vm.Formulaire["Situation"].Texte);
+        Assert.False(b.Vm.Formulaire["Situation"].AVerifier);
+        Assert.Empty(Marques(b.Vm));
+    }
+
+    [Fact]
+    public async Task Un_pdf_fictif_sans_marque_laisse_la_situation_a_saisir_et_applique_les_montants()
+    {
+        var chemin = Path.Combine(DossierTemporaire.RacineDuDepot(), "tests", "ImpotSource.Presentation.Tests", "Import", "PdfFictifs", "declaration-2025-sans-marque.pdf");
+        var b = new Banc().Preparer(File.ReadAllBytes(chemin));
+
+        Assert.True(await b.Document.ImporterDeclarationAsync());
+
+        Assert.Equal(string.Empty, b.Vm.Formulaire["Situation"].Texte);
+        Assert.Equal("À saisir", b.Vm.Formulaire["Situation"].LibelleAVerifier);
+        Assert.Equal("12345", b.Vm.Formulaire["1AJ"].Texte);
+        Assert.Equal("2", b.Vm.Formulaire["0CF"].Texte);
+        Assert.Equal(EtatCalcul.Incomplet, b.Vm.Etat);
     }
 
     // --- Exceptions imprévues ------------------------------------------------------------------------------------------------------------------------
@@ -539,6 +649,10 @@ public class ImportDeclarationDocumentTests
         public void VerifierEcriture(string chemin) => interne.VerifierEcriture(chemin);
 
         public void Ecrire(string chemin, byte[] donnees) => interne.Ecrire(chemin, donnees);
+
+        public void VerifierEcritureEmpreinte(string chemin) => interne.VerifierEcritureEmpreinte(chemin);
+
+        public void EcrireEmpreinte(string chemin, byte[] donnees) => interne.EcrireEmpreinte(chemin, donnees);
 
         public byte[] Lire(string chemin)
         {

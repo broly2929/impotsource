@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using ImpotSource.Presentation.Enregistrement;
 using ImpotSource.Presentation.Import;
+using ImpotSource.Presentation.Import.Empreinte;
 
 namespace ImpotSource.Presentation.Tests.Enregistrement;
 
@@ -94,6 +95,27 @@ internal sealed class StockageMemoire : IStockageFoyer
         Fichiers[chemin] = donnees.ToArray();
     }
 
+    /// <summary>Même contrat que le stockage disque pour l'empreinte (D34) : « .txt » obligatoire, refus sous « /depot-git/ ».</summary>
+    public void VerifierEcritureEmpreinte(string chemin)
+    {
+        if (chemin.StartsWith("/depot-git/", StringComparison.Ordinal) || !chemin.EndsWith(".txt", StringComparison.Ordinal))
+        {
+            throw new EnregistrementException(MotifErreur.EmplacementRefuse, "Emplacement refusé : sous un dépôt git ou extension autre que .txt (simulé).");
+        }
+    }
+
+    public void EcrireEmpreinte(string chemin, byte[] donnees)
+    {
+        VerifierEcritureEmpreinte(chemin);
+        if (EcritureEnEchec)
+        {
+            throw new EnregistrementException(MotifErreur.EcritureImpossible, "Écriture impossible : disque plein (simulé).");
+        }
+
+        Ecritures++;
+        Fichiers[chemin] = donnees.ToArray();
+    }
+
     public byte[] Lire(string chemin) =>
         Fichiers.TryGetValue(chemin, out var octets) ? octets.ToArray() : throw new EnregistrementException(MotifErreur.FichierIntrouvableOuIllisible, "Fichier introuvable ou illisible : " + chemin);
 }
@@ -182,6 +204,35 @@ internal sealed class DialoguesScriptes : IDialogues
         return Prendre("revue", Revues);
     }
 
+    /// <summary>Réponses du dialogue d'enregistrement de l'empreinte (null = annulé).</summary>
+    public Queue<string?> FichiersEmpreinte { get; } = new();
+
+    /// <summary>Dossier initial et nom suggéré reçus au dernier dialogue d'enregistrement de l'empreinte.</summary>
+    public string? DossierInitialEmpreinte { get; private set; }
+
+    public string? NomSuggereEmpreinte { get; private set; }
+
+    /// <summary>Aperçus reçus.</summary>
+    public List<ApercuEmpreinte> ApercusRecus { get; } = [];
+
+    /// <summary>Actions de l'utilisateur dans l'aperçu (clics sur Copier, Enregistrer), exécutées à l'affichage.</summary>
+    public Action<ApercuEmpreinte>? ActionApercu { get; set; }
+
+    public string? ChoisirFichierEmpreinteAEnregistrer(string dossierInitial, string nomSuggere)
+    {
+        DossierInitialEmpreinte = dossierInitial;
+        NomSuggereEmpreinte = nomSuggere;
+        return Prendre("empreinte-enregistrer", FichiersEmpreinte);
+    }
+
+    public void AfficherApercuEmpreinte(ApercuEmpreinte apercu)
+    {
+        Journal.Add("apercu");
+        Threads.Add(Environment.CurrentManagedThreadId);
+        ApercusRecus.Add(apercu);
+        ActionApercu?.Invoke(apercu);
+    }
+
     public bool ConfirmerAbandonModifications() => Prendre("confirmer", Confirmations);
 
     public void AfficherErreur(string message)
@@ -195,5 +246,23 @@ internal sealed class DialoguesScriptes : IDialogues
         Journal.Add(nom);
         Threads.Add(Environment.CurrentManagedThreadId);
         return file.Count > 0 ? file.Dequeue() : throw new InvalidOperationException("Dialogue non prévu : " + nom);
+    }
+}
+
+/// <summary>Presse-papiers simulé : textes reçus, avec injection d'échec.</summary>
+internal sealed class PressePapiersSimule : IPressePapiers
+{
+    public List<string> Textes { get; } = [];
+
+    public Exception? Echec { get; set; }
+
+    public void Copier(string texte)
+    {
+        if (Echec is not null)
+        {
+            throw Echec;
+        }
+
+        Textes.Add(texte);
     }
 }

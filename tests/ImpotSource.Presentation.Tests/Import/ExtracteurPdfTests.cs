@@ -10,16 +10,51 @@ public class ExtracteurPdfTests
 {
     private static byte[] Pdf(params string[][] pages) => PdfDeTest.Creer(pages);
 
+    private static byte[] Positionne(params (double X, double Y, string Texte)[][] pages) => PdfDeTest.Positionne(pages);
+
     [Fact]
-    public void Extrait_le_texte_par_page_et_par_ligne()
+    public void Extrait_les_mots_avec_page_texte_abscisses_et_ordonnee()
     {
-        var octets = Pdf(["DECLARATION DES REVENUS 2025", "Traitements et salaires ..... 1AJ 52 580 ........ 1BJ 112 390"], ["Page deux", "Date de naissance 01 01 1952"]);
+        var mots = ExtracteurPdf.ExtraireMots(Positionne([(40, 780, "1AJ Salaires : 12345")], [(100, 500, "Page deux")]));
 
-        var pages = ExtracteurPdf.Extraire(octets);
+        Assert.Equal(["1AJ", "Salaires", ":", "12345", "Page", "deux"], mots.Select(m => m.Texte).ToArray());
+        Assert.Equal([1, 1, 1, 1, 2, 2], mots.Select(m => m.Page).ToArray());
+        var premier = mots[0];
+        Assert.Equal(40, premier.X, 1);
+        Assert.True(premier.XFin > premier.X + 10);
+        Assert.Equal(780, premier.Y, 1);
+        Assert.True(mots[1].X > premier.XFin);
+        Assert.Equal(100, mots[4].X, 1);
+        Assert.Equal(500, mots[4].Y, 1);
+    }
 
-        Assert.Equal(2, pages.Count);
-        Assert.Equal(["DECLARATION DES REVENUS 2025", "Traitements et salaires ..... 1AJ 52 580 ........ 1BJ 112 390"], pages[0]);
-        Assert.Equal(["Page deux", "Date de naissance 01 01 1952"], pages[1]);
+    [Fact]
+    public void Les_mots_sont_tries_par_page_y_decroissant_puis_x_quel_que_soit_l_ordre_du_flux()
+    {
+        // Flux volontairement mélangé : bas avant haut, droite avant gauche, « X » à gauche de la lettre mais écrit après.
+        var mots = ExtracteurPdf.ExtraireMots(Positionne(
+            [(40, 700, "bas"), (300, 780, "droite"), (40, 780, "gauche"), (147, 780, "X"), (40, 778, "Marie ........ M")],
+            [(40, 100, "dernier"), (40, 700, "premier")]));
+
+        Assert.Equal(["gauche", "X", "droite", "Marie", "........", "M", "bas", "premier", "dernier"], mots.Select(m => m.Texte).ToArray());
+        Assert.Equal([1, 1, 1, 1, 1, 1, 1, 2, 2], mots.Select(m => m.Page).ToArray());
+    }
+
+    [Fact]
+    public void Les_espaces_separent_les_mots_et_les_points_de_conduite_forment_un_mot()
+    {
+        var mots = ExtracteurPdf.ExtraireMots(Positionne([(40, 780, "Marie(e)s ........ M")]));
+
+        Assert.Equal(["Marie(e)s", "........", "M"], mots.Select(m => m.Texte).ToArray());
+    }
+
+    [Fact]
+    public void Un_pdf_sans_texte_donne_aucun_mot()
+    {
+        var builder = new PdfDocumentBuilder();
+        builder.AddPage(595, 842);
+
+        Assert.Empty(ExtracteurPdf.ExtraireMots(builder.Build()));
     }
 
     [Fact]
@@ -28,7 +63,7 @@ public class ExtracteurPdfTests
         var octets = Pdf(["Une ligne"]);
         Assert.Contains(octets, b => b != 0);
 
-        ExtracteurPdf.Extraire(octets);
+        ExtracteurPdf.ExtraireMots(octets);
 
         Assert.All(octets, b => Assert.Equal(0, b));
     }
@@ -38,7 +73,7 @@ public class ExtracteurPdfTests
     {
         var octets = Encoding.ASCII.GetBytes("ceci n'est pas un pdf");
 
-        Assert.Throws<ImportException>(() => ExtracteurPdf.Extraire(octets));
+        Assert.Throws<ImportException>(() => ExtracteurPdf.ExtraireMots(octets));
 
         Assert.All(octets, b => Assert.Equal(0, b));
     }
@@ -49,7 +84,7 @@ public class ExtracteurPdfTests
     [InlineData("%PDF-1.7\n1 0 obj\n<< /Type /Catalog")]
     public void Un_fichier_qui_n_est_pas_un_pdf_donne_PasUnPdf(string contenu)
     {
-        var e = Assert.Throws<ImportException>(() => ExtracteurPdf.Extraire(Encoding.ASCII.GetBytes(contenu)));
+        var e = Assert.Throws<ImportException>(() => ExtracteurPdf.ExtraireMots(Encoding.ASCII.GetBytes(contenu)));
 
         Assert.Equal(MotifImport.PasUnPdf, e.Motif);
         Assert.Equal("Ce fichier n'est pas un PDF lisible.", e.Message);
@@ -58,22 +93,10 @@ public class ExtracteurPdfTests
     [Fact]
     public void Un_pdf_chiffre_donne_PdfChiffre()
     {
-        var e = Assert.Throws<ImportException>(() => ExtracteurPdf.Extraire(PdfChiffreMinimal.Octets()));
+        var e = Assert.Throws<ImportException>(() => ExtracteurPdf.ExtraireMots(PdfChiffreMinimal.Octets()));
 
         Assert.Equal(MotifImport.PdfChiffre, e.Motif);
         Assert.Equal("Ce PDF est protégé par un mot de passe : il ne peut pas être importé. Téléchargez de nouveau la déclaration depuis votre espace particulier.", e.Message);
-    }
-
-    [Fact]
-    public void Un_pdf_sans_texte_donne_des_pages_vides()
-    {
-        var builder = new PdfDocumentBuilder();
-        builder.AddPage(595, 842);
-
-        var pages = ExtracteurPdf.Extraire(builder.Build());
-
-        Assert.Single(pages);
-        Assert.Empty(pages[0]);
     }
 
     /// <summary>PDF d'une page avec un dictionnaire /Encrypt (mot de passe utilisateur inconnu) : assemblé à la main, décalages calculés.</summary>

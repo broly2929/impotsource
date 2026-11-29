@@ -4,15 +4,10 @@ using System.Text.RegularExpressions;
 
 namespace ImpotSource.Presentation.Import;
 
-/// <summary>Normalisation du texte extrait (docs/import-declaration-pdf.md) : espaces insécables et tabulations, « Ø » du formulaire, accents et casse des mots-clés, points de conduite.</summary>
+/// <summary>Normalisation du texte extrait (docs/import-declaration-pdf.md) : espaces insécables et tabulations, « Ø » du formulaire, accents et casse des mots-clés.</summary>
 internal static class TexteDeclaration
 {
-    /// <summary>Marque posée à la place de chaque suite de points de conduite : borne une valeur.</summary>
-    internal const char Conduite = '\u0001';
-
     private static readonly Regex Espaces = new(" {2,}", RegexOptions.CultureInvariant);
-
-    private static readonly Regex PointsDeConduite = new(@"(?:\.\s?){2,}|…+", RegexOptions.CultureInvariant);
 
     /// <summary>
     /// U+00A0, U+202F (et autres espaces fines), tabulations → espace ; « Ø » et « ø » → « 0 » ; suites d'espaces réduites à une ; extrémités rognées. Le texte n'est pas
@@ -33,9 +28,6 @@ internal static class TexteDeclaration
 
         return Espaces.Replace(sb.ToString(), " ").Trim();
     }
-
-    /// <summary>Remplace chaque suite de points de conduite (« ..... », « . . . . », « …… ») par <see cref="Conduite"/> entourée d'espaces.</summary>
-    internal static string MarquerConduite(string ligne) => Espaces.Replace(PointsDeConduite.Replace(ligne, " " + Conduite + " "), " ").Trim();
 
     /// <summary>Supprime les accents (sans toucher à la casse) et ramène les apostrophes typographiques à « ' ».</summary>
     internal static string SansAccents(string texte)

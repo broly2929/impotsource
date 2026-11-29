@@ -8,7 +8,7 @@ set -Eeuo pipefail
 racine="$(git rev-parse --show-toplevel)"
 script="$(realpath "${1:-$racine/tools/garde-donnees.sh}")"
 dossier="tests/ImpotSource.Presentation.Tests/Import/PdfFictifs"
-fixture="$racine/$dossier/declaration-2025-A09.pdf"
+fixture="$racine/$dossier/declaration-2025-principale.pdf"
 [[ -f "$fixture" ]] || { echo "fixture modèle absente : $fixture" >&2; exit 2; }
 
 tmp="$(mktemp -d)"
@@ -71,8 +71,8 @@ d="$(nouveau_depot hook-refus)";      placer "$d" docs/exemple.pdf "$fixture";  
 d="$(nouveau_depot hook-marqueur)";   placer "$d" "$dossier/a.pdf" "$sans_marqueur";                    verifier "--indexes : PDF sans marqueur" 1 "sans le marqueur" "$d" --indexes
 
 # --- Acceptation ---
-d="$(nouveau_depot accepte)";         placer "$d" "$dossier/declaration-2025-A09.pdf" "$fixture";       verifier "fixture marquée dans le dossier des PDF fictifs" 0 "OK" "$d"
-d="$(nouveau_depot accepte-hook)";    placer "$d" "$dossier/declaration-2025-A09.pdf" "$fixture";       verifier "--indexes : fixture marquée" 0 "OK" "$d" --indexes
+d="$(nouveau_depot accepte)";         placer "$d" "$dossier/declaration-2025-principale.pdf" "$fixture";       verifier "fixture marquée dans le dossier des PDF fictifs" 0 "OK" "$d"
+d="$(nouveau_depot accepte-hook)";    placer "$d" "$dossier/declaration-2025-principale.pdf" "$fixture";       verifier "--indexes : fixture marquée" 0 "OK" "$d" --indexes
 d="$(nouveau_depot accepte-tous)"
 for f in "$racine/$dossier"/*.pdf; do placer "$d" "$dossier/$(basename "$f")" "$f"; done
 verifier "toutes les fixtures versionnées du dépôt" 0 "OK" "$d"

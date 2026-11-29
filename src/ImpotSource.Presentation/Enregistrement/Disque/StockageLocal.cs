@@ -13,11 +13,15 @@ namespace ImpotSource.Presentation.Enregistrement.Disque;
 /// Stockage local des fichiers de foyer (D28 amendée par D31, SPEC § 7) : écriture admise dans <b>n'importe quel dossier existant</b>, sauf sous un dépôt git (le dossier cible
 /// ou l'un de ses parents, jusqu'à la racine du volume, est un dossier <c>.git</c> ou contient une entrée <c>.git</c>) ; chemin absolu et extension <c>.impotsource</c> obligatoires ;
 /// aucun dossier n'est créé ; écriture atomique par <c>&lt;nom&gt;.impotsource.tmp</c> puis remplacement ; lecture depuis n'importe où, limitée à 16 Mio.
+/// L'empreinte anonymisée d'un PDF (D34) suit la même règle d'emplacement avec l'extension <c>.txt</c> (et <c>&lt;nom&gt;.txt.tmp</c>) ; l'extension du foyer reste <c>.impotsource</c>.
 /// Les erreurs d'entrée-sortie sont traduites en <see cref="EnregistrementException"/>.
 /// </summary>
 public sealed class StockageLocal : IStockageFoyer
 {
     private const string Extension = ".impotsource";
+
+    /// <summary>Extension de l'empreinte anonymisée (D34) : même règle d'emplacement que le foyer (D31), seule l'extension diffère.</summary>
+    private const string ExtensionEmpreinte = ".txt";
 
     /// <param name="dossierParDefaut">Dossier initial des dialogues tant qu'aucun fichier n'a été ouvert ou enregistré (Documents, fourni par App ; un dossier temporaire dans les tests).</param>
     public StockageLocal(string dossierParDefaut)
@@ -36,13 +40,21 @@ public sealed class StockageLocal : IStockageFoyer
     public string NomFichier(string chemin) => Path.GetFileName(chemin);
 
     /// <inheritdoc />
-    public void VerifierEcriture(string chemin) => _ = CheminAutorise(chemin);
+    public void VerifierEcriture(string chemin) => _ = CheminAutorise(chemin, Extension);
 
     /// <inheritdoc />
-    public void Ecrire(string chemin, byte[] donnees)
+    public void Ecrire(string chemin, byte[] donnees) => EcrireAtomique(chemin, donnees, Extension);
+
+    /// <inheritdoc />
+    public void VerifierEcritureEmpreinte(string chemin) => _ = CheminAutorise(chemin, ExtensionEmpreinte);
+
+    /// <inheritdoc />
+    public void EcrireEmpreinte(string chemin, byte[] donnees) => EcrireAtomique(chemin, donnees, ExtensionEmpreinte);
+
+    private static void EcrireAtomique(string chemin, byte[] donnees, string extension)
     {
         ArgumentNullException.ThrowIfNull(donnees);
-        var complet = CheminAutorise(chemin);
+        var complet = CheminAutorise(chemin, extension);
         var temporaire = complet + ".tmp";
         try
         {
@@ -88,7 +100,7 @@ public sealed class StockageLocal : IStockageFoyer
     /// Chemin complet normalisé (les « .. » sont résolus avant le contrôle du dépôt git) si l'écriture y est admise ; sinon <see cref="MotifErreur.EmplacementRefuse"/>
     /// (chemin relatif, nom invalide, extension, dépôt git) ou <see cref="MotifErreur.EcritureImpossible"/> (dossier absent).
     /// </summary>
-    private static string CheminAutorise(string chemin)
+    private static string CheminAutorise(string chemin, string extension)
     {
         string complet;
         try
@@ -114,9 +126,9 @@ public sealed class StockageLocal : IStockageFoyer
         }
 
         var nom = Path.GetFileName(complet);
-        if (!string.Equals(Path.GetExtension(nom), Extension, StringComparison.OrdinalIgnoreCase) || Path.GetFileNameWithoutExtension(nom).Length == 0)
+        if (!string.Equals(Path.GetExtension(nom), extension, StringComparison.OrdinalIgnoreCase) || Path.GetFileNameWithoutExtension(nom).Length == 0)
         {
-            throw EnregistrementException.EmplacementRefuse("l'extension du fichier doit être " + Extension + ".");
+            throw EnregistrementException.EmplacementRefuse("l'extension du fichier doit être " + extension + ".");
         }
 
         if (SousUnDepotGit(complet))

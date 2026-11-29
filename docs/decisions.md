@@ -775,3 +775,257 @@ D7 (import d'un PDF d'**avis d'impôt**, v1.x) reste inchangée et non réalisé
 - **Contrôle général** : un test vérifie que tout `PackageReference` d'un projet embarqué dans l'exécutable (`src/`) est cité dans « À propos » et possède sa copie de licence sous
   `tools/licences-tiers/` (les analyseurs `PrivateAssets=all` exceptés).
 - **Version** : `0.13.0` dans `Directory.Build.props` (schéma `0.<jalon>.<correctif>` de D30).
+
+## D34 — Empreinte anonymisée d'un PDF de déclaration (correctif de J13) : liste blanche, mise en page, version 0.13.1 — 2026-11-29
+**Statut** : adoptée le 2026-11-29 sur **décision de Broly**. Complète D32 sans la réécrire. Aucune règle fiscale ; aucun golden modifié ; **le lecteur de D32 n'est pas modifié** (sauf le contrôle du
+message d'erreur, ci-dessous). Il sera réécrit plus tard à partir de l'empreinte du PDF réel de Broly, par une décision distincte.
+- **Constat** : sur son PDF réel « Déclaration en ligne des revenus 2025 » (texte extractible), la 0.13.0 répond « Aucune case reconnue dans ce PDF ». Une ligne réelle a la forme
+  « 1AJ Salaires - Déclarant 1 : <montant> ». Le reste de la structure (en-tête, situation de famille, personnes à charge) est inconnu. **On ne devine plus** : l'application produit une
+  empreinte anonymisée du PDF, que Broly relit avant de la transmettre.
+- **Anonymisation par liste blanche, jamais par liste noire** (fonction pure, ligne par ligne) :
+  - **chiffres** : tout caractère numérique Unicode (catégories Nd, Nl, No) devient `9` ; la ponctuation, les séparateurs et la longueur des nombres sont conservés ;
+  - **mots** (suites maximales de lettres et de marques combinantes, chiffres compris pour un code de case) : un mot n'est conservé, **tel qu'il est écrit**, que s'il est (a) un **code de
+    case du référentiel du millésime** (codes du catalogue de `Presentation` et codes que l'analyse de D32 connaît), (b) un mot des **libellés du catalogue**, ou (c) un mot de la **liste
+    fixe des mots de structure**, versionnée dans le code et relue (comparaison sans tenir compte de la casse ni des accents). **Tout autre mot devient `X`** (un seul `X`, quelle que
+    soit sa longueur) ; dans un mot mixte non admis, les chiffres deviennent `9` et chaque suite de lettres non admise `X` ;
+  - **autres caractères** : seuls une ponctuation et des symboles courants fixés dans le code (espace, `. , ; : / - ( ) ' " % € + * = _ & # ° @ < >`, etc.) sont recopiés ; les espaces
+    spéciales (U+00A0, U+202F, autres espaces Unicode, tabulation) sont rendues **visibles** sous la forme `{U+00A0}`, `{U+202F}`… ; tout autre caractère devient `?`.
+  - Conséquence : noms, prénoms, adresses, numéro fiscal, référence d'avis, e-mail et téléphone deviennent `X` ou `9`. Limite assumée : un nom identique à un mot admis (par
+    exemple « LE », ou une lettre isolée de la liste) est conservé : c'est l'objet de la relecture par Broly avant toute transmission.
+- **Mise en page** : l'empreinte conserve le **numéro de page**, l'**ordre des lignes tel que PdfPig l'extrait** (ordre du contenu), et pour chaque ligne la position verticale et, pour
+  chaque segment de la ligne (rupture d'espacement), la **position horizontale** arrondie au point PDF : `[y=…]` et `[x=…]`. **Aucun nom de fichier, aucune métadonnée du PDF**
+  (auteur, titre, producteur), aucune date de génération dans l'empreinte. Un en-tête fixe rappelle la version, le format (1) et la légende.
+- **Confidentialité** : traitement 100 % local, **sans réseau ni journal** ; PDF lu en mémoire par le stockage (16 Mio au plus, D32), octets effacés après extraction, texte brut jamais
+  conservé ni affiché : seul le texte anonymisé sort de l'extraction. Rien n'est écrit sans action de Broly : **Copier** (presse-papiers) ou **Enregistrer** (fichier `.txt` choisi
+  dans le dialogue, **règle d'emplacement de D31** : chemin absolu, segments validés, jamais sous un dépôt git, liens résolus, dossier existant, écriture atomique ; seule
+  l'extension diffère). Le dialogue de choix du PDF s'ouvre dans le dossier initial de D31 et ne le modifie pas ; le foyer en cours n'est pas touché (aucune confirmation d'abandon).
+- **Architecture** : PdfPig reste confiné à `ImpotSource.Presentation.Import.Pdf` (extraction avec positions ajoutée à `ExtracteurPdf`) ; l'anonymisation est pure et testable sous Linux ;
+  App : menu **Aide > « Empreinte d'un PDF de déclaration… »**, fenêtre d'aperçu en lecture seule avec un avertissement invitant à vérifier qu'aucune donnée personnelle ne reste, boutons
+  Copier, Enregistrer, Fermer.
+- **Liste des mots de structure (version 1)** : Déclarant, Déclarants, Déclaration, Situation, famille, Marié, Mariés, Pacsé, Pacsés, Célibataire, Divorcé, Divorcée, Séparé,
+  Séparés, Veuf, Veuve, Enfant, Enfants, Personne, Personnes, charge, charges, rattaché, rattachés, majeur, majeurs, mineur, mineurs, résidence, alternée, invalidité, titulaire, carte,
+  né, née, nés, naissance, date, état, civil, adresse, numéro, fiscal, référence, avis, conjoint, partenaire, rubrique, case, cases, cadre, ligne, montant, montants, revenus, revenu,
+  impôt, année, page, pages, total, totaux, oui, non, euros, le, la, les, l, d, de, du, des, en, et, ou, à, au, aux, sur, par, pour, avec, sans, vous, votre, vos ; lettres isolées des
+  cases de la déclaration (D32) : M, O, D, C, V, F, G, H, I, J, N, R, T, L, P, W, S, B, Y, Z. Toute modification de cette liste passe par un amendement de D34.
+- **Message « aucune case reconnue »** : Broly a lu « rien â importer ». Contrôle du 2026-11-29 : le source est en UTF-8 valide (C3 A0) et la chaîne compilée dans le
+  `ImpotSource.Presentation.dll` de l'exécutable 0.13.0 de la CI (run 46275973287, extrait du paquet unique) vaut bien « rien à importer » (U+00E0) : **aucun défaut d'encodage dans
+  le binaire**. Garde-fous ajoutés quand même : `<CodePage>65001</CodePage>` (le compilateur lit les sources en UTF-8 sans dépendre de la détection), test d'encodage UTF-8 strict de
+  tous les sources et ressources versionnés, test du message exact (« Aucune case reconnue dans ce PDF : rien à importer. », point final compris) écrit avec `à`.
+- **Version** : `0.13.1` (schéma `0.<jalon>.<correctif>` de D30).
+- **Amendement (2026-11-29, après le dev)** : pour la seule comparaison avec la liste blanche, « Ø » et « ø » valent « 0 » (comme la normalisation de D32) ; un code écrit « ØDA » est donc
+  conservé **tel qu'il est écrit** (« ØDA »). Un « Ø » hors d'un code admis suit la règle générale (lettre d'un mot non admis → `X`).
+- **Amendement 2 (2026-11-29, après la revue, vie privée)** :
+  - **Vocabulaire explicite** : la règle (b) « mots des libellés du catalogue » n'est plus dérivée automatiquement. Les mots admis issus des libellés forment une **liste explicite,
+    versionnée et relue** dans le code (à côté de la liste de structure), et un test fige le **vocabulaire effectif complet** (instantané : toute modification fait échouer le test et
+    impose une relecture). Les codes de case restent dérivés du catalogue (forme chiffre + deux lettres). **Exclus** de la liste : les noms de mois (janvier à décembre), les mots de voie
+    ou de lieu (rue, avenue, boulevard, chemin, allée, impasse, place, route, quai, cours, square, lotissement, bâtiment, appartement, étage, escalier), et les mots des libellés
+    qui sont aussi des noms ou prénoms courants : avance, plan, garde, source, direct, général. Un test vérifie que ces mots sont absents du vocabulaire. « résidence » reste admis
+    (« résidence alternée »).
+  - **Mots mixtes** : dans un jeton mixte non admis (lettres et chiffres mêlés), aucune lettre n'est conservée (« J. » reste « J. » car le jeton est la lettre seule ; « 2A004 » → « 9X999 »).
+  - **Marques combinantes** : un mot admis qui contient des marques combinantes est émis sous la forme du vocabulaire (canonique), jamais recopié avec ses marques.
+  - **« ? »** n'est plus une ponctuation admise : un « ? » de la sortie signifie toujours « caractère non admis ».
+  - **Fuites assumées, nommées** : l'avertissement de la fenêtre et l'en-tête de l'empreinte citent explicitement ce qui reste visible par construction : la situation de famille et
+    les mots oui/non (invalidité, parent isolé, résidence alternée), les lettres isolées conservées (possibles initiales), le **nombre de chiffres** de chaque montant (ordre de grandeur),
+    la largeur d'un texte masqué déductible des positions [x], et tout nom identique à un mot admis ; Broly relit et peut retoucher l'empreinte avant de la transmettre.
+  - **Mémoire** : « texte brut jamais conservé » se lit comme en D32 : le texte extrait n'est ni affiché, ni écrit, ni conservé par l'application après l'anonymisation ; il reste en
+    mémoire gérée (chaînes .NET non effaçables) jusqu'au ramasse-miettes.
+  - **Copier** : le presse-papiers Windows peut conserver un historique ou se synchroniser : signalé dans la procédure de test (préférer Enregistrer).
+- **Amendement 3 (2026-11-29, seconde revue, vie privée)** :
+  - **Accent exigé pour « Marié », « Mariés »** : sans accent, ces mots sont le prénom « Marie » ; ils ne sont admis que si l'accent final est présent (casse indifférente : « Marié »,
+    « MARIÉ ») ; « Marie », « MARIE », « Maries » → `X`. Les autres mots restent comparés sans tenir compte des accents.
+  - **« page », « pages » retirés** du vocabulaire (noms de famille courants ; l'empreinte porte déjà ses propres marques `=== page N ===`).
+  - **« parent » conservé** (case T, « parent isolé ») et nommé explicitement parmi les fuites assumées : un nom de famille « Parent » reste visible.
+  - La règle (b) du premier point (« mots des libellés du catalogue », dérivation automatique) est **remplacée par l'Amendement 2** ; la liste explicite des mots admis est figée par
+    le test d'instantané `tests/ImpotSource.Presentation.Tests/Import/Empreinte/VocabulaireFige.cs`, qui fait foi.
+  - En-tête : « chiffres remplacés par 9, sauf dans les codes de case » ; l'avertissement de la fenêtre rappelle aussi que **Copier** peut laisser l'empreinte dans l'historique ou la
+    synchronisation du presse-papiers Windows (préférer Enregistrer).
+
+## D35 — Lecteur du PDF « Déclaration en ligne » réécrit d'après sa structure réelle (correctif de J13) : récapitulatif, lecture par coordonnées, version 0.13.2 — 2026-11-29
+**Statut** : adoptée le 2026-11-29 sur consigne de Broly. **Remplace**, pour la lecture du texte, la structure supposée de D32 (« Mise en page », « Cases reprises » pour 0DA/0DB, et
+`docs/import-declaration-pdf.md` jusqu'à la section D34) ; D32 reste en vigueur pour tout le reste (document visé, millésimes admis, statuts, application, confidentialité, erreurs,
+bibliothèque, architecture, fixtures). D34 (empreinte) est inchangée. Aucune règle fiscale ; aucun golden modifié.
+- **Constat (debugger, 2026-11-29)** : la 0.13.0 reconnaissait le document (texte imprimé du cerfa 2042, pages 1 et 2) mais n'importait rien : (1) la valeur d'un code était attendue
+  **juste après le code** (`LireCodes`/`LireValeur`), si bien que « 1AJ Salaires - Déclarant 1 : 12345 » donnait la valeur illisible « Salaires - … : 12345 » ; le séparateur « : » était
+  inconnu ; (2) les lettres de situation et de personnes à charge exigeaient la valeur **sur la même ligne de texte, juste après la lettre**, alors que les saisies du PDF sont placées par
+  coordonnées, ailleurs dans le flux de contenu (le « X » est même à gauche de la lettre) ; (3) l'extraction (`Extraire`) ne rendait que des chaînes dans l'ordre du flux, sans
+  positions ; (4) les dates de naissance étaient attendues sur la ligne « Date de naissance ».
+- **Structure réelle** (empreinte 0.13.1 du PDF de Broly, relue par lui ; **l'empreinte n'entre pas dans le dépôt**) : pages 1 et 2, le cerfa 2042 imprimé avec les saisies placées par
+  coordonnées (page 1 : état civil ; page 2 : cadres A, B, C, D) ; page 3 et suivantes : un **récapitulatif linéaire**, une ligne par case, « <code> <libellé> : <valeur> », marge gauche
+  commune. Description détaillée dans `docs/import-declaration-pdf.md`, section D35.
+- **Extraction** : mots positionnés (page, texte, x de début et de fin, y de la ligne de base), puis **tri par page, y décroissant, x croissant** (l'ordre du flux n'est pas monotone en y) ;
+  regroupement en lignes à tolérance verticale fixe. PdfPig reste confiné à `ImpotSource.Presentation.Import.Pdf` ; l'analyse reste pure.
+- **Reconnaissance** : inchangée (« 2042 » et « DÉCLARATION DES REVENUS N ») ; le titre « Déclaration en ligne des revenus N » est aussi admis (même millésime).
+- **Source primaire des montants : le récapitulatif (pages 3 et suivantes)**. Une ligne est une case si et seulement si elle **commence** par un code (chiffre + deux lettres) **suivi d'une
+  espace** (jamais d'un « ) »), et **se termine** par « : <entier> » (piège (e) : une ou plusieurs espaces avant « : »). Le montant est l'entier final (chiffres seuls ; un groupement par espaces de trois
+  chiffres est admis). Le code est filtré par le référentiel du millésime (catalogue de `Presentation`) :
+  - code connu, géré par le moteur → **à vérifier** ;
+  - code inconnu ou non géré (piège (c) : déclarants non résidents, série 5…) → listé parmi les **codes non reconnus**, **par son code seulement** (valeur jamais affichée ni conservée), jamais importé ;
+  - doublons : règle de D32 (même valeur : une ligne ; valeurs différentes : ignorée).
+  **Ne produisent jamais de case** : (a) les blocs de détail « 1AJ) … » et leurs lignes « <SIRET> - <employeur> : … euros », « Retenue à la source … : … euros », « Total : … euros »
+  (double compte) ; (b) « Déclarant 1 : … / Déclarant 2 : … » ; (d) les réponses oui/non hors case (« Cadre … : NON ») ; les intertitres sans code. Ces lignes sont passées sous silence.
+  Une ligne à code dont la valeur finale n'est pas un entier (ex. « : OUI ») : code connu → ignoré « valeur illisible » ; code inconnu → « code non reconnu ». Les pages 1 et 2 ne
+  fournissent aucun montant.
+- **Page 2, lecture par coordonnées** : une **lettre** est un mot d'une seule majuscule terminant une ligne pointillée ; sa **valeur** est un mot isolé sur le **même y (± 2 points)** :
+  « X » (case cochée) ou un entier (nombre de personnes). Le type de la valeur distingue les cadres : lettre + « X » → cadres A et B (situation M, C, D, V, O ; cases L, P, F, T ; W, S, G,
+  N, B, Y, Z non gérés, listés) ; lettre + entier → cadres C et D (F, G, H, I → 0CF, 0CG, 0CH, 0CI, **repris** ; R, J, N non gérés, listés). Lettre sans valeur sur son y : case vide.
+  **Jamais deviner** : si l'appariement est **ambigu** (deux valeurs sur le y d'une lettre, une valeur entre deux lettres, la même lettre deux fois avec le même type de valeur, plusieurs
+  situations cochées) ou s'il **manque** quelque chose (aucune situation cochée, lettre attendue introuvable), **rien n'est importé pour ce champ** et l'écran de revue le **signale**.
+  Le « X » coché est supposé être la lettre X (l'empreinte, qui masque tout mot en `X`, ne permet pas de le confirmer) ; à défaut, la situation est signalée, jamais devinée.
+- **Non importé en v1, signalé dans la revue** : années de naissance des déclarants (0DA, 0DB : page 1 placée par coordonnées, non décrite) ; années de naissance des enfants (page 2,
+  ligne sous le cadre C) : **reporté** à une version ultérieure.
+- **Fixtures** : les fixtures de D32 reposaient sur un format inventé (cerfa linéarisé) ; celles qui ne décrivent plus le document réel sont **retirées** ou **régénérées** au nouveau
+  format (justification dans `docs/state.md`). Nouvelle fixture principale, fidèle à la structure (coordonnées comprises) et aux pièges (a) à (e) : 1AJ, 1BJ, 7EA, 8HV, 8IV, situation M,
+  F = 2, un code inconnu ; variantes : C sans enfant ; situation ambiguë.
+- **Version** : `0.13.2`.
+- **Amendement (D36, 2026-11-29)** : la valeur « X » des cadres A et B est remplacée par la **marque de case** définie en D36 ; voir D36 (lecture de la situation de famille, empreinte format 2, situation non lue après « Appliquer »).
+
+## D36 — Marque de case de la page 2, empreinte des symboles, situation non lue « à saisir » (correctif de J13) : version 0.13.3 — 2026-11-29
+**Statut** : adoptée le 2026-11-29 sur consigne de Broly. **Amende D35** (page 2) et **D34** (empreinte) sans les réécrire ; ce qui n'est pas cité ici reste en vigueur. Aucune règle fiscale ; aucun golden modifié.
+- **Constat** (retour de Broly, 0.13.2, PDF réel : couple marié, 3 enfants) : la revue affiche « Situation : ignoré, signalé : aucune situation cochée ». L'empreinte 0.13.1 montrait pourtant, page 2, un jeton isolé
+  `[y=780] [x=147]` sur la ligne « Marié(e)s … M » (y = 778). L'empreinte masque tout mot en `X` : le caractère réel est inconnu (X, x, ✓, ■, glyphe d'une police symbole…). L'hypothèse « la marque est la lettre X »
+  de D35 est **fausse ou incomplète**. 7EA sur une seule ligne : correct (nombre d'enfants).
+- **Marque de case** (remplace « X » dans D35, page 2) : un mot de la page 2 est une marque si :
+  1. son texte (sans espaces autour) est **un seul caractère visible** (un seul point de code Unicode, ni espace, ni contrôle, ni format) ;
+  2. ce n'est **pas une lettre de case** : M, C, D, V, O, L, N, P, F, W, S, G, T (comparaison exacte, majuscules), ni un mot déjà reconnu comme lettre (précédé de points de conduite) ;
+  3. ce n'est **pas un point de conduite** (« . », « … », « · », « _ ») ;
+  4. ce n'est **pas un chiffre** (un chiffre reste un entier, cadres C et D), **sauf** s'il est écrit dans une **police de pictogrammes** (nom de police PDF, sans préfixe de sous-ensemble `ABCDEF+`,
+     contenant sans tenir compte de la casse « ZapfDingbats », « Dingbats », « Wingdings » ou « Webdings ») : dans une telle police, **tout** caractère isolé est une marque (le ✔ de ZapfDingbats peut être extrait « 4 ») ;
+  5. il est **isolé** (règle de D35 : aucun mot de libellé à moins de 12 points) ; un « X » non isolé garde la règle de la revue de D35 (lettre ambiguë, signalée) ; tout autre caractère non isolé est du texte de libellé et n'est pas une marque ;
+  6. il se trouve dans la **zone de saisie des cadres A et B** : page 2, ordonnée strictement supérieure à la limite du cadre C, qui est l'ordonnée de la ligne de l'intitulé contenant « Personnes à charge »
+     (sans accents ni casse) ; à défaut d'intitulé, l'ordonnée la plus haute d'une lettre appariée à un entier isolé ; à défaut des deux, toute la page 2 ;
+  7. il est sur le **même y (± 2 points)** qu'une lettre de case (appariement de D35 inchangé : deux marques ou valeurs sur le y d'une lettre, ou une marque convenant à deux lettres → ambigu).
+- **Situation** : exactement une situation (M, C, D, V, O) marquée → reprise. **Zéro ou plusieurs** marques, ou appariement ambigu → **signalée**, rien d'importé (inchangé).
+- **Cadre C** : un entier isolé à ± 2 points d'une lettre F, G, H, I est lu **quel que soit l'ordre du flux de contenu** (la valeur peut précéder la lettre ou le libellé dans le flux) ; cas de Broly : F = 3,
+  valeur vers x ≈ 557, y ≈ 709. Couvert par une fixture.
+- **Extraction** : `MotPositionne` porte en plus le **nom de police PDF** du mot (police de sa première lettre, `null` si inconnue), lu par PdfPig dans `Import.Pdf` ; l'analyse reste pure.
+- **Empreinte (amende D34, format 2)** : pour un **segment** de l'empreinte formé d'**un seul caractère visible qui n'est pas un chiffre** :
+  - lettre A-Z ou a-z : règle de D34 inchangée (lettre admise conservée, sinon `X`) ;
+  - tout autre caractère : écrit sous la forme `{U+XXXX}` (point de code, 4 à 6 chiffres hexadécimaux majuscules), au lieu de `?` ou `X` (un symbole isolé n'est pas une donnée personnelle) ;
+  - dans les deux cas, le **nom de police PDF** est ajouté sous la forme ` {police=Nom}` : préfixe de sous-ensemble `ABCDEF+` retiré, caractères admis A-Z, a-z, 0-9, « - », « , », « _ », tout autre caractère remplacé par `?`,
+    40 caractères au plus ; `{police=?}` si inconnue. Le nom de police n'est pas une donnée personnelle.
+  - Un chiffre isolé reste `9` (D34), sans police. L'en-tête de l'empreinte annonce le **format 2** et sa légende décrit ces deux formes.
+- **Situation non lue après « Appliquer »** : « Appliquer » reste possible (montants et autres champs appliqués) ; si la situation n'est pas reprise, le champ Situation est **vidé** (jamais laissé ou remis à « C ») et
+  marqué **« À saisir »** (mise en évidence de l'import, comme « à vérifier », libellé distinct) ; la validation existante (« Situation de famille obligatoire. ») tient le calcul **« Incomplet »** jusqu'à la saisie.
+  Situation reprise : comportement inchangé.
+- **Fixtures** (`tools/pdf-fictif`, marqueur FOYER FICTIF) : marque du cadre A « X », « x », « ✓ » (U+2713), « ■ » (U+25A0) et un glyphe ZapfDingbats → situation M dans chaque cas ; zéro marque et deux marques →
+  signalée ; cadre C hors ordre (F = 3, x ≈ 557, y ≈ 709). Les fixtures existantes sont régénérées à l'identique sauf justification dans `docs/state.md`.
+- **Version** : `0.13.3`.
+- **Amendement (2026-11-29, après la revue, vie privée)** : dans l'empreinte, une **lettre** isolée (catégorie Unicode lettre, ASCII ou non : « É », « Ç », « ö »…) n'est **jamais** écrite en point de code
+  hors police de pictogrammes : elle suit la règle de D34 (lettre admise conservée, sinon `X`), avec ` {police=Nom}`. Seuls les caractères qui ne sont **ni lettres ni chiffres** (catégorie Unicode « nombre »
+  au sens large, comme côté analyse), ou **tout** caractère écrit dans une police de pictogrammes (critère 4), sont écrits `{U+XXXX}` (ex. « ü » de Wingdings → `{U+00FC} {police=Wingdings}`).
+  Côté analyse, « chiffre » au critère 4 s'entend de la catégorie Unicode « nombre » (Nd, Nl, No), comme dans l'empreinte. Risque connu, non corrigé : B, Y, Z, R, J, H, I ne sont pas dans la liste des
+  lettres de case exclues (liste fixée par Broly) ; une telle lettre isolée sans points de conduite peut rendre une situation ambiguë (signalée, jamais un import faux).
+- **Amendement (D37, 2026-11-29)** : le critère 7 (même y ± 2 points) est remplacé par l'appariement sur la position de la lettre de D37 ; conduite en points espacés, police de saisie et empreinte format 3 : voir D37.
+
+## D37 — Appariement de la page 2 par la position de la lettre, conduite en points espacés, police de saisie, empreinte format 3 (correctif de J13) : version 0.13.4 — 2026-11-29
+**Statut** : adoptée le 2026-11-29 sur consigne de Broly. **Amende D36** (et, par elle, D35, page 2) **et D34** (empreinte) sans les réécrire ; ce qui n'est pas cité ici reste en vigueur. Aucune règle fiscale ; aucun golden modifié.
+- **Constat** (retour de Broly, 0.13.3, empreinte format 2 du PDF réel) : page 2, « [y=778] [x=037] Marié(X)s . . . M [x=177] Célibataire . . . C » ; marque « [y=780] [x=147] X {police=Helvetica} »
+  (cerfa en DaxPro ; surcouche de saisie extraite après tout le texte du cerfa) ; cadre C « [y=709] [x=557] 9 » contre « … F » à y=708. La revue affiche « aucune situation cochée ».
+- **Cause (debugger, tests de capture `Capture_pdf_reel_page2_*`)** : trois règles, chacune suffisante :
+  1. **Conduite** : une lettre n'était reconnue que précédée d'un mot finissant par « .. » ou « … » ; dans le PDF réel, les points de conduite sont **espacés** (un mot « . » par point), donc M, C et F
+     n'étaient pas des lettres : aucune lecture de situation, et le « 3 » du cadre C, à moins de 12 points du F devenu « libellé », n'était pas isolé (0CF absente de la revue). Cause principale ;
+     les fixtures 0.13.3 n'utilisaient que des points contigus.
+  2. **Tolérance en y de ± 2 points** : l'écart réel marque/ligne de base peut atteindre ≈ 2,8 points (marque au-dessus de la ligne de base ; l'empreinte arrondit).
+  3. **Appariement en y seulement** : M et C sont sur la même ligne du cerfa ; une marque sur ce y « convenait » aux deux lettres → ambigu.
+  Hors de cause (vérifié) : zone du cadre C, isolement du X, police Helvetica, ordre d'extraction.
+- **Conduite (amende D35)** : est aussi une conduite une suite d'**au moins deux** mots consécutifs de la même ligne formés chacun d'un seul caractère de conduite (« . », « · », « _ », « … »),
+  chacun à moins de 6 points du suivant ; le dernier de la suite tient lieu du mot qui précède la lettre (règle d'adjacence de D35 inchangée).
+- **Appariement sur la position de la lettre** (remplace le critère 7 de D36 et l'appariement de D35) : la position d'une lettre est celle **de son propre glyphe** (x de début et de fin, y de sa
+  ligne de base), jamais le début du segment ou de la ligne. Pour chaque marque ou valeur candidate :
+  - **ligne** : la ligne de lettres dont le y est le plus proche, à condition que l'écart soit **strictement inférieur à la moitié de l'interligne** du cadre (interligne = plus petit écart en y,
+    supérieur à la tolérance de ligne, entre deux lignes de lettres de case de la même zone : cadres A et B au-dessus de la limite du cadre C, cadres C et D au-dessous) ; à défaut d'interligne
+    mesurable (une seule ligne de lettres dans la zone), **4 points** ; à égale distance de deux lignes → **ambigu** ;
+  - **lettre** : sur cette ligne, la lettre de case la plus proche **en x** (distance entre la marque et le glyphe de la lettre, à gauche comme à droite) ; deux lettres à égale distance (à 1 point
+    près) → **ambigu** ;
+  - deux marques ou valeurs rattachées à la même lettre → ambigu (inchangé) ; plusieurs situations marquées → signalée (inchangé) ; zéro marque → signalée (inchangé).
+  Même règle pour les cases L, N, P, F, W, S, G, T (cadres A et B) et pour le cadre C (F, G, H, I, R et entiers).
+- **Police de saisie (indice fort, amende D36)** : la **police du cerfa** est la police la plus fréquente parmi les mots de la page 2 (nom sans préfixe de sous-ensemble ; égalité ou aucune police
+  connue → pas d'indice). Un mot d'un seul caractère visible écrit dans une police **connue et différente** de celle du cerfa est une **saisie** : il n'est jamais lettre de case ni mot de libellé
+  (il n'entre pas dans le calcul d'isolement des autres mots) ; il est une marque (caractère non numérique ou police de pictogrammes) ou un entier (chiffres), **même non isolé** (le critère 5 de D36
+  et la règle « X non isolé → ambigu » ne s'appliquent pas à lui). Les autres critères (zone, appariement) restent applicables. Sans indice de police, D36 s'applique telle quelle.
+- **Empreinte format 3 (amende D34 et D36)** : pages 1 et 2 seulement, pour **une lettre de case** terminant un segment après des points de conduite et pour **un segment d'un seul caractère visible**
+  (symbole, lettre ou chiffre isolé), la position du glyphe est ajoutée au dixième de point, culture invariante : ` {x=157.0 y=777.6}`. Aucune autre donnée n'est ajoutée ; le texte reste masqué
+  selon D34 et D36. L'en-tête annonce le **format 3** et la légende décrit cette forme.
+- **Fixtures** (`tools/pdf-fictif`, marqueur FOYER FICTIF) : nouvelle fixture fidèle au PDF réel (police du cerfa distincte de celle de la saisie, points espacés, M et C sur la même ligne, marque « X »
+  Helvetica à x = 147 écrite après tout le texte, y non entiers, cadre C F = 3) → situation M et 0CF = 3. Variantes (tests d'analyse) : marque à droite de la lettre, marque à ± 3,5 points en y,
+  deux lignes voisines (M à 778, D à 767) sans ambiguïté, zéro marque, deux marques. Les fixtures 0.13.3 restent **identiques octet pour octet** et vertes.
+- **Version** : `0.13.4`.
+- **Précisions de mise en œuvre (2026-11-29)** : sans intitulé « Personnes à charge », la limite du cadre C est la plus haute lettre à moins de 4 points en y d'un entier isolé ; les distances en x
+  sont mesurées entre l'intervalle du mot et celui du glyphe de la lettre ; égalités : 0,1 point en y, 1 point en x ; une marque à égale distance de deux lignes voisines est à la moitié de
+  l'interligne, donc hors tolérance (non appariée) : la situation est signalée dans les deux cas. Les tests existants qui plaçaient une marque à 3 points de la ligne (hors tolérance de D36)
+  la placent désormais à 4,5 points (conséquence directe de D37 ; aucun golden).
+- **Amendement (D38, 2026-11-29)** : la règle « police de saisie » ne s'applique plus à la famille de la police du cerfa ni aux lettres de case précédées d'une conduite ; l'appariement se fait par colonne (x = 300), en distance pondérée Δx + 4·Δy dans une fenêtre Δy ≤ 4 et Δx ≤ 60, tolérance en y plafonnée à 4 points : voir D38.
+
+## D38 — Page 2 : colonnes, distance pondérée, police du cerfa par famille (correctif de J13) : version 0.13.5 — 2026-11-29
+**Statut** : adoptée le 2026-11-29 sur consigne de Broly. **Amende D37** (et, par elle, D36 et D35, page 2) sans la réécrire ; ce qui n'est pas cité ici reste en vigueur. Aucune règle fiscale ; aucun golden modifié.
+- **Constat** (retour de Broly, 0.13.4, empreinte format 3 du PDF réel, page 2) : revue « aucune situation cochée » et 0CF absente. Positions relevées : M (134.0 ; 777.7), C (273.2 ; 777.7), D (134.0 ; 767.0),
+  V (273.2 ; 767.0), O (134.0 ; 756.3) ; T du cadre B (550.5 ; 780.2) en DaxPro-Medium ; F du cadre C (526.2 ; 708.4) ; marque « X » Helvetica (147.0 ; 780.0) ; « 3 » (557.0 ; 709.0), police inconnue.
+- **Cause (debugger, tests de capture `Capture_pdf_reel_0134_*`)** :
+  1. **Cause principale, suffisante pour les deux symptômes : la règle « police de saisie » de D37.** La police du cerfa est la police la plus fréquente de la page 2, en pratique celle des points de
+     conduite (un mot par point), DaxPro-Regular ; les lettres de case sont dans une autre graisse de la même famille (DaxPro-Medium, comme T) ; chacune, mot d'un seul caractère dans une police connue
+     et différente, devient une « saisie », donc jamais une lettre (`EstLettre`). Aucune lettre : aucune situation lue, et le « 3 » n'a pas de F auquel se rattacher.
+  2. **Défaut latent, confirmé par capture** : lignes et interligne calculés sur toute la largeur de la zone. Si T est une lettre, M (777.7) et T (780.2), à 2,5 points, sont deux lignes ; l'interligne
+     vaut 2,5, la tolérance 1,25 ; la marque (Δy 0,2 de T, 2,3 de M) part à T malgré Δx ≈ 403 ; même sans T candidat, la tolérance de 1,25 perd M.
+  Hors de cause (vérifié) : distance en x F → « 3 », isolement du « 3 », limite du cadre C (avec ou sans intitulé), police inconnue du « 3 ».
+- **Famille de police du cerfa** (amende la règle « police de saisie » de D37) : la **famille** d'une police est son nom sans préfixe de sous-ensemble, coupé au premier « - » (« DaxPro-Medium » → « DaxPro ») ;
+  la famille du cerfa est celle de la police du cerfa (D37). Un mot écrit dans la famille du cerfa, ou dans une police dont le nom commence par « DaxPro » (sans casse), n'est **jamais une saisie ni une
+  marque** (un symbole isolé du cerfa, gras ou non, près d'une ligne de lettres n'est pas une coche). Seule une police connue d'une **autre famille** fait une saisie.
+- **Lettre de case** : une lettre de `LettresDeCase` précédée d'une conduite (D35, D37) est une lettre de case **quelle que soit sa police** ; la règle de saisie ne l'écarte jamais.
+- **Colonnes** : la page 2 a deux colonnes séparées à x = 300 : gauche (x < 300 : cadres A et D), droite (x ≥ 300 : cadres B et C). La colonne d'une lettre est celle de son glyphe ; celle d'une marque ou
+  d'une valeur, celle de son début (x). Une marque ou une valeur n'est appariée qu'aux lettres de **sa** colonne.
+- **Appariement** (remplace, dans D37, le choix « ligne la plus proche en y, puis lettre la plus proche en x ») : parmi les lettres de sa colonne dans la **fenêtre** Δy ≤ 4 points et Δx ≤ 60 points,
+  la marque ou la valeur est rattachée à la lettre de plus petite **distance pondérée** Δx + 4·Δy, où Δy est l'écart entre les lignes de base et Δx la distance entre l'intervalle du mot et celui du glyphe
+  de la lettre (0 s'ils se chevauchent). Deux lettres à égale distance pondérée (à 1 point près) → **ambigu**, signalé. Aucune lettre dans la fenêtre → non appariée.
+- **Tolérance en y plafonnée** (proposition de la revue de D37) : la tolérance en y est min(moitié de l'interligne, 4 points), l'interligne étant mesuré **par colonne et par zone** (cadres A et B au-dessus de la
+  limite du cadre C, cadres C et D au-dessous) ; Δy doit être strictement inférieur à la moitié de l'interligne et au plus 4 points. Le reste de D37 (deux valeurs sur une lettre, plusieurs situations,
+  zéro marque, zone du cadre C) est inchangé.
+- **Fixtures et tests** : capture du debugger (coordonnées au dixième, T à 780.2) → situation M et 0CF = 3. Variantes (tests d'analyse) : coche D (y 769.3) → D ; coche C (x 286) → C ; T coché seul
+  (x 563 ; y 780) → 0BT, situation signalée ; symbole DaxPro-Bold isolé près d'une ligne de lettres, sans marque → situation signalée. Fixtures existantes inchangées et vertes.
+- **Version** : `0.13.5`.
+- **Précisions de mise en œuvre (2026-11-29)** : (1) la famille du cerfa n'écarte une marque que si la page 2 porte au moins deux familles de polices connues (sinon pas d'indice, comme en D37 : fixtures tout en Helvetica) ;
+  le préfixe « DaxPro » écarte toujours. (2) Les fixtures 0.13.3 plaçaient la lettre F du cadre C à x ≈ 100 et sa valeur à x = 557, disposition étrangère au cerfa et incompatible avec les colonnes : `tools/pdf-fictif`
+  place désormais le libellé du cadre C à x = 330 et la lettre à x = 526 ; 13 PDF fictifs sont **régénérés** (sorties de l'outil, non des golden ; saisies JSON inchangées), par exception à « fixtures inchangées » ;
+  `declaration-2025-pdf-reel.pdf` et `empreinte-foyer-fictif.pdf` restent identiques. Tests d'analyse existants adaptés aux colonnes et à la fenêtre (conséquence directe de D38) : une marque à mi-distance de deux lignes ou
+  de deux lettres sort de la tolérance stricte et n'est pas appariée (situation signalée « aucune situation cochée », au lieu d'« ambigu »).
+
+## D39 — Années de naissance lues par position (page 1 et cadre C), dernières cases de la page 2 (correctif de J13) : version 0.13.6 — 2026-11-29
+**Statut** : adoptée le 2026-11-29 sur consigne de Broly. **Amende D35** (« non importé en v1 » : 0DA, 0DB, années des enfants) **et D38** (page 2) sans les réécrire ; ce qui n'est pas cité ici reste en vigueur.
+Aucune règle fiscale ; aucun golden modifié.
+- **Constat** (retour de Broly, 0.13.5, PDF réel) : situation M et 0CF = 3 lus ; les années de naissance ne le sont pas (non importées en v1, D35). Structure relevée (empreinte du PDF réel, coordonnées arrondies ;
+  l'empreinte n'entre pas dans le dépôt) :
+  - page 1, état civil, deux colonnes : « DÉCLARANT 1 » (x ≈ 90) et « DÉCLARANT 2 » (x ≈ 323), y ≈ 614 ; libellé « Date de naissance » (x ≈ 31, y ≈ 564) ; saisies « JJ » « MM » « AAAA », trois mots, à y ≈ 566 :
+    déclarant 1 x ≈ 96, 117, 138 ; déclarant 2 x ≈ 334, 355, 377 ; police distincte de celle du cerfa (DaxPro), mots extraits hors d'ordre ;
+  - page 2, cadre C : lettre F à y = 708,4 ; libellé « Année de naissance » (x ≈ 307, y ≈ 698) ; saisies « AAAA » à x ≈ 418, 446, 472, y ≈ 687 (une par enfant) ; même schéma attendu sous G (libellé y ≈ 664),
+    H (≈ 532), I (≈ 498) et R (≈ 354) ;
+  - page 2, x des lettres au dixième : cadre A L 278,8 ; N 277,0 ; P 277,9 ; F 278,7 ; W 275,8 ; S 278,3 ; G 277,4 ; cadre B T 550,5 ; cadre D J 545,9 ; N 543,0. Le cadre D est donc dans la colonne
+    **de droite**, sous le cadre C (et non à gauche comme l'écrit D38) ; les colonnes de D38 (x = 300) sont inchangées, seule leur description est corrigée : gauche = cadre A, droite = cadres B, C et D.
+- **0DA et 0DB (page 1)** :
+  - **Libellé** : ligne de la page 1 dont le texte (sans accents ni casse) contient « date de naissance ». Aucun libellé : 0DA (et 0DB si couple) signalés « à saisir ». Plusieurs libellés : signalés, rien d'importé.
+  - **Saisies** : mots de la page 1 formés uniquement de chiffres et des séparateurs « / », « . », « - », dont l'ordonnée est à **± 4 points** de celle du libellé, quel que soit leur ordre dans le flux. **Colonne** :
+    x de début < 300 → déclarant 1, sinon déclarant 2.
+  - **Date lisible** : les mots d'une colonne, triés par x, séparateurs remplacés par des espaces, forment exactement « JJ MM AAAA » (1 à 2, 1 à 2, 4 chiffres), jour 1 à 31, mois 1 à 12, année admise par la
+    validation existante (1900 à l'année des revenus du ViewModel). Toute autre forme, ou une colonne portant deux dates : **illisible**, signalée, rien d'importé, **aucun texte de la date affiché** (motif seul).
+  - **Minimisation** : seule l'**année** est retenue ; le jour et le mois ne sont ni conservés, ni affichés, ni journalisés.
+  - **0DA** : date lisible en colonne 1 → **repris** ; absente ou illisible → signalé « à saisir ».
+  - **0DB** : importé (**repris**) seulement si la situation est **reprise** et vaut **M ou O**, et la date de la colonne 2 est lisible. Situation M ou O et date absente ou illisible → signalé « à saisir ».
+    Situation reprise C, D ou V : une date (lisible ou non) en colonne 2 → signalé (« déclarant 2 hors situation M ou O »), rien d'importé ; aucune date → aucune ligne. Situation non reprise (signalée) :
+    0DB signalé, rien d'importé.
+- **Années des enfants (page 2)** : le modèle du foyer n'a **aucun champ** pour les années de naissance des enfants (catalogue et Core vérifiés le 2026-11-29) ; **aucun champ n'est créé** : elles ne sont **jamais
+  importées**, seulement **contrôlées et signalées « à saisir »** (pas de champ dans ImpotSource).
+  - **Libellé** : mot(s) de la page 2, colonne de droite, dont la ligne contient « annee de naissance » (sans accents ni casse) ; il appartient à la **lettre de case** la plus proche **au-dessus** de lui dans la même colonne,
+    parmi F, G, H, I, R du cadre C.
+  - **Saisies** : mots de **4 chiffres** de la colonne de droite situés strictement **sous** le libellé (y inférieur) et strictement **au-dessus** de la lettre de case suivante de la colonne (à défaut, jusqu'au bas de la page).
+  - **Contrôle** : nombre de saisies = valeur de la case reprise (0CF, 0CG, 0CH, 0CI) → ligne « signalé : n années lues, conformes à la case ; à saisir (pas de champ dans ImpotSource) » ; nombre différent, case non reprise
+    ou lettre R (non gérée) → ligne « signalé : nombre d'années différent de la case, non importées ». La valeur affichée est le **nombre** d'années, jamais les années elles-mêmes (minimisation).
+  - Personnes à charge reprises sans libellé trouvé : signalement de D35 inchangé (« à saisir »).
+- **Dernières cases de la page 2** : même mécanisme que D38 (colonne, fenêtre, distance pondérée). Correspondance avec le **référentiel du millésime** (catalogue de `Presentation`, vérifié le 2026-11-29) :
+  L → 0AL, P → 0AP, F → 0AF, T → 0BT (**repris**, inchangé) ; N, W, S, G (cadre A) et J, N (cadre D) n'ont **aucun champ** dans le catalogue (0AN, 0AW, 0AS, 0AG, 0DJ, 0DN absents) : ils restent **listés « lettre
+  non gérée »** (a/N, a/W, a/S, a/G, d/J, d/N), jamais importés, aucun champ créé.
+- **Jamais deviner** : tout cas ambigu (libellé multiple, date illisible, nombre d'années discordant, appariement ambigu) est signalé, rien n'est importé pour le champ.
+- **Fixtures et tests** : la fixture fidèle `declaration-2025-pdf-reel.pdf` est étendue (deux dates de naissance en colonnes, police de saisie distincte, mots hors d'ordre ; 3 années sous F) → 0DA, 0DB repris, 3 années
+  conformes signalées. Variantes : case L ou T cochée aux positions réelles ; nombre d'années différent de 0CF ; déclarant 2 en situation C (0DB signalé) ; date illisible. Les autres fixtures restent vertes.
+- **Version** : `0.13.6`.
+- **Précisions de mise en œuvre (2026-11-29)** : (1) la **limite du cadre C** (D36, critère 6 ; ordonnée de l'intitulé « Personnes à charge ») ne s'applique qu'à la **colonne de droite** (cadres B, C, D) ; dans la colonne
+  de gauche, tout le cadre A est zone de marques (sinon les cases L à G, plus bas que l'intitulé du cadre C, ne seraient jamais lues) ; les zones d'interligne de D38 suivent la même règle. À confirmer sur l'empreinte réelle.
+  (2) Lignes des années des enfants : code `NaissanceEnfants/<lettre>` ; un libellé rattaché deux fois à la même lettre → signalé ; aucune ligne si zéro année et case à 0 ; sans libellé, signalement générique de D35.
+  (3) Variantes de D39 en tests d'analyse sur mots positionnés ; 13 PDF fictifs régénérés (date et libellé « Année de naissance » placés selon D39 ; saisies JSON inchangées).

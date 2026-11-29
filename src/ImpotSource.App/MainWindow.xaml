@@ -9,12 +9,15 @@
     <Window.Resources>
         <!-- Import du PDF de la déclaration (D32) : commande propre à l'application, sans geste clavier. -->
         <RoutedUICommand x:Key="ImporterDeclaration" Text="Importer une déclaration PDF…" />
+        <!-- Empreinte anonymisée d'un PDF de déclaration (D34) : commande propre à l'application, sans geste clavier. -->
+        <RoutedUICommand x:Key="EmpreintePdf" Text="Empreinte d'un PDF de déclaration…" />
     </Window.Resources>
     <Window.CommandBindings>
         <CommandBinding Command="ApplicationCommands.Open" Executed="SurOuvrir" CanExecute="SurPeutLancer" />
         <CommandBinding Command="ApplicationCommands.Save" Executed="SurEnregistrer" CanExecute="SurPeutLancer" />
         <CommandBinding Command="ApplicationCommands.SaveAs" Executed="SurEnregistrerSous" CanExecute="SurPeutLancer" />
         <CommandBinding Command="{StaticResource ImporterDeclaration}" Executed="SurImporter" CanExecute="SurPeutLancer" />
+        <CommandBinding Command="{StaticResource EmpreintePdf}" Executed="SurEmpreinte" CanExecute="SurPeutLancer" />
     </Window.CommandBindings>
     <Window.InputBindings>
         <!-- Ctrl+O et Ctrl+S sont les gestes par défaut d'Open et de Save ; SaveAs n'en a pas. -->
@@ -44,6 +47,8 @@
                 <MenuItem Header="Importer une _déclaration PDF…" Command="{StaticResource ImporterDeclaration}" />
             </MenuItem>
             <MenuItem Header="_Aide">
+                <MenuItem Header="_Empreinte d'un PDF de déclaration…" Command="{StaticResource EmpreintePdf}" />
+                <Separator />
                 <MenuItem Header="À _propos d'ImpotSource…" Click="SurAPropos" />
             </MenuItem>
         </Menu>

@@ -15,6 +15,10 @@ public sealed class RevueImport
 {
     internal const string LibelleAVerifier = "à vérifier";
     internal const string LibelleAnneePrecedente = "année précédente, à vérifier";
+
+    /// <summary>Marque d'un champ obligatoire que l'import n'a pas su lire (D36) : la situation de famille non lue ; distincte de « à vérifier », le champ est vide.</summary>
+    internal const string LibelleASaisir = "À saisir";
+
     private const string LibelleRepris = "repris";
     private const string LibelleIgnore = "ignoré";
 

@@ -6,6 +6,7 @@ using System.Linq;
 using ImpotSource.Core;
 using ImpotSource.Optimiseur;
 using ImpotSource.Presentation.Enregistrement;
+using ImpotSource.Presentation.Import.Empreinte;
 using ImpotSource.Regles;
 
 namespace ImpotSource.Presentation;
@@ -113,15 +114,18 @@ public sealed class MainViewModel : INotifyPropertyChanged
     /// <summary>Document courant (D28) ; null tant qu'<see cref="AttacherDocument"/> n'a pas été appelé.</summary>
     public DocumentFoyer? Document => _document;
 
-    /// <summary>Attache l'enregistrement du foyer (D28) : stockage, protection du compte et dialogues fournis par App (ou des doubles en test). Une seule fois.</summary>
-    public DocumentFoyer AttacherDocument(IStockageFoyer stockage, IProtectionCompte compte, IDialogues dialogues)
+    /// <summary>
+    /// Attache l'enregistrement du foyer (D28) : stockage, protection du compte et dialogues fournis par App (ou des doubles en test), et presse-papiers pour l'empreinte anonymisée
+    /// (D34 ; sans presse-papiers, « Copier » signale une erreur). Une seule fois.
+    /// </summary>
+    public DocumentFoyer AttacherDocument(IStockageFoyer stockage, IProtectionCompte compte, IDialogues dialogues, IPressePapiers? pressePapiers = null)
     {
         if (_document is not null)
         {
             throw new InvalidOperationException("Un document est déjà attaché.");
         }
 
-        _document = new DocumentFoyer(this, stockage, compte, dialogues);
+        _document = new DocumentFoyer(this, stockage, compte, dialogues, pressePapiers);
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Document)));
         return _document;
     }

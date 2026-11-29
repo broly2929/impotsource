@@ -2,6 +2,8 @@ using System;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
+using ImpotSource.Presentation.Import;
+using ImpotSource.Presentation.Import.Empreinte;
 
 namespace ImpotSource.Presentation.Enregistrement;
 
@@ -21,6 +23,7 @@ public sealed partial class DocumentFoyer : INotifyPropertyChanged
     private readonly IStockageFoyer _stockage;
     private readonly IProtectionCompte _compte;
     private readonly IDialogues _dialogues;
+    private readonly IPressePapiers? _pressePapiers;
     private string? _chemin;
     private ProtectionDocument? _protection;
     private bool _modifie;
@@ -29,7 +32,7 @@ public sealed partial class DocumentFoyer : INotifyPropertyChanged
     private bool _calculEnCours;
     private string? _dernierDossier;
 
-    internal DocumentFoyer(MainViewModel vm, IStockageFoyer stockage, IProtectionCompte compte, IDialogues dialogues)
+    internal DocumentFoyer(MainViewModel vm, IStockageFoyer stockage, IProtectionCompte compte, IDialogues dialogues, IPressePapiers? pressePapiers = null)
     {
         ArgumentNullException.ThrowIfNull(vm);
         ArgumentNullException.ThrowIfNull(stockage);
@@ -39,6 +42,7 @@ public sealed partial class DocumentFoyer : INotifyPropertyChanged
         _stockage = stockage;
         _compte = compte;
         _dialogues = dialogues;
+        _pressePapiers = pressePapiers;
         _vm.Formulaire.SaisieModifiee += (_, _) => SurModification();
         MettreAJourTitre();
     }
@@ -333,7 +337,7 @@ public sealed partial class DocumentFoyer : INotifyPropertyChanged
     /// Remet tous les champs à leur valeur initiale puis renseigne ceux du fichier (ou de l'import) : une seule revalidation et un seul recalcul. Toute marque « à vérifier » est d'abord levée ;
     /// <paramref name="aVerifier"/> (codes) reçoit ensuite la marque <paramref name="libelleAVerifier"/> (D32).
     /// </summary>
-    private void Charger(System.Collections.Generic.IReadOnlyDictionary<string, string> champs, System.Collections.Generic.IReadOnlySet<string>? aVerifier = null, string? libelleAVerifier = null)
+    private void Charger(System.Collections.Generic.IReadOnlyDictionary<string, string> champs, System.Collections.Generic.IReadOnlySet<string>? aVerifier = null, string? libelleAVerifier = null, System.Collections.Generic.IReadOnlySet<string>? aSaisir = null)
     {
         _chargement = true;
         try
@@ -343,8 +347,13 @@ public sealed partial class DocumentFoyer : INotifyPropertyChanged
                 foreach (var champ in _vm.Formulaire.Champs.Concat(_vm.Formulaire.ChampsVariantes))
                 {
                     champ.DefinirAVerifier(null);
-                    champ.Texte = champs.TryGetValue(champ.Code, out var texte) ? texte : champ.TexteInitial;
-                    if (libelleAVerifier is not null && aVerifier is not null && aVerifier.Contains(champ.Code))
+                    var asaisir = aSaisir is not null && aSaisir.Contains(champ.Code);
+                    champ.Texte = champs.TryGetValue(champ.Code, out var texte) ? texte : asaisir ? string.Empty : champ.TexteInitial;
+                    if (asaisir)
+                    {
+                        champ.DefinirAVerifier(RevueImport.LibelleASaisir);
+                    }
+                    else if (libelleAVerifier is not null && aVerifier is not null && aVerifier.Contains(champ.Code))
                     {
                         champ.DefinirAVerifier(libelleAVerifier);
                     }

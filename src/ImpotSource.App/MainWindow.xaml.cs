@@ -20,7 +20,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         var vm = new MainViewModel();
-        _document = vm.AttacherDocument(new StockageLocal(DossierDocuments()), new ProtectionDpapi(), new DialoguesWindows(this));
+        _document = vm.AttacherDocument(new StockageLocal(DossierDocuments()), new ProtectionDpapi(), new DialoguesWindows(this), new PressePapiersWindows());
         DataContext = vm;
     }
 
@@ -35,6 +35,8 @@ public partial class MainWindow : Window
     private async void SurEnregistrerSous(object sender, ExecutedRoutedEventArgs e) => await _document.EnregistrerSousAsync();
 
     private async void SurImporter(object sender, ExecutedRoutedEventArgs e) => await _document.ImporterDeclarationAsync();
+
+    private async void SurEmpreinte(object sender, ExecutedRoutedEventArgs e) => await _document.ProduireEmpreinteAsync();
 
     private void SurPeutLancer(object sender, CanExecuteRoutedEventArgs e) => e.CanExecute = !_document.CalculEnCours;
 

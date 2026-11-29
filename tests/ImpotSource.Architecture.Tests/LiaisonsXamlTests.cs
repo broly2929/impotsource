@@ -23,7 +23,7 @@ public class LiaisonsXamlTests
     [
         typeof(MainViewModel), typeof(GroupeChamps), typeof(ChampSaisie), typeof(OptionChoix), typeof(LigneResultat), typeof(LigneTraceAffichee), typeof(LigneVariante),
         typeof(EffetMarginalAffiche), typeof(PointMarginalAffiche), typeof(ErreurSaisie), typeof(FormulaireSaisie), typeof(APropos),
-        typeof(ImpotSource.Presentation.Import.RevueImport), typeof(ImpotSource.Presentation.Import.LigneRevue),
+        typeof(ImpotSource.Presentation.Import.RevueImport), typeof(ImpotSource.Presentation.Import.LigneRevue), typeof(ImpotSource.Presentation.Import.Empreinte.ApercuEmpreinte),
     ];
 
     private static readonly Regex Liaison = new(@"\{Binding(?<corps>[^}]*)\}", RegexOptions.CultureInvariant);

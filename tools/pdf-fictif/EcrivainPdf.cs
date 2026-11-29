@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -17,6 +18,9 @@ internal static class EcrivainPdf
     internal const string Marqueur = "ImpotSource-FoyerFictif";
 
     internal const string Mention = "FOYER FICTIF - document genere par ImpotSource";
+
+    /// <summary>Espace fine insécable U+202F (codée 0xAF par le <c>/Differences</c> de la police étendue).</summary>
+    private const char CaractereEspaceFine = (char)0x202F;
 
     private const double Largeur = 595;
     private const double Hauteur = 842;
@@ -47,6 +51,47 @@ internal static class EcrivainPdf
 
         return Assembler(cas, titre, contenus, chiffrement);
     }
+
+    /// <summary>Élément de texte positionné : abscisse, ordonnée de la ligne de base (points PDF) et texte.</summary>
+    internal sealed record ElementPositionne(double X, double Y, string Texte, string? Police = null);
+
+    /// <summary>Polices supplémentaires des marques de case (D36) : nom de ressource, police de base et code des glyphes (voir <see cref="TextePositionne"/>).</summary>
+    internal const string PoliceZapf = "F2";
+
+    internal const string PoliceWingdings = "F3";
+
+    internal const string PoliceGlyphesNommes = "F4";
+
+    /// <summary>Police du cerfa de la fixture fidèle au PDF réel (D37) : Times-Roman (WinAnsi), distincte de la police de la saisie (Helvetica).</summary>
+    internal const string PoliceCerfaTimes = "F5";
+
+    /// <summary>
+    /// Document de texte positionné (Helvetica 9 pt, un élément par instruction <c>Td</c>/<c>Tj</c>, dans l'ordre fourni) dont la police déclare un <c>/Encoding</c> avec
+    /// <c>/Differences</c> : le code 160 porte le glyphe <c>nbspace</c> (U+00A0) et le code 175 le glyphe <c>uni202F</c> (U+202F). Dans le texte, U+00A0 et U+202F sont donc admis.
+    /// </summary>
+    internal static byte[] TextePositionne(string cas, string titre, IReadOnlyList<IReadOnlyList<ElementPositionne>> pages, bool policesMarques = false, bool policeCerfaTimes = false)
+    {
+        var contenus = new List<byte[]>();
+        foreach (var page in pages)
+        {
+            var sb = new StringBuilder();
+            foreach (var element in page)
+            {
+                var texte = element.Police == PoliceGlyphesNommes ? CodesGlyphesNommes(element.Texte) : Echapper(element.Texte, etendu: true);
+                sb.Append("BT\n/").Append(element.Police ?? "F1").Append(" 9 Tf\n").Append(Nombre(element.X)).Append(' ').Append(Nombre(element.Y)).Append(" Td\n(").Append(texte).Append(") Tj\nET\n");
+            }
+
+            contenus.Add(Encoding.ASCII.GetBytes(sb.ToString()));
+        }
+
+        return Assembler(cas, titre, contenus, null, etendu: true, policesMarques: policesMarques, policeCerfaTimes: policeCerfaTimes);
+    }
+
+    /// <summary>
+    /// Texte de la police <see cref="PoliceGlyphesNommes"/> (Helvetica dont le <c>/Differences</c> nomme <c>uni2713</c> au code 1 et <c>filledbox</c> au code 2) : ✓ (U+2713) → code 1,
+    /// ■ (U+25A0) → code 2, le reste en ASCII.
+    /// </summary>
+    private static string CodesGlyphesNommes(string texte) => string.Concat(texte.Select(c => c switch { '\u2713' => "\\001", '\u25A0' => "\\002", _ => Echapper(c.ToString()) }));
 
     /// <summary>Document d'une page sans aucun texte : la mention est tracée en rectangles (matrice de points 5 x 7), comme une page scannée.</summary>
     internal static byte[] SansTexte(string cas, string titre)
@@ -92,17 +137,20 @@ internal static class EcrivainPdf
     private static string Nombre(double valeur) => valeur.ToString("0.##", CultureInfo.InvariantCulture);
 
     /// <summary>Chaîne littérale PDF : ASCII imprimable tel quel, parenthèses et antislash échappés, tout autre caractère (≤ U+00FF, WinAnsi) en octal.</summary>
-    internal static string Echapper(string texte)
+    internal static string Echapper(string texte, bool etendu = false)
     {
         var sb = new StringBuilder();
         foreach (var c in texte)
         {
-            if (c > 0xFF)
+            if (etendu && c == CaractereEspaceFine)
+            {
+                sb.Append("\\257");
+            }
+            else if (c > 0xFF)
             {
                 throw new InvalidOperationException("Caractère hors WinAnsi : U+" + ((int)c).ToString("X4", CultureInfo.InvariantCulture));
             }
-
-            if (c is '(' or ')' or '\\')
+            else if (c is '(' or ')' or '\\')
             {
                 sb.Append('\\').Append(c);
             }
@@ -124,7 +172,7 @@ internal static class EcrivainPdf
 
     private static string Hex(byte[] octets) => Convert.ToHexString(octets);
 
-    private static byte[] Assembler(string cas, string titre, IReadOnlyList<byte[]> contenus, ChiffrementRc4? chiffrement)
+    private static byte[] Assembler(string cas, string titre, IReadOnlyList<byte[]> contenus, ChiffrementRc4? chiffrement, bool etendu = false, bool policesMarques = false, bool policeCerfaTimes = false)
     {
         // Numérotation : 1 catalogue, 2 pages, 3 police, 4 informations, puis (page, contenu) par page, et enfin le dictionnaire de chiffrement.
         var nombrePages = contenus.Count;
@@ -138,7 +186,9 @@ internal static class EcrivainPdf
 
         objets.Add((1, Ascii("<< /Type /Catalog /Pages 2 0 R >>")));
         objets.Add((2, Ascii(string.Create(CultureInfo.InvariantCulture, $"<< /Type /Pages /Kids [ {kids}] /Count {nombrePages} >>"))));
-        objets.Add((3, Ascii("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>")));
+        objets.Add((3, Ascii(etendu
+            ? "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding << /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [ 160 /nbspace 175 /uni202F ] >> >>"
+            : "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>")));
         // Informations laissées en clair même dans un document chiffré : le marqueur doit rester lisible par la garde des données.
         objets.Add((4, Ascii($"<< /Title ({Echapper(titre + " - " + Marqueur)}) /Producer ({Marqueur}) >>")));
         for (var i = 0; i < nombrePages; i++)
@@ -146,7 +196,7 @@ internal static class EcrivainPdf
             var page = 5 + (2 * i);
             var flux = chiffrement is null ? contenus[i] : chiffrement.Chiffrer(contenus[i], page + 1);
             objets.Add((page, Ascii(string.Create(CultureInfo.InvariantCulture,
-                $"<< /Type /Page /Parent 2 0 R /MediaBox [ 0 0 {Nombre(Largeur)} {Nombre(Hauteur)} ] /Resources << /Font << /F1 3 0 R >> >> /Contents {page + 1} 0 R >>"))));
+                $"<< /Type /Page /Parent 2 0 R /MediaBox [ 0 0 {Nombre(Largeur)} {Nombre(Hauteur)} ] /Resources << /Font << /F1 3 0 R{(policesMarques ? string.Create(CultureInfo.InvariantCulture, $" /F2 {numeroChiffrement} 0 R /F3 {numeroChiffrement + 1} 0 R /F4 {numeroChiffrement + 2} 0 R") : string.Empty)}{(policeCerfaTimes ? string.Create(CultureInfo.InvariantCulture, $" /F5 {numeroChiffrement} 0 R") : string.Empty)} >> >> /Contents {page + 1} 0 R >>"))));
             var corps = new List<byte>(Ascii(string.Create(CultureInfo.InvariantCulture, $"<< /Length {flux.Length} >>\nstream\n")));
             corps.AddRange(flux);
             corps.AddRange(Ascii("\nendstream"));
@@ -156,6 +206,22 @@ internal static class EcrivainPdf
         if (chiffrement is not null)
         {
             objets.Add((numeroChiffrement, Ascii(chiffrement.Dictionnaire)));
+        }
+
+        if (policesMarques)
+        {
+            // Polices des marques de case (D36), numérotées après les pages (aucun chiffrement dans ce cas) : ZapfDingbats (police standard), Wingdings (non incorporée) et
+            // Helvetica dont le /Differences nomme deux glyphes de l'Adobe Glyph List.
+            objets.Add((numeroChiffrement, Ascii("<< /Type /Font /Subtype /Type1 /BaseFont /ZapfDingbats >>")));
+            objets.Add((numeroChiffrement + 1, Ascii(string.Create(CultureInfo.InvariantCulture, $"<< /Type /Font /Subtype /TrueType /BaseFont /Wingdings /FirstChar 252 /LastChar 252 /Widths [ 800 ] /FontDescriptor {numeroChiffrement + 3} 0 R >>"))));
+            objets.Add((numeroChiffrement + 3, Ascii("<< /Type /FontDescriptor /FontName /Wingdings /Flags 4 /FontBBox [ 0 -200 1000 900 ] /ItalicAngle 0 /Ascent 900 /Descent -200 /CapHeight 700 /StemV 80 >>")));
+            objets.Add((numeroChiffrement + 2, Ascii("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding << /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [ 1 /uni2713 2 /filledbox ] >> >>")));
+        }
+
+        if (policeCerfaTimes)
+        {
+            // Police du cerfa de la fixture fidèle au PDF réel (D37) : Times-Roman, utilisée seule (jamais avec les polices de marques, qui occupent les mêmes numéros).
+            objets.Add((numeroChiffrement, Ascii("<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>")));
         }
 
         using var sortie = new MemoryStream();

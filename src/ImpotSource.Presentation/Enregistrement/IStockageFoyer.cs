@@ -25,6 +25,17 @@ public interface IStockageFoyer
     /// <exception cref="EnregistrementException">Emplacement refusé ou écriture impossible.</exception>
     void Ecrire(string chemin, byte[] donnees);
 
+    /// <summary>
+    /// Même règle d'emplacement que <see cref="VerifierEcriture"/> (D31 : chemin absolu, segments validés, jamais sous un dépôt git, liens résolus, dossier existant) pour l'empreinte
+    /// anonymisée (D34) ; seule l'extension diffère : <c>.txt</c> obligatoire (et <c>.impotsource</c> refusée).
+    /// </summary>
+    /// <exception cref="EnregistrementException">Motif <see cref="MotifErreur.EmplacementRefuse"/>, ou <see cref="MotifErreur.EcritureImpossible"/> si le dossier n'existe pas.</exception>
+    void VerifierEcritureEmpreinte(string chemin);
+
+    /// <summary>Écrit l'empreinte de façon atomique (après <see cref="VerifierEcritureEmpreinte"/>) ; ne crée aucun dossier.</summary>
+    /// <exception cref="EnregistrementException">Emplacement refusé ou écriture impossible.</exception>
+    void EcrireEmpreinte(string chemin, byte[] donnees);
+
     /// <summary>Lit un fichier depuis n'importe quel dossier, dans la limite de 16 Mio.</summary>
     /// <exception cref="EnregistrementException">Fichier introuvable, illisible ou trop volumineux.</exception>
     byte[] Lire(string chemin);

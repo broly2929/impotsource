@@ -195,6 +195,40 @@ public class DependancesTests
         }
     }
 
+    /// <summary>Espace de l'empreinte anonymisée (D34) : anonymisation pure, mise en page, aperçu ; aucun accès à PdfPig, au disque, au réseau ni à un journal.</summary>
+    private const string EspaceEmpreinte = "ImpotSource.Presentation.Import.Empreinte";
+
+    [Fact]
+    public void L_espace_Empreinte_est_pur_sans_PdfPig_ni_disque_ni_reseau()
+    {
+        // Garde-fou : une règle sur un espace vide ne prouverait rien.
+        var noms = Types.InAssembly(Assemblies.Presentation).That().ResideInNamespace(EspaceEmpreinte).GetTypes().Select(t => t.Name).ToList();
+        Assert.Contains("AnonymiseurEmpreinte", noms);
+        Assert.Contains("VocabulaireEmpreinte", noms);
+        Assert.Contains("ApercuEmpreinte", noms);
+        Assert.Contains("FormatEmpreinte", noms);
+
+        foreach (var espace in new[] { "UglyToad.PdfPig", "System.IO", "System.Net", "System.Windows" })
+        {
+            var resultat = Types.InAssembly(Assemblies.Presentation).That().ResideInNamespace(EspaceEmpreinte).ShouldNot().HaveDependencyOn(espace).GetResult();
+
+            AssertRespectee(resultat, $"{EspaceEmpreinte} ne doit pas dépendre de {espace} (D34 : l'extraction reste dans {EspacePdf})");
+        }
+    }
+
+    [Theory]
+    [InlineData("System.Diagnostics.Trace")]
+    [InlineData("System.Diagnostics.Debug")]
+    [InlineData("System.Diagnostics.Tracing")]
+    [InlineData("System.Diagnostics.EventLog")]
+    [InlineData("Microsoft.Extensions.Logging")]
+    public void Presentation_n_ecrit_aucun_journal(string espaceDeNoms)
+    {
+        var resultat = Types.InAssembly(Assemblies.Presentation).ShouldNot().HaveDependencyOn(espaceDeNoms).GetResult();
+
+        AssertRespectee(resultat, $"Presentation ne doit pas dépendre de {espaceDeNoms} : aucun journal (D32, D34 : ni texte du PDF ni empreinte dans un journal)");
+    }
+
     [Theory]
     [InlineData("System.Net")]
     [InlineData("System.Windows")]

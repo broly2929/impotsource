@@ -1,5 +1,6 @@
 using System.Text;
 using ImpotSource.Presentation.Import;
+using ImpotSource.Presentation.Import.Empreinte;
 
 namespace ImpotSource.Presentation.Enregistrement;
 
@@ -43,6 +44,17 @@ public interface IDialogues
     /// choisit « Appliquer » ; faux pour « Annuler » (rien n'est appliqué).
     /// </summary>
     bool AfficherRevueImport(RevueImport revue);
+
+    /// <summary>
+    /// Choix du fichier <c>.txt</c> où enregistrer l'empreinte anonymisée (D34), dialogue ouvert dans <paramref name="dossierInitial"/> (D31) avec <paramref name="nomSuggere"/> ; null si annulé.
+    /// </summary>
+    string? ChoisirFichierEmpreinteAEnregistrer(string dossierInitial, string nomSuggere);
+
+    /// <summary>
+    /// Aperçu de l'empreinte anonymisée (D34), en lecture seule, avec l'avertissement et les actions Copier et Enregistrer (<see cref="ApercuEmpreinte"/>) ; rend la main quand
+    /// l'utilisateur ferme la fenêtre.
+    /// </summary>
+    void AfficherApercuEmpreinte(ApercuEmpreinte apercu);
 
     /// <summary>Vrai si l'utilisateur accepte d'abandonner les modifications non enregistrées.</summary>
     bool ConfirmerAbandonModifications();

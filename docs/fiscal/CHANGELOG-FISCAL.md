@@ -1255,3 +1255,51 @@ BOFiP-Impôts, brochure pratique IR, simulateur officiel impots.gouv.fr.
 - Vérifié le : 2026-11-28 par verificateur-fiscal (D25)
 - Test : ImpotSource.Core.Tests/RegularisationPasTests.Prelevements_sociaux_sous_le_seuil_affiches_mais_non_dus_acomptes_imputes_D6
 - Nature : correction de libellé et de référence de trace, sans changement de règle
+
+### 2026-11-29 — Correctif de J13 (D34, version 0.13.1) — empreinte anonymisée d'un PDF de déclaration (aucune règle fiscale)
+- Valeur : aucune règle fiscale ajoutée ni modifiée ; aucun paramètre, aucun résultat de calcul, aucun golden modifié ; fonction d'aide au diagnostic de l'import (D32) : empreinte du texte d'un PDF, chiffres remplacés par 9 et mots hors liste blanche par X
+- Millésime : sans objet
+- Référence : docs/decisions.md D34 (liste blanche, mise en page, version 0.13.1) ; D32 (import du PDF) ; D31 (règle d'emplacement de l'enregistrement, étendue à l'extension .txt de l'empreinte)
+- Vérifié le : sans objet (aucune règle fiscale)
+- Test : ImpotSource.Presentation.Tests/Import/Empreinte/* (anonymisation, propriété à graine fixe, extraction avec positions, format, PDF fictif empreinte-foyer-fictif.pdf, orchestration) ; ImpotSource.Presentation.Tests/Enregistrement/StockageLocalEmpreinteTests ; ImpotSource.Architecture.Tests/EncodageTests, EmpreinteAppTests
+- Nature : ajout (aucune règle fiscale)
+
+### 2026-11-29 — Correctif de J13 (D35, version 0.13.2) — lecteur du PDF « Déclaration en ligne » réécrit d'après sa structure réelle (aucune règle fiscale)
+- Valeur : aucune règle fiscale ajoutée ni modifiée ; aucun paramètre, aucun résultat de calcul, aucun golden modifié ; l'import (D32) lit le récapitulatif (pages 3 et suivantes) et la page 2 par coordonnées ; années de naissance non importées (signalées)
+- Millésime : sans objet
+- Référence : docs/decisions.md D35 (lecteur, structure réelle, version 0.13.2) ; D32 (import du PDF) ; D34 (empreinte, inchangée) ; docs/import-declaration-pdf.md, section « Structure réelle (D35) »
+- Vérifié le : sans objet (aucune règle fiscale)
+- Test : ImpotSource.Presentation.Tests/Import/AnalyseDeclarationTests, PdfFictifsTests (fixtures principale, sans enfant, situation ambiguë, millésime précédent ; aller-retour des golden J8), ExtracteurPdfTests ; ImpotSource.Architecture.Tests/EncodageTests (BOM des scripts PowerShell)
+- Nature : correction d'un format de lecture (aucune règle fiscale)
+
+### 2026-11-29 — Correctif de J13 (D36, version 0.13.3) — marque de case de la page 2, empreinte format 2, situation non lue « à saisir » (aucune règle fiscale)
+- Valeur : aucune règle fiscale ajoutée ni modifiée ; aucun paramètre, aucun résultat de calcul, aucun golden modifié ; l'import reconnaît une marque de case quelconque (un caractère isolé, police de pictogrammes comprise) ; l'empreinte (format 2) décrit les symboles isolés (`{U+XXXX}`, `{police=Nom}`) ; une situation non lue vide le champ et le marque « À saisir »
+- Millésime : sans objet
+- Référence : docs/decisions.md D36 (marque de case, empreinte format 2, situation non lue, version 0.13.3) ; D35 (lecteur) ; D34 (empreinte) ; docs/import-declaration-pdf.md, section « Marque de case… (D36, 0.13.3) »
+- Vérifié le : sans objet (aucune règle fiscale)
+- Test : ImpotSource.Presentation.Tests/Import/AnalyseDeclarationTests (marques), PdfFictifsTests (fixtures de marques, cadre C hors ordre, texte et police extraits), Empreinte/FormatEmpreinteTests et GenerateurEmpreinteTests (format 2), ImportDeclarationDocumentTests (situation « À saisir »)
+- Nature : correction d'un format de lecture et de l'empreinte (aucune règle fiscale)
+
+### 2026-11-29 — Correctif de J13 (D37, version 0.13.4) — appariement de la page 2 par la position de la lettre, conduite en points espacés, police de saisie, empreinte format 3 (aucune règle fiscale)
+- Valeur : aucune règle fiscale ajoutée ni modifiée ; aucun paramètre, aucun résultat de calcul, aucun golden modifié ; l'import reconnaît les points de conduite espacés, rattache une marque ou un entier à la lettre la plus proche (ligne puis abscisse, égalités = ambigu) et utilise la police de saisie comme indice ; l'empreinte (format 3) ajoute la position du glyphe des lettres de case et des symboles isolés (pages 1 et 2)
+- Millésime : sans objet
+- Référence : docs/decisions.md D37 (appariement, police de saisie, empreinte format 3, version 0.13.4) ; D36 (marque de case) ; D35 (lecteur) ; D34 (empreinte) ; docs/import-declaration-pdf.md, section « Appariement par la position de la lettre (D37, 0.13.4) »
+- Vérifié le : sans objet (aucune règle fiscale)
+- Test : ImpotSource.Presentation.Tests/Import/AnalyseDeclarationTests (capture du PDF réel, appariement D37, police de saisie), PdfFictifsTests (fixture `declaration-2025-pdf-reel.pdf`), Empreinte/FormatEmpreinteTests, ExtractionPositionsTests et GenerateurEmpreinteTests (format 3)
+- Nature : correction d'un format de lecture et de l'empreinte (aucune règle fiscale)
+
+### 2026-11-29 — Correctif de J13 (D38, version 0.13.5) — colonnes, distance pondérée, police du cerfa par famille (aucune règle fiscale)
+- Valeur : aucune règle fiscale ajoutée ni modifiée ; aucun paramètre, aucun résultat de calcul, aucun golden modifié ; l'import de la page 2 distingue deux colonnes (x = 300), apparie une marque ou un entier à la lettre de sa colonne de plus petite distance pondérée Δx + 4·Δy (fenêtre Δy ≤ 4, Δx ≤ 60) et ne traite plus la famille de police du cerfa (« DaxPro-… ») comme une saisie
+- Millésime : sans objet
+- Référence : docs/decisions.md D38 (colonnes, distance pondérée, famille de police, version 0.13.5) ; D37 (appariement) ; D36 (marque de case) ; docs/import-declaration-pdf.md, section « Colonnes, distance pondérée, famille de police (D38, 0.13.5) »
+- Vérifié le : sans objet (aucune règle fiscale)
+- Test : ImpotSource.Presentation.Tests/Import/AnalyseDeclarationTests (captures `Capture_pdf_reel_0134_*`, variantes `D38_*`), PdfFictifsTests (fixtures régénérées)
+- Nature : correction d'un format de lecture (aucune règle fiscale)
+
+### 2026-11-29 — Correctif de J13 (D39, version 0.13.6) — années de naissance lues par position, dernières cases de la page 2 (aucune règle fiscale)
+- Valeur : aucune règle fiscale ajoutée ni modifiée ; aucun paramètre, aucun résultat de calcul, aucun golden modifié ; l'import lit 0DA et 0DB (année seule) par position sur la page 1, contrôle et signale les années de naissance des enfants (page 2, jamais importées : aucun champ), et la limite du cadre C ne s'applique plus qu'à la colonne de droite
+- Millésime : sans objet
+- Référence : docs/decisions.md D39 (années de naissance, dernières cases, version 0.13.6) ; D38 (colonnes) ; D35 (lecteur) ; docs/import-declaration-pdf.md, section « Années de naissance et dernières cases (D39, 0.13.6) »
+- Vérifié le : sans objet (aucune règle fiscale)
+- Test : ImpotSource.Presentation.Tests/Import/AnalyseNaissancesTests, AnalyseDeclarationTests, PdfFictifsTests (fixture `declaration-2025-pdf-reel.pdf` étendue, fixtures à cadre C régénérées)
+- Nature : correction d'un format de lecture (aucune règle fiscale)

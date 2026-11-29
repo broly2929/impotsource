@@ -1,6 +1,6 @@
 # État courant — ImpotSource
 
-_Dernière mise à jour : 2026-11-29 (J13 : import du PDF de la déclaration, D32, non commité, voir « J13 — import du PDF de la déclaration (2026-11-29) » en fin de fichier ; avant : J12 : exécutable Windows autonome, D30, voir « J12 — exécutable Windows autonome » ; avant : J11 : enregistrement du foyer, D28, commité ; App vue seulement par compilation ; prochain : test manuel sous Windows par Broly, voir « Étapes de test manuel sous Windows »)_
+_Dernière mise à jour : 2026-11-29 (correctif de J13 : empreinte anonymisée d'un PDF de déclaration, D34, version 0.13.1, non commité, voir « Correctif J13 : empreinte anonymisée (D34, 0.13.1) » en fin de fichier ; avant : J13 : import du PDF de la déclaration, D32, commité, voir « J13 — import du PDF de la déclaration (2026-11-29) » ; avant : J12 : exécutable Windows autonome, D30, voir « J12 — exécutable Windows autonome » ; avant : J11 : enregistrement du foyer, D28, commité ; App vue seulement par compilation ; prochain : test manuel sous Windows par Broly, voir « Étapes de test manuel sous Windows »)_
 
 ## J0 — socle (n'attend plus que la première CI Windows)
 
@@ -657,6 +657,11 @@ Ne jamais transmettre le PDF ni ses montants (ni à un agent, ni dans le dépôt
 7. Essayer aussi : un PDF qui n'est pas une déclaration (accusé de réception, avis d'impôt : message renvoyant à D7), un fichier quelconque renommé en `.pdf` (« n'est pas un PDF lisible »).
 Retour attendu : la liste des codes manquants ou mal lus (sans valeurs). Un écart de mise en page se corrige par une nouvelle décision, jamais en devinant.
 
+**Empreinte anonymisée (ajout du correctif D34, version 0.13.1)** : si l'import ne reconnaît rien, produire l'empreinte du PDF au lieu de le transmettre. Lancer `ImpotSource-0.13.1-win-x64.exe`
+(artefact de CI après la prochaine clôture), menu **Aide > Empreinte d'un PDF de déclaration…**, choisir le PDF ; relire **ligne par ligne** l'aperçu (aucun nom, adresse, numéro fiscal, montant, date ne doit rester ;
+les chiffres sont des `9`, les mots inconnus des `X`) ; si une donnée personnelle subsiste, **ne rien transmettre** et le signaler ; sinon **Enregistrer…** (fichier `.txt`, hors dépôt git) ou **Copier**, puis transmettre
+l'empreinte.
+
 ### Revue de J13 (2026-11-29) : retouches
 - Titre « DÉCLARATION DES REVENUS » lu **ligne à ligne** (un titre seul n'emprunte plus le nombre de la ligne suivante) ; messages sans texte du PDF de longueur non bornée (millésime cité seulement s'il a 4 chiffres).
 - Texte hostile : dédoublonnage à l'insertion et plafond de 2000 observations (`TropDeCases`) ; tests de robustesse (ligne de 5 Mio, millions de codes, titre + 1 Mio de chiffres, valeur géante ; temps < 10 s).
@@ -675,3 +680,245 @@ Validateur puis reviewer sur J13 (D32 et D33 tranchées, version 0.13.0) ; commi
 - `tools/tests/verif-licences-download-dependencies.sh` exige une publication ou une restauration RID win-x64 préalable (`dotnet restore src/ImpotSource.App/ImpotSource.App.csproj -r win-x64 -p:EnableWindowsTargeting=true -m:1`).
 - `erreur-chiffre.pdf` et `erreur-sans-texte.pdf` ne portent pas la mention « FOYER FICTIF » en clair, par construction ; le marqueur `ImpotSource-FoyerFictif` y est présent (contrôlé par la garde).
 - Les noms de bibliothèques PDF écartées ont été remplacés dans D32 par une formule générique (règle 4 de CLAUDE.md) ; seule PdfPig, embarquée, est citée.
+
+### Clôture du 2026-11-29 (5) : CI Windows verte (J13, 0.13.0)
+- Commit de clôture `4e31a67` (fast-forward `abae269..4e31a67` sur `origin/main`, parent `origin/main`, arbre de `travail` `f171934`) ; adresses : noreply seulement.
+- CI : run 46275973287, **verte** (2 min 11 s) : https://github.com/broly2929/impotsource/actions/runs/46275973287 ; test de fumée OK, `ProductVersion = 0.13.0`, licences NuGet runtime comprises OK.
+- Exécutable `ImpotSource-0.13.0-win-x64.exe` : 67029207 octets (63,9 Mo), SHA-256 `32224783d35da755b6c506796bd32af0e505d109ad018f00add7733bb65b2b7f`, artefact du run (avec `.sha256` et avis tiers).
+- Prochaine étape : test manuel de Broly avec son PDF (voir « Test manuel sous Windows »).
+
+## Correctif J13 : empreinte anonymisée (D34, 0.13.1)
+Date : 2026-11-29. Non commité (validateur puis reviewer à lancer). Aucune règle fiscale ; aucun golden modifié ; **le lecteur de D32 n'est pas modifié** (`AnalyseDeclaration`, `TexteDeclaration` et règles de reconnaissance
+inchangés ; seule la fonction `TexteDeclaration.SansAccents` est réutilisée).
+
+### Fait
+- **Anonymisation pure** (`ImpotSource.Presentation.Import.Empreinte`, sans PdfPig ni E/S) : `AnonymiseurEmpreinte` (chiffres Unicode → 9 ; mot conservé seulement s'il est du vocabulaire, sinon X ; mot mixte : chiffres → 9 et suites de lettres non admises → X ;
+  ponctuation admise recopiée ; espaces spéciales `{U+XXXX}` ; reste → `?`, un par point de code), `VocabulaireEmpreinte` (calculé une fois : codes de case du catalogue, mots des libellés du catalogue, liste blanche D34 recopiée en un seul endroit, commentée « toute modification = amendement de D34 »).
+- **Extraction avec positions** : `ExtracteurPdf.ExtrairePositions` (lignes dans l'ordre du contenu de `Page.Letters`, ordonnée de la ligne, segments sur rupture d'espacement d'une taille de police, positions arrondies au point, `MidpointRounding.AwayFromZero`) ; mêmes erreurs et mêmes octets effacés que `Extraire` (partage d'une méthode `Ouvrir`, comportement de `Extraire` inchangé) ; aucune métadonnée lue ; plafond de 20 000 lignes.
+- **Format 1** : `FormatEmpreinte` (en-tête fixe, `=== page N ===`, `[y=NNN] [x=NNN] segment…`, mention de troncature) ; `GenerateurEmpreinte` : seul le texte anonymisé sort de la chaîne extraction puis anonymisation ; PDF sans texte → erreur `PdfSansTexte` (message propre à l'empreinte).
+- **Orchestration** (`DocumentFoyer.ProduireEmpreinteAsync`, partiel `DocumentFoyer.Empreinte.cs`) : choix du PDF dans le dossier initial de D31 (sans le modifier), lecture par `IStockageFoyer.Lire`, production hors du thread de l'interface (`CalculEnCours`), erreurs par `AfficherErreur`, aperçu `ApercuEmpreinte` (Texte en lecture seule, Avertissement, Statut, `Copier()`, `Enregistrer()`) par `IDialogues.AfficherApercuEmpreinte`. Copier : abstraction `IPressePapiers` (argument optionnel de `AttacherDocument`) ; Enregistrer : `IDialogues.ChoisirFichierEmpreinteAEnregistrer` (nom suggéré `empreinte-declaration.txt`), `IStockageFoyer.VerifierEcritureEmpreinte` et `EcrireEmpreinte` (UTF-8 sans BOM).
+  Le foyer, le ViewModel, le chemin courant, la protection et l'indicateur « modifié » ne changent pas (testé) ; aucune confirmation d'abandon ; rien n'est écrit ni copié sans action dans l'aperçu (testé).
+- **Stockage disque** : `StockageLocal` généralisé par l'extension (`CheminAutorise(chemin, extension)`, `EcrireAtomique`) : la règle de D31 est la même (chemin absolu, segments validés, jamais sous un dépôt git, liens résolus, dossier existant, écriture atomique par `<nom>.txt.tmp`) ; le `.impotsource` n'accepte toujours que `.impotsource` et l'empreinte que `.txt` ; tests existants intacts.
+- **Fixture** : `empreinte-foyer-fictif.pdf` (26e fixture ; données personnelles fictives, lignes « 1AJ Salaires - Déclarant 1 : 12 345 » avec U+00A0 et U+202F). **PdfPig extrait fidèlement U+00A0 et U+202F** quand la police déclare `/Encoding << /BaseEncoding /WinAnsiEncoding /Differences [160 /nbspace 175 /uni202F] >>` ; U+202F est donc aussi couvert à travers le PDF (et au niveau ligne, sortie simulée de l'extracteur).
+  Seule cette fixture utilise cette police : les 25 autres PDF sont identiques octet pour octet à leur version précédente (test).
+- **Tests** : anonymisation (53), propriété à graine fixe (6000 lignes), extraction avec positions, format, génération, PDF fictif, orchestration, stockage `.txt`, message « aucune case reconnue » (texte exact, point de code U+00E0 construit par `char.ConvertFromUtf32`), métadonnées compilées (tas `#US` de `ImpotSource.Presentation.dll`), UTF-8 strict de tous les fichiers texte du dépôt, `<CodePage>65001</CodePage>` dans `Directory.Build.props`.
+  Architecture : espace `Empreinte` sans PdfPig, `System.IO`, réseau ni `System.Windows` ; Presentation sans journal ; `EmpreinteAppTests` ; `LiaisonsXamlTests` étendu à `ApercuEmpreinte`.
+- **App** (vue seulement par compilation, 0 avertissement) : menu Aide > « Empreinte d'un PDF de déclaration… » (avant un séparateur et « À propos »), commande désactivée pendant un calcul ; `FenetreEmpreinte` (avertissement en tête, `TextBox` en lecture seule, Consolas, sans retour à la ligne, défilement ; Copier, Enregistrer…, Fermer par défaut et Échap) ; `PressePapiersWindows` (`Clipboard.SetText`) ; `DialoguesWindows` (SaveFileDialog `.txt`, aperçu).
+- **Version** : `0.13.1` (`Directory.Build.props`).
+- Rappel pour les prochains agents : un `\uXXXX` écrit dans un texte transmis à l'outil d'édition peut être converti en caractère littéral ; pour garder un point de code dans un test, le construire (`char.ConvertFromUtf32`) ou utiliser la notation `<U+XXXX>` des tests d'anonymisation.
+
+### Remarques et points de vigilance
+- **Ø** : le lecteur de D32 lit « Ø » comme « 0 » ; la liste blanche de D34 compare sans tenir compte de la casse et des accents seulement : un code écrit avec « Ø » (par exemple « ØDA ») devient `X` dans l'empreinte. À arbitrer par un amendement de D34 si le PDF réel les utilise.
+  **Amendement de D34 appliqué (2026-11-29, après le dev)** : pour la seule comparaison, « Ø » et « ø » valent « 0 » ; « ØDA » est conservé tel qu'écrit, un « Ø » hors code admis suit la règle générale (→ `X`). Tests : `O_barre_vaut_zero_pour_la_seule_comparaison_avec_les_codes_admis_D34`.
+- Une lettre isolée ou un mot court de la liste blanche (par exemple « A », « Les ») est conservé même s'il fait partie d'un nom : limite assumée par D34, d'où la relecture par Broly.
+
+### Prochaine étape
+Validateur puis reviewer ; commit sur demande ; clôture demandée par Broly pour obtenir `ImpotSource-0.13.1-win-x64.exe` ; **Broly produit l'empreinte de son PDF, la relit, la transmet** ; puis réécriture du lecteur (D32) à partir de cette empreinte, dans un prompt séparé (nouvelle décision).
+
+### Corrections de revue du correctif D34 (2026-11-29, « Amendement 2 » de D34 appliqué)
+- **Vocabulaire explicite** : les mots de libellés sont une liste versionnée dans `VocabulaireEmpreinte` (plus de dérivation automatique) ; exclus : mois, mots de voie ou de lieu, avance, plan, garde, source, direct, général ; instantané complet figé dans `VocabulaireFige` (test) ; les codes restent dérivés du catalogue.
+- **Mots mixtes non admis** : aucune lettre conservée (« 2A004 » → `9X999`) ; « J. » reste « J. » (jeton = lettre seule).
+- **Marques combinantes** : un mot admis qui en porte est émis sous sa forme canonique (« l » + 500 marques → « l ») ; l'oracle de test `ControleSortie` refuse toute marque dans la sortie et le test de propriété génère ce cas.
+- **« ? »** n'est plus une ponctuation admise (toujours « caractère non admis »). **Avertissement et en-tête** citent les fuites assumées (situation de famille, oui/non, lettres isolées, nombre de chiffres, largeur d'un texte masqué, nom identique à un mot admis) et invitent à relire et retoucher.
+- **Procédure d'empreinte** : préférer **Enregistrer…** à **Copier** (le presse-papiers Windows peut conserver un historique ou se synchroniser) ; relire l'empreinte selon la liste des fuites assumées avant toute transmission.
+
+### Corrections de la seconde revue (2026-11-29, « Amendement 3 » de D34 appliqué)
+- « Marié » et « Mariés » ne sont admis qu'avec l'accent final (casse indifférente, forme décomposée acceptée) : « Marie », « MARIE », « Maries » → `X` (prénom). « page » et « pages » retirés du vocabulaire (instantané `VocabulaireFige` mis à jour).
+- « parent » conservé et nommé parmi les fuites assumées (nom « Parent ») ; en-tête : « chiffres remplacés par 9, sauf dans les codes de case » ; l'avertissement rappelle que Copier peut laisser l'empreinte dans l'historique ou la synchronisation du presse-papiers Windows (préférer Enregistrer).
+
+
+### Correctif J13 (D34, 0.13.1) : commité
+- Commit `dc71747` poussé vers `archive/travail` ; validateur OK (3 passes) et reviewer sans bloquant (3 passes ; amendements 1 à 3 de D34).
+- Tests : Architecture 92, Core 1083, Optimiseur 88, Regles 529, Presentation 1268 ; build App 0 avertissement.
+- Remarques non bloquantes reportées (troisième revue) : d'autres mots admis sont aussi des noms de famille (Personne, Mineur, Majeur, Marié, Frais, Cadre, Carte, Total, Report…) :
+  couverts par la fuite assumée « nom identique à un mot admis », seul « Parent » est cité en exemple ; le corps de D34 cite encore « page, pages », retirés par l'amendement 3 (lecture : l'amendement prévaut).
+- Prochaine étape : exécutable 0.13.1 à la prochaine clôture demandée par Broly ; Broly produit l'empreinte de son PDF (Aide > « Empreinte d'un PDF de déclaration… »), la relit, la retouche
+  si besoin et la transmet ; réécriture du lecteur D32 à partir de cette empreinte, dans un prompt séparé.
+
+## Correctif J13 : lecteur réécrit (D35, 0.13.2)
+Date : 2026-11-29. Non commité (validateur puis reviewer à lancer). Aucune règle fiscale ; aucun golden modifié ; D34 (empreinte) inchangée (`empreinte-foyer-fictif.pdf` identique octet pour octet, SHA-256 `f8973ed0…f89c`).
+
+### Fait
+- **Extraction** : `ExtracteurPdf.ExtraireMots` (PdfPig toujours confiné à `Import.Pdf`) rend des `MotPositionne` (page, texte, x début et fin, y) triés page / y décroissant / x ; `Extraire` (texte par lignes de l'ordre du flux) supprimé, plus aucun usage. `ExtrairePositions` (empreinte) inchangé.
+- **Analyse pure réécrite** (`AnalyseDeclaration.Analyser(IReadOnlyList<MotPositionne>, int)`) : tri défensif, lignes à tolérance verticale de 2 points ; reconnaissance inchangée + titre « Déclaration en ligne des revenus N » ; **récapitulatif (pages ≥ 3)** : une ligne est une case si elle commence par un code suivi d'une
+  espace et contient « : » (valeur = entier après le dernier « : ») ; **page 2 par coordonnées** : lettre (majuscule isolée après des points de conduite) ↔ valeur isolée (« X » ou entier de 1 à 2 chiffres) à ± 2 points ; ambiguïté ou manque → rien d'importé et ligne « signalé ». `TexteDeclaration` : points de conduite retirés (mort).
+- **Revue** : aucun changement de `RevueImport` ni de l'App : la distinction passe par le motif d'une ligne ignorée (« code non reconnu… », « signalé : … », « lettre non gérée… »). App compilée, 0 avertissement.
+- **Outil `tools/pdf-fictif`** : `GenerateurPdf.Declaration` écrit la structure réelle (page 1 identité fictive ; page 2 lettres, X à x = 147 et y + 2, nombres à x = 557, années des enfants en dessous ; récapitulatif avec pièges (a), (b), (d), deux espaces avant « : » pour 7EA, code inconnu) avec un flux mélangé.
+- **PowerShell** : `tools/publier-exe.ps1` et `tools/fumee-exe.ps1` enregistrés en UTF-8 **avec BOM** ; test `EncodageTests.Tout_script_PowerShell_du_depot_commence_par_un_BOM_UTF_8` (rouge d'abord : les deux scripts sans BOM) ; UTF-8 strict et `LicencesTiersTests` toujours verts.
+- **Version** : `0.13.2`. **Documentation** : `docs/import-declaration-pdf.md` (nouvelle section « Structure réelle (D35) »), `docs/fiscal/CHANGELOG-FISCAL.md` (entrée non fiscale, comme D34).
+
+### Champs importés et signalés (par fixture)
+- `declaration-2025-principale.pdf` : repris Situation = M, 0CF = 2 ; à vérifier 1AJ 12345, 1BJ 4567, 7EA 1, 8HV 1234, 8IV 567 (rien d'autre) ; ignorés : 5XY (code non reconnu, sans valeur), 0DA, 0DB, années des enfants (« à saisir »). Aucune case des pièges (1AJ non doublé, SIRET, Total, avance, « NON »).
+- `declaration-2025-sans-enfant.pdf` : Situation = C, 1AJ 30000 ; aucune personne à charge ni signalement des enfants. `declaration-2025-situation-ambigue.pdf` (M et D cochées) : situation **non importée** et signalée ; 0CF = 2 et les cinq montants importés. `declaration-2024-principale.pdf` : année précédente, 7UD ignoré (sens changeant).
+- Erreurs : `erreur-chiffre.pdf`, `erreur-sans-texte.pdf`, `erreur-autre-formulaire-2044.pdf`, `erreur-document-impot.pdf`, `erreur-millesime-2023.pdf`.
+
+### Fixtures retirées ou régénérées (justification)
+- **Retirées** (19) : `declaration-2025-{T10, A09, A18, T05, T06, T16, T23, T07, T30, T11, T17, T25, V75c, T14, V57c, V72, T29, T27}.pdf` et `declaration-2024-T27.pdf` : cerfa linéarisé inventé (D32 « hypothèse »), format qui n'existe pas ; leur rôle (aller-retour de tous les codes et situations des golden J8) est tenu par le même générateur **en mémoire** sur les 123 golden (test
+  d'aller-retour conservé, adapté), sans fichier versionné. `erreur-case-inconnue.pdf` retirée : le code inconnu est dans la fixture principale (5XY).
+- **Régénérées** : `erreur-chiffre.pdf` (contenu minimal : le chiffrement rend le contenu illisible), `erreur-millesime-2023.pdf` (nouveau format). **Remplacées** par `declaration-2025-principale`, `-sans-enfant`, `-situation-ambigue` et `declaration-2024-principale`. **Inchangées** : `erreur-sans-texte`, `erreur-autre-formulaire-2044`, `erreur-document-impot`, `empreinte-foyer-fictif`.
+- `tools/tests/garde-donnees-pdf.sh` : fixture de test renommée (`declaration-2025-principale.pdf`) ; 17 scénarios conformes.
+
+### Remarques
+- **Affichage PowerShell 5.1** (« RÃ©sultat ») : cause = script UTF-8 sans BOM lu en ANSI par Windows PowerShell 5.1 ; correction = BOM (PowerShell 7 lit les deux). Garde : le test ci-dessus.
+- **Années de naissance reportées** (déclarants : page 1 par coordonnées non décrite ; enfants : ligne sous le cadre C). L'année 0DA étant obligatoire (D27), le calcul reste « incomplet » après un import tant que Broly ne la saisit pas : à signaler dans le test manuel.
+- **« X » coché supposé** être la lettre X (l'empreinte masque tout mot en X) ; sinon la situation est signalée, jamais devinée.
+- **Cases à cocher du récapitulatif non reprises** (2OP, 6QR, 7DQ, 7DG) : format de leur valeur inconnu, ligne « valeur illisible » si elles ont un code connu (D35 : valeur non entière). À reprendre quand l'empreinte d'un PDF qui en porte sera relue.
+- Une valeur de page 2 doit être **isolée** (aucun mot de libellé à moins de 12 points) : règle de ce correctif, pour ne pas prendre « 1 » de « déclarant 1 » pour un nombre ; elle suppose un « X » en marge, loin des mots du libellé (à confirmer sur le PDF réel).
+- Écart à D35 : aucun sur le fond ; précisions de mise en œuvre (isolement des valeurs, plafond de 5000 mots pour la page 2, valeur de plus de 40 caractères = illisible, code de revue « NaissanceEnfants »).
+
+### Tests
+- `dotnet test ImpotSource.Linux.slnf -m:1` : Architecture 94, Core 1083, Optimiseur 88, Regles 529, Presentation 1189 (1268 avant : 19 fixtures versionnées retirées avec leurs tests paramétrés, analyse réécrite, tests d'aller-retour des golden conservés), tous verts. `bash tools/garde-donnees.sh` OK ; build App 0 avertissement.
+
+### Prochaine étape
+Validateur puis reviewer ; commit sur demande ; clôture demandée par Broly pour l'exécutable 0.13.2 ; test manuel de Broly avec son PDF (import : les montants du récapitulatif et la page 2 ; saisir à la main les années de naissance).
+
+### Corrections de revue du correctif D35 (2026-11-29)
+- **Bloquant corrigé** : un « X » non isolé (à moins de 12 pt d'un mot de libellé) dans la fenêtre de ± 2 pt d'une lettre rend la lettre ambiguë et signalée (L, P, F, T, cadre C, situation), au lieu d'être écarté en « case vide » ; l'isolement n'écarte plus que les entiers. Tests : `Un_X_trop_pres_d_un_mot_de_libelle_…` (lettre L, situation), rouge puis vert.
+- **Code non lu** : une ligne du récapitulatif qui commence par un code et une espace sans « : » est listée « code non lu », par son code seulement (test ; `La_revue_recoit_les_lignes_et_les_compteurs` : 1BJ de la fixture standard, sans valeur, y figure).
+- **Limite connue** : situation ambiguë ou absente, le champ garde sa valeur initiale « C » (célibataire) après « Appliquer », comme une saisie normale ; elle est signalée dans la revue ; le calcul ne reste « Incomplet » que parce que 0DA n'est pas importée.
+- **Conception documentée** (`docs/import-declaration-pdf.md`) : valeur à plus de 2 pt en y = case vide ; deux lettres sur un même y = valeurs ambiguës ; cadre déduit du seul type de la valeur.
+- **Points à confirmer au test manuel de Broly** : lettres du cadre C sur une même ligne (F et G, H et I : 0CF à 0CI seulement signalés) ; position réelle du « X » ; code répété pour plusieurs enfants (7EA, valeurs égales fusionnées par la règle de doublon de D32).
+
+### Correctif J13 (D35, 0.13.2) : commité
+- Commit `b51c0df` poussé vers `archive/travail` ; validateur OK (2 passes) et reviewer sans bloquant (2 passes).
+- Tests : Architecture 94, Core 1083, Optimiseur 88, Regles 529, Presentation 1191 ; build App 0 avertissement ; garde-donnees OK ; fixtures identiques à la sortie de l'outil.
+- Remarque non bloquante reportée (seconde revue) : une ligne « code non lu » partage la clé d'observation du code ; si le même code apparaît ailleurs avec une valeur, la case est
+  ignorée comme doublon (signalée, rien d'importé). Clé distincte à prévoir.
+- Prochaine étape : exécutable 0.13.2 à la prochaine clôture demandée par Broly ; test manuel avec son PDF réel (points à confirmer : position du X coché, lettres du cadre C sur une
+  même ligne, code répété pour plusieurs enfants, ex. 7EA).
+
+## Correctif J13 : marque de case (D36, 0.13.3)
+Date : 2026-11-29. Non commité (validateur puis reviewer à lancer). Aucune règle fiscale ; aucun golden modifié ; spécification : D36 (non modifiée).
+
+### Fait
+- **Marque de case** (D36, 7 critères) dans `AnalyseDeclaration` (`EstMarquePotentielle`, `EstEntier`, `LimiteCadreC`, `Apparier`) ; `MotPositionne.Police` (PdfPig toujours confiné à `Import.Pdf`) ; « X » non isolé : toujours ambigu ; deux marques ou une marque convenant à deux lettres : ambigu.
+- **Empreinte format 2** : `SegmentPositionne.Police`, `FormatEmpreinte.TexteDuSegment` et `PoliceAssainie` ; en-tête « format 2 » avec une ligne de légende de plus ; test d'instantané du vocabulaire inchangé.
+- **Situation non lue** : `DocumentFoyer.Appliquer` → `Charger(..., aSaisir)` : champ vidé, marque « À saisir » (`RevueImport.LibelleASaisir`) ; calcul « Incomplet » par la validation existante. Vue WPF : le gabarit générique affiche déjà le libellé de marque et une ComboBox sans sélection ; aucun changement de XAML sauf un commentaire ; App compilée, 0 avertissement.
+- **Outil `tools/pdf-fictif`** : `MarqueFictive` (X, x, ✓, ■, ZapfDingbats, Wingdings), polices F2 à F4 écrites seulement pour ces fixtures (`policesMarques`), page 2 compacte pour le cadre C hors ordre. Version **0.13.3**.
+
+### Ce que PdfPig extrait par glyphe (texte, FontName)
+- « X », « x » (Helvetica WinAnsi) : `X`, `x` ; `Helvetica`.
+- `/uni2713` (Differences d'Helvetica) : `✓` U+2713 ; `Helvetica`. `/filledbox` : `■` U+25A0 ; `Helvetica`.
+- ZapfDingbats, code 0x34 : `✔` **U+2714** (pas « 4 ») ; `ZapfDingbats`. Le chiffre « 4 » en police de pictogrammes reste couvert par la règle de D36 (tests d'analyse).
+- Wingdings (TrueType non incorporée ; PdfPig exige /FirstChar, /Widths et un /FontDescriptor, sinon exception) code 0xFC : `ü` U+00FC ; `Wingdings`.
+
+### Fixtures
+- Ajoutées : `declaration-2025-marque-{x-minuscule, coche, carre, zapf, wingdings}.pdf`, `-sans-marque.pdf`, `-deux-marques.pdf`, `-cadre-c-hors-ordre.pdf` (F = 3, x = 557, y = 709, avant la lettre). Existantes : **identiques octet pour octet** (`--verifier` : 18 fixtures identiques).
+
+### Remarques et écarts
+- Aucun écart à D36. Précisions de mise en œuvre : plusieurs intitulés « Personnes à charge » : le plus bas fixe la limite ; un caractère de la zone d'usage privé est une marque ; la zone s'applique aussi au « X ».
+- Tests existants adaptés (comportement D36, non des golden) : `Un_second_import_efface_les_marques…` (la situation non lue est « À saisir »), `La_variante_ambigue_…` (champ vidé au lieu de « C »), tests « format 1 » → « format 2 ».
+- Le PDF réel de Broly : le jeton à `[y=780] [x=147]` doit se lire comme marque quelle qu'elle soit ; si la situation reste non lue, l'empreinte 0.13.3 donnera le point de code et la police du symbole.
+
+### Tests
+- `dotnet test ImpotSource.Linux.slnf -m:1` : Architecture 94, Core 1083, Optimiseur 88, Regles 529, Presentation 1304 (1191 avant), tous verts. `bash tools/garde-donnees.sh` OK ; build App 0 avertissement ; `--verifier` OK.
+
+### Corrections de revue du correctif D36
+- **Bloquant (vie privée) corrigé** : dans l'empreinte, une lettre isolée non ASCII (« é », « É », « Ç »…) n'est plus écrite en point de code : hors police de pictogrammes elle suit la règle de D34 (admise conservée, sinon `X`) avec ` {police=Nom}` ; `{U+XXXX}` seulement pour un caractère ni lettre ni nombre, ou écrit en police de pictogrammes (« ü » Wingdings → `{U+00FC} {police=Wingdings}`). La détection de police de pictogrammes est mutualisée (`AnalyseDeclaration.EstPolicePictogrammes`, internal).
+- **Non bloquants traités** : `EstMarquePotentielle` : `Rune.IsNumber` (aligné sur l'empreinte), catégorie `Surrogate` retirée, texte comparé après `Trim()` puis un seul point de code (tests : « ² », « ½ » hors police de pictogrammes non marques, « ² » Wingdings marque, « ✓ » entouré d'espaces) ; tests du repli de zone (limite = plus haute lettre appariée, page entière sans intitulé ni entier) ; test d'import allégé (assertion redondante, ordre clair) ; test enregistrement/réimport : la marque « À saisir » n'est pas enregistrée, un second import avec situation la lève et renseigne M.
+- **Risque connu, non corrigé** : B, Y, Z, R, J, H, I ne sont pas dans les lettres de case exclues (liste fixée par Broly) ; une telle lettre isolée sans points de conduite peut rendre une situation ambiguë (signalée, jamais un import faux). Un « . » ou « _ » seul collé à une marque la rend non isolée : non testé, à confirmer sur le PDF réel.
+- Tests : Architecture 94, Core 1083, Optimiseur 88, Regles 529, Presentation 1314, tous verts ; garde-données OK ; build App 0 avertissement ; `--verifier` : 18 fixtures identiques.
+
+### Prochaine étape
+Validateur puis reviewer ; commit sur demande ; exécutable 0.13.3 à la prochaine clôture demandée par Broly ; Broly réimporte son PDF réel (situation M attendue) ou produit l'empreinte format 2 (Aide > « Empreinte d'un PDF de déclaration… »).
+
+### Correctif J13 (D36, 0.13.3) : commité
+- Commit `021d4c1` poussé vers `archive/travail` ; validateur OK (2 passes, rouge prouvé par mutation) et reviewer sans bloquant (2 passes ; bloquant de la première revue corrigé : lettre accentuée isolée masquée dans l'empreinte, amendement de D36).
+- Tests : Architecture 94, Core 1083, Optimiseur 88, Regles 529, Presentation 1314 ; build App 0 avertissement ; garde-donnees OK ; 18 fixtures identiques à la sortie de l'outil.
+- PdfPig 0.1.16 extrait : X/x → `X`/`x` ; `/uni2713` → ✓ ; `/filledbox` → ■ ; ZapfDingbats 0x34 → ✔ (U+2714, pas « 4 ») ; Wingdings 0xFC → `ü` (U+00FC). Le jeton masqué en X de l'empreinte 0.13.1 de Broly peut être une coche Wingdings (« ü »).
+- Remarques non bloquantes reportées (seconde revue) : assertion tautologique `0AL` dans le test de repli de zone ; segment d'empreinte entouré d'espaces non traité par `Trim()` (théorique) ; un chiffre isolé en police de pictogrammes reste `9` dans l'empreinte, sans police (conforme à D36, peu diagnostiquable).
+- Risques connus : lettres B, Y, Z, R, J, H, I hors liste d'exclusion ; « . » ou « _ » seul collé à une marque ; M et O sur un même y dans le PDF réel (ambigu, signalé).
+- Prochaine étape : exécutable 0.13.3 à la prochaine clôture demandée par Broly ; test manuel avec son PDF réel (situation M attendue, F = 3) ; en cas d'échec, empreinte format 2 (caractère et police du jeton de la page 2).
+
+## Correctif J13 : appariement par la position de la lettre (D37, 0.13.4)
+
+### Fait
+- `AnalyseDeclaration` : conduite en points espacés (suite d'au moins deux mots de conduite à moins de 6 points) ; appariement sur la position du glyphe de la lettre (ligne la plus proche en y, tolérance = moitié de l'interligne
+  de la zone, 4 points à défaut, puis lettre la plus proche en x ; égalités → ambigu) ; police du cerfa (la plus fréquente de la page 2) et règle de la police de saisie (`PoliceDuCerfa`, saisie jamais lettre ni libellé, retenue non isolée) ;
+  points de conduite d'un caractère ignorés dans l'isolement.
+- Empreinte format 3 : `SegmentPositionne` porte `XGlyphe` / `YGlyphe` (dernier glyphe visible, `ExtracteurPdf`) ; `FormatEmpreinte` écrit ` {x=… y=…}` (dixième, culture invariante, `MidpointRounding.AwayFromZero`) pour une lettre de case en fin
+  de segment pointillé et un segment d'un seul caractère visible, pages 1 et 2 ; en-tête « format 3 » et légende.
+- Fixture `declaration-2025-pdf-reel.pdf` (`tools/pdf-fictif` : police du cerfa Times-Roman `F5`, option `policeCerfaTimes` de `EcrivainPdf`, `Page2PdfReel`) ; version `0.13.4`.
+
+### Tests
+- Rouge prouvé : 4 captures `Capture_pdf_reel_page2_*` rouges, 14 échecs des tests D37 d'analyse, 8 échecs du format 3, 2 tests de la fixture. Vert : Architecture 94, Core 1083, Optimiseur 88, Regles 529, Presentation 1355 (1338 avant).
+  `bash tools/garde-donnees.sh` OK ; build App 0 avertissement ; `--verifier` : 19 fixtures identiques (18 inchangées + la nouvelle).
+
+### Remarques
+- Tests existants adaptés à D37 (non des golden) : « X / marque à plus de 2 points non appariée » devient « à plus de 4 points » (écart de 4,5 points, tolérance par défaut de 4 points) ; tests « format 2 » → « format 3 » ; l'aide `Textes` du test de l'empreinte fictive retire aussi ` {x=… y=…}`.
+- Choix de mise en œuvre non précisés par D37 : limite du cadre C sans intitulé = lettre la plus haute à moins de 4 points d'un entier isolé ; écart x = distance entre les intervalles du mot et du glyphe de la lettre ; égalité en y à 0,1 point près ;
+  l'égalité de deux lignes n'est détectée que si la distance atteint la moitié de l'interligne (sinon la marque est non appariée) ; une fixture dont la lettre est séparée des points de plus d'une taille de police donne un segment « M » seul (police ajoutée).
+
+### Prochaine étape
+Validateur puis reviewer ; commit sur demande ; Broly réimporte son PDF réel (situation M, F = 3 attendus) ou, à défaut, produit l'empreinte format 3 (positions des lettres et de la marque).
+
+### Correctif J13 (D37, 0.13.4) : commité
+- Commit `417c63b` poussé vers `archive/travail` ; validateur OK (rouge prouvé par deux mutations : conduite espacée, tolérance à 2 pt ; restauration vérifiée par hash) et reviewer sans bloquant.
+- Tests : Architecture 94, Core 1083, Optimiseur 88, Regles 529, Presentation 1355 ; build App 0 avertissement ; garde-donnees OK ; 19 fixtures identiques (18 inchangées + `declaration-2025-pdf-reel.pdf`).
+- Règles fautives de D36 (debugger) : conduite exigeant « .. » contigus (points espacés du PDF réel : M, C, F non reconnues, cause principale, y compris 0CF absente) ; tolérance en y ± 2 pt (écart réel ≈ 2,8) ; appariement en y seul (M et C sur la même ligne → ambigu).
+- Remarques non bloquantes reportées (revue) : un caractère isolé d'une police secondaire du cerfa (gras, Symbol, puce) près d'une ligne de lettres serait pris pour une marque de saisie ; sans vraie marque, une situation fausse pourrait être importée (piste : borner la tolérance à min(demi-interligne, 4 pt) et tester ce cas) ; `Rattacher` ne filtre pas les lignes candidates par zone (cadres A-B / C) ; test manquant : marque proche de D mais hors de sa demi-interligne ; nom de fixture « pdf-reel » (fictive, marquée FOYER FICTIF) à renommer en « fidele-structure ».
+- Prochaine étape : exécutable 0.13.4 à la prochaine clôture demandée par Broly ; test manuel avec le PDF réel (situation M et F = 3 attendus) ; en cas d'échec, empreinte format 3 (positions au dixième des lettres de case et des symboles isolés).
+
+## Correctif J13 : colonnes et police du cerfa par famille (D38, 0.13.5)
+
+### Fait
+- `AnalyseDeclaration` : famille de police (`Famille`) ; une police de la famille du cerfa ou commençant par « DaxPro » n'est jamais une saisie ni une marque ; une lettre précédée d'une conduite est une lettre quelle que soit sa police
+  (`EstLettre` ne dépend plus des saisies) ; colonnes (x = 300) ; appariement par distance pondérée Δx + 4·Δy dans la fenêtre Δy ≤ 4, Δx ≤ 60, Δy < moitié de l'interligne mesuré par colonne et par zone (`Tolerances`, `Rattacher`),
+  égalité à 1 point près → ambigu. Constantes nommées : `LimiteColonnes`, `FenetreX`, `FenetreY`, `PoidsY`, `PrefixePoliceCerfa`.
+- Version `0.13.5` (`Directory.Build.props`).
+- `tools/pdf-fictif` : cadre C des fixtures `Page2` et `Page2Compacte` dans la colonne de droite (libellé x = 330, lettre x = 526) ; 13 PDF régénérés (l'ancien cadre C, lettre à x ≈ 100 pour un nombre à x = 557, est incompatible avec D38).
+
+### Tests
+- Rouge prouvé : 7 captures `Capture_pdf_reel_0134_*` rouges (debugger) et 4 des 7 variantes `D38_*` rouges (coche D, coche C, T seul, égalité pondérée) ; les 3 autres (symbole DaxPro-Bold, hors fenêtre, colonne gauche) servent de garde.
+- Vert (validateur) : Architecture 94, Core 1083, Optimiseur 88, Regles 529, Presentation 1372 ; garde-donnees OK ; build App 0 avertissement ; `--verifier` : 19 fixtures identiques.
+
+### Remarques
+- Écarts à D38 : (1) la famille du cerfa n'écarte une marque que si la page porte au moins deux familles connues (avec une seule famille, ex. fixtures tout en Helvetica, la police ne distingue rien) ; (2) les fixtures 0.13.3 ne sont pas identiques octet pour octet : leur cadre C (lettre à x ≈ 100, nombre à x = 557) est incompatible avec les colonnes et la fenêtre Δx ≤ 60 ; seul le générateur a changé, les golden (saisies) sont inchangés.
+- Tests existants adaptés (conséquence directe de D38, jamais un golden) : lettres des cadres C placées à x = 500 ; marque à égale distance de deux lignes ou à mi-chemin de lettres à 4 points : non appariée (signalée « aucune situation cochée ») ; marque à 6/4 points au lieu de 5,5/4,5 (plafond de 4) ; égalité F/G à 54 points de chaque lettre (fenêtre de 60) ; L et M à x ≤ 60 de la marque.
+
+### Prochaine étape
+Validateur puis reviewer ; commit sur demande ; Broly réimporte son PDF réel (situation M, F = 3 attendus).
+
+### Correctif J13 (D38, 0.13.5) : commité
+- Commit `b13fad4` poussé vers `archive/travail` ; validateur OK (rouge prouvé par deux mutations : exclusion des lettres DaxPro, filtre de colonne neutralisé ; restauration vérifiée par hash) et reviewer sans bloquant.
+- Cause confirmée (debugger, `Capture_pdf_reel_0134_*`) : lettres de case en DaxPro-Medium classées « saisies » (police du cerfa DaxPro-Regular, majoritaire par les points de conduite) → aucune lettre, ni situation ni 0CF ; défaut latent M/T (interligne 2,5 sur toute la zone) corrigé par les colonnes.
+- Remarques non bloquantes reportées (revue) : la condition « au moins deux familles connues » (précision (1) de D38) n'est pas reprise dans la section D38 de `docs/import-declaration-pdf.md` ; `Rattacher` ne contrôle pas la zone (une marque des cadres A-B à moins de 4 points au-dessus d'une lettre du cadre C pourrait s'y rattacher, cas peu réaliste) ; bornes Δx = 60 / 60,5 et Δy = 4 non testées directement.
+- Prochaine étape : exécutable 0.13.5 à la prochaine clôture demandée par Broly ; test manuel avec le PDF réel (situation M et F = 3 attendus).
+
+## Correctif J13 : années de naissance et dernières cases (D39, 0.13.6)
+
+### Fait
+- `AnalyseDeclaration` : `LirePage1` (0DA et 0DB lus par position : libellé « date de naissance » unique, saisies de chiffres et séparateurs à ± 4 points, colonne x < 300 = déclarant 1, forme « JJ MM AAAA » contrôlée, **année seule** retenue, aucun texte de date
+  dans les motifs ; 0DB repris seulement si la situation reprise est M ou O, signalé hors couple ou situation non reprise) ; `ControlerAnneesEnfants` (libellé « année de naissance » de la colonne de droite rattaché à F, G, H, I ou R, années de 4 chiffres,
+  nombre contrôlé contre la case reprise, lignes `NaissanceEnfants/<lettre>` signalées « à saisir (pas de champ dans ImpotSource) » ou « non importées », jamais les années ; signalement générique `NaissanceEnfants` seulement sans libellé) ;
+  `LirePage2` et `LireSituation` rendent la situation reprise ; `Regrouper` factorise le regroupement en lignes. Aucun champ créé (0AN, 0AW, 0AS, 0AG, 0DJ, 0DN, années des enfants absents du catalogue).
+- Dernières cases de la page 2 : L, P, F, T repris (0AL, 0AP, 0AF, 0BT), N, W, S, G (cadre A) et J, N (cadre D) listées « lettre non gérée » ; le mécanisme de D38 suffit, avec **une correction minimale** (voir Remarques).
+- `tools/pdf-fictif` : `Page1PdfReel` et extension de `Page2PdfReel` (fixture fidèle D39) ; `Page2` : libellé « Année de naissance » sous la ligne de F et une année par enfant de F (plus de libellé sans enfant).
+- Version `0.13.6` (`Directory.Build.props`) ; `docs/import-declaration-pdf.md` (section D39, liste exhaustive des champs, remarque reportée de D38) ; `docs/fiscal/CHANGELOG-FISCAL.md`.
+
+### Tests
+- Rouge prouvé : `AnalyseNaissancesTests` 39 rouges sur 59 avant le code (dates, 0DB, années des enfants, N/Cadre D) ; 7 cases du cadre A rouges avec l'intitulé « Personnes à charge » présent (limite du cadre C appliquée à la colonne de gauche) ; 133 tests de
+  `Presentation` rouges après le code, avant adaptation (conséquences directes de D39 : fixtures, comptes).
+- Vert : Architecture 94, Core 1083, Optimiseur 88, Regles 529, Presentation 1434 ; garde-donnees OK ; build App 0 avertissement ; `--verifier` : 19 fixtures identiques. Les tests de la fixture étendue (page 1, années conformes, application M + 0DA + 0DB sans erreur
+  de 0DB) ont été écrits après la fixture, sans rouge isolé ; l'application sur le formulaire (`Charger` puis validation) ne dépend pas de l'ordre des champs.
+- Tests existants adaptés (conséquence directe de D39, jamais un golden) : ligne « Date de naissance » à deux dates (x = 200 et 350) donne 0DA repris et 0DB repris (M/O) ou signalé (C, D, V) ; compteurs d'ignorés (0DB n'apparaît plus en situation C) ;
+  `Aller_retour_…` : 0DA et 0DB ne sont plus « non importées » ; fixtures principale, sans enfant, marques, cadre C hors ordre, PDF réel : reprises plus 0DA et 0DB ; `Sans_intitule_la_limite…` : lettre M et marque déplacées en colonne de droite (x = 400).
+- 13 fixtures régénérées (sorties de l'outil, saisies JSON inchangées) : principale, sans enfant, situation ambiguë, 2024 principale, erreur-millesime-2023, sans-marque, deux-marques, 5 marques (x-minuscule, coche, carré, zapf, wingdings) et
+  `declaration-2025-pdf-reel.pdf` (étendue) ; inchangées : cadre C hors ordre, empreinte, chiffré, sans texte, 2044, avis (6 sur 19).
+
+### Remarques
+- Écart à D39 (précision de mise en œuvre) : la limite du cadre C (intitulé « Personnes à charge ») ne s'applique qu'à la colonne de **droite**. Sinon, avec l'intitulé à y ≈ 725, les cases L, N, P, F, W, S, G du cadre A (y 536 à 315, colonne de gauche) étaient sous la
+  limite et leurs marques jamais lues (tests rouges prouvés). L'ordonnée de l'intitulé du PDF réel reste supposée (pas dans D39) ; à confirmer par l'empreinte.
+- Choix de mise en œuvre non précisés par D39 : libellé rattaché à une lettre plusieurs fois, ou libellé sans lettre F-G-H-I-R au-dessus : le premier est signalé « non importées », le second est ignoré (signalement générique conservé) ; aucune ligne si 0 année et case à 0.
+- Remarque reportée de D38 (condition « au moins deux familles connues ») : reprise dans la section D39 de `docs/import-declaration-pdf.md`.
+
+### Prochaine étape
+Validateur puis reviewer ; commit sur demande ; Broly réimporte son PDF réel (situation M, F = 3, 0DA, 0DB repris et 3 années signalées attendus).
+
+### Correctif J13 (D39, 0.13.6) : commité
+- Commit `ae38e5d` poussé vers `archive/travail` ; validateur OK (rouge prouvé par trois mutations : lecture de 0DA, règle « 0DB en M ou O », contrôle du nombre d'années ; restauration vérifiée par hash) et reviewer sans bloquant.
+- Tests : Architecture 94, Core 1083, Optimiseur 88, Regles 529, Presentation 1434 ; build App 0 avertissement ; garde-donnees OK ; 19 fixtures identiques.
+- Champs ajoutés : 0DA, 0DB (page 1, par position). Restent à saisir à la main : années de naissance des enfants (aucun champ dans ImpotSource ; contrôlées et signalées), cases N, W, S, G (cadre A) et J, N (cadre D) (aucun champ, listées non gérées).
+- Remarques non bloquantes reportées (revue) : le signalement « à saisir » des années d'enfants n'est émis par lettre que si un libellé est rattaché ; F libellée et 0CG > 0 sans libellé : aucune ligne pour G (test manquant) ; libellé « année de naissance » sans lettre au-dessus ignoré en silence ; pas de test d'une marque du cadre B proche d'une lettre du cadre C ; pas de plafond de mots en page 1 (coût linéaire) ; commentaire de garantie sur `int.Parse` de `LireDate` ; renvoi « corrigé en D39 » sur la ligne des colonnes de D38 de la doc d'import.
+- À confirmer sur l'empreinte réelle : ordonnée de l'intitulé « Personnes à charge » (limite du cadre C, désormais colonne de droite seulement).
+- Prochaine étape : exécutable 0.13.6 à la prochaine clôture demandée par Broly ; test manuel avec le PDF réel (M, 0CF = 3, 0DA et 0DB attendus, 3 années conformes signalées).

@@ -6,10 +6,12 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <LangVersion>latest</LangVersion>
     <Deterministic>true</Deterministic>
+    <!-- D34 : le compilateur lit les sources en UTF-8 (65001) sans dépendre de la détection de l'encodage. -->
+    <CodePage>65001</CodePage>
     <NeutralLanguage>fr-FR</NeutralLanguage>
     <!-- Version applicative, source unique (D30) : lue à l'exécution par Presentation (AssemblyInformationalVersion) et par tools/publier-exe.*.
          Avant la v1 : 0.<jalon>.<correctif>. Pas de hash git dans la version (même version sur travail et main). -->
-    <Version>0.13.0</Version>
+    <Version>0.13.6</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>ImpotSource</Product>
     <Company>Broly</Company>
