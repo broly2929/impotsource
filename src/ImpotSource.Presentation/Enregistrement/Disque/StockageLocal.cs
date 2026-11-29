@@ -4,6 +4,7 @@
 
 using System;
 using System.IO;
+using System.Linq;
 using System.Security;
 
 namespace ImpotSource.Presentation.Enregistrement.Disque;
@@ -89,8 +90,9 @@ public sealed class StockageLocal : IStockageFoyer
         try
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(chemin);
-            complet = Path.GetFullPath(chemin);
             racine = Path.GetFullPath(DossierRacine).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            ValiderNomsBruts(chemin, racine);
+            complet = Path.GetFullPath(chemin);
         }
         catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException or SecurityException)
         {
@@ -114,6 +116,52 @@ public sealed class StockageLocal : IStockageFoyer
         }
 
         return complet;
+    }
+
+    private static readonly char[] CaracteresInterdits = ['<', '>', ':', '"', '|', '?', '*', '\\'];
+
+    private static readonly string[] NomsReserves = ["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"];
+
+    /// <summary>
+    /// Règle de nommage identique sur toutes les plateformes, appliquée au chemin <b>brut</b> (avant <c>Path.GetFullPath</c>, qui retire sous Windows les points et espaces
+    /// finaux) et à la seule partie située sous la racine, obtenue par préfixe textuel (séparateurs alternatifs normalisés). Un chemin qui ne commence pas textuellement par la
+    /// racine est refusé. Les segments « . » et « .. » sont laissés à la normalisation (le contrôle de racine suit). Chaque autre segment relatif est refusé s'il se termine par « . » ou un espace, contient l'un de <c>&lt; &gt; : " | ? * \</c>
+    /// ou un caractère de contrôle (0x00-0x1F), ou porte un nom réservé Windows (partie avant le premier point, espaces finaux retirés, sans tenir compte de la casse).
+    /// Sous Windows « \ » est un séparateur et ne peut donc jamais figurer dans un segment ; sous Linux il est refusé comme caractère.
+    /// </summary>
+    private static void ValiderNomsBruts(string chemin, string racine)
+    {
+        var brut = chemin.Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar);
+        if (!brut.StartsWith(racine, Comparaison))
+        {
+            throw EnregistrementException.EmplacementRefuse("l'enregistrement n'est admis que dans le dossier " + racine + " (ou un sous-dossier).");
+        }
+
+        foreach (var segment in brut[racine.Length..].Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (segment is not ("." or "..") && !NomValide(segment))
+            {
+                throw EnregistrementException.EmplacementRefuse("nom de fichier ou de dossier invalide : « " + segment + " » (point ou espace final, caractère interdit ou nom réservé).");
+            }
+        }
+    }
+
+    private static bool NomValide(string segment)
+    {
+        if (segment[^1] is '.' or ' ' || segment.AsSpan().IndexOfAny(CaracteresInterdits) >= 0 || segment.Any(c => c < ' '))
+        {
+            return false;
+        }
+
+        var radical = segment.Split('.')[0].TrimEnd(' ');
+        if (NomsReserves.Contains(radical, StringComparer.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        return radical.Length != 4
+            || !(radical.StartsWith("COM", StringComparison.OrdinalIgnoreCase) || radical.StartsWith("LPT", StringComparison.OrdinalIgnoreCase))
+            || !(char.IsAsciiDigit(radical[3]) || radical[3] is '\u00B9' or '\u00B2' or '\u00B3');
     }
 
     private static bool SousUnDepotGit(string complet)

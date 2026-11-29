@@ -547,3 +547,20 @@ Ordre de Broly, non réordonné. La feuille de route existante (SPEC § 4, jalon
    - E2 dans la trace de `RegularisationPas` : « Remarques non bloquantes reportées », étape 0 de J10 ;
    - relecture des libellés contre la notice 2042 : « Remarques non bloquantes reportées », J10 ;
    - cas ouverts V88, V89, V94, V95, V96 : `docs/fiscal/a-verifier-simulateur.md` (V96 aussi dans « Travaux futurs »).
+
+## Clôture du 2026-11-29 (3) : CI KO (run 46265575232)
+- Commit de clôture `fe69fdc` poussé vers `origin/main` (fast-forward `3867859..fe69fdc`). URL du run : https://github.com/broly2929/impotsource/actions/runs/46265575232
+- **KO à l'étape « Tests (solution complète, Release) »** (Windows). Construction verte ; toutes les étapes suivantes ignorées (garde, licences, version, **publication de l'exe, test de fumée, SHA-256, artefact : jamais exécutés** ; les étapes PowerShell de J12 restent donc non éprouvées).
+- Tests : Regles 529, Optimiseur 88, Core 1083, Architecture 54 verts ; Presentation 621/622.
+- Test en échec : `StockageLocalTests.L_extension_impotsource_est_obligatoire(nom: "foyer.impotsource.")` (StockageLocalTests.cs:152-158) :
+  `Assert.Throws() Failure: No exception was thrown` ; attendu `EnregistrementException` (motif `EmplacementRefuse`).
+- Diagnostic (hypothèse non reproduite sous Windows, à confirmer par le debugger) : sous Windows, la normalisation du chemin (`Path.GetFullPath`) supprime le point final, `foyer.impotsource.` devient `foyer.impotsource` et passe le contrôle d'extension ; sous Linux le nom est conservé et refusé. Le test est donc dépendant de la plateforme (cas non vu en VM Linux).
+- Aucune correction ni nouvelle clôture dans la foulée. Suite : debugger (test de capture, éventuellement conditionné par la plateforme), puis dev, validateur, reviewer, et nouvelle clôture sur demande de Broly.
+
+## Correctif du 2026-11-29 : nom de fichier identique sur toutes les plateformes (suite de la CI KO (3))
+- **Cause** (confirmée par le raisonnement, à confirmer sous Windows) : `Path.GetFullPath` retire sous Windows les points et espaces finaux (`foyer.impotsource.` devenait `foyer.impotsource`) ; la validation portait sur le chemin normalisé, donc dépendait de la plateforme.
+- **Correctif** (décision de Broly : même comportement partout, aucune condition de plateforme dans les tests) : `StockageLocal.ValiderNomsBruts`, appelée **avant** `Path.GetFullPath`, valide le chemin brut sous la racine (préfixe textuel, `/` ramené au séparateur de la plateforme ; un chemin qui n'a pas la racine pour préfixe textuel est refusé).
+  Règle par segment relatif (`.` et `..` laissés à la normalisation, puis contrôle de racine inchangé) : refus si finit par « . » ou espace ; contient `< > : " | ? * \` ou un caractère 0x00-0x1F ; nom réservé (partie avant le premier point, espaces finaux retirés, insensible à la casse) CON PRN AUX NUL CONIN$ CONOUT$ COM0-9 LPT0-9 COM¹²³ LPT¹²³. Un seul message, motif `EmplacementRefuse`.
+- Tests : `L_extension_impotsource_est_obligatoire` renommé `Le_nom_de_fichier_doit_etre_valide_et_porter_l_extension_impotsource` (+10 cas) ; nouveau `Un_dossier_intermediaire_sous_la_racine_doit_avoir_un_nom_valide` (5 cas). Aucun autre test modifié.
+- **Limite connue** : le cas `sous\foyer.impotsource` n'est pas testé : sous Windows `\` est un séparateur (sous-dossier légitime, indiscernable de `Path.Combine(dossier, "sous", "foyer.impotsource")`), il y est donc admis ; sous Linux il est refusé (caractère interdit).
+- **À faire** : confirmation sous Windows à la prochaine clôture (CI).

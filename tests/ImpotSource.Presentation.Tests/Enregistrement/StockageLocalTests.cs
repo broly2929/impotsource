@@ -150,10 +150,36 @@ public class StockageLocalTests
     [InlineData("foyer.impotsourcex")]
     [InlineData(".impotsource")]
     [InlineData("foyer.impotsource.")]
-    public void L_extension_impotsource_est_obligatoire(string nom)
+    [InlineData("foyer.impotsource ")]
+    [InlineData("foyer.impotsource..")]
+    [InlineData("foyer.impotsource. .")]
+    [InlineData("CON.impotsource")]
+    [InlineData("nul.impotsource")]
+    [InlineData("COM1.impotsource")]
+    [InlineData("foyer.txt:x.impotsource")]
+    [InlineData("a?b.impotsource")]
+    [InlineData("a|b.impotsource")]
+    [InlineData("a<b.impotsource")]
+    public void Le_nom_de_fichier_doit_etre_valide_et_porter_l_extension_impotsource(string nom)
     {
         using var t = new DossierTemporaire();
         Assert.Equal(MotifErreur.EmplacementRefuse, Motif(() => t.Stockage().Ecrire(Path.Combine(t.Dossier, nom), Octets)));
+        Assert.Equal(MotifErreur.EmplacementRefuse, Motif(() => t.Stockage().VerifierEcriture(Path.Combine(t.Dossier, nom))));
+        Assert.False(Directory.Exists(t.Racine));
+    }
+
+    [Theory]
+    [InlineData("sous.")]
+    [InlineData("sous ")]
+    [InlineData("CON")]
+    [InlineData("a:b")]
+    [InlineData(".git.")]
+    public void Un_dossier_intermediaire_sous_la_racine_doit_avoir_un_nom_valide(string segment)
+    {
+        using var t = new DossierTemporaire();
+        var chemin = Path.Combine(t.Dossier, segment, "foyer.impotsource");
+        Assert.Equal(MotifErreur.EmplacementRefuse, Motif(() => t.Stockage().Ecrire(chemin, Octets)));
+        Assert.Equal(MotifErreur.EmplacementRefuse, Motif(() => t.Stockage().VerifierEcriture(chemin)));
         Assert.False(Directory.Exists(t.Racine));
     }
 
