@@ -114,4 +114,7 @@ Référence = CGI art. … | BOFiP BOI-… ; Vérifié le = AAAA-MM-JJ`.
   contrôle de l'adresse **du commit créé** (`git log -1 --format='%ae%n%ce' "$C"` : noreply seulement ; `commit-tree` ne déclenche pas les hooks), `git switch main` puis `git reset --hard "$C"`
   (`main` seule, jamais depuis `travail`), `git diff main travail` vide, `git rev-list --count origin/main..main` = 1, puis `git push origin main` **en fast-forward**, puis `git switch travail`. **Jamais de `--force`.** « Un seul commit » signifie « un commit de plus par jour » sur `main`
   (pas un seul commit au total) ; contrôle avant publication : `origin/main` + 1 commit. CLAUDE.md est modifié sur `travail` et poussé vers `archive` avant la publication.
+- **Garde-fous de la séquence D26 (2026-11-29)** : la séquence s'exécute sous `set -e` (shell ou script dédié) ; aucun `git reset --hard "$C"` sans `[ -n "$C" ]`
+  vérifié juste avant (un `C` vide ramènerait `main` sur `HEAD`). Forme attendue :
+  `set -e ; git fetch origin ; C=$(git commit-tree "travail^{tree}" -p origin/main -m "…" -m "…") ; [ -n "$C" ] ; git log -1 --format='%ae%n%ce' "$C" ; git switch main ; [ -n "$C" ] && git reset --hard "$C"`.
 - Ensuite : `gh run watch` sur la CI ; en cas d'échec, diagnostic par le debugger consigné dans `docs/state.md`, sans correction dans la foulée.

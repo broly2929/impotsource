@@ -1,0 +1,169 @@
+using System.Reflection;
+using System.Text.RegularExpressions;
+using ImpotSource.Presentation;
+
+namespace ImpotSource.Architecture.Tests;
+
+/// <summary>
+/// Contrôle des liaisons des vues WPF (D27) : une faute de nom dans un <c>{Binding Xxx}</c> ne casse pas la compilation du XAML et n'est vue qu'à l'exécution
+/// (sous Windows). Les fichiers .xaml d'<c>ImpotSource.App</c> sont donc lus depuis la racine du dépôt : chaque chemin de liaison (premier niveau) doit exister
+/// comme propriété publique d'un des types de Presentation susceptibles d'être <c>DataContext</c>, chaque <c>x:Static</c> vers <c>Libelles</c> comme constante
+/// publique, et chaque valeur de déclencheur sur <c>Type</c> ou <c>Section</c> comme membre de l'énumération correspondante.
+/// <para>
+/// Limites connues : seul le premier niveau d'un chemin est contrôlé (« Formulaire.EstCouple » : « Formulaire » seulement ; le type de chaque niveau suivant n'est pas
+/// suivi) ; les noms sont comparés à l'union des propriétés de tous les types de contexte possibles, sans déterminer le <c>DataContext</c> réel d'un élément (une
+/// propriété qui existe sur un autre type passe) ; les liaisons construites hors de la forme <c>{Binding ...}</c> (code, <c>MultiBinding</c>, <c>RelativeSource</c> sur un autre
+/// type) ne sont pas vues ; un déclencheur est lu sur le seul élément <c>&lt;DataTrigger ...&gt;</c> (attributs <c>Binding</c> et <c>Value</c> dans n'importe quel ordre,
+/// mais une liaison écrite en élément enfant n'est pas lue).
+/// </para>
+/// </summary>
+public class LiaisonsXamlTests
+{
+    private static readonly Type[] TypesContexte =
+    [
+        typeof(MainViewModel), typeof(GroupeChamps), typeof(ChampSaisie), typeof(OptionChoix), typeof(LigneResultat), typeof(LigneTraceAffichee), typeof(LigneVariante),
+        typeof(EffetMarginalAffiche), typeof(PointMarginalAffiche), typeof(ErreurSaisie), typeof(FormulaireSaisie),
+    ];
+
+    private static readonly Regex Liaison = new(@"\{Binding(?<corps>[^}]*)\}", RegexOptions.CultureInvariant);
+    private static readonly Regex AttributChemin = new(@"\b(?:DisplayMemberPath|SelectedValuePath)=""(?<nom>[^""]+)""", RegexOptions.CultureInvariant);
+    private static readonly Regex StatiqueLibelles = new(@"\{x:Static\s+p:(?<classe>\w+)\.(?<membre>\w+)\s*\}", RegexOptions.CultureInvariant);
+    private static readonly Regex Declencheur = new(@"<DataTrigger\b(?<attributs>[^>]*)>", RegexOptions.CultureInvariant);
+    private static readonly Regex DeclencheurBinding = new(@"\bBinding=""\{Binding\s+(?<prop>\w+)\s*\}""", RegexOptions.CultureInvariant);
+    private static readonly Regex DeclencheurValeur = new(@"\bValue=""(?<valeur>[^""]+)""", RegexOptions.CultureInvariant);
+
+    private static readonly HashSet<string> Proprietes = TypesContexte
+        .SelectMany(t => t.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        .Select(p => p.Name)
+        .ToHashSet(StringComparer.Ordinal);
+
+    private static IEnumerable<(string Fichier, string Contenu)> FichiersXaml()
+    {
+        var app = Path.Combine(SourcesAppTests.RacineDuDepot(), "src", "ImpotSource.App");
+        return Directory.EnumerateFiles(app, "*.xaml", SearchOption.AllDirectories)
+            .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            .Select(f => (Path.GetFileName(f), File.ReadAllText(f)))
+            .ToList();
+    }
+
+    /// <summary>Premier niveau du chemin d'une liaison (« Formulaire.EstCouple » : « Formulaire » ; « Sections[0] » : « Sections ») ; null pour la liaison sur le contexte lui-même.</summary>
+    internal static string? PremierNiveau(string corps)
+    {
+        string? chemin = null;
+        var parties = corps.Split(',');
+        for (var i = 0; i < parties.Length; i++)
+        {
+            var partie = parties[i].Trim();
+            if (partie.StartsWith("Path=", StringComparison.Ordinal))
+            {
+                chemin = partie["Path=".Length..].Trim();
+            }
+            else if (i == 0 && partie.Length > 0 && !partie.Contains('=', StringComparison.Ordinal))
+            {
+                chemin = partie;
+            }
+        }
+
+        if (string.IsNullOrEmpty(chemin) || chemin == ".")
+        {
+            return null;
+        }
+
+        var fin = chemin.IndexOfAny(['.', '[']);
+        return fin < 0 ? chemin : chemin[..fin];
+    }
+
+    internal static IReadOnlyList<(string Fichier, string Nom)> ContenusLiaisons(IEnumerable<(string Fichier, string Contenu)> fichiers) =>
+        fichiers.SelectMany(f => Liaison.Matches(f.Contenu).Select(m => PremierNiveau(m.Groups["corps"].Value)).Where(n => n is not null).Select(n => (f.Fichier, n!))).ToList();
+
+    internal static IReadOnlyList<string> Violations(IEnumerable<(string Fichier, string Contenu)> fichiers)
+    {
+        var violations = new List<string>();
+        foreach (var (fichier, contenu) in fichiers)
+        {
+            foreach (var nom in ContenusLiaisons([(fichier, contenu)]).Select(l => l.Nom).Concat(AttributChemin.Matches(contenu).Select(m => m.Groups["nom"].Value)))
+            {
+                if (!Proprietes.Contains(nom))
+                {
+                    violations.Add($"{fichier} : liaison vers « {nom} », propriété inconnue des types de Presentation");
+                }
+            }
+
+            foreach (Match m in StatiqueLibelles.Matches(contenu))
+            {
+                var champ = m.Groups["classe"].Value == nameof(Libelles) ? typeof(Libelles).GetField(m.Groups["membre"].Value, BindingFlags.Public | BindingFlags.Static) : null;
+                if (champ is null)
+                {
+                    violations.Add($"{fichier} : x:Static « {m.Groups["classe"].Value}.{m.Groups["membre"].Value} » inconnu dans Libelles");
+                }
+            }
+
+            foreach (Match m in Declencheur.Matches(contenu))
+            {
+                var attributs = m.Groups["attributs"].Value;
+                var binding = DeclencheurBinding.Match(attributs);
+                var valeur = DeclencheurValeur.Match(attributs);
+                if (!binding.Success || !valeur.Success || binding.Groups["prop"].Value is not ("Type" or "Section"))
+                {
+                    continue;
+                }
+
+                var enumeration = binding.Groups["prop"].Value == "Type" ? typeof(TypeChamp) : typeof(SectionSaisie);
+                if (!Enum.GetNames(enumeration).Contains(valeur.Groups["valeur"].Value, StringComparer.Ordinal))
+                {
+                    violations.Add($"{fichier} : valeur de déclencheur « {valeur.Groups["valeur"].Value} » absente de {enumeration.Name}");
+                }
+            }
+        }
+
+        return violations;
+    }
+
+    [Fact]
+    public void Les_liaisons_des_vues_existent_dans_Presentation()
+    {
+        var fichiers = FichiersXaml().ToList();
+        Assert.Contains(fichiers, f => f.Fichier == "MainWindow.xaml");
+        Assert.True(ContenusLiaisons(fichiers).Count >= 20, "Moins de 20 liaisons trouvées : le contrôle ne prouve rien.");
+        Assert.Empty(Violations(fichiers));
+    }
+
+    [Fact]
+    public void Les_vues_n_utilisent_ni_liaison_indexee_ni_titre_code_en_dur_ni_colonne_triable()
+    {
+        foreach (var (fichier, contenu) in FichiersXaml())
+        {
+            Assert.DoesNotContain("Sections[", contenu, StringComparison.Ordinal);
+            if (fichier == "MainWindow.xaml")
+            {
+                Assert.Contains("Title=\"{Binding TitreFenetre}\"", contenu, StringComparison.Ordinal);
+            }
+
+            foreach (Match colonne in Regex.Matches(contenu, @"<DataGridTextColumn\b[^>]*>", RegexOptions.CultureInvariant))
+            {
+                var binding = Regex.Match(colonne.Value, @"\bBinding=""\{Binding(?<corps>[^}]*)\}""", RegexOptions.CultureInvariant);
+                Assert.True(!binding.Success || binding.Groups["corps"].Value.Contains("Mode=OneWay", StringComparison.Ordinal), fichier + " : colonne sans Mode=OneWay : " + colonne.Value);
+            }
+        }
+    }
+
+    [Fact]
+    public void Le_controle_detecte_une_liaison_fautive_un_x_Static_inconnu_et_un_declencheur_inconnu()
+    {
+        var fautif = new[]
+        {
+            ("a.xaml", "<TextBlock Text=\"{Binding Lignez}\"/><TextBlock Text=\"{Binding Path=Erreurr, Mode=OneWay}\"/><ComboBox DisplayMemberPath=\"Nom\"/>"
+                + "<TextBlock Text=\"{x:Static p:Libelles.Inconnu}\"/><DataTrigger Binding=\"{Binding Type}\" Value=\"Texte\"/>"
+                + "<DataTrigger Value=\"Inconnue\" Binding=\"{Binding Section}\"/>"),
+        };
+        Assert.Equal(6, Violations(fautif).Count);
+
+        var correct = new[]
+        {
+            ("b.xaml", "<TextBlock Text=\"{Binding Lignes}\"/><TextBlock Text=\"{Binding Formulaire.EstCouple}\"/><Grid DataContext=\"{Binding Sections[0]}\"/>"
+                + "<TextBlock Text=\"{Binding Code, StringFormat={}{0} — }\"/><TextBlock Text=\"{Binding}\"/><TextBlock Text=\"{x:Static p:Libelles.Variante}\"/>"
+                + "<DataTrigger Binding=\"{Binding Type}\" Value=\"Case\"/><DataTrigger Value=\"Pas\" Binding=\"{Binding Section}\"/>"),
+        };
+        Assert.Empty(Violations(correct));
+    }
+}

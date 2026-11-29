@@ -44,8 +44,8 @@ public static class RegularisationPas
         var acomptes = saisie.Case8HW + saisie.Case8IW;
         var solde = resultatImpot.SoldeAPayer - pas - acomptes;
         var aPayer = Math.Max(0m, solde);
-        // D22 : prélèvements sociaux strictement inférieurs au seuil de mise en recouvrement : affichés mais non dus (règle du simulateur, aucun texte admis ne la fonde ;
-        // CGI art. 1657 1 bis ne vise que l'impôt sur le revenu). Les acomptes 8HX et 8IX restent imputés.
+        // D22 : prélèvements sociaux strictement inférieurs au seuil de mise en recouvrement : affichés mais non dus (seuil et « strictement inférieur » : CSS art. L136-6 III, 4e al., D25 ;
+        // agrégation E1, acomptes sous le seuil E3 et périmètre E6 : simulateur officiel seul ; CGI art. 1657 1 bis ne vise que l'impôt sur le revenu). Les acomptes 8HX et 8IX restent imputés.
         var psAffiches = resultatImpot.PrelevementsSociaux.Total;
         var psSousSeuil = psAffiches < seuilMiseEnRecouvrement.Valeur;
         var psDus = psSousSeuil ? 0m : psAffiches;
@@ -61,8 +61,8 @@ public static class RegularisationPas
         if (psSousSeuil)
         {
             trace.Add(new LigneTrace(
-                "Régularisation — Prélèvements sociaux inférieurs au seuil de mise en recouvrement : non dus (règle du simulateur, aucun texte admis ne la fonde)", psAffiches, 0m, 0m,
-                seuilMiseEnRecouvrement.Source.Reference + " ; règle du simulateur, aucun texte admis ne la fonde ; simulateur officiel, campagne J8, cas A03, D6a à D6e ; D22",
+                "Régularisation — Prélèvements sociaux inférieurs au seuil de mise en recouvrement : non dus (CSS art. L136-6 III ; agrégation et périmètre : simulateur officiel seul)", psAffiches, 0m, 0m,
+                seuilMiseEnRecouvrement.Source.Reference + " ; CSS art. L136-6 III, 4e al. ; ord. 96-50 art. 15 II ; E1, E3, E6 : simulateur officiel seul ; campagne J8, cas A03, D6a à D6e ; D22, D25",
                 CodesTrace.RegularisationPsSousSeuil));
         }
 

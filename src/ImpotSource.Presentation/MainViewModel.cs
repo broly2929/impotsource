@@ -1,0 +1,242 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Globalization;
+using System.Linq;
+using ImpotSource.Core;
+using ImpotSource.Optimiseur;
+using ImpotSource.Regles;
+
+namespace ImpotSource.Presentation;
+
+/// <summary>État du panneau de résultat.</summary>
+public enum EtatCalcul
+{
+    /// <summary>La saisie comporte des erreurs ou des champs obligatoires vides : aucun résultat.</summary>
+    Incomplet,
+
+    /// <summary>La saisie est valide mais le moteur la refuse (message affiché).</summary>
+    Refuse,
+
+    /// <summary>Résultat à jour de la saisie.</summary>
+    Calcule,
+}
+
+/// <summary>Groupe de champs d'une section de l'interface.</summary>
+public sealed record GroupeChamps(SectionSaisie Section, string Titre, IReadOnlyList<ChampSaisie> Champs);
+
+/// <summary>
+/// ViewModel principal (D27) : sections de champs, recalcul automatique à chaque modification (moteur avec PAS, puis optimiseur), résultat détaillé, trace, variantes.
+/// Saisie invalide : état « incomplet » et erreurs, jamais de résultat périmé. Refus du moteur (<see cref="ArgumentException"/>) : message affiché. Aucune règle
+/// fiscale ici : tout montant vient du moteur ou de l'optimiseur.
+/// </summary>
+public sealed class MainViewModel : INotifyPropertyChanged
+{
+    private readonly ParametresFoyer _parametres;
+    private readonly Func<EntreeOptimisation, ParametresFoyer, ResultatOptimisation> _optimiser;
+    private string _messageVariantes = string.Empty;
+    private EtatCalcul _etat;
+    private string _messageEtat = string.Empty;
+    private string? _messageRefus;
+    private ResultatDetaille? _resultat;
+    private IReadOnlyList<LigneResultat> _lignes = Array.Empty<LigneResultat>();
+    private IReadOnlyList<LigneTraceAffichee> _trace = Array.Empty<LigneTraceAffichee>();
+    private IReadOnlyList<LigneResultat> _lignesCles = Array.Empty<LigneResultat>();
+    private IReadOnlyList<LigneTraceAffichee> _traceImpot = Array.Empty<LigneTraceAffichee>();
+    private IReadOnlyList<LigneTraceAffichee> _tracePas = Array.Empty<LigneTraceAffichee>();
+    private IReadOnlyList<LigneVariante> _variantes = Array.Empty<LigneVariante>();
+    private IReadOnlyList<EffetMarginalAffiche> _effets = Array.Empty<EffetMarginalAffiche>();
+
+    /// <summary>ViewModel du millésime des revenus 2025 (imposition 2026).</summary>
+    public MainViewModel()
+        : this(FabriqueParametres.Foyer(2025))
+    {
+    }
+
+    /// <param name="parametres">Paramètres du millésime ; ceux du prélèvement à la source sont obligatoires.</param>
+    public MainViewModel(ParametresFoyer parametres)
+        : this(parametres, ImpotSource.Optimiseur.Optimiseur.Optimiser)
+    {
+    }
+
+    /// <param name="parametres">Paramètres du millésime ; ceux du prélèvement à la source sont obligatoires.</param>
+    /// <param name="optimiser">Optimiseur appelé après le moteur ; injecté pour tester le refus de l'optimiseur seul (le moteur ayant accepté la saisie, l'optimiseur réel ne la refuse pas).</param>
+    public MainViewModel(ParametresFoyer parametres, Func<EntreeOptimisation, ParametresFoyer, ResultatOptimisation> optimiser)
+    {
+        ArgumentNullException.ThrowIfNull(parametres);
+        ArgumentNullException.ThrowIfNull(optimiser);
+        _optimiser = optimiser;
+        if (parametres.Pas is null)
+        {
+            throw new ArgumentException("Les paramètres du prélèvement à la source sont obligatoires.", nameof(parametres));
+        }
+
+        _parametres = parametres;
+        var annee = parametres.ReductionsCredits.AnneeRevenus;
+        Formulaire = new FormulaireSaisie(annee);
+        Millesime = string.Create(CultureInfo.InvariantCulture, $"Revenus {annee} — imposition {annee + 1}");
+        TitreFenetre = "ImpotSource \u2014 " + Millesime;
+        SectionFoyer = Groupe(SectionSaisie.Foyer, "Foyer");
+        SectionRevenus = Groupe(SectionSaisie.Revenus, "Revenus");
+        SectionCharges = Groupe(SectionSaisie.Charges, "Charges");
+        SectionReductionsCredits = Groupe(SectionSaisie.ReductionsCredits, "Réductions et crédits d'impôt");
+        SectionPas = Groupe(SectionSaisie.Pas, "Prélèvement à la source");
+        Sections = [SectionFoyer, SectionRevenus, SectionCharges, SectionReductionsCredits, SectionPas];
+        SectionVariantes = new GroupeChamps(SectionSaisie.Variantes, "Données pour les variantes", Formulaire.ChampsVariantes);
+        Formulaire.SaisieModifiee += (_, _) => Recalculer();
+        Recalculer();
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>Mention légale de SPEC § 1, à afficher en permanence (bandeau non masquable).</summary>
+    public string MentionLegale => ImpotSource.Optimiseur.Optimiseur.MentionLegale;
+
+    /// <summary>« Revenus 2025 — imposition 2026 ».</summary>
+    public string Millesime { get; }
+
+    /// <summary>Titre de la fenêtre : « ImpotSource — Revenus 2025 — imposition 2026 ».</summary>
+    public string TitreFenetre { get; }
+
+    public FormulaireSaisie Formulaire { get; }
+
+    /// <summary>Section « Foyer » (liaison nommée de la vue).</summary>
+    public GroupeChamps SectionFoyer { get; }
+
+    /// <summary>Section « Revenus ».</summary>
+    public GroupeChamps SectionRevenus { get; }
+
+    /// <summary>Section « Charges ».</summary>
+    public GroupeChamps SectionCharges { get; }
+
+    /// <summary>Section « Réductions et crédits d'impôt ».</summary>
+    public GroupeChamps SectionReductionsCredits { get; }
+
+    /// <summary>Section « Prélèvement à la source ».</summary>
+    public GroupeChamps SectionPas { get; }
+
+    /// <summary>Sections de saisie dans l'ordre de l'interface : foyer, revenus, charges, réductions et crédits, PAS.</summary>
+    public IReadOnlyList<GroupeChamps> Sections { get; }
+
+    /// <summary>Champs d'alternatives de l'optimiseur.</summary>
+    public GroupeChamps SectionVariantes { get; }
+
+    public EtatCalcul Etat => _etat;
+
+    public bool EstIncomplet => _etat == EtatCalcul.Incomplet;
+
+    public bool EstRefuse => _etat == EtatCalcul.Refuse;
+
+    public bool EstCalcule => _etat == EtatCalcul.Calcule;
+
+    /// <summary>Message d'état du panneau de résultat : « Saisie incomplète… », « Calcul refusé : … » ou « Calcul à jour. ».</summary>
+    public string MessageEtat => _messageEtat;
+
+    /// <summary>Message du moteur si celui-ci refuse la saisie ; null sinon.</summary>
+    public string? MessageRefus => _messageRefus;
+
+    /// <summary>Erreurs de saisie (par champ dans <see cref="ChampSaisie.Erreur"/> ; liste globale ici).</summary>
+    public IReadOnlyList<ErreurSaisie> Erreurs => Formulaire.Erreurs;
+
+    /// <summary>Résultat détaillé ; null si la saisie est incomplète ou refusée.</summary>
+    public ResultatDetaille? Resultat => _resultat;
+
+    /// <summary>Lignes du résultat détaillé ; vide sans résultat.</summary>
+    public IReadOnlyList<LigneResultat> Lignes => _lignes;
+
+    /// <summary>Trace formatée : impôt puis prélèvement à la source ; vide sans résultat.</summary>
+    public IReadOnlyList<LigneTraceAffichee> Trace => _trace;
+
+    /// <summary>Lignes clés du panneau de résultat (impôt net, prélèvements sociaux, RFR, taux de PAS, montant à payer, montant remboursé) ; vide sans résultat.</summary>
+    public IReadOnlyList<LigneResultat> LignesCles => _lignesCles;
+
+    /// <summary>Partie « impôt » de la trace ; vide sans résultat.</summary>
+    public IReadOnlyList<LigneTraceAffichee> TraceImpot => _traceImpot;
+
+    /// <summary>Partie « prélèvement à la source » de la trace ; vide sans résultat.</summary>
+    public IReadOnlyList<LigneTraceAffichee> TracePas => _tracePas;
+
+    /// <summary>Variantes classées par l'optimiseur ; vide sans résultat.</summary>
+    public IReadOnlyList<LigneVariante> Variantes => _variantes;
+
+    /// <summary>Effets marginaux, hors classement ; vide sans résultat.</summary>
+    public IReadOnlyList<EffetMarginalAffiche> EffetsMarginaux => _effets;
+
+    /// <summary>Message affiché dans l'onglet Variantes si l'optimiseur refuse les données d'alternatives ; vide sinon. Le résultat principal reste affiché.</summary>
+    public string MessageVariantes => _messageVariantes;
+
+    /// <summary>Regroupe plusieurs modifications de champs : un seul recalcul à la fin.</summary>
+    public IDisposable GrouperModifications() => Formulaire.GrouperModifications();
+
+    /// <summary>Recalcule à partir de la saisie courante ; appelé automatiquement à chaque modification.</summary>
+    public void Recalculer()
+    {
+        if (!Formulaire.EstValide)
+        {
+            Appliquer(EtatCalcul.Incomplet, string.Create(CultureInfo.InvariantCulture, $"{Libelles.SaisieIncomplete} : corriger les champs signalés ({Formulaire.Erreurs.Count})."), null, null, null, string.Empty);
+            return;
+        }
+
+        // Seule ArgumentException (et ses dérivées) est un refus de saisie par le moteur ; le try ne couvre que les appels du moteur, de sorte que toute exception de
+        // la présentation (mise en forme, Ligne(cle), indexeur) ou tout autre type d'exception, défaut du moteur compris, se propage.
+        Foyer foyer;
+        ResultatImpotFoyer moteur;
+        try
+        {
+            foyer = CorrespondanceFoyer.Construire(Formulaire, _parametres);
+            moteur = ImpotFoyer.Calculer(foyer, _parametres);
+        }
+        catch (ArgumentException e)
+        {
+            Appliquer(EtatCalcul.Refuse, "Calcul refusé : " + e.Message, e.Message, null, null, string.Empty);
+            return;
+        }
+
+        // L'optimiseur a son propre refus (ArgumentException sur ses données d'alternatives) : le résultat principal reste affiché, les variantes sont vides et un
+        // message est montré dans l'onglet Variantes. Son InvalidOperationException (situation saisie refusée) est inatteignable ici, le moteur ayant déjà accepté
+        // la même situation : si elle survenait, ce serait un défaut, donc elle n'est pas interceptée.
+        ResultatOptimisation? optimisation = null;
+        var messageVariantes = string.Empty;
+        try
+        {
+            optimisation = _optimiser(new EntreeOptimisation(foyer, CorrespondanceFoyer.Alternatives(Formulaire), null), _parametres);
+        }
+        catch (ArgumentException e)
+        {
+            messageVariantes = "Variantes indisponibles : " + e.Message;
+        }
+
+        Appliquer(EtatCalcul.Calcule, Libelles.CalculAJour, null, ResultatDetaille.Construire(moteur), optimisation, messageVariantes);
+    }
+
+    private static readonly string[] LignesClesAffichees =
+    [
+        ClesResultat.ImpotNet, ClesResultat.PrelevementsSociaux, ClesResultat.Rfr, ClesResultat.TauxPas, ClesResultat.MontantAPayer, ClesResultat.MontantRembourse,
+    ];
+
+    private GroupeChamps Groupe(SectionSaisie section, string titre) => new(section, titre, Formulaire.Champs.Where(c => c.Section == section).ToList());
+
+    private void Appliquer(EtatCalcul etat, string message, string? refus, ResultatDetaille? resultat, ResultatOptimisation? optimisation, string messageVariantes)
+    {
+        _etat = etat;
+        _messageEtat = message;
+        _messageRefus = refus;
+        _messageVariantes = messageVariantes;
+        _resultat = resultat;
+        _lignes = resultat?.Lignes ?? Array.Empty<LigneResultat>();
+        _trace = resultat?.Trace ?? Array.Empty<LigneTraceAffichee>();
+        _lignesCles = resultat is null ? Array.Empty<LigneResultat>() : LignesClesAffichees.Select(resultat.Ligne).ToList();
+        _traceImpot = _trace.Where(l => l.Section == SectionTrace.Impot).ToList();
+        _tracePas = _trace.Where(l => l.Section == SectionTrace.PrelevementSource).ToList();
+        _variantes = optimisation?.Variantes.Select((v, i) => LigneVariante.De(i + 1, v)).ToList() ?? new List<LigneVariante>();
+        _effets = optimisation?.EffetsMarginaux.Select(EffetMarginalAffiche.De).ToList() ?? new List<EffetMarginalAffiche>();
+        foreach (var nom in new[]
+        {
+            nameof(Etat), nameof(EstIncomplet), nameof(EstRefuse), nameof(EstCalcule), nameof(MessageEtat), nameof(MessageRefus), nameof(Erreurs), nameof(Resultat),
+            nameof(Lignes), nameof(LignesCles), nameof(Trace), nameof(TraceImpot), nameof(TracePas), nameof(Variantes), nameof(EffetsMarginaux), nameof(MessageVariantes),
+        })
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nom));
+        }
+    }
+}

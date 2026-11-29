@@ -1,9 +1,146 @@
 <Application x:Class="ImpotSource.App.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:ImpotSource.App"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-         
+        <BooleanToVisibilityConverter x:Key="BooleenVersVisibilite" />
+
+        <SolidColorBrush x:Key="CouleurErreur" Color="#B00020" />
+        <SolidColorBrush x:Key="CouleurSecondaire" Color="#4A4A4A" />
+        <SolidColorBrush x:Key="FondPanneau" Color="#F3F5F8" />
+
+        <Style TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Padding" Value="3" />
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+        <Style TargetType="DataGrid">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="AutoGenerateColumns" Value="False" />
+            <Setter Property="CanUserAddRows" Value="False" />
+            <Setter Property="CanUserDeleteRows" Value="False" />
+            <Setter Property="HeadersVisibility" Value="Column" />
+            <Setter Property="GridLinesVisibility" Value="Horizontal" />
+            <Setter Property="HorizontalGridLinesBrush" Value="#D0D4DA" />
+            <Setter Property="SelectionMode" Value="Single" />
+            <Setter Property="CanUserSortColumns" Value="False" />
+            <Setter Property="CanUserReorderColumns" Value="False" />
+        </Style>
+
+        <!-- Cellules de tableau : texte à retour à la ligne ; montants alignés à droite. -->
+        <Style x:Key="CelluleTexte" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="4,2" />
+        </Style>
+        <Style x:Key="CelluleMontant" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="TextAlignment" Value="Right" />
+            <Setter Property="Margin" Value="4,2" />
+        </Style>
+        <Style x:Key="EnTeteMontant" TargetType="DataGridColumnHeader">
+            <Setter Property="HorizontalContentAlignment" Value="Right" />
+            <Setter Property="Padding" Value="4,3" />
+        </Style>
+        <Style x:Key="TitreSection" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,6,0,6" />
+        </Style>
+        <Style x:Key="TexteErreur" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource CouleurErreur}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+
+        <!-- Gabarits de saisie, un par type de champ (TypeChamp) : texte, case à cocher, situation. -->
+        <DataTemplate x:Key="SaisieTexte">
+            <TextBox Width="160" HorizontalContentAlignment="Right" VerticalAlignment="Center"
+                     AutomationProperties.Name="{Binding Libelle}"
+                     Text="{Binding Texte, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" />
+        </DataTemplate>
+        <DataTemplate x:Key="SaisieCase">
+            <CheckBox HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,0"
+                      AutomationProperties.Name="{Binding Libelle}"
+                      IsChecked="{Binding Coche}" />
+        </DataTemplate>
+        <DataTemplate x:Key="SaisieSituation">
+            <ComboBox Width="160" VerticalAlignment="Center"
+                      AutomationProperties.Name="{Binding Libelle}"
+                      ItemsSource="{Binding Choix}" DisplayMemberPath="Libelle" SelectedValuePath="Valeur"
+                      SelectedValue="{Binding Texte, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" />
+        </DataTemplate>
+
+        <!-- Un champ : code et libellé à gauche, saisie à droite, message d'erreur dessous. Masqué si Visible est faux. -->
+        <DataTemplate x:Key="ChampSaisieGabarit">
+            <Grid Margin="0,3" Visibility="{Binding Visible, Converter={StaticResource BooleenVersVisibilite}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="320" />
+                    <ColumnDefinition Width="190" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <DockPanel Grid.Row="0" Grid.Column="0" Margin="0,0,8,0" VerticalAlignment="Center">
+                    <TextBlock DockPanel.Dock="Right" Text=" *" Foreground="{StaticResource CouleurErreur}" FontWeight="Bold"
+                               Visibility="{Binding Obligatoire, Converter={StaticResource BooleenVersVisibilite}}" />
+                    <TextBlock DockPanel.Dock="Left" FontWeight="SemiBold" Foreground="{StaticResource CouleurSecondaire}">
+                        <Run Text="{Binding Code, Mode=OneWay}" /><Run Text=" — " />
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Type}" Value="Situation">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Section}" Value="Variantes">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Text="{Binding Libelle}" TextWrapping="Wrap" />
+                </DockPanel>
+                <ContentControl Grid.Row="0" Grid.Column="1" Content="{Binding}" HorizontalAlignment="Right" Focusable="False">
+                    <ContentControl.Style>
+                        <Style TargetType="ContentControl">
+                            <Setter Property="ContentTemplate" Value="{StaticResource SaisieTexte}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Type}" Value="Case">
+                                    <Setter Property="ContentTemplate" Value="{StaticResource SaisieCase}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Type}" Value="Situation">
+                                    <Setter Property="ContentTemplate" Value="{StaticResource SaisieSituation}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ContentControl.Style>
+                </ContentControl>
+                <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,2,0,0" Text="{Binding Erreur}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource TexteErreur}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Erreur}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </DataTemplate>
+
+        <!-- Une section : liste défilante de champs. -->
+        <DataTemplate x:Key="GroupeGabarit">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl Margin="16,8" ItemsSource="{Binding Champs}" ItemTemplate="{StaticResource ChampSaisieGabarit}" />
+            </ScrollViewer>
+        </DataTemplate>
     </Application.Resources>
 </Application>

@@ -4,6 +4,7 @@
     <ProjectReference Include="..\ImpotSource.Core\ImpotSource.Core.csproj" />
     <ProjectReference Include="..\ImpotSource.Regles\ImpotSource.Regles.csproj" />
     <ProjectReference Include="..\ImpotSource.Optimiseur\ImpotSource.Optimiseur.csproj" />
+    <ProjectReference Include="..\ImpotSource.Presentation\ImpotSource.Presentation.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ImpotSource.Core\ImpotSource.Core.csproj" />
+    <ProjectReference Include="..\..\src\ImpotSource.Regles\ImpotSource.Regles.csproj" />
+    <ProjectReference Include="..\..\src\ImpotSource.Optimiseur\ImpotSource.Optimiseur.csproj" />
+    <ProjectReference Include="..\..\src\ImpotSource.Presentation\ImpotSource.Presentation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Conversion d'une saisie JSON en cases (SaisieCases, internal, namespace ImpotSource.Core.Tests) : référence du moteur pour vérifier la correspondance de Presentation. -->
+    <Compile Include="..\ImpotSource.Core.Tests\SaisieCases.cs" Link="SaisieCases.cs" />
+    <!-- Golden de la campagne J8 (simulateur officiel), lus sans être modifiés ni dupliqués. -->
+    <Content Include="..\ImpotSource.Core.Tests\Golden\2025\simulateur-j8-*.json" Link="Golden\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

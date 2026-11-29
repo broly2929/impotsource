@@ -1,0 +1,14 @@
+P:System.DateTime.Now;Presentation pure (D27) : la date doit être fournie en paramètre.
+P:System.DateTime.UtcNow;Presentation pure (D27) : la date doit être fournie en paramètre.
+P:System.DateTime.Today;Presentation pure (D27) : la date doit être fournie en paramètre.
+P:System.DateTimeOffset.Now;Presentation pure (D27) : la date doit être fournie en paramètre.
+P:System.DateTimeOffset.UtcNow;Presentation pure (D27) : la date doit être fournie en paramètre.
+P:System.Globalization.CultureInfo.CurrentCulture;Culture implicite interdite : utiliser CultureInfo.InvariantCulture ou le NumberFormatInfo explicite de Formats.
+P:System.Globalization.CultureInfo.CurrentUICulture;Culture implicite interdite : utiliser CultureInfo.InvariantCulture ou le NumberFormatInfo explicite de Formats.
+T:System.Random;Presentation déterministe : aucun aléa.
+T:System.Environment;Presentation pure (D27) : aucun accès à l'environnement.
+T:System.Console;Presentation pure (D27) : aucune entrée/sortie.
+N:System.IO;Presentation pure (D27) : aucune entrée/sortie.
+N:System.Net;Application 100 % locale : aucun accès réseau.
+T:System.Threading.Tasks.Parallel;Presentation déterministe et séquentielle : aucun parallélisme (D24).
+M:System.Globalization.CultureInfo.#ctor(System.String);D27 : jamais CultureInfo("fr-FR") ; utiliser le NumberFormatInfo explicite de Formats.

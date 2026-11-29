@@ -69,6 +69,13 @@ L'optimiseur (`ImpotSource.Optimiseur`) compare des variantes d'un même foyer s
   2. option pour le barème (2OP) ou PFU ;
   3. micro-foncier ou régime réel foncier, si les deux saisies sont fournies (4BE ; résultat de la 2044 en 4BA / 4BB / 4BC) et admises par le moteur.
   Une variante que le moteur refuse est signalée « non calculable » avec son message ; le classement se fait par total payé croissant.
+- **Total payé** (amendement du 2026-11-29, repris de D24) : impôt dû (impôt net positif mis en recouvrement, 0 si l'impôt **avant crédits** est inférieur au
+  seuil de 61 € (CGI art. 1657, 1 bis ; appliqué par le moteur dans `ImpotFoyer`), ou opposé de la restitution si l'impôt net est négatif ;
+  `ResultatRegularisation.ImpotDu`) + prélèvements sociaux dus (0 sous leur propre seuil de 61 €) ; il exclut l'avance 8EA, le PAS et les acomptes d'impôt
+  déjà versés (8HV, 8IV, 8HW, 8IW) et les acomptes de prélèvements sociaux (8HX, 8IX), qui ne changent pas d'une variante à l'autre. Écart d'une variante = son total payé − total payé de la situation saisie.
+- **Départage** (amendement du 2026-11-29) : à total payé égal, les variantes sont ordonnées par identifiant de variante, en comparaison ordinale (`StringComparer.Ordinal`,
+  indépendante de la culture) ; les variantes non calculables viennent après toutes les variantes calculables, ordonnées entre elles par identifiant. Le
+  classement est donc total et déterministe.
 - **Effets marginaux** : dons (7UF) et versements PER (6NS / 6NT) jusqu'au plafond disponible lu dans le moteur ; présentés à part, hors classement,
   sans recommandation.
 - **Hors v1** : rattachement d'un enfant majeur et pension alimentaire (modélisation dans Core, CGI art. 6-3 et 196 B), jalon dédié ultérieur.
@@ -81,12 +88,14 @@ L'optimiseur (`ImpotSource.Optimiseur`) compare des variantes d'un même foyer s
 | `ImpotSource.Core` | Moteur de calcul pur | aucune |
 | `ImpotSource.Regles` | Paramètres fiscaux par millésime, sourcés | Core |
 | `ImpotSource.Optimiseur` | Recherche de variantes ; appelle le moteur, aucune règle propre | Core, Regles |
-| `ImpotSource.App` | Interface WPF (net10.0-windows) | Core, Regles, Optimiseur |
+| `ImpotSource.Presentation` | ViewModels, validation de saisie, mise en forme (net10.0, testable sous Linux, D27) | Core, Regles, Optimiseur |
+| `ImpotSource.App` | Interface WPF (net10.0-windows) : vues XAML seulement (D27) | Core, Regles, Optimiseur, Presentation |
 
 Contraintes vérifiées par `tests/ImpotSource.Architecture.Tests` et par l'analyseur d'API bannies :
 - Core : aucune dépendance vers Regles, Optimiseur, App, `System.Windows`, `System.Net`, `System.IO` ;
   pas de `DateTime.Now`, pas de culture implicite ; montants en `decimal` (D12), jamais `double`/`float`.
 - Regles : aucune dépendance vers Optimiseur ni App.
+- Presentation (D27) : aucune dépendance vers App ni vers une assembly WPF, pas de `System.Net` ni de `System.IO` ; Core, Regles et Optimiseur ne dépendent pas de Presentation.
 - Aucun projet hors App ne dépend de `System.Net` (application 100 % locale).
 
 **Trace** : chaque calcul produit une trace ordonnée de lignes (libellé, montant, référence CGI/BOFiP).

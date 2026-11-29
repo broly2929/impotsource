@@ -1247,3 +1247,11 @@ BOFiP-Impôts, brochure pratique IR, simulateur officiel impots.gouv.fr.
 - Vérifié le : sans objet (refactor sans règle nouvelle)
 - Test : ImpotSource.Core.Tests/EpargneRetraiteTests (Plafond_disponible_*) ; ImpotSource.Core.Tests/RegularisationPasTests (Prelevements_sociaux_dus_apres_le_seuil_de_61_euros_J9)
 - Nature : modification (exposition seule)
+
+### 2026-11-29 — J10 (étape 0) — libellé et référence de trace du seuil de 61 € des prélèvements sociaux
+- Valeur : 61 € (inchangée) ; aucun montant ni comportement modifié, aucun golden modifié
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CSS art. L136-6 III, 4e alinéa ; ordonnance n° 96-50 art. 15 II ; E1, E3, E6 : simulateur officiel seul ; docs/decisions.md D25
+- Vérifié le : 2026-11-28 par verificateur-fiscal (D25)
+- Test : ImpotSource.Core.Tests/RegularisationPasTests.Prelevements_sociaux_sous_le_seuil_affiches_mais_non_dus_acomptes_imputes_D6
+- Nature : correction de libellé et de référence de trace, sans changement de règle

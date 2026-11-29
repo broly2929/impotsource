@@ -54,9 +54,17 @@ declare -A vus=()
 for assets in "${fichiers_assets[@]}"; do
   # Les sorties de jq sont capturées par des commandes dont le code de retour est vérifié
   # (une substitution de processus ignorerait l'échec de jq).
-  dossier_brut="$(jq -r '.packageFolders | keys[0]' "$assets")" \
+  # packageFolders : tous les dossiers, dans l'ordre du fichier (keys_unsorted ; `keys` trierait
+  # et placerait un dossier de repli Visual Studio avant le cache utilisateur sous Windows).
+  dossiers_bruts="$(jq -r '.packageFolders | keys_unsorted[]' "$assets")" \
     || { echo "verif-licences : jq a échoué sur $assets (packageFolders)" >&2; exit 2; }
-  dossier_paquets="$(chemin_posix "$(tr -d '\r' <<<"$dossier_brut")")"
+  dossiers_paquets=()
+  while IFS= read -r d; do
+    [[ -z "$d" ]] && continue
+    dossiers_paquets+=("$(chemin_posix "$d")")
+  done <<<"$(tr -d '\r' <<<"$dossiers_bruts")"
+  # Diagnostic temporaire (à retirer après confirmation sous Windows).
+  echo "diag packageFolders $assets : $(jq -c '.packageFolders' "$assets")" >&2
   liste_paquets="$(jq -r '.libraries | to_entries[] | select(.value.type == "package") | [.key, .value.path] | @tsv' "$assets")" \
     || { echo "verif-licences : jq a échoué sur $assets (libraries)" >&2; exit 2; }
   liste_paquets="$(tr -d '\r' <<<"$liste_paquets")"
@@ -67,9 +75,13 @@ for assets in "${fichiers_assets[@]}"; do
     vus[$cle]=1
 
     id="${cle%%/*}"; version="${cle#*/}"
-    nuspec="$({ find "$dossier_paquets/${chemin,,}" -maxdepth 1 -iname '*.nuspec' 2>/dev/null || true; } | head -1)"
+    nuspec=""
+    for dossier in "${dossiers_paquets[@]}"; do
+      nuspec="$({ find "$dossier/${chemin,,}" -maxdepth 1 -iname '*.nuspec' 2>/dev/null || true; } | head -1)"
+      [[ -n "$nuspec" ]] && break
+    done
     if [[ -z "$nuspec" ]]; then
-      echo "KO  $id@$version : .nuspec introuvable" >&2; erreurs=$((erreurs + 1)); continue
+      echo "KO  $id@$version : .nuspec introuvable (${#dossiers_paquets[@]} dossier(s) parcouru(s))" >&2; erreurs=$((erreurs + 1)); continue
     fi
 
     expression="$(tr -d '\r' < "$nuspec" | grep -oE '<license type="expression">[^<]*' | sed 's/.*>//' || true)"

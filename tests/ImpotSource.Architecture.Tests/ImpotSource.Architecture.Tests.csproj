@@ -22,6 +22,7 @@
     <ProjectReference Include="..\..\src\ImpotSource.Core\ImpotSource.Core.csproj" />
     <ProjectReference Include="..\..\src\ImpotSource.Regles\ImpotSource.Regles.csproj" />
     <ProjectReference Include="..\..\src\ImpotSource.Optimiseur\ImpotSource.Optimiseur.csproj" />
+    <ProjectReference Include="..\..\src\ImpotSource.Presentation\ImpotSource.Presentation.csproj" />
   </ItemGroup>
 
 </Project>

@@ -141,6 +141,12 @@ public class RegularisationPasTests
         var avec = Reg(foyer, new PrelevementSourceFoyer(Case8HX: 10m));
         Assert.Equal(-10m, avec.PrelevementsSociauxRestants);
         Assert.Equal(10m, avec.MontantRembourse);
-        Assert.Contains(avec.Trace, l => l.Code == CodesTrace.RegularisationPsSousSeuil && l.Reference.Contains("aucun texte admis ne la fonde", StringComparison.Ordinal));
+        // D25 : seuil et « strictement inférieur » fondés par CSS art. L136-6 III ; E1, E3, E6 : simulateur officiel seul.
+        var ligne = Assert.Single(avec.Trace, l => l.Code == CodesTrace.RegularisationPsSousSeuil);
+        Assert.Contains("CSS art. L136-6 III, 4e al.", ligne.Reference, StringComparison.Ordinal);
+        Assert.Contains("ord. 96-50 art. 15 II", ligne.Reference, StringComparison.Ordinal);
+        Assert.Contains("E1, E3, E6 : simulateur officiel seul", ligne.Reference, StringComparison.Ordinal);
+        Assert.DoesNotContain("aucun texte admis", ligne.Reference, StringComparison.Ordinal);
+        Assert.DoesNotContain("aucun texte admis", ligne.Libelle, StringComparison.Ordinal);
     }
 }

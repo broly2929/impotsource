@@ -520,6 +520,8 @@ Légifrance le 2026-11-28 (BOFiP : HTTP 403 ; impots.gouv.fr : connexion réinit
 - **Expositions dans Core** (sans effet sur aucun résultat ni aucune trace existants) : `VersementsPer.PlafondDisponible`,
   `ResultatRegularisation.PrelevementsSociauxDus`, `ResultatDons.Limite` renseignée même sans don. Golden : 21 `simulateur-j9-*.json`
   (`docs/fiscal/campagne-j9.md`), cas V90 à V95.
+- **Précision (2026-11-29, étape 0 de J10)** : SPEC § 2 définit le « total payé » et le départage, sans changer le code : les variantes non calculables viennent
+  après toutes les variantes calculables, ordonnées entre elles par identifiant (ordinal), comme le fait déjà `Optimiseur.Optimiser`.
 
 ## D25 — Sources admises : code de la sécurité sociale et ordonnance n° 96-50 ; fondement de D6 (PS sous 61 €) — 2026-11-28
 **Statut** : adoptée sur décision de Broly (2026-11-28, option A). Amendement documentaire : valeur du paramètre, golden et code de production inchangés.
@@ -554,4 +556,43 @@ Vérification par verificateur-fiscal sur Légifrance le 2026-11-28 (BOFiP : HTT
 - **Décision** : la clôture crée un commit dont l'arbre est celui de `travail` et dont le parent est `origin/main` (`git commit-tree "travail^{tree}" -p origin/main`), amène `main` sur ce commit
   (`git reset --hard`, `main` seule), vérifie `git diff main travail` vide, puis pousse en fast-forward. Jamais de `--force`. « Un seul commit » = un commit de plus par jour sur `main`.
 - **Conséquence** : l'historique de `origin/main` n'est jamais réécrit ; deux clôtures le même jour sont possibles (2026-11-28 : `cbef3eb`, puis celle du 2026-11-29). CLAUDE.md, « Clôture de journée », amendé (incrémental).
+
+## D27 — Interface WPF (jalon J10) : projet `ImpotSource.Presentation` (MVVM testable sous Linux) — 2026-11-29
+**Statut** : adoptée par l'orchestrateur le 2026-11-29 sur consigne de Broly (J10 : « si la logique de présentation exige un projet hors des 4 projets cibles, créer
+une décision avant de coder »). Aucune règle fiscale nouvelle ; aucun golden modifié.
+- **Constat** : `ImpotSource.App` cible `net10.0-windows` (WPF) ; un projet de tests qui la référence ne s'exécute pas sous Linux (framework Windows Desktop absent à
+  l'exécution), et `ImpotSource.Linux.slnf` l'exclut. La logique de présentation (validation de saisie, correspondance cases → `Foyer`, mise en forme, trace, optimiseur)
+  doit pourtant être testée sous Linux, en TDD.
+- **Décision** : un cinquième projet `src/ImpotSource.Presentation` (`net10.0`, bibliothèque, mêmes réglages que les autres bibliothèques : `InvariantGlobalization`,
+  pas d'usings implicites, analyseur d'API bannies comme Optimiseur : horloge, aléa, culture implicite, environnement, console, E/S, réseau). Il porte les ViewModels
+  (`INotifyPropertyChanged`, `INotifyDataErrorInfo` du BCL ; aucune bibliothèque MVVM tierce), la validation de saisie, la correspondance vers le `Foyer` du Core,
+  la mise en forme des résultats et de la trace, l'appel de l'optimiseur. Références : Core, Regles, Optimiseur. `ImpotSource.App` référence Presentation et ne
+  contient que les vues XAML, les convertisseurs d'affichage et un code-behind réduit à `InitializeComponent` et au `DataContext`.
+  Tests : `tests/ImpotSource.Presentation.Tests` (xUnit, `Assert` natif), dans `ImpotSource.Linux.slnf` et `ImpotSource.sln`.
+- **Tests d'architecture** : Core ne dépend ni de Presentation ni d'App (référence et types) ; Regles et Optimiseur ne dépendent ni de Presentation ni d'App ;
+  Presentation ne dépend pas d'App, ne référence aucune assembly WPF (`PresentationCore`, `PresentationFramework`, `WindowsBase`, `System.Xaml`), ni `System.Net`,
+  ni `System.IO` (aucune E/S en J10) ; Presentation entre dans les projets « hors App » sans réseau. App n'étant pas construite sous Linux, un contrôle de ses sources
+  (fichiers `.cs`, `.xaml`, `.csproj`) interdit tout usage réseau, toute E/S de fichier et toute référence de paquet.
+- **Aucune règle fiscale dans Presentation** : tout montant affiché vient du moteur (`ImpotFoyer.Calculer`, PAS compris, paramètres `FabriqueParametres.Foyer(2025)`)
+  ou de l'optimiseur. Seule dérivation : l'indicateur « plus de 65 ans » de l'art. 157 bis (`RevenusPersonne.PlusDe65Ans`) est déduit de l'année de naissance par
+  `naissance ≤ année des revenus − âge` avec les paramètres du millésime (`ParametresReductionsCredits.AnneeRevenus`, `SalarieDomicileAgeMajoration`), lecture confirmée
+  au simulateur (V74, bornes B21 et B22 de la campagne J8) et identique à celle des tests (`SaisieCases`). Les refus du moteur (`ArgumentException`) sont affichés
+  avec leur message, sans contrôle propre de cohérence fiscale.
+- **Saisie** : cases de la 2042 que le moteur gère (celles de `SaisieCases.CasesSaisie`) ; montants en euros entiers, positifs ou nuls ; espaces (dont insécables)
+  admis comme séparateurs de milliers ; refus motivé (en français) des décimales, du signe, des lettres. **Année de naissance obligatoire** pour chaque déclarant
+  (0DA, et 0DB pour un couple) : sans elle, le simulateur officiel suppose plus de 65 ans et le moteur moins de 65 ans (V74) ; l'obligation supprime l'ambiguïté.
+- **Recalcul** : à chaque modification, si la saisie est valide, le moteur et l'optimiseur sont rappelés (mesure J9 : 6,3 ms) ; si elle ne l'est pas, le panneau
+  de résultat affiche « saisie incomplète » et la liste des erreurs, jamais un résultat périmé.
+- **Formats fr-FR indépendants de la machine** : mise en forme par un `NumberFormatInfo` construit explicitement (séparateur décimal « , », séparateur de milliers
+  U+202F espace fine insécable, « € » précédé de U+00A0, pourcentage « 7,2 % » avec U+00A0), jamais par `CultureInfo("fr-FR")` (indisponible en mode
+  `InvariantGlobalization` et différente entre NLS et ICU) ni par la culture courante ; tests sous fr-FR, en-US et th-TH.
+- **Mention légale** : la mention de SPEC § 1 (`Optimiseur.MentionLegale`) est exposée par le ViewModel principal et affichée en permanence (bandeau non masquable).
+- **Données** : 100 % local, aucune télémétrie, aucun appel réseau. **En J10, aucun foyer n'est enregistré** : l'enregistrement de SPEC § 7
+  (`%LOCALAPPDATA%\ImpotSource`, extension `.impotsource`, DPAPI, mot de passe en option) est reporté à un jalon ultérieur ; `.gitignore` et `tools/garde-donnees.sh`
+  refusent déjà tout fichier `*.impotsource` et `*.impotsource.bak`.
+- **Écrans en J10** (SPEC § 5) : foyer, revenus, charges, réductions et crédits, PAS, récapitulatif (résultat détaillé et trace), variantes de l'optimiseur ; panneau
+  de résultat permanent. **Hors J10** : préremplissage depuis l'avis N-1, fiche de report case par case, export PDF, mode vérification (SPEC § 6), enregistrement.
+- **Compilation de l'App** : construite par la CI Windows (solution complète) ; sur la VM Linux, contrôle de compilation complémentaire par
+  `dotnet build src/ImpotSource.App/ImpotSource.App.csproj -p:EnableWindowsTargeting=true` (XAML compilé, exécution impossible) ; l'affichage et l'exécution ne
+  sont vus que sous Windows.
 

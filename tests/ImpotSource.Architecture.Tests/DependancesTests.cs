@@ -22,10 +22,10 @@ public class DependancesTests
     {
         var resultat = Types.InAssembly(Assemblies.Core)
             .ShouldNot()
-            .HaveDependencyOnAny("ImpotSource.Regles", "ImpotSource.Optimiseur", "ImpotSource.App")
+            .HaveDependencyOnAny("ImpotSource.Regles", "ImpotSource.Optimiseur", "ImpotSource.Presentation", "ImpotSource.App")
             .GetResult();
 
-        AssertRespectee(resultat, "Core ne doit dépendre ni de Regles, ni d'Optimiseur, ni d'App");
+        AssertRespectee(resultat, "Core ne doit dépendre ni de Regles, ni d'Optimiseur, ni de Presentation, ni d'App");
         Assert.DoesNotContain(Assemblies.References(Assemblies.Core), r => r.StartsWith("ImpotSource.", StringComparison.Ordinal));
     }
 
@@ -51,16 +51,17 @@ public class DependancesTests
     }
 
     [Fact]
-    public void Regles_ne_depend_ni_d_Optimiseur_ni_d_App()
+    public void Regles_ne_depend_ni_d_Optimiseur_ni_de_Presentation_ni_d_App()
     {
         var resultat = Types.InAssembly(Assemblies.Regles)
             .ShouldNot()
-            .HaveDependencyOnAny("ImpotSource.Optimiseur", "ImpotSource.App")
+            .HaveDependencyOnAny("ImpotSource.Optimiseur", "ImpotSource.Presentation", "ImpotSource.App")
             .GetResult();
 
-        AssertRespectee(resultat, "Regles ne doit dépendre ni d'Optimiseur ni d'App");
+        AssertRespectee(resultat, "Regles ne doit dépendre ni d'Optimiseur, ni de Presentation, ni d'App");
         var references = Assemblies.References(Assemblies.Regles);
         Assert.DoesNotContain("ImpotSource.Optimiseur", references);
+        Assert.DoesNotContain("ImpotSource.Presentation", references);
         Assert.DoesNotContain("ImpotSource.App", references);
     }
 
@@ -72,15 +73,58 @@ public class DependancesTests
     }
 
     [Fact]
-    public void Optimiseur_ne_depend_pas_d_App()
+    public void Optimiseur_ne_depend_ni_de_Presentation_ni_d_App()
     {
         var resultat = Types.InAssembly(Assemblies.Optimiseur)
+            .ShouldNot()
+            .HaveDependencyOnAny("ImpotSource.Presentation", "ImpotSource.App")
+            .GetResult();
+
+        AssertRespectee(resultat, "Optimiseur ne doit dépendre ni de Presentation ni d'App");
+        var references = Assemblies.References(Assemblies.Optimiseur);
+        Assert.DoesNotContain("ImpotSource.Presentation", references);
+        Assert.DoesNotContain("ImpotSource.App", references);
+    }
+
+    [Fact]
+    public void Presentation_contient_des_types_a_analyser()
+    {
+        // Garde-fou : une règle d'architecture sur une assembly vide passerait sans rien prouver.
+        Assert.NotEmpty(Types.InAssembly(Assemblies.Presentation).GetTypes());
+    }
+
+    [Fact]
+    public void Presentation_ne_depend_pas_d_App()
+    {
+        var resultat = Types.InAssembly(Assemblies.Presentation)
             .ShouldNot()
             .HaveDependencyOn("ImpotSource.App")
             .GetResult();
 
-        AssertRespectee(resultat, "Optimiseur ne doit pas dépendre d'App");
-        Assert.DoesNotContain("ImpotSource.App", Assemblies.References(Assemblies.Optimiseur));
+        AssertRespectee(resultat, "Presentation ne doit pas dépendre d'App (D27)");
+        Assert.DoesNotContain("ImpotSource.App", Assemblies.References(Assemblies.Presentation));
+    }
+
+    [Fact]
+    public void Presentation_ne_reference_aucune_assembly_WPF()
+    {
+        var interdites = new[] { "PresentationCore", "PresentationFramework", "WindowsBase", "System.Xaml" };
+        Assert.Empty(Assemblies.References(Assemblies.Presentation).Intersect(interdites));
+    }
+
+    [Theory]
+    [InlineData("System.IO")]
+    [InlineData("System.Net")]
+    [InlineData("System.Windows")]
+    public void Presentation_ne_depend_pas_de_l_espace_de_noms(string espaceDeNoms)
+    {
+        var resultat = Types.InAssembly(Assemblies.Presentation)
+            .ShouldNot()
+            .HaveDependencyOn(espaceDeNoms)
+            .GetResult();
+
+        AssertRespectee(resultat, $"Presentation ne doit pas dépendre de {espaceDeNoms} (aucune E/S en J10)");
+        Assert.DoesNotContain(Assemblies.References(Assemblies.Presentation), r => r.StartsWith(espaceDeNoms + ".", StringComparison.Ordinal));
     }
 
     [Theory]
