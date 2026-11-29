@@ -1,0 +1,34 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "SAD-M-2x65",
+  "Situation": {
+    "Situation": "Marie",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 55556
+  },
+  "Declarant2": {
+    "Salaires": 55556
+  },
+  "ReductionsCredits": {
+    "Case0DA": 1955,
+    "Case0DB": 1955,
+    "Case7DB": 16000
+  },
+  "Attendu": {
+    "NombreParts": 2,
+    "DroitsSimples": 16208,
+    "CreditSalarieDomicile": 7500,
+    "ImpotNet": 8708
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 : saisie : situation M, 0DA 1955, 0DB 1955, 1AJ 55556, 1BJ 55556, 7DB 16000 ; résultats : 2 parts, droits simples 16208, crédit emploi salarié à domicile 7500, impôt net 8708 (cas SAD-M-2x65, docs/decisions.md D20, docs/fiscal/a-verifier-simulateur.md)"
+}

@@ -127,6 +127,7 @@ Document incrémental : on ajoute des cas ou on amende un statut, on ne réécri
   lissage, le cas reste ouvert et devra être sourcé autrement (BOFiP).
 - **Statut** : ouvert.
 - **Statut (2026-11-28)** : **non vérifiable** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28) : aucune rubrique de lissage de la CEHR. Reste ouvert.
+- **Statut (2026-11-28, campagne J8)** : **toujours non vérifiable** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), campagne J8 (docs/fiscal/campagne-j8.md, D22) : le formulaire n'a aucune rubrique de lissage de la CEHR (ni revenus fiscaux de référence antérieurs). Reste ouvert ; tests `NON_SOURCE` conservés.
 
 ### V12 — CDHR : arrondi final et personnes à charge en résidence alternée
 - **Décision d'origine** : D15 (arrondi final par inférence ; majoration de 1 500 € par personne à charge : traitement de la
@@ -236,6 +237,7 @@ Résultats exprimés en revenu net imposable (affiché par le simulateur), sauf 
   n'appliquer que le plafond qu'il retient pour la case ; noter le comportement observé.)
 - **Statut** : ouvert.
 - **Statut (2026-11-28)** : **non concluant** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28) : le simulateur plafonne 6EL à 6 855 (revenu net imposable 47 145) mais n'a aucune case pour indiquer l'enfant marié. Reste ouvert.
+- **Statut (2026-11-28, campagne J8)** : **toujours non vérifiable** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), campagne J8 (docs/fiscal/campagne-j8.md, D22) : aucune case ne qualifie l'enfant majeur marié ou chargé de famille pour 6EL / 6EM (la case J du cadre de situation vise les enfants rattachés). Reste ouvert.
 
 ### V23 — PER : déduction limitée au plafond disponible, excédent perdu
 - **Décision d'origine** : D17 (A6).
@@ -389,6 +391,7 @@ l'impôt (CSG-CRDS 11,10 % = CSG 10,6 % + CRDS 0,5 % ; CSG-CRDS 9,70 % = CSG 9,2
 - **Lecture retenue** : PFU 38 ; PS 33 + 23 = 56, affichés et non annulés (le seuil de recouvrement de 61 € n'est pas modélisé).
 - **Lecture alternative** : PS annulés sous 61 €.
 - **Statut** : **confirmé** (D18) pour le montant affiché par le simulateur.
+- **Statut (2026-11-28, campagne J8)** : **précisé** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), campagne J8 (docs/fiscal/campagne-j8.md, D22) : les prélèvements sociaux sont affichés même sous 61 €, mais **ne sont pas mis en recouvrement** si leur total est strictement inférieur à 61 € (A03 : 15 € ; bornes D6a 60 € non dus, D6b 61 € dus ; D6c : PFU 26 et PS 37 chacun sous le seuil) ; seuil apprécié sur les seuls PS. Corrigé (D22, divergence D6).
 
 ### V44 — CSG déductible : arrondi de 0,50
 - **Décision d'origine** : D18. **Foyer** : 1AJ = 30 000 ; 2DC = 10 125 ; 2BH = 10 125 ; 2OP.
@@ -445,6 +448,7 @@ l'impôt (CSG-CRDS 11,10 % = CSG 10,6 % + CRDS 0,5 % ; CSG-CRDS 9,70 % = CSG 9,2
 - **Lecture alternative** : R = RFR = 372 800 : A = 74 560 < B = 76 564, pas de CDHR non plus.
 - **Statut** : **ouvert** : le simulateur confirme les montants mais ne départage pas les lectures (un foyer au barème est
   toujours imposé au-delà de 20 % de R dans ces ordres de grandeur). Lecture retenue = texte de l'art. 224 II 1°.
+- **Statut (2026-11-28, campagne J8)** : **confirmé** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), campagne J8 (docs/fiscal/campagne-j8.md, D22) : le simulateur affiche le revenu de référence de la CDHR (RFRCDHR) = 212 800 = RFR 372 800 − abattement de 40 % (lecture retenue, art. 224 II 1°) ; golden `simulateur-j8-V51.json`.
 
 ### V52 — RFR : PER limité au revenu brut global
 - **Décision d'origine** : D18. **Foyers** : (a) 1AJ = 10 000 ; 6NS = 10 000 ; plafond de l'année 20 000 ; (b) même foyer + 4BC = 5 000.
@@ -487,6 +491,7 @@ l'impôt (CSG-CRDS 11,10 % = CSG 10,6 % + CRDS 0,5 % ; CSG-CRDS 9,70 % = CSG 9,2
   (d) 669, 1 131.
 - **Lecture alternative** (un seul arrondi sur I − d, ancienne lecture) : (a) 1 137 ; (b) 1 718 ; (c) 551 ; (d) 1 132.
 - **Statut** : ouvert (tests unitaires `NON_SOURCE` sur droits simples 1 400 et 1 800 ; seul V08 est confirmé au simulateur).
+- **Statut (2026-11-28, campagne J8)** : **confirmé** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), campagne J8 (docs/fiscal/campagne-j8.md, D22) : (a) décote 264, impôt 1 136 ; (b) 83, 1 717 ; (c) 850, 550 ; (d) 669, 1 131 (lecture retenue : décote arrondie, 0,50 compté pour 1) ; golden `simulateur-j8-V56a` à `V56d`.
 
 ### V57 — Frais réels : référence de comparaison et 1AK = 0 (inscrit au codage, D19)
 - **Décision d'origine** : D19 (correctif V55 : déduction retenue = max(forfait, frais réels), par personne).
@@ -498,3 +503,276 @@ l'impôt (CSG-CRDS 11,10 % = CSG 10,6 % + CRDS 0,5 % ; CSG-CRDS 9,70 % = CSG 9,2
 - **Lecture alternative** : (a) frais réels 400 non comparés au minimum : 2 600 ; (b) forfait plafonné conservé : 185 445 ;
   (c) comparaison sur le foyer entier ; (d) frais réels nuls : 20 000.
 - **Statut** : ouvert (tests unitaires `NON_SOURCE`).
+- **Statut (2026-11-28, campagne J8)** : **confirmé** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), campagne J8 (docs/fiscal/campagne-j8.md, D22) : (a) revenu net imposable 2 491 ; (b) 185 000 ; (c) 69 000 (comparaison par personne) ; (d) 18 000 (lecture retenue sur les quatre points) ; golden `simulateur-j8-V57a` à `V57d`.
+
+## Cas du jalon J6 (D20) : réductions et crédits d'impôt
+
+Source des verdicts : simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet »
+(https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm), consulté le 2026-11-28, situation C par défaut.
+Sans année de naissance (0DA), le simulateur considère le déclarant comme âgé de plus de 65 ans (majoration salarié à domicile) :
+les cas 7DB portent 0DA explicite. Chaque cas confirmé est un golden `simulateur-j6-*.json` (44 fichiers) ; les saisies exactes y figurent.
+
+### V58 — Dons 7UD et 7UQ : bascule de l'excédent à 66 %
+- **Foyer** : C, 1AJ = 55 556, 7UD = 1 500, 7UQ = 800.
+- **Lecture retenue** : base 75 % = 1 000 + 800 = 1 800 (1 350) ; excédent de 7UD (500) basculé à 66 % (330) : réductions 1 680, impôt net 6 424.
+- **Lecture alternative** : excédent perdu : 1 350.
+- **Statut** : **confirmé** (1 680), golden V58.
+
+### V59 — Dons : reports 7XS et 7XY avec 7UF, limite de 20 %
+- **Foyer** : C, 1AJ = 55 556, 7XS = 3 000, 7XY = 2 000, 7UF = 7 000.
+- **Lecture retenue** : base 66 % = 12 000 limitée à 20 % × 50 000 = 10 000 : réductions 6 600, impôt net 1 504.
+- **Lecture alternative** : reports imputés hors limite : 3 300 + 4 620 = 7 920.
+- **Statut** : **confirmé** pour le résultat (6 600), golden V59. L'ordre d'imputation des reports et le report généré ne sont pas affichés : V70.
+
+### V60 — Arrondi par dispositif
+- **Foyers** : (a) C, 1AJ = 55 556, 7UF = 25 ; (b) C, 0DA = 1985, 1AJ = 55 556, 7DB = 1 001 ; (c) C, H = 1, 1AJ = 55 556, 7EB = 1, 7UF = 25.
+- **Lecture retenue** : un arrondi par dispositif, 0,50 compté pour 1 : (a) 16,50 → 17 ; (b) 500,50 → 501 ; (c) scolarité 30,50 → 31 et dons 16,50 → 17, soit 48.
+- **Lecture alternative** : arrondi sur le total des réductions : (c) 47.
+- **Statut** : **confirmé** (V60a : 17 ; V60b : 501 ; V60c : 48), golden V60a, V60b, V60c.
+
+### V61 — Seuil de 61 € et restitution
+- **Foyers** : (a) C, 0DA = 1985, 1AJ = 19 444, 7DB = 1 000 ; (b) C, 1AJ = 19 444 ; (c) C, 1AJ = 15 000, 7AC = 10.
+- **Lecture retenue (fiche)** : (a) impôt avant crédits 46 inférieur à 61 : mis à 0, restitution du crédit entier 500 ; (b) impôt 46 non mis en recouvrement ;
+  (c) restitution inférieure à 8 € non effectuée.
+- **Lecture alternative** : (a) restitution 454 (impôt net négatif) ; (c) restitution de 7.
+- **Statut** : lecture retenue **INFIRMÉE** sur (a) (restitution 454 et non 500) et sur (c) (aucun seuil de 8 € : restitution 7) ; **confirmée** sur (b) (impôt net 46, montant restant à payer 0). Règle adoptée : D20 ; golden V61a, V61b, V61c et S61b, S61c, S61d, S61e, S61f, S61-pfu-a, S61-pfu-b.
+
+### V62 — CDHR : B après réductions et après crédits J6
+- **Foyers** : (a) C, 1AJ = 111 111, 3VG = 1 000 000, 7UF = 10 000 ; (b) C, 0DA = 1985, 1AJ = 111 111, 3VG = 1 000 000, 7DB = 10 000.
+- **Lecture retenue (1)** : B calculé après réductions (a : CDHR 42 299) et après crédits J6 (b : 40 699) ; le 2CK reste hors de B (V39).
+- **Lecture alternative (2)** : B avant réductions et crédits (J5) : CDHR 35 699 dans les deux cas.
+- **Statut** : lecture 1 **confirmée** (V62a : 42 299 ; V62b : 40 699), golden V62a, V62b ; corrige D18 A7.
+
+### V63 — Plafonnement global des avantages fiscaux
+- **Foyer** : M, 0DA = 0DB = 1980, F = 3, 1AJ = 1BJ = 100 000, 7DQ cochée, 7DB = 20 000, 7GA = 7GB = 7GC = 4 000.
+- **Lecture retenue** : garde 5 250 + salarié à domicile 9 000 = 14 250 ; excédent 4 250 ajouté à l'impôt avant crédits (38 423) ; impôt net 24 173.
+- **Lecture alternative** : crédits non plafonnés (net 19 923).
+- **Statut** : **confirmé** (« Plafonnement des avantages fiscaux » 4 250), golden V63.
+
+### V64 — Réductions limitées à l'impôt après décote
+- **Foyer** : C, 1AJ = 22 222, 2DC = 10 000, 7UF = 1 000.
+- **Lecture retenue** : impôt après décote 445, réduction 660 limitée à 445, excédent perdu ; PFU 1 280 ; impôt net 1 280.
+- **Lecture alternative** : excédent imputé sur le PFU (net 1 065).
+- **Statut** : **confirmé** (réductions 445), golden V64.
+
+### V65 — Salarié à domicile : majoration en résidence alternée
+- **Foyer** : C, 0DA = 1950, H = 1, 1AJ = 55 556, 7DB = 15 000.
+- **Lecture retenue** : plafond 12 000 + 1 500 (65 ans) + 750 = 14 250 : crédit 7 125 ; impôt net 75.
+- **Lecture alternative** : majoration de 1 500 pour l'enfant en résidence alternée : 7 500.
+- **Statut** : **confirmé** (7 125), golden V65.
+
+### V66 — Cotisations syndicales et frais réels
+- **Foyers** : C, 1AJ = 50 000, 7AC = 300 ; (a) 1AK = 4 000 ; (b) 1AK = 8 000.
+- **Lecture retenue** : crédit dû si 1AK est inférieur au forfait (a : 198, revenu 45 000) ; nul si les frais réels sont retenus (b : 0, revenu 42 000).
+- **Lecture alternative** : crédit nul dès que 1AK est saisi.
+- **Statut** : **confirmé** (V66 : 198 ; V66b : 0), golden V66, V66b.
+
+### V67 — Avance de janvier 8EA
+- **Foyer** : C, 0DA = 1985, 1AJ = 55 556, 7DB = 4 000, 8EA = 1 200.
+- **Lecture retenue** : crédit 2 000, impôt net 6 104, solde = 6 104 + 1 200 = 7 304.
+- **Lecture alternative** : 8EA déduit du solde : 4 904.
+- **Statut** : **confirmé** (7 304), golden V67.
+
+### V68 — Dons : arrondi global ou par taux (inscrit au codage)
+- **Décision d'origine** : D20 (un arrondi par dispositif). **Foyer** : C, 1AJ = 55 556, 7UD = 1, 7UF = 1.
+- **Lecture retenue** : arrondi de la somme 0,75 + 0,66 = 1,41 : réduction 1 (test `Dons_arrondi_global_NON_SOURCE`).
+- **Lecture alternative** : un arrondi par taux, 1 + 1 : réduction 2.
+- **Statut** : ouvert (V58 et D20 ne discriminent pas).
+- **Statut (2026-11-28, campagne J8)** : **INFIRMÉ** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), campagne J8 (docs/fiscal/campagne-j8.md, D22) : réductions 2 (RREPA 1 + RDONS 1) : un arrondi par taux (lecture alternative). Corrigé (D22, divergence D4) ; golden `simulateur-j8-V68.json` ; test `Dons_V68_un_arrondi_par_taux_simulateur_1_plus_1_egale_2`.
+
+### V69 — Dons : assiette de la limite de 20 % avec l'abattement 157 bis (inscrit au codage)
+- **Décision d'origine** : D20. **Foyer** : C, 0DA = 1950 (plus de 65 ans), 1AS = 25 000, 7UF = 5 000.
+- **Lecture retenue** : revenu net imposable 21 089 (pensions nettes 22 500 − 157 bis 1 411) ; limite 4 217,80 ; réduction avant limitation à l'impôt 2 784.
+- **Lecture alternative** (fiche : revenu net global avant 157 bis, ligne 7 p. 382) : limite 4 500 ; réduction 2 970.
+- **Statut** : ouvert, probablement non discriminant au simulateur : la limite étant atteinte, la réduction (≥ 0,132 × revenu imposable) dépasse l'impôt après décote (619 ici), si bien que les deux lectures donnent la même réduction imputée et le même impôt net. La limite n'est pas arrondie (non sourcé).
+- **Statut (2026-11-28, campagne J8)** : **non discriminant** pour la limite de 20 % au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), campagne J8 (docs/fiscal/campagne-j8.md, D22) (réduction imputée 619 = impôt après décote dans les deux lectures) ; le cas a en revanche révélé la divergence D3 (A du taux de prélèvement conservé à 619 alors que l'impôt net est nul), corrigée (D22). La limite reste NON SOURCÉE.
+
+### V70 — Dons : report de l'excédent et ordre d'imputation des reports (inscrit au codage)
+- **Décision d'origine** : D20. **Foyer** : C, 1AJ = 55 556, 7XS = 12 000, 7XT = 1 000.
+- **Lecture retenue** : reports imputés du plus ancien au plus récent ; 7XS (12 000) retenu à hauteur de 10 000, 2 000 perdus ; 7XT (1 000) reportable ; réduction 6 600 (trace seulement).
+- **Lecture alternative** : 7UF et dons de l'année imputés avant les reports, ou report non perdu.
+- **Statut** : ouvert (le simulateur n'affiche pas le report généré, cas V59 et D-report ; sans effet sur l'impôt de l'année).
+- **Statut (2026-11-28, campagne J8)** : **toujours non vérifiable** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), campagne J8 (docs/fiscal/campagne-j8.md, D22) : le report de dons généré n'est pas affiché. Reste ouvert.
+
+### V71 — CDHR : B négatif et plafonnement global dans B (inscrit au codage)
+- **Décision d'origine** : D20. **Foyer** : C, 0DA = 1985, 1AJ = 20 000, 3VG = 1 000 000, 7DB = 20 000.
+- **Lecture retenue** : impôt après décote 126 ; crédit salarié à domicile 6 000 supérieur : part « impôt » de B plafonnée à 0 ; B = 128 000 + 28 220 = 156 220, CDHR 47 380 ;
+  l'excédent du plafonnement global n'entre pas dans B.
+- **Lecture alternative** : B = 126 − 6 000 + 128 000 + 28 220 = 150 346, CDHR 53 254 ; ou excédent du plafonnement global compté dans B.
+- **Statut** : ouvert (test `ImpotFoyer_B_de_la_CDHR_ne_devient_pas_negatif_NON_SOURCE`).
+- **Statut (2026-11-28, campagne J8)** : **INFIRMÉ** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), campagne J8 (docs/fiscal/campagne-j8.md, D22) : B de la CDHR 150 346, CDHR 53 254 : la part « impôt − réductions − crédits » de B n'est pas plafonnée à 0 (lecture alternative). Corrigé (D22, divergence D5) ; golden `simulateur-j8-V71.json`. Restent NON SOURCÉS : B total négatif, excédent du plafonnement global dans B.
+- **Statut (2026-11-28, campagne J8, divergence J8-D8)** : excédent du plafonnement global dans B : **confirmé inclus** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), cas D8a (excédent 250 : IMPCDHR 147 720, CDHR 55 880) et B33 (hors champ, excédent 1 : IMPCDHR 4 397 = B hors excédent 4 396 + 1) ; **corrigé** (D23, divergence J8-D8) ; golden `simulateur-j8-D8a.json`, `simulateur-j8-B33.json`. Reste NON SOURCÉ : B total négatif.
+
+### V72 — Cotisations syndicales : arrondi du foyer ou par déclarant (inscrit au codage)
+- **Décision d'origine** : D20. **Foyer** : M, 1AJ = 1 000, 1BJ = 1 000, 7AC = 1, 7AE = 1.
+- **Lecture retenue** : somme 0,66 + 0,66 = 1,32 arrondie à 1 (Synd : 132 + 198 = 330 ne discrimine pas).
+- **Lecture alternative** : un arrondi par déclarant : 1 + 1 = 2.
+- **Statut** : ouvert (test `Syndicats_arrondi_de_la_somme_du_foyer_NON_SOURCE`).
+- **Statut (2026-11-28, campagne J8)** : **confirmé** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), campagne J8 (docs/fiscal/campagne-j8.md, D22) : crédit de cotisations syndicales 1 (arrondi de la somme du foyer, lecture retenue) ; golden `simulateur-j8-V72.json`.
+
+### V73 — Avance 8EA avec restitution ou impôt sous le seuil (inscrit au codage)
+- **Décision d'origine** : D20 (seul V67 est sourcé). **Foyers** : (a) C, 0DA = 1985, 1AJ = 19 444, 7DB = 1 000, 8EA = 100 ; (b) C, 1AJ = 19 444, 8EA = 100.
+- **Lecture retenue** : solde = impôt net (négatif) ou montant mis en recouvrement + 8EA : (a) −454 + 100 = −354 ; (b) 0 + 100 = 100.
+- **Lecture alternative** : (a) restitution intégrale 454 et avance due à part ; (b) impôt net 46 + 100 = 146 soumis au seuil de 61 €.
+- **Statut** : ouvert (tests `ImpotFoyer_8EA_avec_restitution_NON_SOURCE`, `ImpotFoyer_8EA_avec_impot_sous_le_seuil_NON_SOURCE`).
+- **Statut (2026-11-28, campagne J8)** : **confirmé** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), campagne J8 (docs/fiscal/campagne-j8.md, D22) : (a) remboursement 354 ; (b) impôt net 46 affiché (NAPTIR) mais non mis en recouvrement, montant restant à payer 100 = 8EA (lecture retenue ; la lecture « seuil apprécié sur 46 + 100 » est infirmée) ; D7a : PAS remboursé en totalité avec 8EA ; golden `simulateur-j8-V73a`, `V73b`, `D7a`.
+
+### V74 — Année de naissance absente (0DA) : écart de modèle avec le simulateur
+- **Décision d'origine** : D20. **Foyer** : C, 1AJ = 55 556, 7DB = 14 000, sans 0DA.
+- **Lecture retenue (moteur)** : année de naissance absente = moins de 65 ans : crédit 6 000 (test `SalarieDomicile_sans_annee_de_naissance_pas_de_majoration_NON_SOURCE`).
+- **Lecture alternative (simulateur)** : sans 0DA, déclarant compté de plus de 65 ans : crédit 6 750.
+- **Statut** : écart connu et volontaire, expliqué en D20 ; l'application devra exiger 0DA lorsque 7DB est saisi. Distinct de `RevenusPersonne.PlusDe65Ans` (art. 157 bis), non relié à 0DA.
+
+### V75 — Nombre de cases de garde et de scolarité supérieur au nombre d'enfants (inscrit au codage)
+- **Décision d'origine** : D20. **Foyers** : (a) C sans enfant, 1AJ = 55 556, 7GA = 1 000 ; (b) C sans enfant, 1AJ = 55 556, 7EA = 1 ; (c) C, F = 1, 7DL = 2.
+- **Lecture retenue** : (a) et (b) rejetés par le modèle (un enfant par case, charge exclusive ou résidence alternée) ; 7DL = nombre d'ascendants APA, sans plafond autre que celui du dispositif.
+- **Lecture alternative** : le simulateur accepte la saisie sans contrôle ou la refuse.
+- **Statut** : ouvert (tests de `ModeleReductionsCreditsTests` ; contrôles non vérifiés au simulateur).
+- **Statut (2026-11-28, campagne J8)** : **confirmé** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), campagne J8 (docs/fiscal/campagne-j8.md, D22) : (a) refus « ENFANTS BENEFICIANT DE FRAIS DE GARDE > AU NOMBRE D'ENFANTS » ; (b) refus « TOTAL LIGNES 7 EA + 7 EC + 7 EF > TOTAL PAC (CODES F, J, N) » ; (c) 7DL = 2 accepté (crédit 2 500) ; golden de refus et `simulateur-j8-V75c.json`.
+
+### V76 — Borne du seuil de mise en recouvrement : « strictement inférieur à 61 € »
+- **Décision d'origine** : D20 (relecture après revue). **Foyers** : C, 0DA = 1985, 1AJ absent ; 2DC = 469, 477, 485.
+- **Lecture retenue** : impôt avant crédits (PFU compris) strictement inférieur à 61 € : montant mis en recouvrement 0 ; égal ou supérieur à 61 € : dû.
+- **Lecture alternative** : seuil inclusif (« inférieur ou égal à 61 € » non mis en recouvrement).
+- **Statut** : **CONFIRMÉ** au simulateur officiel (consulté le 2026-11-28) : 2DC 469 : PFU 60, impôt avant crédits 60, PS 52 + 35 = 87, montant restant à payer 87 (IR mis en recouvrement 0) ;
+  2DC 477 : PFU 61, PS 53 + 36 = 89, à payer 150 (IR dû 61 = 150 − 89) ; 2DC 485 : PFU 62, PS 54 + 36 = 90, à payer 152 (IR dû 62). Golden S61-borne-469, S61-borne-477, S61-borne-485.
+
+## Cas du jalon J7 (D21) : prélèvement à la source
+
+Résultats du simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », consulté le 2026-11-28 (page de résultat et fiche de calcul du taux
+https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/taux/taux_pas.php). Foyers fictifs saisis en cases de la déclaration ; 0DA = 1985 sauf mention. Golden `simulateur-j7-*.json` (38 cas : 35 + V87, V87b, V87c).
+
+### V77 — Dénominateur F du taux : montants déclarés
+- **Décision d'origine** : D21. **Foyer** : C, 0DA = 1985, 1AJ = 40 000 (puis variante FR : 1AK = 6 000).
+- **Lecture retenue** : F = salaires et pensions pour leur montant déclaré (1AJ, 1AS… avant déduction de 10 % ou abattement, frais réels sans effet) : taux = 3 904 / 40 000 = 9,8 % ; variante FR : E = 3 304, F = 40 000, taux 8,3 %.
+- **Lecture alternative** : F = revenus nets après déduction (36 000) : 10,8 % (V77) ; F = salaires nets après frais réels (34 000) : 9,7 % (FR).
+- **Statut** : **CONFIRMÉ** au simulateur (golden V77 et FR : F = 40 000 dans les deux cas).
+
+### V78 — Rapport B / C : RCM au barème, CSG déductible, PFU
+- **Décision d'origine** : D21. **Foyers** : C, 1AJ = 40 000, 2DC = 10 000, 2OP (V78) ; + 2BH = 10 000 (V78b) ; 2DC = 10 000 sans 2OP (PFU) ; M, 0DB = 1955, 1AJ = 60 000, 1BS = 25 000, 2TR = 5 000, 2OP (MIX).
+- **Lecture retenue** : E = arrondi(A × B / C) avec B = revenus du champ du PAS (36 000) et C = revenus avant CSG déductible, charges et 157 bis (42 000, RCM au barème compris) ; V78 : A = 5 704, E = 4 889, taux 12,2 % ; V78b : A = 5 500 (CSG déductible 680 hors de C), E = 4 714, taux 11,8 % ; le PFU (1 280) n'entre ni dans A ni dans C (taux 9,8 %) ; MIX : A = 10 658, C = 81 500, taux 11,8 %.
+- **Lecture alternative** : pas de rapport B / C (E = A) : V78 14,3 % (5 704 / 40 000), V78b 13,8 % (5 500 / 40 000).
+- **Statut** : **CONFIRMÉ** au simulateur (golden V78, V78b, PFU, MIX).
+
+### V79 — Impôt inférieur à 61 € : numérateur nul
+- **Décision d'origine** : D21. **Foyers** : C, 1AJ = 19 400 (impôt 40), 19 550 (impôt 60), 19 560 (impôt 62).
+- **Lecture retenue** : si l'impôt avant crédits n'est pas mis en recouvrement (< 61 €), A = 0 : taux 0,0 % pour 40 et 60 ; 62 : E = 62, taux 0,3 %.
+- **Lecture alternative** : A conservé (40) : E = 40, taux 0,2 %.
+- **Statut** : **CONFIRMÉ** au simulateur (golden V79, B60, B62).
+
+### V80 — Taux individualisé : conjoint faible, décote de 897 €, revenus communs
+- **Décision d'origine** : D21. **Foyers** : M, 0DB = 1985, 1AJ = 80 000, 1BJ = 45 000 (V80) ; 1AJ = 80 000, 1BJ = 20 000 (V80b) ; 0CF = 2, 1AJ = 50 000, 1BJ = 30 000 (ENF) ; 1AJ = 50 000, 1BJ = 0 (I3) ; 1AJ = 50 000, 1BJ = 30 000, 4BE = 10 000 (I4) ; 1AJ = 1BJ = 40 000 (I5) ; MIX.
+- **Lecture retenue** : conjoint aux revenus personnels les plus faibles : impôt sur ses revenus propres + moitié des revenus communs, moitié des parts, décote de la personne seule (forfait 897 €), même formule E / F ; autre conjoint = (E du foyer − taux non arrondi du conjoint faible × F propre − taux non arrondi du foyer × revenus communs soumis au PAS) / F propre. V80 : 16,0 % / 18,4 % / 11,7 % ; V80b : 13,2 % / 16,4 % / 0,6 % ; ENF : 5,2 % / 7,1 % / 2,1 % ; I3 : 4,0 % / 4,0 % / 0,0 % ; I4 : 11,4 % / 14,2 % / 6,7 % ; I5 : 9,8 % / 9,8 % / 9,8 % ; MIX : 11,8 % / 14,8 % / 4,5 %.
+- **Lecture alternative** : (a) taux arrondis dans la déduction : I5 donne 9,7 % pour le déclarant 1 (infirmée) ; (b) sans décote pour le conjoint faible : V80b 15,6 % / 3,5 % (infirmée).
+- **Statut** : **CONFIRMÉ** au simulateur (golden V80, V80b, ENF, I3, I4, I5, MIX). **NON SOURCÉ** (aucun golden) : conjoint 2 = déclarant 2 en cas d'égalité des revenus propres (le résultat est symétrique) ; moitié des charges déductibles et de l'abattement 157 bis imputée au conjoint faible ; plafond de l'abattement des pensions réparti au prorata ; revenus des personnes à charge traités comme revenus communs au taux de foyer ; taux individualisés nuls si l'impôt du foyer n'est pas recouvré ou si le taux nul s'applique ; le seuil de mise en recouvrement de 61 € n'est pas appliqué à l'impôt du conjoint faible (seul celui du foyer l'est) ; (tests `*_NON_SOURCE` de `TauxIndividualisePasTests`).
+- **Statut (2026-11-28, campagne J8)** : **lecture partiellement INFIRMÉE** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), campagne J8 (docs/fiscal/campagne-j8.md, D22) : dans la formule de l'autre conjoint, le simulateur utilise le taux **arrondi** du conjoint faible et le taux de foyer **arrondi** (T02 7,8, T10 19,6, A08 18,5, V57c 11,7 ; D2d, D2e départagent) ; à revenus propres égaux, les deux conjoints reçoivent le taux de foyer (I5, T29, D2a, D2c, D2f : 5,6 / 5,6), ce qui explique I5 (et non l'usage de taux non arrondis, D21). Corrigé (D22, divergence D2). Reste NON SOURCÉ : égalité appréciée sur les revenus nets (nets et déclarés égaux dans tous les golden) ; voir V88.
+
+### V81 — Date d'effet des grilles de la loi de finances 2026 : 1er mai 2026 (non sourcé)
+- **Décision d'origine** : D21. **Foyer** : salarié sans taux transmis, base mensuelle de 1 630 € en mars 2026 puis en juin 2026.
+- **Lecture retenue** : grilles LF 2026 (art. 4 I.C) applicables aux revenus perçus à compter du 2026-05-01 (inférence de l'art. 4 II.B : premier jour du troisième mois suivant la promulgation du 2026-02-19) ; grilles 2025 du 2026-01-01 au 2026-04-30 : mars 2026, 1 630 € → 0,5 % ; juin 2026, 1 630 € → 0 %.
+- **Lecture alternative** : grilles LF 2026 dès le 2026-01-01 : mars 2026, 1 630 € → 0 %.
+- **Statut** : ouvert (non simulable : le simulateur n'affiche pas le taux par défaut) ; test `Base_de_1630_en_mars_2026_grille_2025_et_en_juin_2026_grille_LF_2026`.
+- **Statut (2026-11-28, campagne J8)** : **toujours non vérifiable** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), campagne J8 (docs/fiscal/campagne-j8.md, D22) : le taux par défaut n'est pas affiché. Reste ouvert.
+
+### V82 — Acomptes : arrondi mensuel par ligne IR et PS
+- **Décision d'origine** : D21. **Foyers** : C, 1AJ = 40 000, 4BE = 10 000 (V82, assiette 7 000, taux 12,8 %) ; 1AJ = 15 000, 4BE = 10 000 (AC1) ; 4BE = 10 050 (AC2) ; 4BA = 12 345 (AC3) ; 4BE = 10 014, 10 021, 10 112 (AR10014, AR10021, AR10112).
+- **Lecture retenue** : acompte mensuel = arrondi(assiette × taux / 12) pour l'IR + arrondi(assiette × 17,2 % / 12) pour les prélèvements sociaux, chaque ligne arrondie séparément : V82 75 + 100 = 175 ; AC1 14 + 100 = 114 ; AC2 75 + 101 = 176 ; AC3 149 + 177 = 326 ; AR10014 175 ; AR10021 176 ; AR10112 176. Les acomptes utilisent le taux du foyer, non le taux individualisé (I4 : 167).
+- **Lecture alternative** : (a) arrondi du total (AR10021 : 175,38 → 175) ; (b) arrondi annuel de chaque ligne (898 + 1 207) puis division par 12 (AR10021 : 175,4 → 175) ; la première est infirmée par AR10021 (176), la seconde aussi.
+- **Statut** : **CONFIRMÉ** au simulateur (golden V82, AC1, AC2, AC3, AR10014, AR10021, AR10112, I4).
+
+### V83 — Modulation à la baisse : seuil de 5 % et pondération 2/3 – 1/3 (non vérifiable)
+- **Décision d'origine** : D21. **Foyer** : C, 0DA = 1985, 1AJ = 40 000 en 2025 (taux 9,8 % toute l'année), 1AJ estimé = 38 000 en 2026.
+- **Lecture retenue** : taux modulé = taux de foyer du foyer estimé (3 364 / 38 000 = 8,9 %) ; prélèvement estimé 8,9 % × 38 000 = 3 382 ; prélèvement sans modulation 38 000 × (2/3 × 9,8 % + 1/3 × 9,8 %) = 3 724 ; écart 9,2 % supérieur à 5 % : baisse admise (art. 204 J III-1, III-4 : la pondération 2/3 – 1/3 vient d'une paraphrase, le texte exact n'a pas été relu — Légifrance inaccessible en lecture intégrale — et reste à confirmer) ; écart de 5 % exactement : refusé ; hausse toujours admise ; aucun arrondi des prélèvements.
+- **Lecture alternative** : ancienne règle (baisse de plus de 10 % et de plus de 200 €, supprimée depuis 2023) : écart de 342 € mais de 9,2 % seulement : refus.
+- **Statut** : ouvert, non vérifiable au simulateur (service authentifié « Gérer mon prélèvement à la source ») ; tests `ModulationPasTests` (`*_NON_SOURCE`).
+- **Statut (2026-11-28, campagne J8)** : **toujours non vérifiable** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), campagne J8 (docs/fiscal/campagne-j8.md, D22) : la modulation relève du service authentifié. Reste ouvert.
+
+### V84 — Régularisation : 8HV / 8HW, aucun seuil de 8 €, PAS restitué en totalité sous 61 €
+- **Décision d'origine** : D21. **Foyers** : C, 0DA = 1985, 1AJ = 40 000 avec 8HV = 3 600 (R1), 4 000 (R2), 3 909 (R4) ; 1AJ = 19 400, 8HV = 50 (R3) ; 1AJ = 40 000, 4BE = 10 000, 8HV = 3 000, 8HW = 800 (R5) ; 1AJ = 40 000, 7UF = 1 000, 8HV = 3 000 (R6) ; 1AJ = 19 444, 7DB = 1 000, 8HV = 100 (R7).
+- **Lecture retenue** : solde = impôt sur le revenu dû (impôt net, 0 si non mis en recouvrement, négatif si restitution de crédits) − (8HV + 8IV) − (8HW + 8IW) : R1 304 à payer ; R2 96 remboursés ; R3 50 remboursés (impôt 40 non recouvré) ; R4 5 remboursés ; R5 2 204 + prélèvements sociaux 1 204 = 3 408 restant à payer ; R6 3 244 − 3 000 = 244 ; R7 −454 − 100 = −554.
+- **Lecture alternative** : seuil de restitution de 8 € (R4 : 5 € non remboursés) ; PAS conservé sous le seuil de 61 € (R3).
+- **Statut** : **CONFIRMÉ** au simulateur (golden R1 à R7). **NON SOURCÉ** : 8EA conservé dans le solde comme en J6 ; prélèvements sociaux non compensés avec un remboursement d'impôt ; 8HX et 8IX déduits des prélèvements sociaux (tests `RegularisationPasTests` `*_NON_SOURCE`).
+- **Statut (2026-11-28, campagne J8)** : **lecture NON SOURCÉE INFIRMÉE** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), campagne J8 (docs/fiscal/campagne-j8.md, D22) : les prélèvements sociaux SONT compensés avec le solde d'impôt : montant global = solde d'IR (8EA compris) + (PS dus − 8HX − 8IX), à payer s'il est positif, remboursé s'il est négatif (T04 : −2 469 + 558 → 1 911 remboursés ; T27 : excédent d'acomptes 8HX de 152 remboursé avec l'impôt → 2 768). Corrigé (D22, divergence D1).
+
+### V85 — Taux nul de l'art. 204 H II (non vérifiable : deux années)
+- **Décision d'origine** : D21. **Foyers** : C, 0DA = 1985, 1AJ = 19 400 avec l'indicateur « impôt nul les deux dernières années » (non discriminant) ; C, 1AJ = 32 000 avec le même indicateur (discriminant).
+- **Lecture retenue** : taux 0 % si l'indicateur est coché et si le revenu fiscal de référence est strictement inférieur à 29 310 € × nombre de parts (RFR de l'année des revenus calculé par le moteur, faute de RFR de l'année précédente) ; 1AJ = 19 400 : 0 % ; 1AJ = 32 000 (RFR 28 800) : 0 %.
+- **Lecture alternative** : sans cette règle : 1AJ = 19 400 donne aussi 0 % (impôt de 40 non recouvré, V79 : le cas n'est pas discriminant) ; 1AJ = 32 000 : 1 851 / 32 000 = 5,8 %.
+- **Statut** : ouvert, non vérifiable au simulateur (une seule année) ; l'indicateur est saisi (`PrelevementSourceFoyer.ImpotNulDeuxDernieresAnnees`) ; tests `Taux_nul_204_H_II_*_NON_SOURCE` et `Cas_V85_*`. Limites : le RFR utilisé est celui des revenus 2025, non celui de la « dernière année » ; les taux individualisés sont aussi nuls.
+- **Statut (2026-11-28, campagne J8)** : **toujours non vérifiable** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), campagne J8 (docs/fiscal/campagne-j8.md, D22) : une seule année saisissable. Reste ouvert.
+
+### V86 — Acompte trimestriel (inscrit au codage)
+- **Décision d'origine** : D21. **Foyer** : C, 0DA = 1985, 1AJ = 40 000, 4BE = 10 021 (assiette 7 015, taux 12,8 %).
+- **Lecture retenue** : trimestriel = arrondi(assiette × taux / 4) + arrondi(assiette × 17,2 % / 4) = 224 + 302 = 526 (mensuel : 75 + 101 = 176).
+- **Lecture alternative** : trois mensualités arrondies (3 × 176 = 528).
+- **Statut** : ouvert (option non simulable) ; tests `Acompte_trimestriel_NON_SOURCE`, `Cas_V86_acompte_trimestriel_distinct_de_trois_mensualites_NON_SOURCE`.
+- **Statut (2026-11-28, campagne J8)** : **toujours non vérifiable** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), campagne J8 (docs/fiscal/campagne-j8.md, D22) : aucune option trimestrielle (seul l'acompte mensuel est affiché). Reste ouvert.
+
+### V87 — Seuil de 5 € par versement d'acompte : non appliqué par le simulateur
+- **Décision d'origine** : D21. **Foyers** (C, 0DA = 1985) : V87 : 1AJ = 40 000, 4BE = 400 ; V87b : 1AJ = 15 000, 4BE = 300 ; V87c : 1AJ = 40 000, 4BE = 200.
+- **Résultats du simulateur** (consulté le 2026-11-28) : V87 : taux 9,9 %, E 3 988, F 40 280, PS 48, acompte mensuel 6 € ; V87b : impôt 0, taux 0, PS 36, acompte mensuel affiché 3 € ; V87c : taux 9,8 %, E 3 946, F 40 140, PS 25, acompte mensuel affiché 3 €.
+- **Lecture initialement retenue (INFIRMÉE)** : seuil de 5 € (art. 1663 C) appliqué au total IR + PS de l'échéance : V87b et V87c non dus.
+- **Règle adoptée** : aucun seuil de 5 € dans l'acompte calculé (aligné sur le simulateur, comme le seuil de 8 € en D20) ; le paramètre `seuilVersementAcompte` reste dans `pas.json`, documenté « non appliqué (V87, simulateur) ». Lecture alternative écartée : seuil par ligne ou sur le total.
+- **Statut** : **CONFIRMÉ** au simulateur (golden V87, V87b, V87c) ; l'acompte trimestriel (V86) reste non sourcé et suit la même absence de seuil.
+
+## Cas ajoutés au jalon J8 (D22)
+
+### V88 — Taux individualisés à revenus propres égaux : revenus nets ou déclarés (inscrit au codage)
+- **Décision d'origine** : D22 (divergence D2). **Foyer discriminant à construire** : M, deux déclarants aux salaires déclarés égaux mais frais réels différents (ex. 1AJ = 1BJ = 40 000, 1AK = 6 000), ou salaire et pension de même montant déclaré.
+- **Lecture retenue** : égalité appréciée sur les revenus propres **nets** : taux de foyer pour les deux conjoints.
+- **Lecture alternative** : égalité appréciée sur les montants déclarés.
+- **Statut** : ouvert (tous les golden ont des revenus nets et déclarés égaux ; test `D2_*` de `DivergenceJ8D2Tests`).
+
+### V89 — Prélèvements sociaux sous 61 € avec des acomptes 8HX supérieurs (inscrit au codage)
+- **Décision d'origine** : D22 (divergence D6). **Foyer** : C, 0DA = 1985, 1AJ = 30 000, 2TR = 200 (PS 37), 8HX = 50.
+- **Lecture retenue** : PS dus 0 (sous le seuil), acomptes 8HX imputés en entier : 50 remboursés avec le solde.
+- **Lecture alternative** : PS sous le seuil ramenés à 0 mais acomptes 8HX limités, ou PS dus maintenus quand des acomptes ont été versés.
+- **Statut** : ouvert (D6d a des acomptes 50 inférieurs aux PS 56 ; non discriminant).
+
+
+## Cas du jalon J9 (D24) : optimiseur
+
+### V90 — Dons 7UF jusqu'au plafond de 20 % du revenu imposable : limite lue dans le moteur
+- **Décision d'origine** : D24 (effet marginal des dons). **Foyer** : C, 0DA = 1985, 1AJ = 60 000 ; 7UF = 0, puis 5 400, puis 10 800 (plafond lu : 20 % × 54 000).
+- **Lecture retenue** : limite = 20 % du revenu imposable ; au plafond, réduction de 66 % de 10 800 imputée.
+- **Lecture alternative** : assiette ou limite différente (le simulateur plafonnerait 7UF avant 10 800).
+- **Statut (2026-11-28)** : **confirmé** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28) : impôt net 9 304, 5 740, 2 176 ; golden simulateur-j9-OPT4a, OPT4b, OPT4c.
+
+### V91 — PER 6NS jusqu'au plafond 6PS, sans reliquats
+- **Décision d'origine** : D24 (effet marginal du PER). **Foyer** : C, 0DA = 1985, 1AJ = 60 000, 6PS = 5 000 ; 6NS = 1 000, puis 3 000, puis 5 000.
+- **Lecture retenue** : déduction = min(6NS ; plafond disponible) ; au plafond, 6NS = 6PS est entièrement déduit.
+- **Lecture alternative** : déduction limitée en dessous du plafond saisi.
+- **Statut (2026-11-28)** : **confirmé** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28) : impôt net 9 004, 8 404, 7 804 ; golden simulateur-j9-OPT5a, OPT5b, OPT5c.
+
+### V92 — Cas combiné : frais réels, 2OP et régime réel foncier sur un couple
+- **Décision d'origine** : D24 (variantes cartésiennes). **Foyer** : M, 0DA = 1985, 0DB = 1987, 0CF = 2, 1AJ = 52 000, 1BJ = 34 000, 2DC = 6 000, 2TR = 1 500, 4BE = 9 000 (variantes : 1AK 7 000, 1BK 4 500, 2OP, 4BA 3 000 à la place de 4BE).
+- **Lecture retenue** : chaque levier s'applique indépendamment, RFR et taux de foyer recalculés.
+- **Lecture alternative** : interaction non modélisée entre 2OP et le régime réel (RFR ou taux de foyer différents).
+- **Statut (2026-11-28)** : **confirmé** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28) : impôt net 8 664, 8 694, 6 804, 7 374 ; RFR, taux de foyer et prélèvements sociaux égaux ; golden simulateur-j9-OPT6a à OPT6d.
+
+### V93 — 2OP contre PFU à revenu élevé et à revenu faible ; frais réels et micro-foncier au réel
+- **Décision d'origine** : D24. **Foyers** : C, 0DA = 1985 : 1AJ = 40 000 ou 12 000, 2DC = 8 000, 2TR = 2 000 ou 1 000, avec et sans 2OP ; 1AJ = 40 000 avec 1AK 6 000 ou 3 000 ; 4BE 10 000 ou 4BA 2 000 ; 4BA 3 000 contre 4BE 16 000.
+- **Lecture retenue** : le moteur reproduit le simulateur dans les deux sens de 2OP, le forfait reste appliqué si les frais réels lui sont inférieurs (V55), 4BE > 15 000 est refusé (V37).
+- **Lecture alternative** : sens de l'écart inversé selon le niveau de revenu.
+- **Statut (2026-11-28)** : **confirmé** au simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28) ; golden simulateur-j9-OPT1a à OPT3d (OPT3d : refus « LE MONTANT PORTE LIGNE 4BE NE PEUT DEPASSER 15000 E », refusé aussi par le moteur).
+
+### V94 — Plafond des dons avec excédent de 7UD / 7UQ basculé à 66 %
+- **Décision d'origine** : D24. **Foyer fictif** : C, 0DA = 1985, 1AJ = 60 000, 7UD = 1 500, 7UF = 2 000 (excédent de 500 de 7UD à 66 %).
+- **Lecture retenue** : l'excédent entre dans la base à 66 % avant la limite de 20 % ; plafond disponible de 7UF = limite − (7UF + excédent).
+- **Lecture alternative** : l'excédent n'est pas compté dans la limite restant disponible pour 7UF.
+- **Statut** : ouvert (foyer à soumettre ; non couvert par le jeu J9).
+
+### V95 — PER avec reliquats (6PS : champs A, C, D) et mutualisation 6QR
+- **Décision d'origine** : D24. **Foyer fictif** : M, 0DA = 1985, 0DB = 1987, 1AJ = 50 000, 1BJ = 40 000, 6QR cochée, 6NS = 1 000, 6PS = 5 000, 6NT = 500, 6PT = 4 000 (+ reliquat de 200 sur le plafond de 6PT).
+- **Lecture retenue** : plafond disponible additionné des deux déclarants (reliquats N-1 à N-3 compris), moins les cotisations des deux.
+- **Lecture alternative** : plafonds restant propres à chaque déclarant malgré 6QR, ou reliquats non cumulés.
+- **Statut** : ouvert (foyer à soumettre). Champ manquant à l'outil : `simulateur.py` n'envoie que le champ B de 6PS / 6PT (`APS=0&BPS=<montant>&CPS=0&DPS=0`) ; les reliquats se saisissent dans les champs A, C et D de 6PS (et 6PT) : à ajouter à l'outil avant de soumettre ce foyer.
+
+## Cas de D25 : périmètre du seuil de 61 € des prélèvements sociaux
+
+### V96 — PS sur un RCM (2TR) sous le seuil de 61 € : PS prélevés à la source inclus ou non (E6)
+- **Décision d'origine** : D25 (CSS art. L136-6 III ; périmètre exact). **Foyer fictif** : C, 0DA = 1985, 1AJ = 30 000, 2TR = 320 (PS par composante : 11,1 % × 320 = 35,52 → 36 ; 7,5 % × 320 = 24 ; total 60).
+- **Lecture retenue** (moteur, cohérente avec V89 : 2TR = 200 → 22 + 15 = 37) : PS de 2TR calculés par le rôle et inclus dans le total comparé à 61 € ; PS 60 affichés, 60 < 61 : 0 dû.
+- **Lecture alternative** : PS des produits de placement déjà prélevés à la source (CSS art. L136-7) exclus de l'assiette et du seuil ; PS affichés 0 et 0 dû (alternative 1) ; ou PS de 2TR traités à part du seuil : 60 dus (alternative 2).
+- **Statut (2026-11-28)** : ouvert (à soumettre au simulateur officiel ; foyer non couvert par les golden J8 ni J9).
+

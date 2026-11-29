@@ -1,0 +1,30 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V58",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 55556
+  },
+  "ReductionsCredits": {
+    "Case7UD": 1500,
+    "Case7UQ": 800
+  },
+  "Attendu": {
+    "RevenuNetImposable": 50000,
+    "DroitsSimples": 8104,
+    "Reductions": 1680,
+    "ImpotNet": 6424
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 : saisie : situation C, 1AJ 55556, 7UD 1500, 7UQ 800 ; résultats : droits simples 8104, total des réductions d'impôt 1680, impôt net 6424 (cas V58, docs/decisions.md D20, docs/fiscal/a-verifier-simulateur.md)"
+}

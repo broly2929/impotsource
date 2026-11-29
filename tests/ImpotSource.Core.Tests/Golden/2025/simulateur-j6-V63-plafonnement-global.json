@@ -1,0 +1,41 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V63",
+  "Situation": {
+    "Situation": "Marie",
+    "EnfantsExclusifs": 3,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 100000
+  },
+  "Declarant2": {
+    "Salaires": 100000
+  },
+  "ReductionsCredits": {
+    "Case0DA": 1980,
+    "Case0DB": 1980,
+    "Case7DQ": true,
+    "Case7DB": 20000,
+    "Case7GA": 4000,
+    "Case7GB": 4000,
+    "Case7GC": 4000
+  },
+  "Attendu": {
+    "NombreParts": 4,
+    "DroitsSimples": 34173,
+    "ExcedentPlafonnement": 4250,
+    "ImpotAvantCredits": 38423,
+    "CreditGarde": 5250,
+    "CreditSalarieDomicile": 9000,
+    "ImpotNet": 24173
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 : saisie : situation M, 0DA 1980, 0DB 1980, 3 enfants à charge (F = 3), 1AJ 100000, 1BJ 100000, 7DQ cochée, 7DB 20000, 7GA 4000, 7GB 4000, 7GC 4000 ; résultats : 4 parts, droits simples 34173, plafonnement des avantages fiscaux 4250, impôt avant crédits 38423, crédit frais de garde 5250, crédit emploi salarié à domicile 9000, impôt net 24173 (cas V63, docs/decisions.md D20, docs/fiscal/a-verifier-simulateur.md)"
+}

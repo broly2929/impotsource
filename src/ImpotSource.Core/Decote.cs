@@ -40,29 +40,33 @@ public static class Decote
         var referenceDecote = coefficient.Source.Reference;
         var trace = new List<LigneTrace>
         {
-            new("Impôt avant décote (arrondi, fin de quotient familial)", impot, 0m, impot, referenceDecote),
+            new("Impôt avant décote (arrondi, fin de quotient familial)", impot, 0m, impot, referenceDecote, CodesTrace.DecoteImpotAvant),
             new(
                 commune ? "Forfait de la décote (imposition commune)" : "Forfait de la décote (personne seule)",
-                impot, 0m, forfait.Valeur, forfait.Source.Reference),
+                impot, 0m, forfait.Valeur, forfait.Source.Reference, CodesTrace.DecoteForfait),
         };
 
         var partImpot = coefficient.Valeur * impot;
         trace.Add(new LigneTrace(
             string.Create(CultureInfo.InvariantCulture, $"Fraction de l'impôt : {coefficient.Valeur * 100:0.##} % de l'impôt"),
-            impot, coefficient.Valeur, partImpot, referenceDecote));
+            impot, coefficient.Valeur, partImpot, referenceDecote, CodesTrace.DecoteFraction));
 
         var decoteBrute = Math.Min(Math.Max(0m, forfait.Valeur - partImpot), impot);
         trace.Add(new LigneTrace(
-            "Décote = min(max(0 ; forfait − fraction de l'impôt) ; impôt), avant arrondi", forfait.Valeur, 0m, decoteBrute, referenceDecote));
+            "Décote = min(max(0 ; forfait − fraction de l'impôt) ; impôt), avant arrondi", forfait.Valeur, 0m, decoteBrute, referenceDecote, CodesTrace.DecoteBrute));
 
-        var decote = Math.Round(decoteBrute, 0, MidpointRounding.AwayFromZero);
-        trace.Add(new LigneTrace(
-            "Arrondi de la décote à l'euro le plus proche (0,50 compté pour 1), avant soustraction",
-            decoteBrute, 0m, decote,
-            string.Create(CultureInfo.InvariantCulture, $"CGI art. 197 I-4 a ; arrondi {parametres.Arrondi.Source.Reference} ; simulateur officiel V08")));
+        // Arrondi à l'euro commun à tout l'impôt (CGI art. 1657, 1 : paramètre d'arrondi sourcé du millésime), étendu à la décote (V08).
+        var arrondi = Bareme.ArrondirImpot(decoteBrute, parametres.Arrondi);
+        var decote = arrondi.Montant;
+        trace.Add(arrondi.Ligne with
+        {
+            Libelle = "Arrondi de la décote à l'euro le plus proche (0,50 compté pour 1), avant soustraction",
+            Reference = string.Create(CultureInfo.InvariantCulture, $"CGI art. 197 I-4 a ; arrondi {parametres.Arrondi.Source.Reference} ; simulateur officiel V08"),
+            Code = CodesTrace.DecoteArrondi,
+        });
 
         var apres = impot - decote;
-        trace.Add(new LigneTrace("Impôt après décote (impôt − décote arrondie)", impot, 0m, apres, referenceDecote));
+        trace.Add(new LigneTrace("Impôt après décote (impôt − décote arrondie)", impot, 0m, apres, referenceDecote, CodesTrace.DecoteImpotApres));
 
         return new ResultatDecote(impot, forfait.Valeur, decote, apres, trace);
     }

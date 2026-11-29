@@ -30,6 +30,12 @@ public sealed record ResultatRevenuImposable(
 
     /// <summary>Déduction PER du foyer, réintégrée au revenu fiscal de référence.</summary>
     public decimal DeductionPer { get; init; }
+
+    /// <summary>Vrai si les frais réels du déclarant 1 sont retenus à la place de la déduction forfaitaire (V55 ; sert aux cotisations syndicales, J6).</summary>
+    public bool FraisReelsRetenusDeclarant1 { get; init; }
+
+    /// <summary>Vrai si les frais réels du déclarant 2 sont retenus à la place de la déduction forfaitaire.</summary>
+    public bool FraisReelsRetenusDeclarant2 { get; init; }
 }
 
 /// <summary>Calcul du revenu imposable à partir du foyer (revenus catégoriels J4 : salaires et pensions). Fonction pure.</summary>
@@ -81,12 +87,14 @@ public static class RevenuImposable
         }
 
         var salairesNets = 0m;
+        var fraisReelsRetenus = new List<bool>();
         var abattementsIndividuels = new List<ResultatAbattementPension>();
         foreach (var (nom, revenus) in personnes)
         {
             var salaires = DeductionSalaires.Calculer(nom, revenus, parametres);
             trace.AddRange(salaires.Trace);
             salairesNets += salaires.SalairesNets;
+            fraisReelsRetenus.Add(salaires.FraisReels);
             var pensions = AbattementPensions.Individuel(nom, revenus.Pensions, parametres);
             trace.AddRange(pensions.Trace);
             abattementsIndividuels.Add(pensions);
@@ -189,6 +197,8 @@ public static class RevenuImposable
             Foncier = foncier,
             CsgDeductibleCalculee = csgCalculee,
             DeductionPer = deductionPer,
+            FraisReelsRetenusDeclarant1 = fraisReelsRetenus[0],
+            FraisReelsRetenusDeclarant2 = foyer.Declarant2 is not null && fraisReelsRetenus[1],
         };
     }
 

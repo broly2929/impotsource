@@ -1,0 +1,32 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "brochure-p246",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 27000
+  },
+  "ReductionsCredits": {
+    "Case7AC": 300
+  },
+  "Attendu": {
+    "RevenuNetImposable": 24300,
+    "DroitsSimples": 1397,
+    "Decote": 265,
+    "ImpotAvantCredits": 1132,
+    "CreditSyndicats": 178,
+    "ImpotNet": 954,
+    "MontantMisEnRecouvrement": 954
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 : saisie : situation C, 1AJ 27000, 7AC 300 ; résultats : droits simples 1397, décote 265, impôt avant crédits 1132, cotisations syndicales 178, impôt net 954 (cas brochure-p246, docs/decisions.md D20, docs/fiscal/a-verifier-simulateur.md) ; exemple officiel de la brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI, p. 246 (cotisations syndicales : 1 % de 27 000 = 270, crédit de 66 % arrondi à 178), https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf"
+}

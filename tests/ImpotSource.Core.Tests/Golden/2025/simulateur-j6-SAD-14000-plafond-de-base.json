@@ -1,0 +1,28 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "SAD-14000",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 55556
+  },
+  "ReductionsCredits": {
+    "Case0DA": 1985,
+    "Case7DB": 14000
+  },
+  "Attendu": {
+    "CreditSalarieDomicile": 6000,
+    "ImpotNet": 2104
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 : saisie : situation C, 0DA 1985, 1AJ 55556, 7DB 14000 ; résultats : crédit emploi salarié à domicile 6000, impôt net 2104 (cas SAD-14000, docs/decisions.md D20, docs/fiscal/a-verifier-simulateur.md)"
+}

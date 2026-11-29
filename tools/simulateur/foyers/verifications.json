@@ -1,0 +1,236 @@
+{
+ "Jeu": "Campagne J8 : cas ouverts de docs/fiscal/a-verifier-simulateur.md soumis au simulateur",
+ "Millesime": "revenus 2025 / imposition 2026",
+ "Foyers": [
+  {
+   "FoyerFictif": true,
+   "Cas": "V56a",
+   "Categorie": "verification",
+   "Description": "V56 (a) : décote tombant sur 0,50, impôt 1 400",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 27031
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "V56b",
+   "Categorie": "verification",
+   "Description": "V56 (b) : décote tombant sur 0,50, impôt 1 800",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 31071
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "V56c",
+   "Categorie": "verification",
+   "Description": "V56 (c) : couple, décote tombant sur 0,50, impôt 1 400",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1985,
+    "0DB": 1985,
+    "1AJ": 39919
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "V56d",
+   "Categorie": "verification",
+   "Description": "V56 (d) : couple, décote tombant sur 0,50, impôt 1 800",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1985,
+    "0DB": 1985,
+    "1AJ": 43960
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "V57a",
+   "Categorie": "verification",
+   "Description": "V57 (a) : frais réels 400 contre forfait minimal 509",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 3000,
+    "1AK": 400
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "V57b",
+   "Categorie": "verification",
+   "Description": "V57 (b) : frais réels 15 000 contre forfait plafonné 14 555",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 200000,
+    "1AK": 15000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "V57c",
+   "Categorie": "verification",
+   "Description": "V57 (c) : comparaison des frais réels par personne",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1985,
+    "0DB": 1985,
+    "1AJ": 50000,
+    "1AK": 4000,
+    "1BJ": 30000,
+    "1BK": 6000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "V57d",
+   "Categorie": "verification",
+   "Description": "V57 (d) : 1AK à 0",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 20000,
+    "1AK": 0
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "V68",
+   "Categorie": "verification",
+   "Description": "V68 : arrondi des dons, 7UD 1 et 7UF 1",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 55556,
+    "7UD": 1,
+    "7UF": 1
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "V69",
+   "Categorie": "verification",
+   "Description": "V69 : limite de 20 % des dons avec l'abattement 157 bis",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1950,
+    "1AS": 25000,
+    "7UF": 5000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "V71",
+   "Categorie": "verification",
+   "Description": "V71 : B de la CDHR avec un crédit supérieur à l'impôt",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 20000,
+    "3VG": 1000000,
+    "7DB": 20000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "V72",
+   "Categorie": "verification",
+   "Description": "V72 : arrondi des cotisations syndicales des deux déclarants",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1985,
+    "0DB": 1985,
+    "1AJ": 1000,
+    "1BJ": 1000,
+    "7AC": 1,
+    "7AE": 1
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "V73a",
+   "Categorie": "verification",
+   "Description": "V73 (a) : avance 8EA avec restitution",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 19444,
+    "7DB": 1000,
+    "8EA": 100
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "V73b",
+   "Categorie": "verification",
+   "Description": "V73 (b) : avance 8EA avec impôt sous le seuil de 61 €",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 19444,
+    "8EA": 100
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "V51",
+   "Categorie": "verification",
+   "Description": "V51 : revenu de référence R de la CDHR après option 2OP",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "0CH": 1,
+    "2DC": 400000,
+    "2BH": 400000,
+    "2OP": true
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "V75a",
+   "Categorie": "verification",
+   "Description": "V75 (a) : frais de garde sans enfant",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 55556,
+    "7GA": 1000
+   },
+   "RefusAdmis": true
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "V75b",
+   "Categorie": "verification",
+   "Description": "V75 (b) : collège sans enfant",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 55556,
+    "7EA": 1
+   },
+   "RefusAdmis": true
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "V75c",
+   "Categorie": "verification",
+   "Description": "V75 (c) : deux ascendants APA (7DL)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "0CF": 1,
+    "1AJ": 55556,
+    "7DB": 5000,
+    "7DL": 2
+   },
+   "RefusAdmis": true
+  }
+ ]
+}

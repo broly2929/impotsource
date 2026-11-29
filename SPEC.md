@@ -16,6 +16,11 @@ Cette mention figure dans l'application (écran d'accueil, récapitulatif, expor
 
 ### Millésimes (D1)
 - **v1 — millésime pivot : revenus 2025 / imposition 2026.**
+  Statut : **vérifié au simulateur officiel** (campagne J8, 2026-11-28, D22 : 122 golden, aucune divergence inexpliquée, dans le périmètre v1) ; non encore publié.
+  Cas restés ouverts ou non vérifiables au simulateur (`docs/fiscal/a-verifier-simulateur.md`), hors du statut « vérifié » : V11 (lissage de la CEHR),
+  V22 (pension à un enfant majeur marié, 6EL / 6EM), V70 (report et ordre d'imputation des dons), V81 (date d'effet des grilles LF 2026), V83 (modulation),
+  V85 (taux nul de l'art. 204 H II), V86 (acompte trimestriel), V88 (taux individualisés à revenus propres égaux), V89 (PS sous 61 € avec acomptes 8HX
+  supérieurs) ; point resté non sourcé de V71 (B total négatif de la CDHR).
 - Revenus 2024 / imposition 2025 ajoutés ensuite.
 - Un millésime publié est figé (paramètres et golden).
 
@@ -34,6 +39,40 @@ Cette mention figure dans l'application (écran d'accueil, récapitulatif, expor
 ### Cases de la déclaration 2042
 Les numéros de cases ne figurent pas encore dans ce document : ils y entreront jalon par jalon, après
 vérification sur les formulaires et notices officiels du millésime.
+
+### Réductions et crédits d'impôt (D20)
+Couverts en v1 (jalon J6, cases 2042 vérifiées au simulateur officiel du millésime 2025) ; la liste des dispositifs non modélisés est au § 10 :
+- dons : 7UD, 7UQ (taux de 75 %, plafonds de 1 000 € puis 2 000 € cumulés), 7UF (66 %, limite de 20 % du revenu imposable), reports 7XS, 7XT, 7XU, 7XW, 7XY ;
+- salarié à domicile : 7DB, 7DR, 7DQ, 7DG, 7DL, avec les années de naissance 0DA et 0DB des déclarants (majoration pour les plus de 65 ans) ;
+- frais de garde des enfants de moins de 6 ans : 7GA, 7GB, 7GC, 7GE, 7GF, 7GG ;
+- frais de scolarité : 7EA, 7EB, 7EC, 7ED, 7EF, 7EG ;
+- cotisations syndicales : 7AC, 7AE ;
+- avance de janvier : 8EA (art. 1665 bis) ;
+- plafonnement global des avantages fiscaux (10 000 €), ordre d'imputation, seuil de mise en recouvrement de 61 €, restitution, CDHR calculée après réductions et crédits J6.
+
+### Prélèvement à la source (D21)
+Couvert en v1 (jalon J7, cases 8HV, 8IV, 8HW, 8IW, 8HX, 8IX, résultats vérifiés au simulateur officiel du millésime 2025 sauf mention) :
+- taux de foyer (CGI art. 204 H) : A, B, C, E, F, arrondi à une décimale, taux nul de l'art. 204 H II sur indicateur saisi ;
+- taux individualisés des conjoints (art. 204 M) ;
+- grilles de taux par défaut (art. 204 H III) : trois zones, grilles 2025 et loi de finances 2026, choisies selon le mois de versement ;
+- acomptes sur revenus fonciers (art. 204 C, 204 G) : IR et prélèvements sociaux, mensuels (sourcés) et trimestriels (non sourcés), sans seuil de 5 € ;
+- modulation du taux (art. 204 J), non vérifiable au simulateur ;
+- régularisation : impôt dû − 8HV − 8IV − 8HW − 8IW, sans seuil de 8 €, prélèvements sociaux séparés.
+- amendements de la campagne J8 (D22) : montant restant à payer ou remboursé = solde d'IR + prélèvements sociaux restants (compensation) ;
+  prélèvements sociaux inférieurs à 61 € non mis en recouvrement ; taux individualisés calculés avec les taux arrondis (revenus égaux : taux de foyer) ;
+  A du taux de foyer nul seulement si l'impôt après décote est inférieur à 61 €.
+
+### Optimiseur (D24)
+L'optimiseur (`ImpotSource.Optimiseur`) compare des variantes d'un même foyer saisi en appelant le moteur ; il n'ajoute aucune règle fiscale (§ 3).
+- **Leviers v1** :
+  1. frais réels ou déduction de 10 %, par déclarant (montant des frais réels saisi ou fourni) ;
+  2. option pour le barème (2OP) ou PFU ;
+  3. micro-foncier ou régime réel foncier, si les deux saisies sont fournies (4BE ; résultat de la 2044 en 4BA / 4BB / 4BC) et admises par le moteur.
+  Une variante que le moteur refuse est signalée « non calculable » avec son message ; le classement se fait par total payé croissant.
+- **Effets marginaux** : dons (7UF) et versements PER (6NS / 6NT) jusqu'au plafond disponible lu dans le moteur ; présentés à part, hors classement,
+  sans recommandation.
+- **Hors v1** : rattachement d'un enfant majeur et pension alimentaire (modélisation dans Core, CGI art. 6-3 et 196 B), jalon dédié ultérieur.
+- **Mention légale** : la mention du § 1 (simulation, pas un conseil), reprise à l'identique, est portée par le modèle de résultat ; libellés neutres (« variante », « écart »), aucun verbe de conseil.
 
 ## 3. Architecture
 
@@ -108,6 +147,8 @@ explication dans `docs/decisions.md`.
 
 - Agents Claude Code (`.claude/agents/`) : verificateur-fiscal → dev → validateur → reviewer → commit + push
   vers le dépôt d'archive ; debugger sur anomalie. Détails dans `CLAUDE.md`.
+- **Sources fiscales admises** (D25) : CGI et code de la sécurité sociale (Légifrance), ordonnance n° 96-50 (JO / Légifrance), lois de finances (JO),
+  BOFiP-Impôts, brochure pratique IR, simulateur officiel impots.gouv.fr ; toute autre source est refusée.
 - **CI** (`.github/workflows/ci.yml`) : **uniquement sur push vers `main` du dépôt impotsource** (clôture de
   journée), Windows : build et tests de la solution complète en Release, garde des données, contrôle des
   licences NuGet. **Rien sur le dépôt d'archive.**
@@ -120,3 +161,22 @@ explication dans `docs/decisions.md`.
 - Conseil fiscal personnalisé.
 - Mise à jour automatique, télémétrie, synchronisation en ligne.
 - Applications mobiles ou web, autres systèmes d'exploitation que Windows pour l'application.
+
+### Réductions et crédits d'impôt hors v1 (D20)
+Le périmètre couvert est décrit au § 2, « Réductions et crédits d'impôt (D20) ».
+
+Non modélisés :
+- investissements locatifs : Pinel, Duflot, Denormandie, Scellier, Censi-Bouvard, Malraux, Loc'Avantages, monuments historiques ; investissements forestiers ;
+- participations : PME, ESUS, SFS, JEI, FCPI, FIP, presse, SOFICA ;
+- outre-mer (2042 IOM) et crédits de la 2042 C PRO ;
+- dépendance (7CD, 7CE), rente-survie, prestation compensatoire ;
+- PPRT et équipements, bornes de recharge ;
+- dons annexes : 7UH (partis politiques), 7UJ, 7UO, 7VA, 7VM, 7VC ;
+- sous-plafonds des services à la personne (BDA à BEA) et avance immédiate (7HB) ;
+- 7AG (cotisations syndicales d'une personne à charge) ;
+- crédits sur revenus étrangers.
+
+### Prélèvement à la source hors v1 (D21)
+Le périmètre couvert est décrit au § 2, « Prélèvement à la source (D21) ». Non modélisés : BIC, BNC, BA ; crédit d'impôt étranger (D) ; abattement d'un demi-SMIC des contrats courts ;
+majoration de 11 % des revenus de l'art. 204 C soumis à la grille ; bornes proportionnelles des périodes non mensuelles ; majoration de l'art. 1729 G ;
+mensualisation du solde de plus de 300 € (art. 1663 B) ; zones d'outre-mer pour le taux de foyer (seules les grilles sont codées).

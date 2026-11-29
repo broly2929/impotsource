@@ -1,0 +1,34 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "I3",
+  "Situation": {
+    "Situation": "Marie",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 50000
+  },
+  "Declarant2": {
+    "Salaires": 0
+  },
+  "ReductionsCredits": {
+    "Case0DA": 1985,
+    "Case0DB": 1985
+  },
+  "Attendu": {
+    "TauxFoyer": 4.0,
+    "TauxDeclarant1": 4.0,
+    "TauxDeclarant2": 0.0,
+    "Numerateur": 2000,
+    "Denominateur": 50000
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 : saisie : situation M, 0DA 1985, 0DB 1985, 1AJ 50000, 1BJ 0 ; résultats : taux foyer 4,0 %, taux déclarant 1 4,0 %, taux déclarant 2 0,0 %, numérateur 2000, dénominateur 50000 (cas I3, docs/decisions.md D21, docs/fiscal/a-verifier-simulateur.md ; fiche de calcul du taux : https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/taux/taux_pas.php)"
+}

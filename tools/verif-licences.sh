@@ -5,7 +5,8 @@
 # Prérequis : restauration effectuée (dotnet restore / build) ; jq installé.
 # Usage : bash tools/verif-licences.sh
 # Source : fichiers obj/project.assets.json de src/ et tests/, puis .nuspec du cache NuGet.
-set -euo pipefail
+set -Eeuo pipefail
+trap 'echo "verif-licences : arrêt inattendu ligne $LINENO (commande : $BASH_COMMAND)" >&2' ERR
 
 racine="$(git rev-parse --show-toplevel)"
 cd "$racine"
@@ -51,14 +52,22 @@ erreurs=0
 declare -A vus=()
 
 for assets in "${fichiers_assets[@]}"; do
-  dossier_paquets="$(chemin_posix "$(jq -r '.packageFolders | keys[0]' "$assets")")"
+  # Les sorties de jq sont capturées par des commandes dont le code de retour est vérifié
+  # (une substitution de processus ignorerait l'échec de jq).
+  dossier_brut="$(jq -r '.packageFolders | keys[0]' "$assets")" \
+    || { echo "verif-licences : jq a échoué sur $assets (packageFolders)" >&2; exit 2; }
+  dossier_paquets="$(chemin_posix "$(tr -d '\r' <<<"$dossier_brut")")"
+  liste_paquets="$(jq -r '.libraries | to_entries[] | select(.value.type == "package") | [.key, .value.path] | @tsv' "$assets")" \
+    || { echo "verif-licences : jq a échoué sur $assets (libraries)" >&2; exit 2; }
+  liste_paquets="$(tr -d '\r' <<<"$liste_paquets")"
   while IFS=$'\t' read -r nom chemin; do
+    [[ -z "$nom" ]] && continue   # <<<"" produit une ligne vide quand il n'y a aucun paquet
     cle="${nom,,}"
     [[ -n "${vus[$cle]:-}" ]] && continue
     vus[$cle]=1
 
     id="${cle%%/*}"; version="${cle#*/}"
-    nuspec="$(find "$dossier_paquets/${chemin,,}" -maxdepth 1 -iname '*.nuspec' 2>/dev/null | head -1)"
+    nuspec="$({ find "$dossier_paquets/${chemin,,}" -maxdepth 1 -iname '*.nuspec' 2>/dev/null || true; } | head -1)"
     if [[ -z "$nuspec" ]]; then
       echo "KO  $id@$version : .nuspec introuvable" >&2; erreurs=$((erreurs + 1)); continue
     fi
@@ -83,8 +92,13 @@ for assets in "${fichiers_assets[@]}"; do
     fi
     echo "KO  $id@$version : aucune expression SPDX et aucune vérification manuelle dans $liste_blanche" >&2
     erreurs=$((erreurs + 1))
-  done < <(jq -r '.libraries | to_entries[] | select(.value.type == "package") | [.key, .value.path] | @tsv' "$assets")
+  done <<<"$liste_paquets"
 done
+
+if (( ${#vus[@]} == 0 )); then
+  echo "verif-licences : aucun paquet vérifié (project.assets.json vides ou illisibles)" >&2
+  exit 2
+fi
 
 if (( erreurs > 0 )); then
   echo "verif-licences : $erreurs paquet(s) refusé(s)." >&2

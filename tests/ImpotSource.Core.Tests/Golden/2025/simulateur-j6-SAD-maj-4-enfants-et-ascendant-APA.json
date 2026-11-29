@@ -1,0 +1,33 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "SAD-maj",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 4,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 55556
+  },
+  "ReductionsCredits": {
+    "Case0DA": 1985,
+    "Case7DB": 20000,
+    "Case7DL": 1
+  },
+  "Attendu": {
+    "NombreParts": 4,
+    "DroitsSimples": 396,
+    "Decote": 396,
+    "CreditSalarieDomicile": 7500,
+    "ImpotNet": -7500,
+    "Restitution": 7500
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 : saisie : situation C, 0DA 1985, 4 enfants à charge (F = 4), 1AJ 55556, 7DB 20000, 7DL 1 ; résultats : 4 parts, droits simples 396, décote 396, crédit emploi salarié à domicile 7500, impôt net -7500, montant remboursé 7500 (cas SAD-maj, docs/decisions.md D20, docs/fiscal/a-verifier-simulateur.md)"
+}

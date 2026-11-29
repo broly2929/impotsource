@@ -30,6 +30,23 @@ public static class ImpotBrut
     }
 
     /// <summary>
+    /// Même calcul à partir de parts déjà déterminées (moitié des parts du foyer pour le taux individualisé du PAS, CGI art. 204 M) ;
+    /// la décote suit la situation donnée (personne seule : forfait de la personne seule).
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">Revenu négatif.</exception>
+    public static ResultatImpotBrut CalculerPourParts(decimal revenuImposable, ResultatParts parts, SituationFoyer situationDecote, ParametresImpot parametres)
+    {
+        ArgumentNullException.ThrowIfNull(parts);
+        ArgumentNullException.ThrowIfNull(situationDecote);
+        ArgumentNullException.ThrowIfNull(parametres);
+        var qf = QuotientFamilial.CalculerPourParts(revenuImposable, parts, parametres.QuotientFamilial);
+        var decote = Decote.Calculer(qf.ImpotBrut, situationDecote, parametres.Decote);
+        var trace = new List<LigneTrace>(qf.Trace);
+        trace.AddRange(decote.Trace);
+        return new ResultatImpotBrut(revenuImposable, qf, decote, qf.ImpotBrut, decote.ImpotApresDecote, trace);
+    }
+
+    /// <summary>
     /// Calcule le revenu imposable du foyer (abattements et déductions), puis l'impôt brut par la surcharge existante. La trace concatène
     /// celle du revenu imposable puis celle de l'impôt brut.
     /// </summary>

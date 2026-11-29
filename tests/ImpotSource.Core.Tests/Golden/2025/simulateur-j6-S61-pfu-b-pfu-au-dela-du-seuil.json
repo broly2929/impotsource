@@ -1,0 +1,32 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "S61-pfu-b",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 19444
+  },
+  "Capitaux": {
+    "Case2DC": 200
+  },
+  "ReductionsCredits": {
+    "Case0DA": 1985
+  },
+  "Attendu": {
+    "Pfu": 26,
+    "ImpotAvantCredits": 72,
+    "ImpotNet": 72,
+    "MontantMisEnRecouvrement": 72
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 : saisie : situation C, 0DA 1985, 1AJ 19444, 2DC 200 ; résultats : impôt proportionnel 26, impôt avant crédits 72, montant restant à payer 72 (prélèvements sociaux non pris en compte) (cas S61-pfu-b, docs/decisions.md D20, docs/fiscal/a-verifier-simulateur.md)"
+}

@@ -1,0 +1,32 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V87b",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 15000
+  },
+  "Fonciers": {
+    "Case4BE": 300
+  },
+  "ReductionsCredits": {
+    "Case0DA": 1985
+  },
+  "Attendu": {
+    "TauxFoyer": 0.0,
+    "ImpotAvantCredits": 0,
+    "PrelevementsSociaux": 36,
+    "AcompteMensuel": 3
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 : saisie : situation C, 0DA 1985, 1AJ 15000, 4BE 300 ; résultats : impôt 0 (droits simples 232, décote 232), taux foyer 0 %, prélèvements sociaux 36, acompte mensuel affiché 3 € (aucun seuil de 5 €) (cas V87b, docs/decisions.md D21, docs/fiscal/a-verifier-simulateur.md ; fiche de calcul du taux : https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/taux/taux_pas.php)"
+}

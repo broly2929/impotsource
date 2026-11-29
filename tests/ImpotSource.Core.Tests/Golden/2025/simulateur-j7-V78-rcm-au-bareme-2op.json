@@ -1,0 +1,34 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V78",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 40000
+  },
+  "Capitaux": {
+    "Case2DC": 10000,
+    "OptionBareme": true
+  },
+  "ReductionsCredits": {
+    "Case0DA": 1985
+  },
+  "Attendu": {
+    "TauxFoyer": 12.2,
+    "Numerateur": 4889,
+    "Denominateur": 40000,
+    "ImpotA": 5704,
+    "RevenusTotauxC": 42000
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 : saisie : situation C, 0DA 1985, 1AJ 40000, 2DC 10000, 2OP ; résultats : taux foyer 12,2 %, numérateur 4889, dénominateur 40000, A 5704, C 42000 (cas V78, docs/decisions.md D21, docs/fiscal/a-verifier-simulateur.md ; fiche de calcul du taux : https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/taux/taux_pas.php)"
+}

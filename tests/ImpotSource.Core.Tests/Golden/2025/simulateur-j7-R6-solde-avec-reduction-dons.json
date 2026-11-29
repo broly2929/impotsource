@@ -1,0 +1,31 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "R6",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 40000
+  },
+  "ReductionsCredits": {
+    "Case0DA": 1985,
+    "Case7UF": 1000
+  },
+  "PrelevementSource": {
+    "Case8HV": 3000
+  },
+  "Attendu": {
+    "ImpotDu": 3244,
+    "Solde": 244
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 : saisie : situation C, 0DA 1985, 1AJ 40000, 7UF 1000, 8HV 3000 ; résultats : impôt sur le revenu dû 3244, solde de l'impôt 244 (cas R6, docs/decisions.md D21, docs/fiscal/a-verifier-simulateur.md ; fiche de calcul du taux : https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/taux/taux_pas.php)"
+}

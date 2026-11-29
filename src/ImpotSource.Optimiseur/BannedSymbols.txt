@@ -1,0 +1,13 @@
+P:System.DateTime.Now;Optimiseur pur : la date doit être fournie en paramètre.
+P:System.DateTime.UtcNow;Optimiseur pur : la date doit être fournie en paramètre.
+P:System.DateTime.Today;Optimiseur pur : la date doit être fournie en paramètre.
+P:System.DateTimeOffset.Now;Optimiseur pur : la date doit être fournie en paramètre.
+P:System.DateTimeOffset.UtcNow;Optimiseur pur : la date doit être fournie en paramètre.
+P:System.Globalization.CultureInfo.CurrentCulture;Culture implicite interdite : utiliser CultureInfo.InvariantCulture.
+P:System.Globalization.CultureInfo.CurrentUICulture;Culture implicite interdite : utiliser CultureInfo.InvariantCulture.
+T:System.Random;Optimiseur déterministe : aucun aléa.
+T:System.Environment;Optimiseur pur : aucun accès à l'environnement.
+T:System.Console;Optimiseur pur : aucune entrée/sortie.
+N:System.IO;Optimiseur pur : aucune entrée/sortie.
+N:System.Net;Application 100 % locale : aucun accès réseau.
+T:System.Threading.Tasks.Parallel;Optimiseur déterministe et séquentiel : aucun parallélisme (D24).

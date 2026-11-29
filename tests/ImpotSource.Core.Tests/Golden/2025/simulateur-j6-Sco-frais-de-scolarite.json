@@ -1,0 +1,37 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "Sco",
+  "Situation": {
+    "Situation": "Marie",
+    "EnfantsExclusifs": 3,
+    "EnfantsResidenceAlternee": 1,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 50000
+  },
+  "Declarant2": {
+    "Salaires": 50000
+  },
+  "ReductionsCredits": {
+    "Case0DA": 1980,
+    "Case0DB": 1980,
+    "Case7EA": 1,
+    "Case7EC": 1,
+    "Case7EF": 1,
+    "Case7ED": 1
+  },
+  "Attendu": {
+    "NombreParts": 4.5,
+    "DroitsSimples": 4173,
+    "Reductions": 474,
+    "ImpotNet": 3699
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 : saisie : situation M, 0DA 1980, 0DB 1980, 3 enfants à charge (F = 3), 1 enfant en résidence alternée (H = 1), 1AJ 50000, 1BJ 50000, 7EA 1, 7EC 1, 7EF 1, 7ED 1 ; résultats : 4,5 parts, droits simples 4173, total des réductions d'impôt 474, impôt net 3699 (cas Sco, docs/decisions.md D20, docs/fiscal/a-verifier-simulateur.md)"
+}

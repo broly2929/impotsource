@@ -1,0 +1,32 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "SAD-inval",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Invalidite",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 55556
+  },
+  "ReductionsCredits": {
+    "Case7DB": 25000,
+    "Case7DG": true
+  },
+  "Attendu": {
+    "NombreParts": 1.5,
+    "DroitsSimples": 6297,
+    "ImpotAvantCredits": 4656,
+    "CreditSalarieDomicile": 10000,
+    "ImpotNet": -5344,
+    "Restitution": 5344
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 : saisie : situation C, case P (déclarant invalide), 1AJ 55556, 7DB 25000, 7DG cochée ; résultats : 1,5 part, droits simples 6297, réduction d'impôt complémentaire 1641, impôt avant crédits 4656, crédit emploi salarié à domicile 10000, impôt net -5344, montant remboursé 5344 (cas SAD-inval, docs/decisions.md D20, docs/fiscal/a-verifier-simulateur.md)"
+}

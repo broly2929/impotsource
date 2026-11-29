@@ -1,0 +1,37 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "Synd",
+  "Situation": {
+    "Situation": "Marie",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 20000
+  },
+  "Declarant2": {
+    "Pensions": 30000
+  },
+  "ReductionsCredits": {
+    "Case0DA": 1960,
+    "Case0DB": 1960,
+    "Case7AC": 500,
+    "Case7AE": 500
+  },
+  "Attendu": {
+    "NombreParts": 2,
+    "DroitsSimples": 2398,
+    "Decote": 398,
+    "ImpotAvantCredits": 2000,
+    "CreditSyndicats": 330,
+    "ImpotNet": 1670
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 : saisie : situation M, 0DA 1960, 0DB 1960, 1AJ 20000, 1BS 30000, 7AC 500, 7AE 500 ; résultats : 2 parts, droits simples 2398, décote 398, impôt avant crédits 2000, cotisations syndicales 330, impôt net 1670 (cas Synd, docs/decisions.md D20, docs/fiscal/a-verifier-simulateur.md)"
+}

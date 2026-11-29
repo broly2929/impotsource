@@ -351,3 +351,207 @@ réécrire. Aucun millésime publié (revenus 2025 non encore publié) : correct
   59 400 / 39 600) sont des tests `NON_SOURCE` (`FraisReelsV55Tests`) ; leurs verdicts simulateur (saisie sans 1AK) sont des
   golden. Golden V55 et V55b. Aucun golden existant modifié.
 - **Statuts** : V08 et V55 passent à « corrigé ». Fiches V56 (décote sur 0,50) et V57 (frais réels) inscrites ouvertes.
+
+## D20 — Réductions et crédits d'impôt du jalon J6 (règles adoptées, source simulateur) — 2026-11-28
+**Statut** : adoptée. Corrige D18 (A7, B de la CDHR) sans la réécrire. Millésime revenus 2025 non publié : correction directe, tracée dans
+`docs/fiscal/CHANGELOG-FISCAL.md`. Cas V58 à V75 dans `docs/fiscal/a-verifier-simulateur.md`.
+- **Source** : simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet »
+  (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm), consulté le 2026-11-28 ; textes : CGI art. 200, 199 sexdecies,
+  200 quater B, 199 quater F, 199 quater C, 200-0 A, 1657, 1665 bis, 224 ; loi n° 2026-103 art. 28 II (7UQ) ; brochure pratique IR 2026. BOFiP inaccessible.
+- **Nature** : dons et scolarité = réductions (non restituables, limitées à l'impôt après décote, l'excédent est perdu, V64) ; salarié à domicile, garde et
+  cotisations syndicales = crédits restituables, comme le 2CK.
+- **Dons (D20c, D20d)** : l'excédent de 7UD et 7UQ au-delà de 1 000 € / 2 000 € bascule à 66 % (V58) ; les dons à 75 % retenus ne sont pas soumis à la limite
+  de 20 % du revenu imposable ; reports imputés avec 7UF dans cette limite.
+- **Salarié à domicile** : plafonds 12 000 / 15 000 (première année) / 20 000 (invalidité) + majorations, aides déduites avant le plafond. Le simulateur
+  compte comme âgé de plus de 65 ans (majoration de 1 500 €) un déclarant né en 1960 ou avant, et un déclarant sans 0DA ; le moteur compte « moins de 65 ans »
+  sans année de naissance (V74, écart expliqué : l'application exigera 0DA).
+- **Correction du B de la CDHR (V62a, V62b)** : le simulateur calcule B après les réductions et après les crédits J6 (aucun dispositif J6 ne figure dans la
+  liste du IV A de l'art. 224) ; le 2CK reste hors de B (V39). Lecture « B avant réductions » infirmée (CDHR 35 699 au lieu de 42 299 et 40 699).
+- **Plafonnement global** : seuls le salarié à domicile et la garde sont plafonnés parmi les dispositifs J6 ; l'excédent au-delà de 10 000 € est ajouté à
+  l'impôt avant crédits, les crédits restant imputés en totalité (V63 : 4 250).
+- **Seuil de 61 €** (art. 1657, 1 bis) : impôt avant crédits (PFU compris) inférieur à 61 € et impôt net positif : montant mis en recouvrement 0 ; impôt avant
+  crédits d'au moins 61 € : dû même si l'impôt net est inférieur (S61f) ; impôt net négatif : restitution même sous le seuil (V61a). Hors prélèvements sociaux (V43).
+- **Seuil de 8 €** (art. 1965 L) : NON appliqué, le simulateur restitue 7 € (V61c) ; aucun code, documenté seulement.
+- **8EA** (art. 1665 bis) : solde = impôt net (ou montant mis en recouvrement) + 8EA (V67 : 6 104 + 1 200 = 7 304). 8HV et 8HW (PAS) : J7.
+- **Arrondi** : un arrondi à l'euro par dispositif (V60), paramètre d'arrondi existant (art. 1657, 1) ; arrondis non discriminés par le simulateur : V68 (dons),
+  V72 (cotisations syndicales).
+- **Hors v1** : liste en SPEC § 10 (investissements locatifs et forestiers, participations, outre-mer, crédits 2042 C PRO, dépendance, rente-survie, prestation
+  compensatoire, PPRT, bornes de recharge, dons annexes 7UH/7UJ/7UO/7VA/7VM/7VC, sous-plafonds des services à la personne, avance immédiate 7HB, 7AG, crédits sur
+  revenus étrangers).
+- **Golden** : 44 fichiers `simulateur-j6-*.json` (le cahier des charges annonçait 40 : le tableau compte 41 cas, auxquels s'ajoutent les 3 cas de borne V76), foyers fictifs saisis en cases ; aucun golden existant modifié.
+- **Borne du seuil de 61 € (V76, confirmée après revue)** : « strictement inférieur à 61 € » ; PFU 60 : IR non mis en recouvrement ; 61 et 62 : dus (S61-borne-469, 477, 485). Le cahier des charges ne la donnait pas.
+- **SPEC (amendement)** : le périmètre couvert par J6 est au § 2 (« Réductions et crédits d'impôt (D20) »), la liste hors v1 reste au § 10.
+- **Cas non sourcés ouverts** : V68 à V75.
+
+## D21 — Prélèvement à la source du jalon J7 (règles adoptées, source simulateur) — 2026-11-28
+**Statut** : adoptée. Millésime revenus 2025 non publié. Paramètres : `src/ImpotSource.Regles/Millesimes/2025/pas.json`, tracés dans
+`docs/fiscal/CHANGELOG-FISCAL.md`. Cas V77 à V87 dans `docs/fiscal/a-verifier-simulateur.md`.
+- **Sources** : CGI art. 204 A, 204 C, 204 D, 204 F, 204 G, 204 H (LEGIARTI000054373568, en vigueur depuis le 2026-07-01, et versions antérieures
+  LEGIARTI000053542654, LEGIARTI000051765116), 204 J, 204 M, 1657, 1663 B, 1663 C, 1965 L ; loi n° 2026-103 art. 4 (grilles) (Légifrance) ;
+  simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet »
+  (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm) et sa « Fiche de calcul du taux de prélèvement à la source »
+  (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/taux/taux_pas.php), consultés le 2026-11-28. BOFiP inaccessible (HTTP 403) ; chapitre PAS de
+  la brochure IR 2026 non extrait (aucun exemple officiel de la brochure utilisé). Le simulateur affiche le taux de foyer applicable à compter de
+  septembre 2026, les taux individualisés, l'acompte mensuel et le solde après 8HV/8HW : il est la source des golden J7.
+- **Taux de foyer (204 H I)** : taux = E / F × 100 arrondi à la première décimale (0,50 compté pour un) ; E = A × B / C arrondi à l'euro (D, crédit
+  conventionnel, nul en v1) ; A = impôt du barème après quotient familial et décote, avant réductions et crédits, hors PFU, CEHR et CDHR (RED, HR, PFU) ;
+  A = 0 si l'impôt n'est pas mis en recouvrement (< 61 €, V79 : 60 → 0 %, 62 → 0,3 %) ; B = revenus nets imposables soumis au PAS ; C = revenu brut
+  global avant CSG déductible, charges et abattement 157 bis (V78, V78b, MIX) ; F = salaires et pensions pour leur montant **déclaré** (avant déduction
+  de 10 %, frais réels ou abattement) + revenus fonciers nets (V77, FR, PEN).
+- **Taux nul (204 H II)** : impôt nul les deux dernières années et RFR < 29 310 € par part ; codé sur indicateur saisi, non vérifiable au simulateur (V85).
+- **Taux individualisés (204 M)** : conjoint aux revenus propres les plus faibles : impôt sur ses revenus propres + moitié des revenus communs, moitié des
+  parts, décote de la personne seule ; l'autre conjoint : (E du foyer − taux non arrondi du premier × ses revenus PAS − taux non arrondi du foyer ×
+  revenus communs PAS) / ses revenus PAS ; seuls les taux finals sont arrondis (I5 infirme l'usage des taux arrondis) (V80, golden V80, V80b, ENF, I3, I4,
+  I5, MIX).
+- **Grilles par défaut (204 H III)** : grilles LF 2026 pour les revenus versés à compter du 2026-05-01, grilles 2025 avant ; date d'effet inférée de la
+  LF 2026 art. 4 II.B (V81, non vérifiable au simulateur).
+- **Acomptes (204 C, 204 G, 1663 C)** : assiette = revenus fonciers nets de 2025 ; acompte IR mensuel = arrondi(assiette × taux / 12), acompte de
+  prélèvements sociaux = arrondi(assiette × 17,2 % / 12), chaque ligne arrondie séparément (V82, AR10014, AR10021, AR10112) ; trimestriel sur option
+  (V86, non sourcé). **Seuil de 5 €** (1663 C) : non appliqué, le simulateur affiche des acomptes de 3 € (V87b, V87c) ; documenté seulement, comme le seuil
+  de 8 € (D20).
+- **Modulation (204 J)** : baisse admise si le prélèvement estimé est inférieur de plus de 5 % au prélèvement sans modulation (pondération 2/3 – 1/3) ;
+  la règle « 10 % et 200 € » de la consigne est abrogée depuis 2023 (loi n° 2022-1726). Non vérifiable au simulateur (service authentifié) : V83.
+- **Régularisation (204 A 3)** : solde = impôt dû (impôt net, 0 sous 61 €, négatif en cas de restitution de crédits) − 8HV − 8IV − 8HW − 8IW ; positif :
+  à payer ; négatif : remboursé ; pas de seuil de 8 € (R4 : 5) ; sous 61 €, PAS remboursé en totalité (R3) ; prélèvements sociaux ajoutés à part (R5 :
+  3 408) (V84, golden R1 à R7). L'avance 8EA reste dans le solde (J6), sans golden combiné.
+- **Hors v1** : BIC, BNC, BA ; crédit d'impôt étranger (D) ; abattement d'un demi-SMIC des contrats courts ; majoration de 11 % des revenus de 204 C soumis
+  à la grille ; bornes proportionnelles des périodes non mensuelles ; majoration de 1729 G ; mensualisation du solde de plus de 300 € (1663 B) ; zones
+  d'outre-mer pour le taux de foyer (seules les grilles sont codées).
+- **Golden** : 38 fichiers `simulateur-j7-*.json` (35 cas du tableau de la fiche + V87, V87b, V87c ajoutés après constat du seuil de 5 € non
+  appliqué ; lecture initiale « seuil appliqué » corrigée avant commit), foyers fictifs saisis en cases ; aucun golden existant modifié.
+
+## D22 — Campagne J8 contre le simulateur officiel : six correctifs du moteur (source simulateur) — 2026-11-28
+**Statut** : adoptée. Corrige D20 (V68, V71) et D21 (taux individualisés, A du taux de foyer, régularisation) sans les réécrire. Millésime revenus 2025
+non publié : correction directe, tracée dans `docs/fiscal/CHANGELOG-FISCAL.md`. Rapport : `docs/fiscal/campagne-j8.md` ; cas V88, V89 inscrits.
+- **Source** : simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet »
+  (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, requête `cgi-bin/calc-2026.cgi`), consulté le 2026-11-28 :
+  122 golden `simulateur-j8-*.json` (30 foyers types, 39 bornes, 20 aléatoires de graine 20261128, 18 cas Vxx, 15 foyers discriminants), outil
+  `tools/simulateur/` (hors solution, exclu de la CI). Comparaison de tous les champs, sans tolérance (`GoldenCampagneJ8Tests`).
+- **D1 — Régularisation (corrige la lecture NON SOURCÉE de V84, D21)** : montant global = solde d'IR (impôt dû − 8HV − 8IV − 8HW − 8IW, 8EA compris) +
+  prélèvements sociaux restants (PS dus − 8HX − 8IX, signés) ; positif : montant restant à payer ; négatif : montant remboursé. Le remboursement d'impôt
+  est donc imputé sur les PS, et un excédent d'acomptes 8HX est remboursé (T04, T27). Références : CGI art. 204 A 3, 1663 B ; la compensation n'est
+  sourcée que par le simulateur.
+- **D2 — Taux individualisés (art. 204 M ; corrige D21)** : taux de l'autre conjoint = (E du foyer − taux **arrondi** du conjoint faible × ses revenus
+  − taux de foyer **arrondi** × revenus communs) / ses revenus, arrondi à une décimale (T02, T10, A08, V57c ; D2d, D2e départagent) ; revenus propres
+  nets égaux : taux de foyer pour les deux conjoints (I5, T29, D2a, D2c, D2f). La lecture de D21 « I5 infirme l'usage des taux arrondis » est erronée :
+  I5 relève de l'égalité des revenus. Égalité sur les revenus nets : NON SOURCÉE (V88).
+- **D3 — A du taux de foyer (art. 204 H I ; corrige D21)** : A = 0 seulement si A lui-même (impôt du barème après décote, avant réductions) est
+  strictement inférieur à 61 € ; le moteur testait l'impôt avant crédits (B35 : A 2 104, taux 5,3 % alors que les dons annulent l'impôt ; V69 ; D3a :
+  A 46 + PFU 102 → A = 0 ; D3b, D3c). V79, B60, B62 inchangés.
+- **D4 — Dons (corrige D20 ; V68 infirmé)** : un arrondi par taux : arrondi(75 % × base 75) + arrondi(66 % × base 66 retenue) (V68 : 1 + 1 = 2).
+- **D5 — B de la CDHR (corrige D20 ; V71 infirmé)** : la part « impôt après décote − réductions − crédits J6 » de B n'est pas plafonnée à 0 (V71 :
+  B 150 346, CDHR 53 254). B total négatif et excédent du plafonnement global dans B : NON SOURCÉS.
+- **D6 — Prélèvements sociaux sous 61 € (précise V43)** : PS affichés mais non mis en recouvrement si leur total est strictement inférieur à 61 €
+  (même paramètre `seuilMiseEnRecouvrement`), seuil apprécié sur les seuls PS ; acomptes 8HX / 8IX imputés en entier (A03, D6a à D6e). Aucun texte
+  admis ne fonde cette règle (l'art. 1657 1 bis ne vise que l'IR) : le simulateur fait foi. Cas V89 (acomptes supérieurs aux PS) non sourcé.
+- **Correspondance des champs** (test seulement) : NAPTIR = impôt net avant le seuil de 61 € (V73b, D7a), NUMBA = B hors foncier, CHTOT hors CSG
+  déductible, montants intermédiaires de la CDHR comparés dans son seul champ d'application, PER mutualisé comparé en somme ; champs écartés justifiés
+  dans `GoldenCampagneJ8Tests`.
+- **Cas statués** : confirmés V51, V56, V57, V72, V73, V75 ; infirmés et corrigés V68, V71 (et lectures non sourcées de V80, V84) ; V43 précisé ; V69
+  non discriminant ; toujours non vérifiables : V11, V22, V70, V81, V83, V85, V86.
+- **Codes de trace** : `DonsReductionBrute` et `DonsArrondi` remplacés par des codes par taux (75 / 66) ; nouveaux codes `PasIndividualiseRevenusEgaux`,
+  `RegularisationRembourse`, `RegularisationPsSousSeuil`.
+- **Millésime** : aucune divergence inexpliquée ne reste : le millésime revenus 2025 / imposition 2026 passe au statut « vérifié au simulateur officiel »
+  (SPEC § 2), dans le périmètre v1 ; il n'est pas encore publié (figé à la publication).
+
+## D23 — Références de D22 (art. 1663 B, seuil des prélèvements sociaux) et divergence J8-D8 (excédent du plafonnement global dans B de la CDHR) — 2026-11-28
+**Statut** : adoptée. Corrige les références de D22 sans la réécrire (deux premiers points : documentaires, aucune règle modifiée) et corrige une règle
+(dernier point, divergence J8-D8 : B de la CDHR, corrige D20 et D22 D5) avec un golden ajouté (`simulateur-j8-D8a.json`) ; aucun golden existant modifié.
+Millésime revenus 2025 non publié : correction directe, tracée dans `docs/fiscal/CHANGELOG-FISCAL.md`. Vérification par verificateur-fiscal sur
+Légifrance le 2026-11-28 (BOFiP : HTTP 403 ; impots.gouv.fr : connexion réinitialisée, brochure non consultée).
+- **D22, D1 (compensation du solde d'IR et des PS) : la référence « CGI art. 1663 B » est inexacte comme fondement de la compensation.**
+  L'art. 1663 B (LEGIARTI000033780786, en vigueur depuis le 2019-01-01,
+  https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000033780786) dit au 1 que le solde de l'IR est recouvré « après imputation des réductions et
+  crédits d'impôt, prélèvements, retenues à la source et acomptes », et au 3 qu'un solde de plus de 300 € est mensualisé ; il ne mentionne ni les
+  prélèvements sociaux ni aucune compensation. L'art. 204 A 3 (LEGIARTI000033812067) fonde l'imputation du PAS sur l'IR et la restitution de l'excédent,
+  sans plus. Aucun texte admis trouvé ne fonde la compensation IR / PS : **elle est sourcée par le seul simulateur officiel** (cas T04, T27, A02, A09, A17,
+  A18). Références à retenir : solde d'IR : « CGI art. 204 A 3, 1663 B 1, 1657 1 bis » ; compensation : « simulateur officiel seul ». La référence 1663 B
+  de D21 (mensualisation du solde de plus de 300 €, 1663 B 3) reste exacte. La constante de référence de `RegularisationPas` (solde d'IR) reste valable ;
+  ses lignes de compensation citent déjà le simulateur et D22.
+- **D22, D6 (PS inférieurs à 61 € non mis en recouvrement) : aucun texte admis ne fonde cette règle ; elle suit le simulateur officiel seul.**
+  L'art. 1657 1 bis du CGI (LEGIARTI000051219510) ne vise que les cotisations d'impôt sur le revenu. Signalé pour décision de Broly, sans l'adopter :
+  le code de la sécurité sociale, art. L136-6 III (LEGIARTI000051218166, version du 2025-02-16), publié sur Légifrance mais hors de la liste des sources
+  admises de CLAUDE.md (qui ne nomme que le CGI), prévoit un seuil de 61 € « par article de rôle » pour la contribution sociale sur les revenus du
+  patrimoine, avant imputation des prélèvements de l'art. L136-6-1 ; son extension à la CRDS et au prélèvement de solidarité n'a pas été vérifiée.
+  Tant que la liste des sources n'est pas amendée, D6 reste « simulateur seul ».
+  → Voir D25 (2026-11-28) : la liste des sources est amendée et le fondement de D6 précisé.
+- **Divergence J8-D8 — B de la CDHR : excédent du plafonnement global inclus (corrige D20 et D22 D5 ; divergence trouvée à l'étape 0 de J9).** Le contrôle des
+  montants intermédiaires de la CDHR hors champ d'application a révélé un écart d'un euro sur IMPCDHR (B33 : 4 397 au simulateur, 4 396 au moteur,
+  excédent du plafonnement global 1). Foyer discriminant `D8a` ajouté à `tools/simulateur/foyers/divergences.json` avant interrogation (C, 0DA = 1985,
+  0CF = 1, 1AJ = 20 000, 3VG = 1 000 000, 7DB = 17 000, 7DG, 7GA = 3 500 ; dans le champ de la CDHR) : simulateur officiel
+  (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28) : excédent 250, IMPCDHR 147 720, CDHR 55 880,
+  impôt net 202 100 ; moteur avant correctif : 147 470, 56 130, 202 350. Règle adoptée : B = impôt après décote − réductions − crédits J6 + excédent du
+  plafonnement global (art. 200-0 A) + PFU + CEHR + majorations, c'est-à-dire l'impôt effectivement dû. Texte : CGI art. 224 III 2° et IV A 2°
+  (LEGIARTI000051200465, version du 2025-02-16 au 2026-02-21, https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051200465/2025-12-31) muet
+  sur l'art. 200-0 A (LEGIARTI000051213369) ; le IV A 2° raisonne sur « l'avantage en impôt procuré », ce qui concorde avec le simulateur sans le dire :
+  **règle sourcée par le simulateur**. Aucun dispositif J6 ne figure dans la liste du IV A 2°, la question d'un double compte ne se pose pas en v1.
+  Golden `simulateur-j8-D8a.json` (123 golden de campagne) ; test de capture `DivergenceJ8D8Tests`.
+
+## D24 — Conception de l'optimiseur (jalon J9) — 2026-11-28
+**Statut** : proposée par l'orchestrateur le 2026-11-28, appliquée au jalon J9. Aucune règle fiscale nouvelle ; aucun golden existant modifié.
+- **Rôle** : `ImpotSource.Optimiseur` construit des variantes d'un même foyer fictif saisi, appelle le moteur (`ImpotFoyer.Calculer` avec
+  `ParametresFoyer` fournis par l'appelant, PAS compris) sur chacune et compare les résultats. Il n'ajoute aucune règle fiscale : toute grandeur
+  fiscale (plafond, limite, admissibilité d'une saisie) est lue dans un résultat du moteur ou dans la saisie ; une variante que le moteur refuse
+  (exception de validation) est signalée « non calculable » avec le message du moteur, sans contrôle propre.
+- **Dépendances** : Core et Regles (SPEC § 3) ; jamais App ; Core ne dépend jamais d'Optimiseur. Tests d'architecture : Optimiseur -> App interdit,
+  Core -> Optimiseur interdit, aucun `System.Net` ni `System.IO` ; analyseur d'API bannies (horloge, aléa, culture implicite, environnement, console,
+  E/S, réseau) comme pour Core.
+- **Déterminisme et localité** : calcul séquentiel (aucun parallélisme), aucune horloge, aucun aléa ; même entrée, même sortie et même ordre.
+- **Leviers v1** (SPEC ne les énumérant pas, liste retenue sur consigne de Broly ; amendement de SPEC proposé, non appliqué) :
+  1. frais réels ou déduction de 10 %, par déclarant (montant des frais réels saisi ou fourni) ;
+  2. option pour le barème (2OP) ou PFU ;
+  3. micro-foncier ou régime réel, si les deux saisies sont fournies (recettes brutes 4BE, résultat de la 2044 en 4BA / 4BB / 4BC) et admises par
+     le moteur ;
+  4. dons (7UF) et versements PER (6NS / 6NT) jusqu'au plafond disponible lu dans le moteur : **simulations d'effet marginal**, présentées à part,
+     hors classement, sans recommandation de dépenser.
+  Écarté en v1 : rattachement d'un enfant majeur ou pension alimentaire (le moteur ne modélise pas le rattachement, art. 196 B ; l'ajouter est une règle
+  fiscale de Core, hors J9 ; la comparaison exige en outre la déclaration propre de l'enfant). Amendement proposé, non appliqué.
+- **Variantes** : produit cartésien des leviers 1 à 3 applicables (au plus 16 variantes, situation saisie comprise) ; identifiant stable construit à
+  partir des choix ; ordre de génération fixe.
+- **Sortie** (`ResultatOptimisation`) : pour chaque variante, impôt net, prélèvements sociaux dus, total payé (impôt dû + PS dus, hors 8EA, PAS et
+  acomptes déjà versés), RFR, taux PAS de foyer, écart avec la situation saisie, trace complète du moteur (impôt puis PAS). Classement par total
+  croissant, à égalité par identifiant (ordinal). Libellés neutres (« variante », « écart ») ; aucun verbe de conseil. Mention légale de SPEC § 1
+  portée par le modèle de résultat.
+- **Performance** : le PAS reste calculé pour chaque variante (le taux de foyer est une sortie demandée) ; optimisation seulement si une mesure la
+  rend nécessaire. Mesure (Release, médianes) : `ImpotFoyer.Calculer` 0,094 ms avec PAS, 0,048 ms sans ; optimisation complète d'un foyer type
+  (16 variantes, 39 points d'effet marginal) 6,3 ms : aucune optimisation (détail dans `docs/state.md`).
+- **Amendement de SPEC appliqué le 2026-11-28 sur décision de Broly** : les deux amendements « proposés, non appliqués » ci-dessus (leviers v1 ; rattachement d'un enfant
+  majeur et pension écartés, jalon dédié ultérieur) figurent désormais dans SPEC § 2 « Optimiseur (D24) » ; aucune règle de D24 modifiée.
+- **Expositions dans Core** (sans effet sur aucun résultat ni aucune trace existants) : `VersementsPer.PlafondDisponible`,
+  `ResultatRegularisation.PrelevementsSociauxDus`, `ResultatDons.Limite` renseignée même sans don. Golden : 21 `simulateur-j9-*.json`
+  (`docs/fiscal/campagne-j9.md`), cas V90 à V95.
+
+## D25 — Sources admises : code de la sécurité sociale et ordonnance n° 96-50 ; fondement de D6 (PS sous 61 €) — 2026-11-28
+**Statut** : adoptée sur décision de Broly (2026-11-28, option A). Amendement documentaire : valeur du paramètre, golden et code de production inchangés.
+Vérification par verificateur-fiscal sur Légifrance le 2026-11-28 (BOFiP : HTTP 403).
+- **Sources admises** : s'ajoutent « code de la sécurité sociale (Légifrance) » et « ordonnance n° 96-50 du 24 janvier 1996 (JO / Légifrance) » à la liste
+  de CLAUDE.md (CGI art. 235 ter est couvert par le CGI). Reportées dans CLAUDE.md, SPEC § 9, l'agent verificateur-fiscal et l'en-tête de CHANGELOG-FISCAL.
+- **Fondement de D6** : CSS art. L136-6 III, 4e alinéa (LEGIARTI000051218166, version en vigueur depuis le 2025-02-16, inchangée au 2026-11-28 ; applicable
+  aux revenus 2025 ; https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051218166). Passage, confirmé mot à mot par lecture en fragments qui se
+  chevauchent (deux lectures concordantes ; WebFetch passe par un modèle intermédiaire, un contrôle visuel de la page reste prudent) :
+  « Il n'est pas procédé au recouvrement de la contribution lorsque le montant total par article de rôle, avant imputation des prélèvements prévus à
+  l'article L. 136-6-1, est inférieur à 61 euros. » Pour la CRDS : ordonnance n° 96-50 art. 15 II (LEGIARTI000037949589) : « Il n'est pas procédé au
+  recouvrement lorsque le montant total par article de rôle est inférieur à 61 euros » et renvoi au III de L136-6. Pour le prélèvement de solidarité :
+  CGI art. 235 ter (LEGIARTI000037949145), renvoi « mêmes règles » que L136-6, sans seuil exprès.
+- **Ce que ces textes fondent** : le seuil de 61 €, son caractère exclusif (« strictement inférieur » : 60 non recouvré, 61 recouvré), l'appréciation
+  avant imputation des prélèvements de L136-6-1 (acomptes 8HX / 8IX, sous réserve de la correspondance des cases, non vérifiée), l'inclusion des revenus fonciers.
+- **Ce qui reste « simulateur officiel seul »** : (E1) l'agrégation CSG + CRDS + prélèvement de solidarité en un seul total (les textes énoncent le seuil
+  pour chaque contribution ; une lecture par prélèvement ne recouvrerait rien pour un total de PS voisin de 61 €) ; (E2) l'appréciation sur les seuls PS,
+  hors IR et PFU (cas D6c) : compatible avec le texte, non énoncée ; (E3) le sort des acomptes 8HX / 8IX sous le seuil, imputés en entier (L136-6-1 les impute
+  sur le montant « dû », sans dire si une contribution non recouvrée reste due ; V89, ouvert) ; (E6) le périmètre exact (ci-dessous).
+- **Périmètre (E6)** : le seuil des textes vise les contributions sur les revenus du patrimoine recouvrées par rôle (L136-6, L136-6-1) ; les prélèvements
+  déjà opérés à la source sur les produits de placement (L136-7) sont exclus de l'assiette (L136-6 I). Or le moteur calcule les PS sur tout le RCM
+  déclaré (2DC, 2FU, 2TS, 2TR, `CalculCategories`), sur les plus-values (3VG) et sur le foncier, et inclut ce montant dans le total comparé à 61 € (`RegularisationPas`) : il n'isole pas les PS
+  prélevés à la source. Le simulateur officiel concorde avec le moteur sur les golden existants, mais la frontière n'est pas établie par un texte :
+  **cas V96 ouvert** (`docs/fiscal/a-verifier-simulateur.md`).
+- **Références mises à jour** : paramètre `seuilMiseEnRecouvrement` (`reductions-credits.json`, valeur 61 inchangée) ; D23 : renvoi seul vers D25 (aucune réécriture ; D22 inchangée) ; CHANGELOG-FISCAL (correctif de référence). Le libellé de trace de `RegularisationPas` (« aucun texte admis ne la fonde ») n'est pas modifié
+  (code de production inchangé, consigne de Broly) : écart de libellé consigné dans `docs/state.md`, à corriger au jalon suivant.
+
+## D26 — Procédure des clôtures suivantes : commit de clôture par `git commit-tree`, sans force-push — 2026-11-29
+**Statut** : adoptée sur décision de Broly (2026-11-29, option 1). Aucune règle fiscale ; procédure seulement.
+- **Constat** (2026-11-28) : `main` est issue de `git checkout --orphan` (première clôture, `cbef3eb`) ; `travail` et `main` n'ont aucune base commune, et `git merge --squash travail`
+  échoue (« refusing to merge unrelated histories »).
+- **Décision** : la clôture crée un commit dont l'arbre est celui de `travail` et dont le parent est `origin/main` (`git commit-tree "travail^{tree}" -p origin/main`), amène `main` sur ce commit
+  (`git reset --hard`, `main` seule), vérifie `git diff main travail` vide, puis pousse en fast-forward. Jamais de `--force`. « Un seul commit » = un commit de plus par jour sur `main`.
+- **Conséquence** : l'historique de `origin/main` n'est jamais réécrit ; deux clôtures le même jour sont possibles (2026-11-28 : `cbef3eb`, puis celle du 2026-11-29). CLAUDE.md, « Clôture de journée », amendé (incrémental).
+

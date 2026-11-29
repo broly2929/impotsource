@@ -57,6 +57,8 @@ que sous Windows, par la CI.
 
 ## Sources fiscales admises
 - Code général des impôts (CGI) sur **Légifrance** ;
+- **code de la sécurité sociale** (Légifrance) (D25) ;
+- **ordonnance n° 96-50** du 24 janvier 1996 (JO / Légifrance) (D25) ;
 - **lois de finances** publiées au Journal officiel ;
 - **BOFiP-Impôts** ;
 - **brochure pratique IR** (impots.gouv.fr) ;
@@ -93,3 +95,23 @@ Référence = CGI art. … | BOFiP BOI-… ; Vérifié le = AAAA-MM-JJ`.
 ## Clôture de journée
 **Jamais sans demande explicite de Broly.** Sur demande uniquement : fusion vers `main` et publication sur
 `origin`, ce qui déclenche la CI (`.github/workflows/ci.yml`).
+
+### Procédure (étapes 2 et 3)
+**Étape 2 : contrôles avant publication (arrêt au moindre échec)**
+- `git status` propre ; `travail` identique à `archive/travail`.
+- `dotnet build` et `dotnet test ImpotSource.Linux.slnf` verts ; `bash tools/garde-donnees.sh` et `bash tools/verif-licences.sh` verts.
+- Aucune adresse e-mail autre que la noreply : `git log --format='%ae%n%ce' | sort -u`.
+- Aucune donnée personnelle ni secret dans l'arbre : `grep -rniE 'hotmail|password|token|secret|api[_-]?key'` hors `bin`/`obj`, chaque résultat justifié.
+- Aucune mention de produit ou simulateur tiers : `grep -rniE 'openfisca|waves|cecill'` ; seules les mentions de licences interdites (CLAUDE.md, decisions.md, tools/, consignes des agents) sont admises.
+- Tous les golden portent `"FoyerFictif": true`.
+
+**Étape 3 : un seul commit par jour sur `main`** (voir l'amendement D26 ci-dessous)
+- Première clôture (2026-11-28) : `git checkout --orphan main`, index identique à `travail`, commit unique, `git push -u origin main`.
+- Clôtures suivantes : `git switch main` ; `git merge --squash travail` ; `git commit` (message « Clôture du AAAA-MM-JJ : … », jalons et hash de `travail` en corps) ; `git push origin main` ; `git switch travail`. Aucune autre branche n'est poussée vers `origin`.
+- **Amendement (D26, 2026-11-29) — clôtures suivantes, procédure en vigueur** : `main` est une branche orpheline (première clôture), sans base commune avec `travail`, donc
+  `git merge --squash travail` échoue (« unrelated histories ») ; la séquence ci-dessus est remplacée par : le commit de clôture a pour **arbre** celui de `travail` et pour
+  **parent** `origin/main` (`git config user.email` = noreply ; `git fetch origin` ; `C=$(git commit-tree "travail^{tree}" -p origin/main -m "Clôture du AAAA-MM-JJ : …" -m "<jalons et hash de travail>")`),
+  contrôle de l'adresse **du commit créé** (`git log -1 --format='%ae%n%ce' "$C"` : noreply seulement ; `commit-tree` ne déclenche pas les hooks), `git switch main` puis `git reset --hard "$C"`
+  (`main` seule, jamais depuis `travail`), `git diff main travail` vide, `git rev-list --count origin/main..main` = 1, puis `git push origin main` **en fast-forward**, puis `git switch travail`. **Jamais de `--force`.** « Un seul commit » signifie « un commit de plus par jour » sur `main`
+  (pas un seul commit au total) ; contrôle avant publication : `origin/main` + 1 commit. CLAUDE.md est modifié sur `travail` et poussé vers `archive` avant la publication.
+- Ensuite : `gh run watch` sur la CI ; en cas d'échec, diagnostic par le debugger consigné dans `docs/state.md`, sans correction dans la foulée.

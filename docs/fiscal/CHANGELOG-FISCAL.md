@@ -2,8 +2,8 @@
 
 Journal de toutes les règles et de tous les paramètres fiscaux ajoutés ou modifiés dans le moteur.
 Une entrée par paramètre ou par règle ; ajout en tête de liste ; aucune entrée n'est réécrite.
-Seules sources admises : CGI (Légifrance), lois de finances (JO), BOFiP-Impôts, brochure pratique IR,
-simulateur officiel impots.gouv.fr.
+Seules sources admises : CGI (Légifrance), code de la sécurité sociale (Légifrance) et ordonnance n° 96-50 (D25), lois de finances (JO),
+BOFiP-Impôts, brochure pratique IR, simulateur officiel impots.gouv.fr.
 
 ## Format d'une entrée
 
@@ -18,6 +18,510 @@ simulateur officiel impots.gouv.fr.
 ```
 
 ## Entrées
+
+### 2026-11-28 — Clôture (D25) — seuil de 61 € des prélèvements sociaux : correctif de référence
+- Valeur : 61 € (inchangée) ; règle D6 inchangée
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CSS art. L136-6 III, 4e alinéa (LEGIARTI000051218166, en vigueur depuis le 2025-02-16) ; ordonnance n° 96-50 art. 15 II (LEGIARTI000037949589) ; CGI art. 235 ter (renvoi) ; agrégation des trois prélèvements, acomptes sous le seuil et périmètre : simulateur officiel seul ; docs/decisions.md D25
+- Vérifié le : 2026-11-28 par verificateur-fiscal — URL officielle : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051218166
+- Test : aucun changement (RegularisationPasTests, DivergenceJ8D6Tests, golden simulateur-j8-D6* inchangés)
+- Nature : correction de référence, sans changement de valeur (D25)
+
+### 2026-11-28 — J9 (étape 0) — divergence J8-D8 — CDHR : excédent du plafonnement global inclus dans B
+- Valeur : B = (impôt après décote − réductions − crédits J6 + excédent du plafonnement global des avantages fiscaux) + CEHR retraitée + PFU + prélèvements libératoires + majorations ; B et 20 % × R exposés aussi hors champ (informatif, sans effet sur la contribution)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 224 IV ; simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), cas D8a (IMPCDHR 147 720, CDHR 55 880, IAVIM 212 350, IINET 388 100) et B33 (hors champ, IMPCDHR 4 397) ; docs/decisions.md D23
+- Vérifié le : 2026-11-28 au simulateur officiel — URL officielle : https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm
+- Test : ImpotSource.Core.Tests/DivergenceJ8D8Tests ; GoldenCampagneJ8Tests (IMPCDHR, COTTAUX, DECCDH, COTCDH comparés hors champ) ; golden simulateur-j8-D8a, simulateur-j8-B33 ; V71, B30, B31 inchangés
+- Nature : correction (millésime non publié ; D23)
+
+### 2026-11-28 — J8 — D6 — Prélèvements sociaux inférieurs à 61 € non mis en recouvrement
+- Valeur : PS affichés ; PS dus = 0 si leur total est strictement inférieur à 61 € (paramètre existant `seuilMiseEnRecouvrement`) ; acomptes 8HX + 8IX imputés en entier
+- Millésime : revenus 2025 / imposition 2026
+- Référence : simulateur officiel uniquement (CGI art. 1657 1 bis ne vise que l'IR) ; cas A03, D6a à D6e ; docs/decisions.md D22
+- Vérifié le : 2026-11-28 au simulateur officiel — URL officielle : https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm
+- Test : ImpotSource.Core.Tests/DivergenceJ8D6Tests ; RegularisationPasTests.Prelevements_sociaux_sous_le_seuil_affiches_mais_non_dus_acomptes_imputes_D6 ; golden simulateur-j8-A03, D6a à D6e
+- Nature : correction (millésime non publié ; D22)
+
+### 2026-11-28 — J8 — D1 — Régularisation : compensation de l'impôt et des prélèvements sociaux
+- Valeur : montant global = solde d'IR (8EA compris) + (PS dus − 8HX − 8IX) ; positif à payer, négatif remboursé
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 204 A 3, 1663 B ; simulateur officiel (T04, T06, T07, T10, T13, T25, T27, A02, A09, A17, A18) ; docs/decisions.md D22
+- Vérifié le : 2026-11-28 au simulateur officiel — URL officielle : https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm
+- Test : ImpotSource.Core.Tests/DivergenceJ8D1Tests ; RegularisationPasTests ; golden simulateur-j8-* ; golden J7 R1 à R7 inchangés
+- Nature : correction (millésime non publié ; D22)
+
+### 2026-11-28 — J8 — D2 — Taux individualisés : taux arrondis dans la formule de l'autre conjoint, revenus égaux
+- Valeur : taux du conjoint faible et taux de foyer arrondis à une décimale dans la déduction ; revenus propres nets égaux : taux de foyer pour les deux
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 204 M ; simulateur officiel (T02, T10, A08, V57c, D2a à D2f, I5) ; docs/decisions.md D22
+- Vérifié le : 2026-11-28 au simulateur officiel — URL officielle : https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm
+- Test : ImpotSource.Core.Tests/DivergenceJ8D2Tests ; golden simulateur-j8-D2a à D2f ; golden J7 I5 inchangé
+- Nature : correction (millésime non publié ; D22)
+
+### 2026-11-28 — J8 — D3 — Taux de foyer : A nul seulement si l'impôt après décote est inférieur à 61 €
+- Valeur : A = 0 si impôt du barème après décote < 61 € (strict), et non plus si l'impôt avant crédits < 61 €
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 204 H I, 1657 1 bis ; simulateur officiel (B35, V69, D3a à D3c) ; docs/decisions.md D22
+- Vérifié le : 2026-11-28 au simulateur officiel — URL officielle : https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm
+- Test : ImpotSource.Core.Tests/DivergenceJ8D3Tests ; golden simulateur-j8-B35, V69, D3a à D3c ; golden J7 V79, B60, B62 inchangés
+- Nature : correction (millésime non publié ; D22)
+
+### 2026-11-28 — J8 — D5 — CDHR : part « impôt » de B non plafonnée à 0
+- Valeur : B = impôt après décote − réductions − crédits J6 (éventuellement négatif) + PFU + CEHR + majorations
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 224 IV ; simulateur officiel (V71 : B 150 346, CDHR 53 254) ; docs/decisions.md D22
+- Vérifié le : 2026-11-28 au simulateur officiel — URL officielle : https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm
+- Test : ImpotSource.Core.Tests/DivergenceJ8D5Tests ; ReductionsCreditsTests.ImpotFoyer_V71_B_de_la_CDHR_retient_la_part_impot_negative ; golden simulateur-j8-V71
+- Nature : correction (millésime non publié ; D22)
+
+### 2026-11-28 — J8 — D4 — Dons : un arrondi par taux
+- Valeur : arrondi(75 % × base 75) + arrondi(66 % × base 66 retenue)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 200, 1657, 1 ; simulateur officiel (V68 : 1 + 1 = 2) ; docs/decisions.md D22
+- Vérifié le : 2026-11-28 au simulateur officiel — URL officielle : https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm
+- Test : ImpotSource.Core.Tests/DivergenceJ8D4Tests ; DispositifsJ6Tests.Dons_V68_un_arrondi_par_taux_simulateur_1_plus_1_egale_2 ; golden simulateur-j8-V68
+- Nature : correction (millésime non publié ; D22)
+
+### 2026-11-28 — J7 — Paramètre : arrondi du taux de prélèvement (une décimale, 0,50 compté pour un)
+- Valeur : 1 décimale, arrondi au plus proche, 0,50 compté pour un (MidpointRounding.AwayFromZero)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 204 H I-3 (LEGIARTI000054373568, en vigueur depuis le 2026-07-01 ; décret 2026-562 ; loi n° 2026-103 art. 4) ; fiche de calcul du simulateur officiel (taux = E / F × 100 « arrondi à la première décimale »)
+- Vérifié le : 2026-11-28 par verificateur-fiscal — URL officielle : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000054373568
+- Test : ImpotSource.Regles.Tests/PasParametresTests, ChargementPasInvalideTests ; ImpotSource.Core.Tests/ParametresPasTests ; ImpotSource.Core.Tests/TauxPasTests.Taux_arrondi_a_la_decimale_la_plus_proche_0_50_compte_pour_un ; paramètre `arrondiTauxDecimales` de src/ImpotSource.Regles/Millesimes/2025/pas.json
+- Nature : ajout
+
+### 2026-11-28 — J7 — Paramètre : arrondi du numérateur E du taux (euro le plus proche)
+- Valeur : 0 décimale (euro le plus proche, 0,50 compté pour 1)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : Fiche de calcul du taux de prélèvement à la source du simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/taux/taux_pas.php), consultée le 2026-11-28 : E = A × (B / C) − D « arrondi à l'euro le plus proche » ; CGI art. 204 H I-1
+- Vérifié le : 2026-11-28 (simulateur officiel)
+- Test : ImpotSource.Regles.Tests/PasParametresTests, ChargementPasInvalideTests ; ImpotSource.Core.Tests/ParametresPasTests ; golden simulateur-j7-* (numérateurs) ; paramètre `arrondiNumerateurDecimales` de src/ImpotSource.Regles/Millesimes/2025/pas.json
+- Nature : ajout
+
+### 2026-11-28 — J7 — Paramètre : seuil du taux nul (impôt nul deux ans et RFR inférieur à 29 310 € par part)
+- Valeur : 29 310 € par part (28 792 € dans les versions antérieures)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 204 H II (LEGIARTI000054373568, en vigueur depuis le 2026-07-01) ; non simulable (une seule année au simulateur), cas V85
+- Vérifié le : 2026-11-28 par verificateur-fiscal — URL officielle : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000054373568
+- Test : ImpotSource.Regles.Tests/PasParametresTests, ChargementPasInvalideTests ; ImpotSource.Core.Tests/ParametresPasTests ; ImpotSource.Core.Tests/TauxPasTests.Taux_nul_204_H_II_* (NON_SOURCE) ; paramètre `seuilTauxNulParPart` de src/ImpotSource.Regles/Millesimes/2025/pas.json
+- Nature : ajout
+
+### 2026-11-28 — J7 — Paramètre : seuil de modulation à la baisse (5 %)
+- Valeur : 5 % : baisse admise si le prélèvement estimé est inférieur de plus de 5 % au prélèvement sans modulation (seuil de 200 € et 10 % supprimés)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 204 J III-1 (LEGIARTI000046860839, en vigueur depuis le 2023-01-01, loi n° 2022-1726 art. 3) ; service authentifié non simulable, cas V83
+- Vérifié le : 2026-11-28 par verificateur-fiscal — URL officielle : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000046860839
+- Test : ImpotSource.Regles.Tests/PasParametresTests, ChargementPasInvalideTests ; ImpotSource.Core.Tests/ParametresPasTests ; ImpotSource.Core.Tests/ModulationPasTests (NON_SOURCE) ; paramètre `seuilModulationBaisse` de src/ImpotSource.Regles/Millesimes/2025/pas.json
+- Nature : ajout
+
+### 2026-11-28 — J7 — Paramètres : pondération du prélèvement sans modulation (2/3 de janvier à août, 1/3 de septembre à décembre)
+- Valeur : numérateur 2 et dénominateur 3 (septembre à décembre : (3 − 2)/3)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 204 J III-4 (LEGIARTI000046860839) : assiette estimée × (2/3 × taux de janvier à août + 1/3 × taux de septembre à décembre) ; CGI art. 204 J III-4 (LEGIARTI000046860839) — paraphrase, texte exact non relu (Légifrance inaccessible en lecture intégrale), à confirmer ; cas V83
+- Vérifié le : 2026-11-28 par verificateur-fiscal — URL officielle : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000046860839
+- Test : ImpotSource.Regles.Tests/PasParametresTests, ChargementPasInvalideTests ; ImpotSource.Core.Tests/ParametresPasTests ; ImpotSource.Core.Tests/ModulationPasTests.Ponderation_deux_tiers_un_tiers_NON_SOURCE ; paramètres `ponderationNumerateurJanvierAout` et `ponderationDenominateur` de src/ImpotSource.Regles/Millesimes/2025/pas.json
+- Nature : ajout
+
+### 2026-11-28 — J7 — Paramètres : périodicité des acomptes (12 mensuels, 4 trimestriels)
+- Valeur : 12 échéances par an (le 15 de chaque mois) ; option trimestrielle : 4 échéances (15 février, 15 mai, 15 août, 15 novembre)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 204 C (LEGIARTI000046860880) ; trimestriel non simulable, cas V86
+- Vérifié le : 2026-11-28 par verificateur-fiscal — URL officielle : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000046860880
+- Test : ImpotSource.Regles.Tests/PasParametresTests, ChargementPasInvalideTests ; ImpotSource.Core.Tests/ParametresPasTests ; ImpotSource.Core.Tests/AcomptesPasTests ; paramètres `acomptesParAnMensuel` et `acomptesParAnTrimestriel` de src/ImpotSource.Regles/Millesimes/2025/pas.json
+- Nature : ajout
+
+### 2026-11-28 — J7 — Paramètre : arrondi des acomptes (euro le plus proche, par ligne IR et PS)
+- Valeur : 0 décimale ; IR et prélèvements sociaux arrondis chacun séparément
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 204 G (LEGIARTI000046860858) ; simulateur officiel, consulté le 2026-11-28 : arrondi par ligne confirmé par V82, AC1, AC2, AC3, AR10014 (175), AR10021 (176), AR10112 (176) ; l'arrondi du total ou de l'annuel est infirmé
+- Vérifié le : 2026-11-28 par verificateur-fiscal — URL officielle : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000046860858
+- Test : ImpotSource.Regles.Tests/PasParametresTests, ChargementPasInvalideTests ; ImpotSource.Core.Tests/ParametresPasTests ; ImpotSource.Core.Tests/AcomptesPasTests ; golden simulateur-j7-V82, AC1-3, AR10014, AR10021, AR10112 ; paramètre `arrondiAcomptesDecimales` de src/ImpotSource.Regles/Millesimes/2025/pas.json
+- Nature : ajout
+
+### 2026-11-28 — J7 — Paramètre : seuil de 5 € par versement d'acompte (non appliqué)
+- Valeur : 5 € (paramètre conservé) ; NON APPLIQUÉ par le moteur : le simulateur officiel affiche des acomptes de 3 € (V87b, V87c) et 6 € (V87), sans seuil
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 1663 C (LEGIARTI000037985908) ; simulateur officiel, consulté le 2026-11-28 (cas V87, V87b, V87c) ; correction de la lecture initiale (seuil appliqué au total IR + PS), à consigner en D21
+- Vérifié le : 2026-11-28 par verificateur-fiscal et simulateur officiel — URL officielle : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000037985908
+- Test : ImpotSource.Regles.Tests/PasParametresTests, ChargementPasInvalideTests ; ImpotSource.Core.Tests/AcomptesPasTests.Seuil_de_5_euros_non_applique_comme_le_simulateur_V87, PrelevementSourceIntegrationTests.Cas_V87_* ; golden simulateur-j7-V87, V87b, V87c ; paramètre `seuilVersementAcompte` de src/ImpotSource.Regles/Millesimes/2025/pas.json
+- Nature : ajout (non appliqué)
+
+### 2026-11-28 — J7 — Paramètre : grille de taux par défaut LF 2026, métropole (20 lignes, à compter du 2026-05-01)
+- Valeur : 0 % ; 0,5 % dès 1 635 (métropole), 1 875 (Antilles, Réunion), 2 008 (Guyane, Mayotte) ; … ; 43 % dès 55 558, 60 893 et 64 341 € de base mensuelle (20 lignes, voir `pas.json`)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 204 H III (LEGIARTI000054373568), loi de finances 2026 n° 2026-103 art. 4 I.C ; date d'application 2026-05-01 inférée de l'art. 4 II.B (premier jour du troisième mois suivant la promulgation du 2026-02-19), cas V81 (non sourcé)
+- Vérifié le : 2026-11-28 par verificateur-fiscal — URL officielle : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000054373568
+- Test : ImpotSource.Regles.Tests/PasParametresTests, ChargementPasInvalideTests ; ImpotSource.Core.Tests/ParametresPasTests ; ImpotSource.Core.Tests/TauxNeutrePasTests (bornes du texte de loi : 1 634 → 0 %, 1 635 → 0,5 %, 2 500 → 5,3 %, 55 558 → 43 %) ; grille Metropole de src/ImpotSource.Regles/Millesimes/2025/pas.json
+- Nature : ajout
+
+### 2026-11-28 — J7 — Paramètre : grille de taux par défaut 2025, métropole (20 lignes, du 2026-01-01 au 2026-04-30)
+- Valeur : 20 lignes de la zone métropole (voir `pas.json`) ; la ligne 0 % sous la première borne est celle de la grille
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 204 H III (LEGIARTI000051765116, grille 2025) ; date de fin déduite de l'art. 4 II.B de la loi n° 2026-103, cas V81
+- Vérifié le : 2026-11-28 par verificateur-fiscal — URL officielle : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051765116
+- Test : ImpotSource.Regles.Tests/PasParametresTests, ChargementPasInvalideTests ; ImpotSource.Core.Tests/ParametresPasTests ; ImpotSource.Core.Tests/TauxNeutrePasTests.Base_de_1630_en_mars_2026_grille_2025_et_en_juin_2026_grille_LF_2026 ; grille Metropole de src/ImpotSource.Regles/Millesimes/2025/pas.json
+- Nature : ajout
+
+### 2026-11-28 — J7 — Paramètre : grille de taux par défaut LF 2026, Guadeloupe, Martinique, La Réunion (20 lignes, à compter du 2026-05-01)
+- Valeur : 20 lignes de la zone Guadeloupe, Martinique, La Réunion (voir `pas.json`) : 0,5 % dès 1 875 € ; 43 % dès 60 893 € de base mensuelle
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 204 H III (LEGIARTI000054373568), loi de finances 2026 n° 2026-103 art. 4 I.C ; date d'application 2026-05-01 inférée de l'art. 4 II.B (premier jour du troisième mois suivant la promulgation du 2026-02-19), cas V81 (non sourcé)
+- Vérifié le : 2026-11-28 par verificateur-fiscal — URL officielle : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000054373568
+- Test : ImpotSource.Regles.Tests/PasParametresTests, ChargementPasInvalideTests ; ImpotSource.Core.Tests/ParametresPasTests ; ImpotSource.Core.Tests/TauxNeutrePasTests (bornes du texte de loi : 1 634 → 0 %, 1 635 → 0,5 %, 2 500 → 5,3 %, 55 558 → 43 %) ; grille GuadeloupeMartiniqueReunion de src/ImpotSource.Regles/Millesimes/2025/pas.json
+- Nature : ajout
+
+### 2026-11-28 — J7 — Paramètre : grille de taux par défaut 2025, Guadeloupe, Martinique, La Réunion (20 lignes, du 2026-01-01 au 2026-04-30)
+- Valeur : 20 lignes de la zone Guadeloupe, Martinique, La Réunion (voir `pas.json`) ; la ligne 0 % sous la première borne est celle de la grille
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 204 H III (LEGIARTI000051765116, grille 2025) ; date de fin déduite de l'art. 4 II.B de la loi n° 2026-103, cas V81
+- Vérifié le : 2026-11-28 par verificateur-fiscal — URL officielle : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051765116
+- Test : ImpotSource.Regles.Tests/PasParametresTests, ChargementPasInvalideTests ; ImpotSource.Core.Tests/ParametresPasTests ; ImpotSource.Core.Tests/TauxNeutrePasTests.Base_de_1630_en_mars_2026_grille_2025_et_en_juin_2026_grille_LF_2026 ; grille GuadeloupeMartiniqueReunion de src/ImpotSource.Regles/Millesimes/2025/pas.json
+- Nature : ajout
+
+### 2026-11-28 — J7 — Paramètre : grille de taux par défaut LF 2026, Guyane, Mayotte (20 lignes, à compter du 2026-05-01)
+- Valeur : 20 lignes de la zone Guyane, Mayotte (voir `pas.json`) : 0,5 % dès 2 008 € ; 43 % dès 64 341 € de base mensuelle
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 204 H III (LEGIARTI000054373568), loi de finances 2026 n° 2026-103 art. 4 I.C ; date d'application 2026-05-01 inférée de l'art. 4 II.B (premier jour du troisième mois suivant la promulgation du 2026-02-19), cas V81 (non sourcé)
+- Vérifié le : 2026-11-28 par verificateur-fiscal — URL officielle : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000054373568
+- Test : ImpotSource.Regles.Tests/PasParametresTests, ChargementPasInvalideTests ; ImpotSource.Core.Tests/ParametresPasTests ; ImpotSource.Core.Tests/TauxNeutrePasTests (bornes du texte de loi : 1 634 → 0 %, 1 635 → 0,5 %, 2 500 → 5,3 %, 55 558 → 43 %) ; grille GuyaneMayotte de src/ImpotSource.Regles/Millesimes/2025/pas.json
+- Nature : ajout
+
+### 2026-11-28 — J7 — Paramètre : grille de taux par défaut 2025, Guyane, Mayotte (20 lignes, du 2026-01-01 au 2026-04-30)
+- Valeur : 20 lignes de la zone Guyane, Mayotte (voir `pas.json`) ; la ligne 0 % sous la première borne est celle de la grille
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 204 H III (LEGIARTI000051765116, grille 2025) ; date de fin déduite de l'art. 4 II.B de la loi n° 2026-103, cas V81
+- Vérifié le : 2026-11-28 par verificateur-fiscal — URL officielle : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051765116
+- Test : ImpotSource.Regles.Tests/PasParametresTests, ChargementPasInvalideTests ; ImpotSource.Core.Tests/ParametresPasTests ; ImpotSource.Core.Tests/TauxNeutrePasTests.Base_de_1630_en_mars_2026_grille_2025_et_en_juin_2026_grille_LF_2026 ; grille GuyaneMayotte de src/ImpotSource.Regles/Millesimes/2025/pas.json
+- Nature : ajout
+
+### 2026-11-28 — J7 — Règle : taux de prélèvement du foyer (A, B, C, D, E, F)
+- Valeur : taux = arrondi1(E / F × 100) ; E = arrondi(A × B / C − D), D = 0 ; A = impôt après décote avant réductions et crédits hors PFU, CEHR, CDHR (0 si l'impôt avant crédits est inférieur à 61 €) ; B = salaires nets + pensions nettes + revenus fonciers nets positifs ; C = B + RCM et plus-values au barème (avant CSG déductible, charges et 157 bis) ; F = salaires et pensions déclarés + revenus fonciers nets positifs
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 204 H I-1 et I-3 ; fiche de calcul du taux du simulateur officiel https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/taux/taux_pas.php, consultée le 2026-11-28 ; décisions V77, V78, V79
+- Vérifié le : 2026-11-28 (simulateur officiel)
+- Test : ImpotSource.Core.Tests/TauxPasTests ; golden : tests/ImpotSource.Core.Tests/Golden/2025/simulateur-j7-*.json (35 cas : V77, V78, V78b, PFU, FR, PEN, DEC, S82, S97, V79, B60, B62, RED, HR, V80 à MIX, V82, AC1 à AC3, AR*, R1 à R7)
+- Nature : ajout
+
+### 2026-11-28 — J7 — Règle : taux individualisés des conjoints
+- Valeur : conjoint aux revenus personnels les plus faibles : impôt sur ses revenus propres + la moitié des revenus communs, moitié des parts, décote de la personne seule, même formule E / F ; autre conjoint : (E du foyer − taux non arrondi du conjoint faible × F propre − taux non arrondi du foyer × revenus communs soumis au PAS) / F propre ; arrondi à une décimale. Choix non sourcés : répartition par moitié des charges et de l'abattement 157 bis, déclarant 2 en cas d'égalité, taux nuls si l'impôt n'est pas recouvré
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 204 M (LEGIARTI000048806572, en vigueur depuis le 2025-09-01) ; simulateur officiel, cas V80, V80b, ENF, I3, I4, I5 (taux non arrondis dans la déduction), MIX
+- Vérifié le : 2026-11-28 (simulateur officiel) — URL officielle : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000048806572
+- Test : ImpotSource.Core.Tests/TauxIndividualisePasTests ; golden simulateur-j7-V80, V80b, ENF, I3, I4, I5, MIX
+- Nature : ajout
+
+### 2026-11-28 — J7 — Règle : taux par défaut (taux neutre) et choix de la grille selon le mois de versement
+- Valeur : ligne de la grille de la zone dont la borne est ≤ à la base mensuelle ; grille = celle dont la date d'application la plus récente est ≤ au premier jour du mois de versement (année et mois en paramètres)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 204 H III (LEGIARTI000054373568) ; loi n° 2026-103 art. 4 I.C et II.B ; cas V81 (date d'effet non sourcée)
+- Vérifié le : 2026-11-28 par verificateur-fiscal — URL officielle : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000054373568
+- Test : ImpotSource.Core.Tests/TauxNeutrePasTests
+- Nature : ajout
+
+### 2026-11-28 — J7 — Règle : acomptes sur revenus fonciers (mensuel IR et PS, trimestriel, seuil)
+- Valeur : assiette = revenus fonciers nets positifs ; IR mensuel = arrondi(assiette × taux du foyer / 12) ; PS mensuel = arrondi(assiette × 17,2 % / 12) (taux déjà sourcé en J5, non dupliqué) ; trimestriel : même calcul sur 4 échéances (non sourcé) ; versement < 5 € non dû
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 204 C (LEGIARTI000046860880), 204 G (LEGIARTI000046860858), 1663 C (LEGIARTI000037985908) ; simulateur officiel, cas V82, AC1, AC2, AC3, AR10014, AR10021, AR10112, I4 (taux du foyer et non individualisé)
+- Vérifié le : 2026-11-28 (simulateur officiel)
+- Test : ImpotSource.Core.Tests/AcomptesPasTests, PrelevementSourceIntegrationTests ; golden simulateur-j7-V82, AC1, AC2, AC3, AR10014, AR10021, AR10112, I4
+- Nature : ajout
+
+### 2026-11-28 — J7 — Règle : modulation du prélèvement à la source
+- Valeur : taux modulé = taux de foyer recalculé sur le foyer estimé (même moteur) ; prélèvement estimé = taux modulé × assiette estimée ; prélèvement sans modulation = assiette estimée × (2/3 × taux de janvier à août + 1/3 × taux de septembre à décembre) ; hausse toujours admise ; baisse admise si l'écart est strictement supérieur à 5 % ; aucun arrondi (non sourcé)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 204 J III-1, III-3, III-4 (LEGIARTI000046860839) ; service authentifié non simulable, cas V83
+- Vérifié le : 2026-11-28 par verificateur-fiscal — URL officielle : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000046860839
+- Test : ImpotSource.Core.Tests/ModulationPasTests (tous NON_SOURCE)
+- Nature : ajout
+
+### 2026-11-28 — J7 — Règle : régularisation (solde de l'impôt après prélèvement à la source)
+- Valeur : solde = impôt sur le revenu dû (impôt net, 0 si non mis en recouvrement, négatif si restitution de crédits ; avance 8EA conservée comme en J6) − (8HV + 8IV) − (8HW + 8IW) ; positif = à payer, négatif = remboursé ; aucun seuil de 8 € ; prélèvements sociaux séparés (restant à payer total = solde positif + PS − 8HX − 8IX)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 204 A 3, 1663 B, 1657 1 bis, 1965 L ; simulateur officiel, consulté le 2026-11-28 : « Calcul du solde de votre impôt pour 2025 », cas R1 à R7 ; 8EA et compensation IR / PS non sourcés, cas V84
+- Vérifié le : 2026-11-28 (simulateur officiel)
+- Test : ImpotSource.Core.Tests/RegularisationPasTests, PrelevementSourceFoyerTests ; golden simulateur-j7-R1 à R7, V82
+- Nature : ajout
+
+### 2026-11-28 — J6 — Règle : borne du seuil de mise en recouvrement (impôt avant crédits strictement inférieur à 61 €)
+- Valeur : impôt avant crédits (PFU compris) < 61 € : non mis en recouvrement ; ≥ 61 € : dû. Simulateur : 2DC 469 → PFU 60, IR non dû (à payer 87 = PS) ; 2DC 477 → 61 dû (150 − PS 89) ; 2DC 485 → 62 dû (152 − PS 90)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 1657, 1 bis (LEGIARTI000051219510) ; simulateur officiel https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 (cas V76)
+- Vérifié le : 2026-11-28 (simulateur officiel)
+- Test : ImpotSource.Core.Tests/GoldenSimulateurJ6Tests ; golden : simulateur-j6-S61-borne-469.json, simulateur-j6-S61-borne-477.json, simulateur-j6-S61-borne-485.json (44 golden J6 au total)
+- Nature : ajout
+
+### 2026-11-28 — J6 — Correction : B de la CDHR calculé après les réductions et les crédits J6 (2CK toujours exclu)
+- Valeur : B = (impôt après décote − réductions − crédits J6 : garde, cotisations syndicales, salarié à domicile ; plancher 0, V71 non sourcé) + PFU + CEHR de droit commun arrondie + majorations ; le crédit 2CK reste hors de B (V39) ; l'excédent du plafonnement global n'est pas compté dans B (V71 non sourcé). V62a : CDHR 42 299 avec 7UF 10 000 (réductions 6 600) ; V62b : 40 699 avec 7DB 10 000 (crédit 5 000). Avant correction (J5) : B = impôt après décote avant toute réduction ou crédit : CDHR 35 699 dans les deux cas (lecture infirmée)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 224 IV A (LEGIARTI000051200465, version applicable aux revenus 2025) ; simulateur officiel https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 (cas V62a, V62b)
+- Vérifié le : 2026-11-28 (simulateur officiel)
+- Test : ImpotSource.Core.Tests/ReductionsCreditsTests (ImpotFoyer_V62b_B_de_la_CDHR_apres_les_credits_J6, ImpotFoyer_2CK_reste_hors_de_B_de_la_CDHR_V39, ImpotFoyer_B_de_la_CDHR_ne_devient_pas_negatif_NON_SOURCE) ; golden : simulateur-j6-V62a-cdhr-apres-reductions.json, simulateur-j6-V62b-cdhr-apres-credits.json
+- Nature : correction tracée sur le millésime 2025 non publié (décision D20 dans docs/decisions.md) ; corrige D18 A7 (B avant imputation des réductions) ; aucun golden existant modifié
+
+### 2026-11-28 — J6 — Règle : ordre d'imputation, seuil de mise en recouvrement de 61 €, restitution et avance 8EA (ImpotFoyer)
+- Valeur : impôt au barème après décote I ; réductions (scolarité puis dons) limitées à I, l'excédent perdu (V64) ; impôt avant crédits = I − réductions + PFU + CEHR + CDHR + excédent du plafonnement global ; impôt net = impôt avant crédits − crédits (2CK, garde, cotisations syndicales, salarié à domicile en dernier), négatif = restitution (V61a : −454 ; V61c : −7, aucun seuil de restitution de 8 €) ; si l'impôt avant crédits (PFU compris) est inférieur à 61 € et l'impôt net positif, montant mis en recouvrement 0 (V61b, S61b à S61d, S61-pfu-a) ; impôt avant crédits d'au moins 61 € : dû même si le net est inférieur (S61f : 55) ; hors prélèvements sociaux (V43) ; solde = montant mis en recouvrement (ou impôt net négatif) + 8EA (V67 : 6 104 + 1 200 = 7 304). Lectures non sourcées : 8EA avec restitution ou sous le seuil (V73)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 197 I-5, art. 1657 1 bis, art. 1665 bis ; brochure pratique IR 2026, « Calcul de l'impôt » p. 381-382 et p. 332 ; simulateur officiel, cas V61a à V61c, S61b à S61f, S61-pfu-a et b, V64, V67
+- Vérifié le : 2026-11-28 (simulateur officiel https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 ; décision D20 dans docs/decisions.md)
+- Test : ImpotSource.Core.Tests/ReductionsCreditsTests ; golden : simulateur-j6-V61a, V61b, V61c, S61b à S61f, S61-pfu-a, S61-pfu-b, V64, V67
+- Nature : ajout
+
+### 2026-11-28 — J6 — Règle : plafonnement global des avantages fiscaux (J6 : salarié à domicile et garde)
+- Valeur : excédent = max(0 ; crédit salarié à domicile + crédit de garde − 10 000 €), ajouté à l'impôt avant crédits ; dons, scolarité et cotisations syndicales exclus ; les crédits restent imputés en totalité (V63 : 14 250 − 10 000 = 4 250 ; impôt avant crédits 38 423)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 200-0 A (LEGIARTI000051213369) ; brochure pratique IR 2026, plafonnement p. 319-320 ; simulateur officiel, cas V63
+- Vérifié le : 2026-11-28 (simulateur officiel https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 ; décision D20 dans docs/decisions.md)
+- Test : ImpotSource.Core.Tests/DispositifsJ6Tests (plafonnement) ; golden : simulateur-j6-V63-plafonnement-global.json
+- Nature : ajout
+
+### 2026-11-28 — J6 — Règle : cotisations syndicales (crédit d'impôt)
+- Valeur : par déclarant : 66 % × min(7AC ou 7AE ; 1 % × (salaires + pensions avant déduction de 10 %)) ; crédit du foyer arrondi sur la somme (V72, non sourcé) ; nul si les frais réels (1AK) sont retenus, dû si 1AK est saisi mais inférieur au forfait (V66 : 198 ; V66b : 0) ; exemple officiel brochure p. 246 : 27 000, 300 → 178 ; 7AG hors v1
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 199 quater C (LEGIARTI000030949107) ; brochure pratique IR 2026 p. 246 ; simulateur officiel, cas brochure-p246, V61c, S61b, S61e, V66, V66b, Synd
+- Vérifié le : 2026-11-28 (simulateur officiel https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 ; décision D20 dans docs/decisions.md)
+- Test : ImpotSource.Core.Tests/DispositifsJ6Tests, ReductionsCreditsTests ; golden : simulateur-j6-brochure-p246, V66, V66b, Synd
+- Nature : ajout
+
+### 2026-11-28 — J6 — Règle : réduction pour frais de scolarité
+- Valeur : arrondi(61 × 7EA + 153 × 7EC + 183 × 7EF + 0,5 × (61 × 7EB + 153 × 7ED + 183 × 7EG)) ; réduction (non restituable, limitée à l'impôt) ; Sco : 473,50 → 474 ; nombres de cases limités au nombre d'enfants correspondants (V75, non sourcé)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 199 quater F (LEGIARTI000006303194) ; brochure pratique IR 2026 p. 246-247 ; simulateur officiel, cas Sco, V60c
+- Vérifié le : 2026-11-28 (simulateur officiel https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 ; décision D20 dans docs/decisions.md)
+- Test : ImpotSource.Core.Tests/DispositifsJ6Tests ; golden : simulateur-j6-Sco, V60c
+- Nature : ajout
+
+### 2026-11-28 — J6 — Règle : crédit d'impôt pour frais de garde des enfants de moins de 6 ans
+- Valeur : arrondi(50 % × Σ min(frais de l'enfant ; plafond)) avec 3 500 € par enfant à charge exclusive (7GA à 7GC) et 1 750 € en résidence alternée (7GE à 7GG) ; montants nets des aides ; G-ra : 1 375 ; V63 : 5 250 ; l'âge de l'enfant est déclaratif
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 200 quater B (LEGIARTI000051213135) ; brochure pratique IR 2026 p. 247 ; simulateur officiel, cas G-ra, V63
+- Vérifié le : 2026-11-28 (simulateur officiel https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 ; décision D20 dans docs/decisions.md)
+- Test : ImpotSource.Core.Tests/DispositifsJ6Tests ; golden : simulateur-j6-G-ra, V63
+- Nature : ajout
+
+### 2026-11-28 — J6 — Règle : crédit d'impôt pour emploi d'un salarié à domicile
+- Valeur : plafond : 20 000 € si invalidité (7DG), sinon 12 000 € (15 000 € la première année, 7DQ) + 1 500 € × (enfants à charge exclusive + déclarants nés en 1960 ou avant + 7DL) + 750 € × enfants en résidence alternée, au plus 15 000 € (18 000 € la première année) ; crédit = arrondi(50 % × min(max(0 ; 7DB − 7DR) ; plafond)), aides déduites avant le plafond ; imputé en dernier, restituable ; une année de naissance absente est comptée « moins de 65 ans », à la différence du simulateur (V74)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 199 sexdecies 3 et 4 (LEGIARTI000051212983) ; brochure pratique IR 2026 p. 238-240 ; simulateur officiel, cas V60b, V63, V65, V67, SAD-*
+- Vérifié le : 2026-11-28 (simulateur officiel https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 ; décision D20 dans docs/decisions.md)
+- Test : ImpotSource.Core.Tests/DispositifsJ6Tests ; golden : simulateur-j6-SAD-*, V60b, V63, V65, V67
+- Nature : ajout
+
+### 2026-11-28 — J6 — Règle : réduction d'impôt pour dons (7UD, 7UQ, 7UF, reports 7XS à 7XY)
+- Valeur : base à 75 % = min(7UD ; 1 000) + min(7UQ ; 2 000 − min(7UD ; 1 000)), l'excédent basculant à 66 % (V58) ; base à 66 % = reports + 7UF + excédents, retenue dans la limite de 20 % du revenu imposable ; les dons à 75 % retenus ne sont pas soumis à la limite (D20c : 7 350 ; D20d : 6 975) ; réduction = arrondi(75 % × base 75 + 66 % × base 66 retenue), un seul arrondi par dispositif (V68 non sourcé) ; assiette des 20 % = revenu net imposable (V69 non sourcé) ; report de l'excédent et perte du 7XS : trace seulement (V70 non sourcé) ; non restituable, limitée à l'impôt (V64)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 200-1, 200-1 bis, 200-1 ter ; loi n° 2026-103 art. 28 II ; brochure pratique IR 2026 p. 241-244 ; simulateur officiel, cas V58, V59, V60a, D20b, D20c, D20d, D-report, V64
+- Vérifié le : 2026-11-28 (simulateur officiel https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 ; décision D20 dans docs/decisions.md)
+- Test : ImpotSource.Core.Tests/DispositifsJ6Tests, ReductionsCreditsTests ; golden : simulateur-j6-V58, V59, V60a, D20b, D20c, D20d, D-report, V64
+- Nature : ajout
+
+### 2026-11-28 — J6 — Dons de droit commun (7UF) : taux de la réduction
+- Valeur : 66 %
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 200-1, 1er al. (LEGIARTI000051200406, vigueur 16/02/2025–21/02/2026, https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051200406) : réduction de 66 % des dons (7UF) ; brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI p. 237-256 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf) p. 244
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `donsTauxDroitCommun` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Dons de droit commun : limite en part du revenu imposable
+- Valeur : 20 %
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 200-1 (LEGIARTI000051200406) : dons retenus dans la limite de 20 % du revenu imposable ; brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI p. 237-256 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf) p. 242 note 1 ; brochure pratique IR 2026, « Calcul de l'impôt » p. 382 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf)
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `donsLimiteRevenuImposable` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Dons aux organismes d'aide aux personnes en difficulté : taux majoré
+- Valeur : 75 %
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 200-1 ter (LEGIARTI000051200406) : taux de 75 % des dons aux organismes d'aide aux personnes en difficulté ; brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI p. 237-256 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf) p. 241
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `donsTauxAidePersonnesDifficulte` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Dons 7UD (1er janvier au 13 octobre 2025) : plafond au taux de 75 %
+- Valeur : 1 000 €
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 200-1 ter (version LEGIARTI000051200406) : plafond de 1 000 € des dons 7UD (versés du 1er janvier au 13 octobre 2025) ; brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI p. 237-256 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf) p. 241 ; brochure pratique IR 2026, « Calcul de l'impôt » p. 382 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf)
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `donsPlafondAidePersonnes7UD` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Dons 7UQ (14 octobre au 31 décembre 2025) : plafond au taux de 75 % (7UD compris)
+- Valeur : 2 000 €
+- Millésime : revenus 2025 / imposition 2026
+- Référence : loi n° 2026-103 de finances pour 2026, art. 28 II ; CGI art. 200-1 ter (LEGIARTI000053543932) : plafond de 2 000 € des dons 7UD et 7UQ cumulés (7UQ : versés du 14 octobre au 31 décembre 2025) ; brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI p. 237-256 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf) p. 241 ; brochure pratique IR 2026, « Calcul de l'impôt » p. 382 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf) ; simulateur officiel impots.gouv.fr (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), cas V58
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `donsPlafondAidePersonnes7UQ` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Dons : durée du report de l'excédent
+- Valeur : 5 ans
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 200-1 bis : report de l'excédent de dons sur les cinq années suivantes ; brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI p. 237-256 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf) p. 244
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `donsDureeReportAnnees` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Salarié à domicile : taux du crédit d'impôt
+- Valeur : 50 %
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 199 sexdecies 4 (LEGIARTI000051212983, https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051212983) : crédit d'impôt de 50 % des dépenses de services à la personne ; brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI p. 237-256 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf) p. 238-240
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `salarieDomicileTaux` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Salarié à domicile : plafond de base des dépenses
+- Valeur : 12 000 €
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 199 sexdecies 3 : plafond de base de 12 000 € des dépenses ; brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI p. 237-256 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf) p. 238-240 ; brochure pratique IR 2026, « Calcul de l'impôt » p. 382 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf)
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `salarieDomicilePlafondBase` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Salarié à domicile : majoration par enfant à charge, membre du foyer de plus de 65 ans ou ascendant APA (7DL)
+- Valeur : 1 500 €
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 199 sexdecies 3 : majoration de 1 500 € par enfant à charge, membre du foyer de plus de 65 ans ou ascendant bénéficiaire de l'APA (7DL) ; brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI p. 237-256 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf) p. 238-240 ; brochure pratique IR 2026, « Calcul de l'impôt » p. 382 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf)
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `salarieDomicileMajorationParPersonne` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Salarié à domicile : majoration par enfant en résidence alternée
+- Valeur : 750 €
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 199 sexdecies 3 : majoration de 750 € par enfant en résidence alternée ; brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI p. 237-256 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf) p. 238-240 ; brochure pratique IR 2026, « Calcul de l'impôt » p. 382 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf)
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `salarieDomicileMajorationResidenceAlternee` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Salarié à domicile : plafond majoré maximal
+- Valeur : 15 000 €
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 199 sexdecies 3 : plafond majoré au plus de 15 000 € ; brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI p. 237-256 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf) p. 238-240 ; brochure pratique IR 2026, « Calcul de l'impôt » p. 382 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf)
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `salarieDomicilePlafondMajoreMaximal` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Salarié à domicile : plafond de la première année d'emploi (7DQ)
+- Valeur : 15 000 €
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 199 sexdecies 3 : plafond de 15 000 € la première année d'emploi direct d'un salarié à domicile (7DQ) ; brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI p. 237-256 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf) p. 238-240 ; brochure pratique IR 2026, « Calcul de l'impôt » p. 382 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf)
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `salarieDomicilePlafondPremiereAnnee` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Salarié à domicile : plafond majoré maximal de la première année
+- Valeur : 18 000 €
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 199 sexdecies 3 : plafond majoré au plus de 18 000 € la première année (7DQ) ; brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI p. 237-256 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf) p. 238-240 ; brochure pratique IR 2026, « Calcul de l'impôt » p. 382 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf)
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `salarieDomicilePlafondMajoreMaximalPremiereAnnee` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Salarié à domicile : plafond en cas d'invalidité (7DG), sans majoration
+- Valeur : 20 000 €
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 199 sexdecies 3 : plafond de 20 000 € pour un contribuable invalide ou un enfant invalide à charge (7DG), sans majoration ; brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI p. 237-256 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf) p. 238-240 ; brochure pratique IR 2026, « Calcul de l'impôt » p. 382 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf)
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `salarieDomicilePlafondInvalidite` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Salarié à domicile : âge de la majoration (65 ans au 31 décembre ; simulateur : né en 1960 ou avant pour les revenus 2025)
+- Valeur : 65 ans
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 199 sexdecies 3 : majoration pour un membre du foyer de plus de 65 ans au 31 décembre de l'année des revenus (le simulateur compte les personnes nées en 1960 ou avant pour les revenus 2025, cas SAD-age-1960 et SAD-age-1961) ; brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI p. 237-256 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf) p. 238-240 ; simulateur officiel impots.gouv.fr (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `salarieDomicileAgeMajoration` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Garde des enfants de moins de 6 ans : taux du crédit d'impôt
+- Valeur : 50 %
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 200 quater B (LEGIARTI000051213135, en vigueur depuis le 16/02/2025, https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051213135) : crédit d'impôt de 50 % des frais de garde des enfants de moins de 6 ans ; brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI p. 237-256 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf) p. 247
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `gardeTaux` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Garde des enfants : plafond par enfant à charge exclusive
+- Valeur : 3 500 €
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 200 quater B (LEGIARTI000051213135) : plafond de 3 500 € par enfant à charge exclusive ; brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI p. 237-256 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf) p. 247
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `gardePlafondEnfant` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Garde des enfants : plafond par enfant en résidence alternée
+- Valeur : 1 750 €
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 200 quater B (LEGIARTI000051213135) : plafond de 1 750 € par enfant en résidence alternée (moitié) ; brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI p. 237-256 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf) p. 247 ; simulateur officiel impots.gouv.fr (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), cas G-ra
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `gardePlafondEnfantResidenceAlternee` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Frais de scolarité : réduction par enfant au collège
+- Valeur : 61 €
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 199 quater F (LEGIARTI000006303194, en vigueur depuis le 01/01/2003, identifiant à recontrôler) : réduction de 61 € par enfant à charge au collège ; brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI p. 237-256 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf) p. 246-247
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `scolariteCollege` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Frais de scolarité : réduction par enfant au lycée
+- Valeur : 153 €
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 199 quater F (LEGIARTI000006303194, identifiant à recontrôler) : réduction de 153 € par enfant à charge au lycée ; brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI p. 237-256 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf) p. 246-247
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `scolariteLycee` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Frais de scolarité : réduction par enfant dans l'enseignement supérieur
+- Valeur : 183 €
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 199 quater F (LEGIARTI000006303194, identifiant à recontrôler) : réduction de 183 € par enfant à charge dans l'enseignement supérieur ; brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI p. 237-256 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf) p. 246-247
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `scolariteSuperieur` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Frais de scolarité : coefficient de la résidence alternée
+- Valeur : 0,5
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 199 quater F (LEGIARTI000006303194, identifiant à recontrôler) : réduction réduite de moitié en résidence alternée ; brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI p. 237-256 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf) p. 246-247 ; simulateur officiel impots.gouv.fr (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), cas Sco (473,50 arrondi à 474)
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `scolariteCoefficientResidenceAlternee` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Cotisations syndicales : taux du crédit d'impôt
+- Valeur : 66 %
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 199 quater C (LEGIARTI000030949107, en vigueur depuis le 30/07/2015, https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000030949107) : crédit d'impôt de 66 % des cotisations syndicales ; brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI p. 237-256 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf) p. 246 ; brochure pratique IR 2026, « Calcul de l'impôt » p. 382 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf)
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `syndicatsTaux` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Cotisations syndicales : limite en part des salaires et pensions de l'adhérent
+- Valeur : 1 %
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 199 quater C (LEGIARTI000030949107) : cotisations retenues dans la limite de 1 % des salaires et pensions de l'adhérent (avant déduction de 10 %) ; brochure pratique IR 2026, réductions et crédits d'impôt 2042 RICI p. 237-256 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/13-RICI_2042_237a256.pdf) p. 246 ; brochure pratique IR 2026, « Calcul de l'impôt » p. 382 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf)
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `syndicatsLimiteSalairesPensions` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Plafonnement global des avantages fiscaux
+- Valeur : 10 000 €
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 200-0 A (LEGIARTI000051213369, vigueur 16/02/2025–21/02/2026, https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051213369) : plafonnement global des avantages fiscaux à 10 000 € ; brochure pratique IR 2026, plafonnement p. 319-320 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/plafonnement.pdf) ; simulateur officiel impots.gouv.fr (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), cas V63
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `plafonnementGlobal` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
+
+### 2026-11-28 — J6 — Seuil de mise en recouvrement de l'impôt
+- Valeur : 61 €
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 1657, 1 bis (LEGIARTI000051219510, https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051219510) : impôt inférieur à 61 € non mis en recouvrement ; simulateur officiel impots.gouv.fr (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28), cas V61b, S61b à S61f ; le seuil de restitution de 8 € (art. 1965 L) n'est pas appliqué par le simulateur (cas V61c)
+- Vérifié le : 2026-11-28 par verificateur-fiscal (fiche J6) puis simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28)
+- Test : ImpotSource.Regles.Tests/ReductionsCreditsParametresTests, ChargementReductionsCreditsInvalideTests ; paramètre `seuilMiseEnRecouvrement` de `src/ImpotSource.Regles/Millesimes/2025/reductions-credits.json`
+- Nature : ajout
 
 ### 2026-11-28 — J4 — Correction : frais réels (1AK) retenus seulement s'ils dépassent la déduction forfaitaire (V55)
 - Valeur : déduction retenue par personne = max(déduction forfaitaire de 10 % après minimum 509 et plafond 14 555 ; frais réels saisis) ; à égalité ou si les frais sont inférieurs (y compris 1AK à 0), la déduction forfaitaire est conservée ; frais réels retenus : ni plafonnés ni limités aux salaires. Cas V55 : célibataire, 1AJ 50 000, 1AK 4 000 : revenu net imposable 45 000 (l'ancien moteur donnait 46 000) ; contrôle V55b, 1AK 8 000 : 42 000. V02, V03, V05, V06, V07 rejoués avec 1AK (99 000 / 99 000 / 59 400 / 59 400 / 39 600)
@@ -734,3 +1238,12 @@ simulateur officiel impots.gouv.fr.
 - Vérifié le : 2026-11-28 par verificateur-fiscal
 - Test : ImpotSource.Core.Tests/BaremeTests (valeurs calculées depuis le barème sourcé, ex. 84 578 -> 18 477,50 -> 18 478)
 - Nature : ajout
+
+### 2026-11-28 — J9 — Exposition de grandeurs du moteur pour l'optimiseur (aucune règle ni aucun paramètre modifié)
+- Valeur : `VersementsPer.PlafondDisponible` (plafond de l'année + reliquats N-1 à N-3, implémentation unique, reprise par `EpargneRetraite` : résultats inchangés) ;
+  `ResultatRegularisation.PrelevementsSociauxDus` (prélèvements sociaux après le seuil de 61 € de D22, déjà calculés) ; aucun résultat existant modifié, aucun golden modifié
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 163 quatervicies (plafond disponible) ; D22 et D23 (seuil des prélèvements sociaux) ; D24 (l'optimiseur lit ces grandeurs, il ne les recalcule pas)
+- Vérifié le : sans objet (refactor sans règle nouvelle)
+- Test : ImpotSource.Core.Tests/EpargneRetraiteTests (Plafond_disponible_*) ; ImpotSource.Core.Tests/RegularisationPasTests (Prelevements_sociaux_dus_apres_le_seuil_de_61_euros_J9)
+- Nature : modification (exposition seule)

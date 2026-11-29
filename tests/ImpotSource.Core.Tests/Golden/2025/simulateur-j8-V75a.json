@@ -1,0 +1,20 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V75a",
+  "Campagne": "J8",
+  "Categorie": "verification",
+  "Description": "V75 (a) : frais de garde sans enfant",
+  "JeuDeFoyers": "tools/simulateur/foyers/verifications.json",
+  "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 55556,
+    "7GA": 1000
+  },
+  "Requete": "pre_situation_famille=C&pre_situation_residence=M&0DA=1985&1AJ=55556&7GA=1000",
+  "Refus": [
+    "ENFANTS BENEFICIANT DE FRAIS DE GARDE > AU NOMBRE D'ENFANTS"
+  ],
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm (requête https://simulateur-ir-ifi.impots.gouv.fr/cgi-bin/calc-2026.cgi ; fiche de calcul du taux : https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/taux/taux_pas.php), consulté le 2026-11-28 : saisie : situation C, 0DA 1985, 1AJ 55556, 7GA 1000 ; résultats : refus « Calcul impossible » : ENFANTS BENEFICIANT DE FRAIS DE GARDE > AU NOMBRE D'ENFANTS (cas V75a, campagne J8, docs/fiscal/campagne-j8.md)"
+}

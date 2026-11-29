@@ -1,0 +1,30 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "PEN",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Pensions": 30000,
+    "PlusDe65Ans": true
+  },
+  "ReductionsCredits": {
+    "Case0DA": 1950
+  },
+  "Attendu": {
+    "TauxFoyer": 4.5,
+    "Numerateur": 1338,
+    "Denominateur": 30000,
+    "RevenuNetImposable": 25589
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 : saisie : situation C, 0DA 1950, 1AS 30000 ; résultats : taux foyer 4,5 %, numérateur 1338, dénominateur 30000, revenu net imposable 25589 (abattement de 157 bis) (cas PEN, docs/decisions.md D21, docs/fiscal/a-verifier-simulateur.md ; fiche de calcul du taux : https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/taux/taux_pas.php)"
+}

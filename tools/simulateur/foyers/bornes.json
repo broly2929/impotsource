@@ -1,0 +1,487 @@
+{
+ "Jeu": "Campagne J8 : foyers aux bornes (tranches, décote, plafonnement du QF, 157 bis, micro-foncier, 4BC, seuil de 61 €, CEHR, CDHR, plafonnement global, dons, déductions)",
+ "Millesime": "revenus 2025 / imposition 2026",
+ "Foyers": [
+  {
+   "FoyerFictif": true,
+   "Cas": "B01",
+   "Categorie": "borne",
+   "Description": "Revenu net imposable 11 600 : fin de la tranche à 0 %",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 20000,
+    "1AK": 8400
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B02",
+   "Categorie": "borne",
+   "Description": "Revenu net imposable 11 601 : premier euro à 11 %",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 20000,
+    "1AK": 8399
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B03",
+   "Categorie": "borne",
+   "Description": "Revenu net imposable 29 579 : fin de la tranche à 11 %",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 40000,
+    "1AK": 10421
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B04",
+   "Categorie": "borne",
+   "Description": "Revenu net imposable 29 580 : premier euro à 30 %",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 40000,
+    "1AK": 10420
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B05",
+   "Categorie": "borne",
+   "Description": "Couple, revenu net imposable 169 154 = 2 × 84 577 : seuil de la tranche à 41 %",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1985,
+    "0DB": 1985,
+    "1AJ": 190000,
+    "1AK": 20846
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B06",
+   "Categorie": "borne",
+   "Description": "Revenu net imposable 181 917 (déduction plafonnée à 14 555) : seuil de la tranche à 45 %",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 196472
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B07",
+   "Categorie": "borne",
+   "Description": "Décote d'un euro (revenu net 29 590)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 40000,
+    "1AK": 10410
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B08",
+   "Categorie": "borne",
+   "Description": "Décote nulle après arrondi (revenu net 29 593)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 40000,
+    "1AK": 10407
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B09",
+   "Categorie": "borne",
+   "Description": "Couple : décote d'un euro (revenu net 52 980)",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1985,
+    "0DB": 1985,
+    "1AJ": 60000,
+    "1AK": 7020
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B10",
+   "Categorie": "borne",
+   "Description": "Couple : décote nulle après arrondi (revenu net 52 990)",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1985,
+    "0DB": 1985,
+    "1AJ": 60000,
+    "1AK": 7010
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B11",
+   "Categorie": "borne",
+   "Description": "Couple, 1 enfant : plafonnement du QF au seuil (revenu net 65 310)",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1985,
+    "0DB": 1985,
+    "0CF": 1,
+    "1AJ": 80000,
+    "1AK": 14690
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B12",
+   "Categorie": "borne",
+   "Description": "Couple, 1 enfant : plafonnement du QF juste au-dessus (revenu net 65 320)",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1985,
+    "0DB": 1985,
+    "0CF": 1,
+    "1AJ": 80000,
+    "1AK": 14680
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B13",
+   "Categorie": "borne",
+   "Description": "Parent isolé T : plafond de 4 262 juste au-dessus (revenu net 45 295)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "0BT": true,
+    "0CF": 1,
+    "1AJ": 60000,
+    "1AK": 14705
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B14",
+   "Categorie": "borne",
+   "Description": "Parent isolé T : plafond de 4 262 juste au-dessous (revenu net 45 285)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "0BT": true,
+    "0CF": 1,
+    "1AJ": 60000,
+    "1AK": 14715
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B15",
+   "Categorie": "borne",
+   "Description": "Case L : plafond de 1 079 au seuil (revenu net 31 900)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "0AL": true,
+    "1AJ": 40000,
+    "1AK": 8100
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B16",
+   "Categorie": "borne",
+   "Description": "Case L : plafond de 1 079 juste au-dessus (revenu net 31 910)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "0AL": true,
+    "1AJ": 40000,
+    "1AK": 8090
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B17",
+   "Categorie": "borne",
+   "Description": "157 bis : revenu net global 17 670, abattement 2 822",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1955,
+    "1AJ": 20000,
+    "1AK": 2330
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B18",
+   "Categorie": "borne",
+   "Description": "157 bis : revenu net global 17 671, abattement 1 411",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1955,
+    "1AJ": 20000,
+    "1AK": 2329
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B19",
+   "Categorie": "borne",
+   "Description": "157 bis : revenu net global 28 430, abattement 1 411",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1955,
+    "1AJ": 32000,
+    "1AK": 3570
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B20",
+   "Categorie": "borne",
+   "Description": "157 bis : revenu net global 28 431, aucun abattement",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1955,
+    "1AJ": 32000,
+    "1AK": 3569
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B21",
+   "Categorie": "borne",
+   "Description": "157 bis : déclarant né en 1960 (65 ans au 31 décembre 2025)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1960,
+    "1AS": 18000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B22",
+   "Categorie": "borne",
+   "Description": "157 bis : déclarant né en 1961",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1961,
+    "1AS": 18000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B23",
+   "Categorie": "borne",
+   "Description": "Micro-foncier au plafond de 15 000",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1980,
+    "1AJ": 30000,
+    "4BE": 15000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B24",
+   "Categorie": "borne",
+   "Description": "Micro-foncier à 14 999",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1980,
+    "1AJ": 30000,
+    "4BE": 14999
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B25",
+   "Categorie": "borne",
+   "Description": "Déficit foncier imputable (4BC) au plafond de 21 400",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1980,
+    "1AJ": 60000,
+    "4BC": 21400
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B26",
+   "Categorie": "borne",
+   "Description": "Seuil de 61 € : impôt après décote 60 (revenu net 17 591)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 20000,
+    "1AK": 2409
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B27",
+   "Categorie": "borne",
+   "Description": "Seuil de 61 € : impôt après décote 62 (revenu net 17 600)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 20000,
+    "1AK": 2400
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B28",
+   "Categorie": "borne",
+   "Description": "CEHR : RFR de 250 000 exactement",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1970,
+    "1AJ": 264555
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B29",
+   "Categorie": "borne",
+   "Description": "CEHR couple : RFR de 500 045",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1970,
+    "0DB": 1970,
+    "1AJ": 300000,
+    "1BJ": 229155
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B30",
+   "Categorie": "borne",
+   "Description": "CDHR : revenu de référence 300 000 (zone de décote de la CDHR)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1970,
+    "2DC": 300000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B31",
+   "Categorie": "borne",
+   "Description": "CDHR : revenu de référence 400 000 (hors décote)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1970,
+    "2DC": 400000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B32",
+   "Categorie": "borne",
+   "Description": "Plafonnement global des niches : 10 000 exactement",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "0CF": 1,
+    "1AJ": 80000,
+    "7DB": 17000,
+    "7DG": true,
+    "7GA": 3000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B33",
+   "Categorie": "borne",
+   "Description": "Plafonnement global des niches : 10 001 (excédent 1)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "0CF": 1,
+    "1AJ": 80000,
+    "7DB": 17000,
+    "7DG": true,
+    "7GA": 3002
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B34",
+   "Categorie": "borne",
+   "Description": "Dons 7UD : 1 001 (un euro au-delà du plafond de 1 000)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 50000,
+    "7UD": 1001
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B35",
+   "Categorie": "borne",
+   "Description": "Dons 7UF : 6 001 pour une limite de 20 % de 6 000",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 40000,
+    "1AK": 10000,
+    "7UF": 6001
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B36",
+   "Categorie": "borne",
+   "Description": "Déduction de 10 % au plafond (1AJ 145 550)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 145550
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B37",
+   "Categorie": "borne",
+   "Description": "Déduction de 10 % au minimum (1AJ 5 090)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 5090
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B38",
+   "Categorie": "borne",
+   "Description": "Abattement des pensions : plafond du foyer de 4 439",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1950,
+    "0DB": 1952,
+    "1AS": 30000,
+    "1BS": 20000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "B39",
+   "Categorie": "borne",
+   "Description": "Pension minimale : abattement minimum de 454 (1AS 4 540)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AS": 4540
+   }
+  }
+ ]
+}

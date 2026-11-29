@@ -1,0 +1,27 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "D20b",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 55556
+  },
+  "ReductionsCredits": {
+    "Case7UF": 12000
+  },
+  "Attendu": {
+    "Reductions": 6600,
+    "ImpotNet": 1504
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 : saisie : situation C, 1AJ 55556, 7UF 12000 ; résultats : total des réductions d'impôt 6600, impôt net 1504 (cas D20b, docs/decisions.md D20, docs/fiscal/a-verifier-simulateur.md)"
+}

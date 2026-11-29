@@ -18,7 +18,18 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\ImpotSource.Core\ImpotSource.Core.csproj" />
+    <ProjectReference Include="..\..\src\ImpotSource.Regles\ImpotSource.Regles.csproj" />
     <ProjectReference Include="..\..\src\ImpotSource.Optimiseur\ImpotSource.Optimiseur.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Conversion d'une saisie en cases de la déclaration en Foyer (internal, namespace ImpotSource.Core.Tests). -->
+    <Compile Include="..\ImpotSource.Core.Tests\SaisieCases.cs" Link="SaisieCases.cs" />
+    <!-- Jeu de foyers soumis au simulateur officiel (campagne J9) : vérifié contre la sortie de l'optimiseur. -->
+    <!-- Golden de la campagne J9 (simulateur officiel), lus sans être modifiés. -->
+    <Content Include="..\ImpotSource.Core.Tests\Golden\2025\simulateur-j9-*.json" Link="Golden\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\tools\simulateur\foyers\optimiseur.json" Link="Foyers\optimiseur.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

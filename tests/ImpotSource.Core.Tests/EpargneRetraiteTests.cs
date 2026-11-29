@@ -6,6 +6,20 @@ public class EpargneRetraiteTests
 {
     private static readonly VersementsPer Aucun = new(0m, 0m);
 
+    [Fact]
+    public void Plafond_disponible_expose_le_plafond_de_l_annee_et_les_reliquats_N1_a_N3()
+    {
+        Assert.Equal(1_900m, new VersementsPer(2_500m, 1_000m, 400m, 300m, 200m).PlafondDisponible);
+        Assert.Equal(0m, Aucun.PlafondDisponible);
+    }
+
+    [Fact]
+    public void Plafond_disponible_est_celui_qui_borne_la_deduction()
+    {
+        var versements = new VersementsPer(5_000m, 1_000m, 400m, 300m, 200m);
+        Assert.Equal(versements.PlafondDisponible, EpargneRetraite.Calculer(versements, Aucun, false).Total);
+    }
+
     // Valeurs CALCULÉES (hors exemple E1 couvert par les golden per-*) depuis la règle de l'art. 163 quatervicies.
     [Fact]
     public void Plafond_disponible_cumule_les_reliquats_NON_SOURCE()

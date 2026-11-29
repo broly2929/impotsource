@@ -1,0 +1,38 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "I4",
+  "Situation": {
+    "Situation": "Marie",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 50000
+  },
+  "Declarant2": {
+    "Salaires": 30000
+  },
+  "Fonciers": {
+    "Case4BE": 10000
+  },
+  "ReductionsCredits": {
+    "Case0DA": 1985,
+    "Case0DB": 1985
+  },
+  "Attendu": {
+    "TauxFoyer": 11.4,
+    "TauxDeclarant1": 14.2,
+    "TauxDeclarant2": 6.7,
+    "Numerateur": 9908,
+    "Denominateur": 87000,
+    "AcompteMensuel": 167
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 : saisie : situation M, 0DA 1985, 0DB 1985, 1AJ 50000, 1BJ 30000, 4BE 10000 ; résultats : taux foyer 11,4 %, taux déclarant 1 14,2 %, taux déclarant 2 6,7 %, numérateur 9908, dénominateur 87000, acompte mensuel 167 (cas I4, docs/decisions.md D21, docs/fiscal/a-verifier-simulateur.md ; fiche de calcul du taux : https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/taux/taux_pas.php)"
+}

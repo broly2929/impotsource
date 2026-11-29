@@ -41,12 +41,23 @@ public static class QuotientFamilial
     {
         ArgumentNullException.ThrowIfNull(situation);
         ArgumentNullException.ThrowIfNull(parametres);
+        return CalculerPourParts(revenuImposable, Parts.Calculer(situation, parametres), parametres);
+    }
+
+    /// <summary>
+    /// Même calcul à partir de parts déjà déterminées (par exemple la moitié des parts du foyer pour le taux individualisé du PAS, CGI art. 204 M) :
+    /// aucune règle dupliquée, seule la source des parts change.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">Revenu négatif.</exception>
+    public static ResultatQuotientFamilial CalculerPourParts(decimal revenuImposable, ResultatParts parts, ParametresQuotientFamilial parametres)
+    {
+        ArgumentNullException.ThrowIfNull(parts);
+        ArgumentNullException.ThrowIfNull(parametres);
         if (revenuImposable < 0m)
         {
             throw new ArgumentOutOfRangeException(nameof(revenuImposable), "Le revenu imposable ne peut pas être négatif.");
         }
 
-        var parts = Parts.Calculer(situation, parametres);
         var n = parts.NombreParts;
         var partsBase = parts.PartsBase;
         var refBareme = parametres.Bareme.Tranches[0].Source.Reference;

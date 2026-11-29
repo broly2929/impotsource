@@ -49,7 +49,7 @@ public class DecoteTests
     {
         var r = Decote.Calculer(D(impot), profil == "seul" ? Seul() : Couple(), Params);
         // Seuil de la formule : décote brute (avant arrondi, V08) strictement positive ; à 1 982 / 3 277 elle vaut 0,145 / 0,3025 → 0 après arrondi.
-        var brute = Assert.Single(r.Trace, l => l.Libelle.StartsWith("Décote =", StringComparison.Ordinal)).Montant;
+        var brute = Assert.Single(r.Trace, l => l.Code == CodesTrace.DecoteBrute).Montant;
         Assert.Equal(decoteAttendue, brute > 0m);
         if (!decoteAttendue)
         {
@@ -148,14 +148,14 @@ public class DecoteTests
     {
         var r = Decote.Calculer(924m, Seul(), Params);
         Assert.All(r.Trace, l => Assert.False(string.IsNullOrWhiteSpace(l.Reference)));
-        Assert.Contains(r.Trace, l => l.Libelle.Contains("Forfait", StringComparison.Ordinal) && l.Montant == 897m && l.Reference.Contains("forfait seul", StringComparison.Ordinal));
-        Assert.Contains(r.Trace, l => l.Libelle.Contains("Décote", StringComparison.Ordinal) && l.Montant == 478.89m);
-        var arrondiDecote = Assert.Single(r.Trace, l => l.Libelle.Contains("Arrondi de la décote", StringComparison.Ordinal));
+        Assert.Contains(r.Trace, l => l.Code == CodesTrace.DecoteForfait && l.Montant == 897m && l.Reference.Contains("forfait seul", StringComparison.Ordinal));
+        Assert.Contains(r.Trace, l => l.Code == CodesTrace.DecoteBrute && l.Montant == 478.89m);
+        var arrondiDecote = Assert.Single(r.Trace, l => l.Code == CodesTrace.DecoteArrondi);
         Assert.Equal(479m, arrondiDecote.Montant);
         Assert.Contains("art. 1657", arrondiDecote.Reference, StringComparison.Ordinal);
         Assert.Contains("V08", arrondiDecote.Reference, StringComparison.Ordinal);
         var derniere = r.Trace[^1];
-        Assert.Contains("Impôt après décote", derniere.Libelle, StringComparison.Ordinal);
+        Assert.Equal(CodesTrace.DecoteImpotApres, derniere.Code);
         Assert.Equal(445m, derniere.Montant);
     }
 

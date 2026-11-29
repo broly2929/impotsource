@@ -1,0 +1,33 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "S61-borne-485",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 0
+  },
+  "Capitaux": {
+    "Case2DC": 485
+  },
+  "ReductionsCredits": {
+    "Case0DA": 1985
+  },
+  "Attendu": {
+    "Pfu": 62,
+    "ImpotAvantCredits": 62,
+    "ImpotNet": 62,
+    "MontantMisEnRecouvrement": 62,
+    "PrelevementsSociaux": 90
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 : saisie : situation C, 0DA 1985, 2DC 485 ; résultats : impôt proportionnel 62, impôt avant crédits 62, impôt net 62, prélèvements sociaux 90, montant restant à payer 152 ; IR mis en recouvrement = à payer − PS = (déduction : à payer 152 − prélèvements sociaux 90 = 62 : IR mis en recouvrement 62) (cas S61-borne-485, V76, docs/decisions.md D20, docs/fiscal/a-verifier-simulateur.md)"
+}

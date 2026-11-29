@@ -1,0 +1,41 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "MIX",
+  "Situation": {
+    "Situation": "Marie",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 60000
+  },
+  "Declarant2": {
+    "Pensions": 25000,
+    "PlusDe65Ans": true
+  },
+  "Capitaux": {
+    "Case2TR": 5000,
+    "OptionBareme": true
+  },
+  "ReductionsCredits": {
+    "Case0DA": 1985,
+    "Case0DB": 1955
+  },
+  "Attendu": {
+    "TauxFoyer": 11.8,
+    "TauxDeclarant1": 14.8,
+    "TauxDeclarant2": 4.5,
+    "Numerateur": 10004,
+    "Denominateur": 85000,
+    "ImpotA": 10658,
+    "RevenusTotauxC": 81500
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 : saisie : situation M, 0DA 1985, 0DB 1955, 1AJ 60000, 1BS 25000, 2TR 5000, 2OP ; résultats : taux foyer 11,8 %, taux déclarant 1 14,8 %, taux déclarant 2 4,5 %, numérateur 10004, dénominateur 85000, A 10658, C 81500 (cas MIX, docs/decisions.md D21, docs/fiscal/a-verifier-simulateur.md ; fiche de calcul du taux : https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/taux/taux_pas.php)"
+}

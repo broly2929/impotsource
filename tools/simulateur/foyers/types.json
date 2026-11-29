@@ -1,0 +1,523 @@
+{
+ "Jeu": "Campagne J8 : foyers types réalistes combinant plusieurs jalons (foyers fictifs, saisis en cases de la déclaration 2042)",
+ "Millesime": "revenus 2025 / imposition 2026",
+ "Foyers": [
+  {
+   "FoyerFictif": true,
+   "Cas": "T01",
+   "Categorie": "type",
+   "Description": "Célibataire salarié, PAS prélevé",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1990,
+    "1AJ": 32000,
+    "8HV": 2100
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T02",
+   "Categorie": "type",
+   "Description": "Couple, 2 enfants, garde et collège, PAS des deux",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1985,
+    "0DB": 1987,
+    "0CF": 2,
+    "1AJ": 48000,
+    "1BJ": 36000,
+    "7GA": 1800,
+    "7EA": 1,
+    "8HV": 3000,
+    "8IV": 1500
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T03",
+   "Categorie": "type",
+   "Description": "Parent isolé (T), 1 enfant gardé",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1988,
+    "0BT": true,
+    "0CF": 1,
+    "1AJ": 28000,
+    "7GA": 2500,
+    "8HV": 600
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T04",
+   "Categorie": "type",
+   "Description": "Couple retraité, dividendes au PFU, dons, emploi à domicile",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1952,
+    "0DB": 1954,
+    "1AS": 28000,
+    "1BS": 19000,
+    "2DC": 3000,
+    "7UF": 400,
+    "7DB": 6000,
+    "8HV": 1200
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T05",
+   "Categorie": "type",
+   "Description": "Divorcé, 2 enfants en résidence alternée, pension alimentaire, collège",
+   "Saisie": {
+    "Situation": "D",
+    "0DA": 1975,
+    "0CH": 2,
+    "1AJ": 52000,
+    "6GU": 3600,
+    "7EB": 1,
+    "8HV": 4000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T06",
+   "Categorie": "type",
+   "Description": "Veuf (case L), pension, micro-foncier, dons 75 %, acomptes",
+   "Saisie": {
+    "Situation": "V",
+    "0DA": 1950,
+    "0AL": true,
+    "1AS": 30000,
+    "4BE": 6000,
+    "7UD": 300,
+    "8HV": 1500,
+    "8HW": 50,
+    "8HX": 70
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T07",
+   "Categorie": "type",
+   "Description": "Couple, 3 enfants, frais réels, intérêts, PER, lycée et supérieur",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1980,
+    "0DB": 1982,
+    "0CF": 3,
+    "1AJ": 85000,
+    "1AK": 9500,
+    "1BJ": 22000,
+    "2TR": 1200,
+    "6NS": 3000,
+    "6PS": 8000,
+    "7EC": 1,
+    "7EF": 1,
+    "8HV": 9000,
+    "8IV": 1000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T08",
+   "Categorie": "type",
+   "Description": "Pacsés, cotisations syndicales des deux",
+   "Saisie": {
+    "Situation": "O",
+    "0DA": 1995,
+    "0DB": 1996,
+    "1AJ": 26000,
+    "1BJ": 24500,
+    "7AC": 120,
+    "7AE": 90,
+    "8HV": 1500,
+    "8IV": 1300
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T09",
+   "Categorie": "type",
+   "Description": "Célibataire cadre : RCM et PV au PFU, foncier réel, PER, dons, acomptes",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1983,
+    "1AJ": 140000,
+    "2DC": 15000,
+    "3VG": 25000,
+    "4BA": 8000,
+    "6NS": 12000,
+    "6PS": 14000,
+    "7UF": 2000,
+    "8HV": 30000,
+    "8HW": 1600
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T10",
+   "Categorie": "type",
+   "Description": "Couple, 1 enfant, foncier réel, dividendes au barème (2OP), dons, emploi à domicile",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1965,
+    "0DB": 1968,
+    "0CF": 1,
+    "1AJ": 95000,
+    "1BJ": 60000,
+    "2DC": 4000,
+    "2BH": 4000,
+    "2CA": 200,
+    "2OP": true,
+    "4BA": 14000,
+    "7UF": 1500,
+    "7DB": 4000,
+    "8HV": 25000,
+    "8IV": 8000,
+    "8HW": 1200,
+    "8HX": 900
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T11",
+   "Categorie": "type",
+   "Description": "Parent isolé (T), 2 enfants gardés",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1990,
+    "0BT": true,
+    "0CF": 2,
+    "1AJ": 38000,
+    "7GA": 2000,
+    "7GB": 1200,
+    "8HV": 900
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T12",
+   "Categorie": "type",
+   "Description": "Couple, 1 enfant à charge et 1 en résidence alternée, gardes",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1990,
+    "0DB": 1991,
+    "0CF": 1,
+    "0CH": 1,
+    "1AJ": 41000,
+    "1BJ": 18000,
+    "7GA": 3500,
+    "7GE": 1500,
+    "8HV": 2000,
+    "8IV": 300
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T13",
+   "Categorie": "type",
+   "Description": "Retraité de 67 ans en cumul emploi, micro-foncier, emploi à domicile",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1958,
+    "1AS": 22000,
+    "1AJ": 4000,
+    "4BE": 9000,
+    "7DB": 3000,
+    "8HV": 800,
+    "8HW": 120,
+    "8HX": 100
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T14",
+   "Categorie": "type",
+   "Description": "Couple âgé, conjoint invalide (F), emploi à domicile",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1948,
+    "0DB": 1950,
+    "0AF": true,
+    "1AS": 18000,
+    "1BS": 11000,
+    "7DB": 12000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T15",
+   "Categorie": "type",
+   "Description": "Jeune salariée en zone de décote, syndicat",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1997,
+    "1AJ": 21000,
+    "7AC": 150,
+    "8HV": 300
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T16",
+   "Categorie": "type",
+   "Description": "Couple, 2 enfants dont 1 invalide, collège, emploi à domicile (invalidité)",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1979,
+    "0DB": 1981,
+    "0CF": 2,
+    "0CG": 1,
+    "1AJ": 70000,
+    "1BJ": 45000,
+    "7EA": 1,
+    "7DB": 6000,
+    "7DG": true,
+    "8HV": 6000,
+    "8IV": 3000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T17",
+   "Categorie": "type",
+   "Description": "Divorcé parent isolé, pension à un enfant majeur, dons",
+   "Saisie": {
+    "Situation": "D",
+    "0DA": 1972,
+    "0BT": true,
+    "0CF": 1,
+    "1AJ": 63000,
+    "6EL": 5000,
+    "7UF": 800,
+    "7UQ": 200,
+    "8HV": 6500
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T18",
+   "Categorie": "type",
+   "Description": "Veuve avec un enfant étudiant",
+   "Saisie": {
+    "Situation": "V",
+    "0DA": 1960,
+    "0CF": 1,
+    "1AJ": 47000,
+    "7EF": 1,
+    "8HV": 3000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T19",
+   "Categorie": "type",
+   "Description": "Couple, 4 enfants, gardes et scolarité",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1986,
+    "0DB": 1986,
+    "0CF": 4,
+    "1AJ": 58000,
+    "1BJ": 52000,
+    "7GA": 2000,
+    "7GB": 2000,
+    "7EA": 1,
+    "7EC": 1,
+    "8HV": 2500,
+    "8IV": 2000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T20",
+   "Categorie": "type",
+   "Description": "Célibataire haut revenu : RCM et PV au PFU, PER, dons (CEHR)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1970,
+    "1AJ": 260000,
+    "2DC": 60000,
+    "3VG": 40000,
+    "6NS": 20000,
+    "6PS": 30000,
+    "7UF": 10000,
+    "8HV": 75000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T21",
+   "Categorie": "type",
+   "Description": "Couple très haut revenu, dividendes au PFU, foncier réel (CEHR)",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1962,
+    "0DB": 1963,
+    "1AJ": 400000,
+    "1BJ": 150000,
+    "2DC": 80000,
+    "4BA": 30000,
+    "8HV": 150000,
+    "8IV": 30000,
+    "8HW": 800
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T22",
+   "Categorie": "type",
+   "Description": "Célibataire, frais réels, PER",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1993,
+    "1AJ": 34000,
+    "1AK": 6000,
+    "6NS": 1500,
+    "6PS": 4000,
+    "8HV": 1800
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T23",
+   "Categorie": "type",
+   "Description": "Couple mono-actif, 2 enfants au lycée, PER avec mutualisation (6QR)",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1975,
+    "0DB": 1977,
+    "0CF": 2,
+    "1AJ": 110000,
+    "6NS": 9000,
+    "6PS": 6000,
+    "6NT": 500,
+    "6PT": 5000,
+    "6QR": true,
+    "7EC": 2,
+    "8HV": 14000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T24",
+   "Categorie": "type",
+   "Description": "Retraitée, dividendes au barème (2OP), dons, emploi à domicile",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1955,
+    "1AS": 45000,
+    "2DC": 12000,
+    "2BH": 12000,
+    "2OP": true,
+    "7UF": 3000,
+    "7DB": 8000,
+    "8HV": 5000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T25",
+   "Categorie": "type",
+   "Description": "Couple, 2 enfants en résidence alternée, micro-foncier, gardes",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1984,
+    "0DB": 1983,
+    "0CH": 2,
+    "1AJ": 39000,
+    "1BJ": 31000,
+    "4BE": 4800,
+    "7GE": 1200,
+    "7GF": 900,
+    "8HV": 2600,
+    "8IV": 1400,
+    "8HW": 60
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T26",
+   "Categorie": "type",
+   "Description": "Étudiant salarié non imposable, PAS remboursé",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1999,
+    "1AJ": 16500,
+    "8HV": 120
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T27",
+   "Categorie": "type",
+   "Description": "Couple retraité, foncier réel avec déficits antérieurs, dons, acomptes",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1956,
+    "0DB": 1958,
+    "1AS": 34000,
+    "1BS": 26000,
+    "4BA": 12000,
+    "4BD": 3000,
+    "7UD": 800,
+    "7UF": 1200,
+    "8HV": 5500,
+    "8HW": 1300,
+    "8HX": 1700
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T28",
+   "Categorie": "type",
+   "Description": "Parent isolé (T), 1 enfant à charge et 1 en résidence alternée",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "0BT": true,
+    "0CF": 1,
+    "0CH": 1,
+    "1AJ": 45000,
+    "7GE": 1000,
+    "7EA": 1,
+    "8HV": 2700
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T29",
+   "Categorie": "type",
+   "Description": "Couple à revenus égaux, produits de placement, PV au PFU, dons",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1991,
+    "0DB": 1992,
+    "1AJ": 62000,
+    "1BJ": 62000,
+    "2TS": 2000,
+    "3VG": 5000,
+    "7UF": 600,
+    "8HV": 8000,
+    "8IV": 8000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "T30",
+   "Categorie": "type",
+   "Description": "Célibataire, déficit foncier imputable (4BC), avance 8EA, emploi à domicile",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1978,
+    "1AJ": 75000,
+    "4BC": 9000,
+    "7DB": 2000,
+    "8EA": 500,
+    "8HV": 9500
+   }
+  }
+ ]
+}

@@ -136,7 +136,8 @@ public class CdhrTests
         Assert.Throws<ArgumentNullException>(() => Cdhr.Calculer(E(1), null!));
         Assert.Throws<ArgumentOutOfRangeException>(() => Cdhr.Calculer(E(-1), Params));
         Assert.Throws<ArgumentOutOfRangeException>(() => Cdhr.Calculer(E(300_000, charges: -1), Params));
-        Assert.Throws<ArgumentOutOfRangeException>(() => Cdhr.Calculer(E(300_000, ir: -1m), Params));
+        // D22 : l'impôt retraité peut être négatif (réductions et crédits supérieurs à l'impôt, V71) : accepté, non rejeté.
+        Assert.Equal(-1m, Cdhr.Calculer(E(300_000, ir: -1m), Params).MontantB - Cdhr.Calculer(E(300_000, ir: 0m), Params).MontantB);
         Assert.Throws<ArgumentOutOfRangeException>(() => Cdhr.Calculer(E(300_000, cehr: -1m), Params));
         Assert.Throws<ArgumentOutOfRangeException>(() => Cdhr.Calculer(E(300_000, pl: -1m), Params));
     }

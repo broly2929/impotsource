@@ -1,0 +1,346 @@
+{
+ "Jeu": "Campagne J8 : foyers tirés au hasard (graine 20261128, générateur tools/simulateur/generer_aleatoires.py)",
+ "Millesime": "revenus 2025 / imposition 2026",
+ "Graine": 20261128,
+ "Foyers": [
+  {
+   "FoyerFictif": true,
+   "Cas": "A01",
+   "Categorie": "aleatoire",
+   "Description": "Foyer aléatoire n° 1",
+   "Saisie": {
+    "Situation": "V",
+    "0DA": 1952,
+    "1AS": 12580,
+    "6NS": 4170,
+    "6PS": 4980,
+    "8HV": 69
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "A02",
+   "Categorie": "aleatoire",
+   "Description": "Foyer aléatoire n° 2",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1959,
+    "0CF": 1,
+    "1AS": 18770,
+    "4BA": 14921,
+    "6NS": 2360,
+    "6PS": 7850,
+    "8HV": 1234,
+    "8HW": 967
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "A03",
+   "Categorie": "aleatoire",
+   "Description": "Foyer aléatoire n° 3",
+   "Saisie": {
+    "Situation": "O",
+    "0DA": 1996,
+    "0DB": 1994,
+    "1AJ": 52580,
+    "1AK": 6118,
+    "1BJ": 112390,
+    "2TR": 79,
+    "7AC": 266
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "A04",
+   "Categorie": "aleatoire",
+   "Description": "Foyer aléatoire n° 4",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 2001,
+    "0DB": 1997,
+    "0CF": 2,
+    "1AJ": 114280,
+    "1BJ": 83400,
+    "7GA": 480,
+    "8HV": 1480
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "A05",
+   "Categorie": "aleatoire",
+   "Description": "Foyer aléatoire n° 5",
+   "Saisie": {
+    "Situation": "V",
+    "0DA": 1984,
+    "1AJ": 116860,
+    "2DC": 15940,
+    "2BH": 15940,
+    "2OP": true,
+    "4BE": 13365,
+    "6NS": 1400,
+    "6PS": 5490,
+    "7UD": 86,
+    "7DB": 4060,
+    "8HV": 10047,
+    "8HW": 729
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "A06",
+   "Categorie": "aleatoire",
+   "Description": "Foyer aléatoire n° 6",
+   "Saisie": {
+    "Situation": "D",
+    "0DA": 1979,
+    "1AJ": 113120,
+    "3VG": 17735,
+    "7UF": 734,
+    "7AC": 67,
+    "8HV": 9257
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "A07",
+   "Categorie": "aleatoire",
+   "Description": "Foyer aléatoire n° 7",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1974,
+    "0CF": 1,
+    "1AJ": 90620,
+    "2DC": 3370,
+    "2BH": 3370,
+    "2OP": true,
+    "4BA": 21654,
+    "7DB": 3530
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "A08",
+   "Categorie": "aleatoire",
+   "Description": "Foyer aléatoire n° 8",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1985,
+    "0DB": 1981,
+    "0CF": 3,
+    "1AJ": 108080,
+    "1BJ": 102530,
+    "7DB": 2850,
+    "7EC": 1,
+    "7AC": 180,
+    "8HV": 7719
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "A09",
+   "Categorie": "aleatoire",
+   "Description": "Foyer aléatoire n° 9",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1979,
+    "0CH": 1,
+    "0BT": true,
+    "1AJ": 40790,
+    "4BE": 6236,
+    "6NS": 3750,
+    "6PS": 6920,
+    "8HV": 2677,
+    "8HW": 1177
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "A10",
+   "Categorie": "aleatoire",
+   "Description": "Foyer aléatoire n° 10",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1998,
+    "0DB": 1995,
+    "0CF": 1,
+    "1AJ": 40810,
+    "1BJ": 24360,
+    "1BK": 2744,
+    "2DC": 6730,
+    "2BH": 6730,
+    "2OP": true,
+    "7UD": 360,
+    "7GA": 1970,
+    "7EC": 1,
+    "7AC": 102,
+    "8HV": 2173
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "A11",
+   "Categorie": "aleatoire",
+   "Description": "Foyer aléatoire n° 11",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1960,
+    "0DB": 1962,
+    "0CF": 1,
+    "1AS": 26240,
+    "1BJ": 82370,
+    "2DC": 8710,
+    "4BA": 17614,
+    "7UF": 1630,
+    "7DB": 6890,
+    "8HV": 7342
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "A12",
+   "Categorie": "aleatoire",
+   "Description": "Foyer aléatoire n° 12",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1959,
+    "0DB": 1955,
+    "0CF": 1,
+    "1AS": 23600,
+    "1BS": 38400,
+    "7DB": 2580,
+    "8HV": 3146
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "A13",
+   "Categorie": "aleatoire",
+   "Description": "Foyer aléatoire n° 13",
+   "Saisie": {
+    "Situation": "O",
+    "0DA": 1972,
+    "0DB": 1974,
+    "1AJ": 40040,
+    "1BJ": 66380,
+    "3VG": 7376,
+    "8HV": 9972
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "A14",
+   "Categorie": "aleatoire",
+   "Description": "Foyer aléatoire n° 14",
+   "Saisie": {
+    "Situation": "D",
+    "0DA": 2002,
+    "1AJ": 71400,
+    "1AK": 12227,
+    "2DC": 2580,
+    "4BE": 8027,
+    "7UF": 289,
+    "8HV": 5639
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "A15",
+   "Categorie": "aleatoire",
+   "Description": "Foyer aléatoire n° 15",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1994,
+    "0CH": 2,
+    "1AJ": 104660,
+    "2TR": 724
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "A16",
+   "Categorie": "aleatoire",
+   "Description": "Foyer aléatoire n° 16",
+   "Saisie": {
+    "Situation": "V",
+    "0DA": 1964,
+    "1AJ": 63750,
+    "7UF": 376,
+    "7DB": 6300,
+    "7AC": 227,
+    "8HV": 7182
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "A17",
+   "Categorie": "aleatoire",
+   "Description": "Foyer aléatoire n° 17",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1949,
+    "0DB": 1952,
+    "1AS": 14340,
+    "1BS": 26890,
+    "2TR": 2933,
+    "6NS": 2150,
+    "6PS": 10670,
+    "7UF": 286,
+    "7AC": 139,
+    "8HV": 2622
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "A18",
+   "Categorie": "aleatoire",
+   "Description": "Foyer aléatoire n° 18",
+   "Saisie": {
+    "Situation": "O",
+    "0DA": 1958,
+    "0DB": 1959,
+    "0CF": 1,
+    "1AS": 18820,
+    "1BS": 42630,
+    "3VG": 27053,
+    "7UF": 176,
+    "7EC": 1,
+    "7AC": 189,
+    "8HV": 6803
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "A19",
+   "Categorie": "aleatoire",
+   "Description": "Foyer aléatoire n° 19",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1968,
+    "0DB": 1972,
+    "1AJ": 23410,
+    "1BJ": 70190,
+    "7DB": 9280,
+    "8HV": 2222
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "A20",
+   "Categorie": "aleatoire",
+   "Description": "Foyer aléatoire n° 20",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 2000,
+    "0DB": 1995,
+    "1AJ": 90670,
+    "1BJ": 101070,
+    "4BE": 12203,
+    "7AC": 95,
+    "8HV": 9223,
+    "8HW": 698
+   }
+  }
+ ]
+}

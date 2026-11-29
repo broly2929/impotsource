@@ -151,9 +151,10 @@ public sealed record ParametresCategories(
     public ParametresRfr Rfr { get; } = Rfr ?? throw new ArgumentNullException(nameof(Rfr));
 }
 
-/// <summary>Tous les paramètres nécessaires au calcul de l'impôt d'un foyer (hors réductions et crédits, J6).</summary>
+/// <summary>Tous les paramètres nécessaires au calcul de l'impôt d'un foyer (impôt, revenu imposable, CEHR, CDHR, revenus catégoriels, réductions et crédits J6, et optionnellement le prélèvement à la source J7).</summary>
 public sealed record ParametresFoyer(
-    ParametresImpot Impot, ParametresRevenuImposable RevenuImposable, ParametresCehr Cehr, ParametresCdhr Cdhr, ParametresCategories Categories)
+    ParametresImpot Impot, ParametresRevenuImposable RevenuImposable, ParametresCehr Cehr, ParametresCdhr Cdhr, ParametresCategories Categories,
+    ParametresReductionsCredits ReductionsCredits, ParametresPas? Pas = null)
 {
     public ParametresImpot Impot { get; } = Impot ?? throw new ArgumentNullException(nameof(Impot));
 
@@ -164,4 +165,9 @@ public sealed record ParametresFoyer(
     public ParametresCdhr Cdhr { get; } = Cdhr ?? throw new ArgumentNullException(nameof(Cdhr));
 
     public ParametresCategories Categories { get; } = Categories ?? throw new ArgumentNullException(nameof(Categories));
+
+    public ParametresReductionsCredits ReductionsCredits { get; } = ReductionsCredits ?? throw new ArgumentNullException(nameof(ReductionsCredits));
+
+    /// <summary>Paramètres du prélèvement à la source (J7) ; null = PAS non calculé.</summary>
+    public ParametresPas? Pas { get; } = Pas;
 }

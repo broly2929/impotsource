@@ -138,5 +138,24 @@ public static class Parts
         return new ResultatParts(total, partsBase, majorations, trace);
     }
 
+    /// <summary>
+    /// Moitié des parts d'un foyer (parts de base, majorations et total divisés par deux, natures de plafond conservées) : parts de chaque conjoint pour le
+    /// taux individualisé du prélèvement à la source (CGI art. 204 M).
+    /// </summary>
+    public static ResultatParts Moitie(ResultatParts parts)
+    {
+        ArgumentNullException.ThrowIfNull(parts);
+        var majorations = parts.Majorations.Select(m => m with { Libelle = "Moitié — " + m.Libelle, Parts = m.Parts / 2m }).ToList();
+        var partsBase = parts.PartsBase / 2m;
+        var total = parts.NombreParts / 2m;
+        var trace = new List<LigneTrace>
+        {
+            new("Moitié des parts du foyer (parts de base)", parts.PartsBase, 0m, partsBase, "CGI art. 204 M (LEGIARTI000048806572) : moitié du nombre de parts de quotient familial", CodesTrace.PartsMoitie),
+        };
+        trace.AddRange(majorations.Select(m => new LigneTrace(m.Libelle, 0m, 0m, m.Parts, m.Reference, CodesTrace.PartsMoitieMajoration)));
+        trace.Add(new LigneTrace("Nombre de parts de chaque conjoint (moitié des parts du foyer)", parts.NombreParts, 0m, total, "CGI art. 204 M (LEGIARTI000048806572)", CodesTrace.PartsMoitieTotal));
+        return new ResultatParts(total, partsBase, majorations, trace);
+    }
+
     private static string Texte(FormattableString texte) => texte.ToString(System.Globalization.CultureInfo.InvariantCulture);
 }

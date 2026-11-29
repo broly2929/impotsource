@@ -35,6 +35,9 @@ public sealed record VersementsPer(decimal Cotisations, decimal PlafondAnnee, de
     public decimal NonUtilisesN2 { get; init => field = Montants.Entier(value, nameof(NonUtilisesN2)); } = Montants.Entier(NonUtilisesN2, nameof(NonUtilisesN2));
 
     public decimal NonUtilisesN3 { get; init => field = Montants.Entier(value, nameof(NonUtilisesN3)); } = Montants.Entier(NonUtilisesN3, nameof(NonUtilisesN3));
+
+    /// <summary>Plafond disponible : plafond de l'année et reliquats des trois années précédentes (CGI art. 163 quatervicies) ; borne la déduction (<see cref="EpargneRetraite"/>).</summary>
+    public decimal PlafondDisponible => PlafondAnnee + NonUtilisesN3 + NonUtilisesN2 + NonUtilisesN1;
 }
 
 /// <summary>Pension versée à un enfant majeur (6EL, 6EM) ; <paramref name="PlafondDouble"/> si l'enfant est marié ou chargé de famille (CGI art. 156 II 2°).</summary>
@@ -72,13 +75,14 @@ public sealed record ChargesDeductibles(
     }
 }
 
-/// <summary>Foyer des jalons J4 et J5 : situation, revenus des déclarants et des personnes à charge, charges déductibles, revenus de capitaux mobiliers, plus-values et revenus fonciers.</summary>
+/// <summary>Foyer des jalons J4 à J7 : situation, revenus des déclarants et des personnes à charge, charges déductibles, revenus de capitaux mobiliers, plus-values, revenus fonciers, réductions et crédits d'impôt, prélèvement à la source déjà payé.</summary>
 public sealed record Foyer
 {
     public Foyer(
         SituationFoyer situation, RevenusPersonne declarant1, RevenusPersonne? declarant2 = null,
         IReadOnlyList<RevenusPersonne>? personnesACharge = null, ChargesDeductibles? charges = null,
-        RevenusCapitaux? capitaux = null, PlusValuesMobilieres? plusValues = null, RevenusFonciers? fonciers = null)
+        RevenusCapitaux? capitaux = null, PlusValuesMobilieres? plusValues = null, RevenusFonciers? fonciers = null,
+        ReductionsCreditsFoyer? reductionsCredits = null, PrelevementSourceFoyer? prelevementSource = null)
     {
         ArgumentNullException.ThrowIfNull(situation);
         ArgumentNullException.ThrowIfNull(declarant1);
@@ -117,6 +121,9 @@ public sealed record Foyer
             throw new ArgumentException("La case 3SG ne peut être renseignée qu'avec l'option pour le barème (2OP) : saisie refusée par le simulateur officiel (cas V27-refus).", nameof(plusValues));
         }
 
+        var reductionsFoyer = (reductionsCredits ?? new ReductionsCreditsFoyer()).Valider(situation);
+        var prelevementFoyer = (prelevementSource ?? new PrelevementSourceFoyer()).Valider(situation);
+
         Situation = situation;
         Declarant1 = declarant1;
         Declarant2 = declarant2;
@@ -125,6 +132,8 @@ public sealed record Foyer
         Capitaux = capitauxFoyer;
         PlusValues = plusValuesFoyer;
         Fonciers = fonciersFoyer;
+        ReductionsCredits = reductionsFoyer;
+        PrelevementSource = prelevementFoyer;
     }
 
     public SituationFoyer Situation { get; }
@@ -145,4 +154,10 @@ public sealed record Foyer
 
     /// <summary>Revenus fonciers (jamais null ; vide par défaut).</summary>
     public RevenusFonciers Fonciers { get; }
+
+    /// <summary>Cases des réductions et crédits d'impôt (J6) et années de naissance des déclarants (jamais null ; vide par défaut).</summary>
+    public ReductionsCreditsFoyer ReductionsCredits { get; }
+
+    /// <summary>Prélèvement à la source déjà payé (8HV à 8IX) et indicateur du taux nul (J7) (jamais null ; vide par défaut).</summary>
+    public PrelevementSourceFoyer PrelevementSource { get; }
 }

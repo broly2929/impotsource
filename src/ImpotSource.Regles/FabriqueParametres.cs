@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using ImpotSource.Core;
 
 namespace ImpotSource.Regles;
@@ -12,6 +13,8 @@ namespace ImpotSource.Regles;
 public static class FabriqueParametres
 {
     private static readonly JsonSerializerOptions Options = new() { PropertyNameCaseInsensitive = true };
+
+    private static readonly JsonSerializerOptions OptionsStrictes = new() { PropertyNameCaseInsensitive = true, UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow };
 
     /// <summary>Barème de l'impôt (CGI art. 197 I-1) pour les revenus du millésime donné.</summary>
     /// <exception cref="ArgumentOutOfRangeException">Millésime sans paramètres.</exception>
@@ -93,9 +96,22 @@ public static class FabriqueParametres
     public static ParametresCategories Categories(int millesime)
         => new(Rcm(millesime), PlusValues(millesime), Foncier(millesime), PrelevementsSociaux(millesime), Rfr(millesime));
 
-    /// <summary>Tous les paramètres du calcul de l'impôt d'un foyer (impôt, revenu imposable, CEHR, CDHR, revenus catégoriels).</summary>
+    /// <summary>Réductions et crédits d'impôt (dons, salarié à domicile, garde, scolarité, cotisations syndicales, plafonnement global, seuil de recouvrement) du millésime donné ; arrondi du barème.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Millésime sans paramètres.</exception>
+    /// <exception cref="InvalidDataException">Fichier de paramètres invalide.</exception>
+    public static ParametresReductionsCredits ReductionsCredits(int millesime)
+        => ChargerReductionsCredits(
+            LireRessource(millesime, "reductions-credits", "Aucun paramètre de réductions et crédits d'impôt pour ce millésime."), millesime, Bareme(millesime).Arrondi);
+
+    /// <summary>Prélèvement à la source (CGI art. 204 A à 204 N, 1663 C) : arrondis, taux nul, grilles de taux par défaut, acomptes, modulation.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Millésime sans paramètres.</exception>
+    /// <exception cref="InvalidDataException">Fichier de paramètres invalide.</exception>
+    public static ParametresPas Pas(int millesime)
+        => ChargerPas(LireRessource(millesime, "pas", "Aucun paramètre de prélèvement à la source pour ce millésime."), millesime);
+
+    /// <summary>Tous les paramètres du calcul de l'impôt d'un foyer (impôt, revenu imposable, CEHR, CDHR, revenus catégoriels, réductions et crédits, prélèvement à la source).</summary>
     public static ParametresFoyer Foyer(int millesime)
-        => new(Impot(millesime), RevenuImposable(millesime), Cehr(millesime), Cdhr(millesime), Categories(millesime));
+        => new(Impot(millesime), RevenuImposable(millesime), Cehr(millesime), Cdhr(millesime), Categories(millesime), ReductionsCredits(millesime), Pas(millesime));
 
     private static string LireRessource(int millesime, string fichier, string messageAbsent)
     {
@@ -140,6 +156,16 @@ public static class FabriqueParametres
     };
 
     private static readonly string[] ClesRfr = { "coefficientReintegrationAbattements" };
+
+    private static readonly string[] ClesReductionsCredits =
+    {
+        "donsTauxDroitCommun", "donsLimiteRevenuImposable", "donsTauxAidePersonnesDifficulte", "donsPlafondAidePersonnes7UD", "donsPlafondAidePersonnes7UQ",
+        "donsDureeReportAnnees", "salarieDomicileTaux", "salarieDomicilePlafondBase", "salarieDomicileMajorationParPersonne",
+        "salarieDomicileMajorationResidenceAlternee", "salarieDomicilePlafondMajoreMaximal", "salarieDomicilePlafondPremiereAnnee",
+        "salarieDomicilePlafondMajoreMaximalPremiereAnnee", "salarieDomicilePlafondInvalidite", "salarieDomicileAgeMajoration", "gardeTaux",
+        "gardePlafondEnfant", "gardePlafondEnfantResidenceAlternee", "scolariteCollege", "scolariteLycee", "scolariteSuperieur",
+        "scolariteCoefficientResidenceAlternee", "syndicatsTaux", "syndicatsLimiteSalairesPensions", "plafonnementGlobal", "seuilMiseEnRecouvrement",
+    };
 
     private static readonly string[] ClesAbattements =
     {
@@ -315,6 +341,149 @@ public static class FabriqueParametres
         {
             throw new InvalidDataException("Paramètres de RFR incohérents : " + ex.Message, ex);
         }
+    }
+
+    internal static ParametresReductionsCredits ChargerReductionsCredits(string json, int millesime, ParametreArrondi arrondi)
+    {
+        var lire = LireParametres(json, "reductions-credits", millesime, ClesReductionsCredits);
+        var p = ClesReductionsCredits.Select(lire).ToArray();
+        try
+        {
+            return new ParametresReductionsCredits(
+                p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8], p[9], p[10], p[11], p[12], p[13], p[14], p[15], p[16], p[17], p[18], p[19], p[20],
+                p[21], p[22], p[23], p[24], p[25], arrondi, millesime);
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidDataException("Paramètres de réductions et crédits d'impôt incohérents : " + ex.Message, ex);
+        }
+    }
+
+    private static readonly string[] ClesPas =
+    {
+        "arrondiTauxDecimales", "arrondiNumerateurDecimales", "seuilTauxNulParPart", "seuilModulationBaisse", "ponderationNumerateurJanvierAout",
+        "ponderationDenominateur", "acomptesParAnMensuel", "acomptesParAnTrimestriel", "arrondiAcomptesDecimales", "seuilVersementAcompte",
+    };
+
+    /// <summary>
+    /// pas.json : les paramètres scalaires passent par la lecture stricte commune (<see cref="LireParametres"/>) ; la clé « grilles » est un tableau de
+    /// grilles (zone, date d'application, source, vingt lignes borne/taux) lu et contrôlé ici.
+    /// </summary>
+    internal static ParametresPas ChargerPas(string json, int millesime)
+    {
+        JsonObject? racine;
+        try
+        {
+            racine = JsonNode.Parse(json) as JsonObject;
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidDataException("pas.json illisible : " + ex.Message, ex);
+        }
+
+        if (racine is null)
+        {
+            throw new InvalidDataException("pas.json vide.");
+        }
+
+        var cleGrilles = racine.Select(kv => kv.Key).FirstOrDefault(k => string.Equals(k, "grilles", StringComparison.OrdinalIgnoreCase));
+        if (cleGrilles is null || racine[cleGrilles] is not JsonArray tableau || tableau.Count == 0)
+        {
+            throw new InvalidDataException("Champ « grilles » absent ou vide.");
+        }
+
+        racine.Remove(cleGrilles);
+        var lire = LireParametres(racine.ToJsonString(), "pas", millesime, ClesPas);
+        var p = ClesPas.Select(lire).ToArray();
+        var attendu = string.Create(CultureInfo.InvariantCulture, $"revenus {millesime} / imposition {millesime + 1}");
+        var grilles = new List<GrilleTauxNeutre>();
+        for (var i = 0; i < tableau.Count; i++)
+        {
+            grilles.Add(ChargerGrille(tableau[i], string.Create(CultureInfo.InvariantCulture, $"grilles[{i}]"), attendu));
+        }
+
+        try
+        {
+            return new ParametresPas(p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8], p[9], grilles);
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidDataException("Paramètres du prélèvement à la source incohérents : " + ex.Message, ex);
+        }
+    }
+
+    private static GrilleTauxNeutre ChargerGrille(JsonNode? noeud, string lieu, string millesimeAttendu)
+    {
+        if (noeud is null)
+        {
+            throw new InvalidDataException($"{lieu} absent (null).");
+        }
+
+        GrilleDto? dto;
+        try
+        {
+            dto = JsonSerializer.Deserialize<GrilleDto>(noeud.ToJsonString(), OptionsStrictes);
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidDataException($"{lieu} invalide (clé inconnue ou type incorrect) : " + ex.Message, ex);
+        }
+
+        if (dto is null)
+        {
+            throw new InvalidDataException($"{lieu} absent (null).");
+        }
+
+        Exiger(dto.Zone, "zone", lieu);
+        Exiger(dto.ApplicableDepuis, "applicableDepuis", lieu);
+        if (!Enum.TryParse<ZoneGrille>(dto.Zone, false, out var zone) || !Enum.IsDefined(zone))
+        {
+            throw new InvalidDataException($"{lieu}.zone « {dto.Zone} » inconnue.");
+        }
+
+        if (!DateOnly.TryParseExact(dto.ApplicableDepuis, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var depuis))
+        {
+            throw new InvalidDataException($"{lieu}.applicableDepuis « {dto.ApplicableDepuis} » n'est pas au format AAAA-MM-JJ.");
+        }
+
+        var source = Source(dto.Millesime, dto.Reference, dto.DateVerification, lieu, millesimeAttendu);
+        if (dto.Lignes is null)
+        {
+            throw new InvalidDataException($"{lieu}.lignes absent.");
+        }
+
+        var lignes = new List<LigneGrille>();
+        for (var j = 0; j < dto.Lignes.Count; j++)
+        {
+            var lieuLigne = string.Create(CultureInfo.InvariantCulture, $"{lieu}.lignes[{j}]");
+            var l = dto.Lignes[j] ?? throw new InvalidDataException($"{lieuLigne} absent (null).");
+            lignes.Add(new LigneGrille(Exiger(l.Borne, "borne", lieuLigne), Exiger(l.Taux, "taux", lieuLigne)));
+        }
+
+        try
+        {
+            return new GrilleTauxNeutre(zone, depuis, lignes, source);
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidDataException($"Grille incohérente ({lieu}) : " + ex.Message, ex);
+        }
+    }
+
+    private sealed class GrilleDto
+    {
+        public string? Zone { get; set; }
+        public string? ApplicableDepuis { get; set; }
+        public string? Millesime { get; set; }
+        public string? Reference { get; set; }
+        public string? DateVerification { get; set; }
+        public List<LigneGrilleDto?>? Lignes { get; set; }
+    }
+
+    private sealed class LigneGrilleDto
+    {
+        public decimal? Borne { get; set; }
+        public decimal? Taux { get; set; }
     }
 
     internal static ParametresRevenuImposable ChargerRevenuImposable(string jsonAbattements, string jsonDeductions, int millesime)

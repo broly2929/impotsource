@@ -1,0 +1,35 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V62b",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 111111
+  },
+  "PlusValues": {
+    "Case3VG": 1000000
+  },
+  "ReductionsCredits": {
+    "Case0DA": 1985,
+    "Case7DB": 10000
+  },
+  "Attendu": {
+    "Pfu": 128000,
+    "Cehr": 31500,
+    "Cdhr": 40699,
+    "ImpotAvantCredits": 225000,
+    "CreditSalarieDomicile": 5000,
+    "ImpotNet": 220000
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 : saisie : situation C, 0DA 1985, 1AJ 111111, 3VG 1000000, 7DB 10000 ; résultats : impôt proportionnel 128000, CEHR 31500, CDHR 40699, impôt avant crédits 225000, crédit emploi salarié à domicile 5000, impôt net 220000 (cas V62b, docs/decisions.md D20, docs/fiscal/a-verifier-simulateur.md)"
+}

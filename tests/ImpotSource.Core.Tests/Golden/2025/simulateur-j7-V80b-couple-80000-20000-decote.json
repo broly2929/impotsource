@@ -1,0 +1,34 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V80b",
+  "Situation": {
+    "Situation": "Marie",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 80000
+  },
+  "Declarant2": {
+    "Salaires": 20000
+  },
+  "ReductionsCredits": {
+    "Case0DA": 1985,
+    "Case0DB": 1985
+  },
+  "Attendu": {
+    "TauxFoyer": 13.2,
+    "TauxDeclarant1": 16.4,
+    "TauxDeclarant2": 0.6,
+    "Numerateur": 13208,
+    "Denominateur": 100000
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 : saisie : situation M, 0DA 1985, 0DB 1985, 1AJ 80000, 1BJ 20000 ; résultats : taux foyer 13,2 %, taux déclarant 1 16,4 %, taux déclarant 2 0,6 %, numérateur 13208, dénominateur 100000, (forfait de décote de la personne seule, 897 €, pour le conjoint 2 : impôt 126) (cas V80b, docs/decisions.md D21, docs/fiscal/a-verifier-simulateur.md ; fiche de calcul du taux : https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/taux/taux_pas.php)"
+}

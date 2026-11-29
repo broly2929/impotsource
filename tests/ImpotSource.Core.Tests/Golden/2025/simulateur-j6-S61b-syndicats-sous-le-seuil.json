@@ -1,0 +1,28 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "S61b",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 19444
+  },
+  "ReductionsCredits": {
+    "Case7AC": 15
+  },
+  "Attendu": {
+    "CreditSyndicats": 10,
+    "ImpotNet": 36,
+    "MontantMisEnRecouvrement": 0
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 : saisie : situation C, 1AJ 19444, 7AC 15 ; résultats : cotisations syndicales 10, impôt net 36, montant restant à payer 0 (cas S61b, docs/decisions.md D20, docs/fiscal/a-verifier-simulateur.md)"
+}

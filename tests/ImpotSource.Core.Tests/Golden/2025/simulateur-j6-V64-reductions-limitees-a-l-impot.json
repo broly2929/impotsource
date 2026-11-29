@@ -1,0 +1,33 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "V64",
+  "Situation": {
+    "Situation": "Celibataire",
+    "EnfantsExclusifs": 0,
+    "EnfantsResidenceAlternee": 0,
+    "InvalidesExclusifs": 0,
+    "InvalidesResidenceAlternee": 0,
+    "CaseT": false,
+    "CaseL": false,
+    "ConditionDeclarant": "Aucune",
+    "ConditionConjoint": "Aucune"
+  },
+  "Declarant1": {
+    "Salaires": 22222
+  },
+  "Capitaux": {
+    "Case2DC": 10000
+  },
+  "ReductionsCredits": {
+    "Case7UF": 1000
+  },
+  "Attendu": {
+    "DroitsSimples": 924,
+    "Decote": 479,
+    "Reductions": 445,
+    "Pfu": 1280,
+    "ImpotNet": 1280
+  },
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-28 : saisie : situation C, 1AJ 22222, 2DC 10000, 7UF 1000 ; résultats : droits simples 924, décote 479, total des réductions d'impôt 445, impôt proportionnel 1280, impôt net 1280 (cas V64, docs/decisions.md D20, docs/fiscal/a-verifier-simulateur.md)"
+}

@@ -64,6 +64,38 @@ public class DependancesTests
         Assert.DoesNotContain("ImpotSource.App", references);
     }
 
+    [Fact]
+    public void Optimiseur_contient_des_types_a_analyser()
+    {
+        // Garde-fou : une règle d'architecture sur une assembly vide passerait sans rien prouver.
+        Assert.NotEmpty(Types.InAssembly(Assemblies.Optimiseur).GetTypes());
+    }
+
+    [Fact]
+    public void Optimiseur_ne_depend_pas_d_App()
+    {
+        var resultat = Types.InAssembly(Assemblies.Optimiseur)
+            .ShouldNot()
+            .HaveDependencyOn("ImpotSource.App")
+            .GetResult();
+
+        AssertRespectee(resultat, "Optimiseur ne doit pas dépendre d'App");
+        Assert.DoesNotContain("ImpotSource.App", Assemblies.References(Assemblies.Optimiseur));
+    }
+
+    [Theory]
+    [InlineData("System.IO")]
+    [InlineData("System.Net")]
+    public void Optimiseur_ne_depend_pas_de_l_espace_de_noms(string espaceDeNoms)
+    {
+        var resultat = Types.InAssembly(Assemblies.Optimiseur)
+            .ShouldNot()
+            .HaveDependencyOn(espaceDeNoms)
+            .GetResult();
+
+        AssertRespectee(resultat, $"Optimiseur ne doit pas dépendre de {espaceDeNoms}");
+    }
+
     [Theory]
     [MemberData(nameof(Assemblies.HorsApp), MemberType = typeof(Assemblies))]
     public void Aucun_projet_hors_App_ne_depend_du_reseau(string nomAssembly)

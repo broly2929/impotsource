@@ -14,7 +14,7 @@ public static class Bareme
     public static ResultatArrondi ArrondirImpot(decimal impot, ParametreArrondi arrondi)
     {
         ArgumentNullException.ThrowIfNull(arrondi);
-        var montant = Math.Round(impot, 0, MidpointRounding.AwayFromZero);
+        var montant = Montants.Euro(impot);
         var ligne = new LigneTrace(
             "Arrondi à l'euro le plus proche (0,50 compté pour 1)", impot, 0m, montant, arrondi.Source.Reference);
         return new ResultatArrondi(montant, ligne);

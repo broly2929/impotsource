@@ -17,7 +17,7 @@ Avant qu'une règle ou un paramètre fiscal n'entre dans le code, tu établis, p
 
 ## Sources admises — et seulement elles
 WebFetch est limité aux domaines :
-- `legifrance.gouv.fr` (CGI, lois de finances au Journal officiel) ;
+- `legifrance.gouv.fr` (CGI, code de la sécurité sociale, ordonnance n° 96-50, lois de finances au Journal officiel ; D25) ;
 - `bofip.impots.gouv.fr` (BOFiP-Impôts) ;
 - `impots.gouv.fr` (brochure pratique IR, formulaires 2042 et notices, simulateur officiel).
 

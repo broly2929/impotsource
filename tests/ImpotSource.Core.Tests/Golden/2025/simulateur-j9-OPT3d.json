@@ -1,0 +1,25 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "OPT3d",
+  "Campagne": "J9",
+  "Categorie": "optimiseur",
+  "Description": "Foncier : variante en micro-foncier avec recettes de 16 000, au-dessus du plafond de 15 000 : refus attendu du simulateur comme du moteur",
+  "JeuDeFoyers": "tools/simulateur/foyers/optimiseur.json",
+  "Saisie": {
+    "Situation": "C",
+    "0DA": 1985,
+    "1AJ": 40000,
+    "4BE": 16000
+  },
+  "Requete": "pre_situation_famille=C&pre_situation_residence=M&0DA=1985&1AJ=40000&4BE=16000",
+  "Base": "OPT3c",
+  "Variante": "FONC:micro",
+  "Alternatives": {
+    "RecettesMicroFoncier": 16000
+  },
+  "Refus": [
+    "LE MONTANT PORTE LIGNE 4BE NE PEUT DEPASSER 15000 E"
+  ],
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm (requête https://simulateur-ir-ifi.impots.gouv.fr/cgi-bin/calc-2026.cgi ; fiche de calcul du taux : https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/taux/taux_pas.php), consulté le 2026-11-28 : saisie : situation C, 0DA 1985, 1AJ 40000, 4BE 16000 ; résultats : refus « Calcul impossible » : LE MONTANT PORTE LIGNE 4BE NE PEUT DEPASSER 15000 E (cas OPT3d, campagne J9, docs/fiscal/campagne-j9.md)"
+}
