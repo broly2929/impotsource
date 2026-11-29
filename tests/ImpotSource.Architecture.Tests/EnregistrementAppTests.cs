@@ -92,10 +92,11 @@ public class EnregistrementAppTests
     }
 
     [Fact]
-    public void La_fenetre_principale_delegue_au_document_et_construit_le_stockage_dans_LocalApplicationData()
+    public void La_fenetre_principale_delegue_au_document_et_construit_le_stockage_avec_le_dossier_Documents_par_defaut()
     {
         var cs = Source("MainWindow.xaml.cs");
-        Assert.Contains("Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)", cs, StringComparison.Ordinal);
+        Assert.Contains("Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)", cs, StringComparison.Ordinal);
+        Assert.Contains("Environment.SpecialFolder.UserProfile", cs, StringComparison.Ordinal);
         Assert.Contains("new StockageLocal(", cs, StringComparison.Ordinal);
         Assert.Contains("AttacherDocument(", cs, StringComparison.Ordinal);
         Assert.Contains("PeutFermer()", cs, StringComparison.Ordinal);

@@ -126,7 +126,7 @@ public class DocumentFoyerTests
         Assert.True(await b.Document.EnregistrerSousAsync());
 
         Assert.Equal(["enregistrer", "protection"], b.Dialogues.Journal);
-        Assert.Equal("/memoire/ImpotSource", b.Dialogues.DossierInitial);
+        Assert.Equal("/memoire/Documents", b.Dialogues.DossierInitial);
         Assert.Equal("foyer.impotsource", b.Dialogues.NomSuggere);
         Assert.Null(b.Dialogues.MessagesProtection[0]);
         Assert.True(b.Stockage.Fichiers.ContainsKey(Chemin));
@@ -273,10 +273,10 @@ public class DocumentFoyerTests
     }
 
     [Fact]
-    public async Task Enregistrer_sur_un_chemin_courant_hors_du_dossier_ImpotSource_bascule_sur_enregistrer_sous_sans_erreur()
+    public async Task Enregistrer_sur_un_chemin_courant_sous_un_depot_git_bascule_sur_enregistrer_sous_sans_erreur()
     {
         var source = await Enregistre(Salarie);
-        var ailleurs = "/ailleurs/foyer.impotsource";
+        var ailleurs = "/depot-git/foyer.impotsource";
         var cible = source.Autre();
         cible.Stockage.Fichiers[ailleurs] = source.Stockage.Fichiers[Chemin];
         cible.Dialogues.FichiersAOuvrir.Enqueue(ailleurs);
@@ -322,7 +322,7 @@ public class DocumentFoyerTests
     public async Task Bascule_de_enregistrer_vers_enregistrer_sous_puis_annulation_de_la_protection_laisse_chemin_et_mode_inchanges()
     {
         var source = await Enregistre(Salarie);
-        var ailleurs = "/ailleurs/foyer.impotsource";
+        var ailleurs = "/depot-git/foyer.impotsource";
         var cible = source.Autre();
         cible.Stockage.Fichiers[ailleurs] = source.Stockage.Fichiers[Chemin];
         cible.Dialogues.FichiersAOuvrir.Enqueue(ailleurs);
@@ -440,7 +440,7 @@ public class DocumentFoyerTests
     {
         var b = new Banc().Saisir(Salarie);
         var avant = Instantane(b);
-        b.Dialogues.FichiersAEnregistrer.Enqueue("/ailleurs/foyer.impotsource");
+        b.Dialogues.FichiersAEnregistrer.Enqueue("/depot-git/foyer.impotsource");
 
         Assert.False(await b.Document.EnregistrerSousAsync());
 

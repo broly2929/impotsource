@@ -107,7 +107,9 @@ try {
     $texte += "Composants : Microsoft.NETCore.App.Runtime.win-x64 $verNet ; Microsoft.WindowsDesktop.App.Runtime.win-x64 $verWd." + $nl + $nl
     $texte += $sep + $nl + "Microsoft.NETCore.App.Runtime.win-x64 $verNet : LICENSE" + $nl + $sep + $nl + (Get-Texte $licNet) + $nl
     $texte += $sep + $nl + "Microsoft.WindowsDesktop.App.Runtime.win-x64 $verWd : LICENSE" + $nl + $sep + $nl + (Get-Texte $licWd) + $nl
-    $texte += $sep + $nl + "Microsoft.NETCore.App.Runtime.win-x64 $verNet : THIRD-PARTY-NOTICES" + $nl + $sep + $nl + (Get-Texte $noticesNet)
+    $texte += $sep + $nl + "Microsoft.NETCore.App.Runtime.win-x64 $verNet : THIRD-PARTY-NOTICES" + $nl + $sep + $nl + (Get-Texte $noticesNet) + $nl
+    $licPdfPig = Join-Path $racine 'tools/licences-tiers/PdfPig-0.1.16-LICENSE.txt'
+    $texte += $sep + $nl + "PdfPig 0.1.16 (Apache-2.0 ; inclut une section BSD) : LICENSE amont (D33)" + $nl + $sep + $nl + (Get-Texte $licPdfPig)
     $utf8 = New-Object System.Text.UTF8Encoding($false)
     [System.IO.File]::WriteAllText((Join-Path $Sortie 'THIRD-PARTY-NOTICES.txt'), $texte, $utf8)
 

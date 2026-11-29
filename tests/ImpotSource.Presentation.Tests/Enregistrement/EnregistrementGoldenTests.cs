@@ -54,6 +54,7 @@ public class EnregistrementGoldenTests(DossierTemporaireFixture fixture) : IClas
 
     private async Task AllerRetour(string cas, ChoixProtection choix, string? motDePasse, ModeProtection modeAttendu)
     {
+        Directory.CreateDirectory(Path.Combine(fixture.Dossier, "golden"));
         var chemin = Path.Combine(fixture.Dossier, "golden", $"{cas}-{modeAttendu}.impotsource");
         var compte = new CompteSimule("alice");
 

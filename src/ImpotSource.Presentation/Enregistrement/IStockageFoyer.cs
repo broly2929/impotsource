@@ -6,17 +6,22 @@ namespace ImpotSource.Presentation.Enregistrement;
 /// </summary>
 public interface IStockageFoyer
 {
-    /// <summary>Dossier d'enregistrement (<c>&lt;LocalApplicationData&gt;/ImpotSource</c>), proposé comme dossier initial des dialogues.</summary>
-    string DossierRacine { get; }
+    /// <summary>Dossier par défaut des dialogues (Documents de l'utilisateur, fourni par App), proposé tant qu'aucun fichier n'a été ouvert ou enregistré pendant la session (D31).</summary>
+    string DossierParDefaut { get; }
+
+    /// <summary>Dossier qui contient le fichier <paramref name="chemin"/> ; <see cref="DossierParDefaut"/> si le chemin n'a pas de dossier parent.</summary>
+    string DossierDe(string chemin);
 
     /// <summary>Nom du fichier (dernier élément du chemin), affiché dans le titre de la fenêtre.</summary>
     string NomFichier(string chemin);
 
-    /// <summary>Refuse un chemin d'enregistrement hors de <see cref="DossierRacine"/>, sans extension <c>.impotsource</c> ou sous un dépôt git.</summary>
-    /// <exception cref="EnregistrementException">Motif <see cref="MotifErreur.EmplacementRefuse"/>.</exception>
+    /// <summary>
+    /// Refuse un chemin d'enregistrement relatif, de nom invalide, sans extension <c>.impotsource</c> ou sous un dépôt git (D31) ; l'écriture est admise dans tout autre dossier existant.
+    /// </summary>
+    /// <exception cref="EnregistrementException">Motif <see cref="MotifErreur.EmplacementRefuse"/>, ou <see cref="MotifErreur.EcritureImpossible"/> si le dossier n'existe pas.</exception>
     void VerifierEcriture(string chemin);
 
-    /// <summary>Écrit le fichier de façon atomique (après <see cref="VerifierEcriture"/>).</summary>
+    /// <summary>Écrit le fichier de façon atomique (après <see cref="VerifierEcriture"/>) ; ne crée aucun dossier.</summary>
     /// <exception cref="EnregistrementException">Emplacement refusé ou écriture impossible.</exception>
     void Ecrire(string chemin, byte[] donnees);
 

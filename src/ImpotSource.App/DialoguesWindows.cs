@@ -1,24 +1,34 @@
 using System.Windows;
 using ImpotSource.Presentation.Enregistrement;
+using ImpotSource.Presentation.Import;
 using Microsoft.Win32;
 
 namespace ImpotSource.App;
 
 /// <summary>
-/// Dialogues de l'enregistrement (D28) : choix de fichier par les dialogues système, fenêtres de protection et de mot de passe, confirmation et erreurs par
+/// Dialogues de l'enregistrement (D28) et de l'import du PDF de la déclaration (D32) : choix de fichier par les dialogues système, fenêtre de revue, fenêtres de protection et de mot de passe, confirmation et erreurs par
 /// <see cref="MessageBox"/>. Aucune logique : toute décision est prise par <see cref="DocumentFoyer"/>. Aucun mot de passe n'est conservé, lié ni journalisé.
 /// </summary>
 internal sealed class DialoguesWindows(Window proprietaire) : IDialogues
 {
     private const string Filtre = "Dossier ImpotSource (*.impotsource)|*.impotsource";
     private const string Extension = ".impotsource";
+    private const string FiltrePdf = "Déclaration PDF (*.pdf)|*.pdf";
     private const string Titre = "ImpotSource";
 
-    public string? ChoisirFichierAOuvrir()
+    public string? ChoisirFichierAOuvrir(string dossierInitial)
     {
-        var dialogue = new OpenFileDialog { Filter = Filtre, DefaultExt = Extension, CheckFileExists = true, Title = "Ouvrir un dossier" };
+        var dialogue = new OpenFileDialog { Filter = Filtre, DefaultExt = Extension, CheckFileExists = true, InitialDirectory = dossierInitial, Title = "Ouvrir un dossier" };
         return dialogue.ShowDialog(proprietaire) == true ? dialogue.FileName : null;
     }
+
+    public string? ChoisirPdfAImporter(string dossierInitial)
+    {
+        var dialogue = new OpenFileDialog { Filter = FiltrePdf, DefaultExt = ".pdf", CheckFileExists = true, InitialDirectory = dossierInitial, Title = "Importer une déclaration PDF" };
+        return dialogue.ShowDialog(proprietaire) == true ? dialogue.FileName : null;
+    }
+
+    public bool AfficherRevueImport(RevueImport revue) => new FenetreRevueImport { Owner = proprietaire, DataContext = revue }.ShowDialog() == true;
 
     public string? ChoisirFichierAEnregistrer(string dossierInitial, string nomSuggere)
     {

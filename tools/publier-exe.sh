@@ -115,6 +115,11 @@ rm -f "$sortie/$nom_exe" "$sortie/$nom_exe.sha256" "$sortie/THIRD-PARTY-NOTICES.
   echo "Microsoft.NETCore.App.Runtime.win-x64 $ver_net : THIRD-PARTY-NOTICES"
   echo "================================================================================"
   tr -d '\r' < "$notices_net"
+  echo
+  echo "================================================================================"
+  echo "PdfPig 0.1.16 (Apache-2.0 ; inclut une section BSD) : LICENSE amont (D33)"
+  echo "================================================================================"
+  tr -d '\r' < "$racine/tools/licences-tiers/PdfPig-0.1.16-LICENSE.txt"
 } > "$sortie/THIRD-PARTY-NOTICES.txt"
 
 cp "$staging/ImpotSource.App.exe" "$sortie/$nom_exe"

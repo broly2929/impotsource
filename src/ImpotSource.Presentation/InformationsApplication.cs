@@ -11,7 +11,7 @@ public static class InformationsApplication
 {
     public const string Nom = "ImpotSource";
 
-    /// <summary>Version SemVer (« 0.12.0 »), lue par réflexion ; un éventuel suffixe « +révision » est ignoré.</summary>
+    /// <summary>Version SemVer (« 0.13.0 »), lue par réflexion ; un éventuel suffixe « +révision » est ignoré.</summary>
     public static string Version { get; } = LireVersion();
 
     private static string LireVersion()
@@ -26,7 +26,8 @@ public static class InformationsApplication
     public const string ComposantsTiers =
         "Composants tiers embarqués dans l'exécutable :\n"
         + "- Runtime .NET (Microsoft.NETCore.App.Runtime) : licence MIT, © .NET Foundation and Contributors ;\n"
-        + "- Runtime .NET Windows Desktop, dont WPF (Microsoft.WindowsDesktop.App.Runtime) : licence MIT, © .NET Foundation and Contributors.\n"
+        + "- Runtime .NET Windows Desktop, dont WPF (Microsoft.WindowsDesktop.App.Runtime) : licence MIT, © .NET Foundation and Contributors ;\n"
+        + "- PdfPig 0.1.16 (lecture du PDF de la déclaration) : licence Apache-2.0, avec une section sous licence BSD (Adobe Systems), © UglyToad et contributeurs.\n"
         + "Les avis et licences complets, avec les versions embarquées, sont dans le fichier THIRD-PARTY-NOTICES.txt distribué avec l'exécutable.";
 
     /// <summary>Texte de la licence MIT du projet ; identique au fichier <c>LICENSE</c> de la racine (contrôlé par un test).</summary>

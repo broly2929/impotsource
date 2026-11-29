@@ -105,7 +105,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public APropos APropos { get; }
 
     /// <summary>
-    /// Titre de la fenêtre : « ImpotSource 0.12.0 — Revenus 2025 — imposition 2026 » (version : D30) ; avec un document attaché (<see cref="AttacherDocument"/>) : « foyer.impotsource* — ImpotSource 0.12.0 — … »
+    /// Titre de la fenêtre : « ImpotSource 0.13.0 — Revenus 2025 — imposition 2026 » (version : D30) ; avec un document attaché (<see cref="AttacherDocument"/>) : « foyer.impotsource* — ImpotSource 0.13.0 — … »
     /// (nom du fichier ou « Sans titre », suffixé d'un astérisque si la saisie est modifiée).
     /// </summary>
     public string TitreFenetre => _titreFenetre;

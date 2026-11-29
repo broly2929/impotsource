@@ -33,7 +33,7 @@ public enum MotifErreur
     /// <summary>Mot de passe contenant un caractère non valide (substitut Unicode isolé) : refusé à l'enregistrement ; à l'ouverture, traité comme « mot de passe incorrect ».</summary>
     MotDePasseCaractereInvalide,
 
-    /// <summary>Chemin d'enregistrement refusé : hors du dossier ImpotSource, mauvaise extension, ou sous un dépôt git.</summary>
+    /// <summary>Chemin d'enregistrement refusé (D31) : chemin relatif ou à préfixe de périphérique, nom de fichier ou de dossier invalide, mauvaise extension, ou sous un dépôt git (y compris par un lien).</summary>
     EmplacementRefuse,
 
     /// <summary>Chiffrement AES-GCM absent de la plateforme (lecture ou écriture).</summary>

@@ -131,6 +131,10 @@ Contraintes vérifiées par `tests/ImpotSource.Architecture.Tests` et par l'anal
 - v1 : saisie manuelle des éléments de l'avis.
 - v1.x : import local d'un PDF d'avis (traitement en local uniquement, aucun envoi).
 
+### Import de la déclaration (D32, J13)
+- Import local du PDF de la **déclaration de revenus** (2042) téléchargé depuis l'espace particulier, millésime courant ou précédent ; écran de revue (case, valeur, statut : repris /
+  à vérifier / ignoré) ; rien n'est appliqué sans confirmation ; le PDF n'est ni copié ni conservé. Structure attendue : `docs/import-declaration-pdf.md` (hypothèse à confirmer sur un vrai PDF).
+
 ## 6. Mode vérification (D8)
 
 Comparaison de trois sources pour un même foyer : **déclaration préremplie**, **récapitulatif de la déclaration**,
@@ -143,7 +147,7 @@ explication dans `docs/decisions.md`.
 
 - **Aucune donnée utilisateur dans git.** Golden uniquement sur foyers fictifs ou exemples officiels, marqués
   `"FoyerFictif": true` ; contrôle par `tools/garde-donnees.sh` (hook pre-commit et CI).
-- Dossiers utilisateur stockés dans `%LOCALAPPDATA%\ImpotSource` (extension `.impotsource`).
+- Dossiers utilisateur (extension `.impotsource`) : enregistrables dans n'importe quel dossier **sauf sous un dépôt git** ; dialogues ouverts dans Documents ou le dernier dossier utilisé pendant la session (**D31**, amende D28 ; était : `%LOCALAPPDATA%\ImpotSource` seulement).
 - **Chiffrement local DPAPI par défaut** (compte Windows) ; **mot de passe en option**.
 - Format, algorithmes, dérivation de clé, emplacement du code et erreurs d'ouverture : **D28** (AES-256-GCM ; DPAPI ou PBKDF2-HMAC-SHA256 ; format `.impotsource` v1).
 - Aucune communication réseau, aucune télémétrie.

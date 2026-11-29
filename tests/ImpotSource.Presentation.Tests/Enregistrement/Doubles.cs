@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using ImpotSource.Presentation.Enregistrement;
+using ImpotSource.Presentation.Import;
 
 namespace ImpotSource.Presentation.Tests.Enregistrement;
 
@@ -46,7 +47,7 @@ internal sealed class CompteSimule(string compte) : IProtectionCompte
     }
 }
 
-/// <summary>Stockage en mémoire : même contrat que le stockage disque (dossier racine, refus hors dossier), avec injection d'échecs.</summary>
+/// <summary>Stockage en mémoire : même contrat que le stockage disque (dossier par défaut, refus sous « /depot-git/ » qui simule un dépôt git), avec injection d'échecs.</summary>
 internal sealed class StockageMemoire : IStockageFoyer
 {
     public Dictionary<string, byte[]> Fichiers { get; } = new(StringComparer.Ordinal);
@@ -61,7 +62,9 @@ internal sealed class StockageMemoire : IStockageFoyer
     /// <summary>Si renseigné, <see cref="VerifierEcriture"/> lève ce motif (injection d'un refus autre que l'emplacement).</summary>
     public MotifErreur? EchecVerification { get; set; }
 
-    public string DossierRacine => "/memoire/ImpotSource";
+    public string DossierParDefaut => "/memoire/Documents";
+
+    public string DossierDe(string chemin) => chemin[..chemin.LastIndexOf('/')];
 
     public string NomFichier(string chemin) => chemin[(chemin.LastIndexOf('/') + 1)..];
 
@@ -72,9 +75,9 @@ internal sealed class StockageMemoire : IStockageFoyer
             throw new EnregistrementException(motif, "Échec de vérification (simulé).");
         }
 
-        if (!chemin.StartsWith(DossierRacine + "/", StringComparison.Ordinal) || !chemin.EndsWith(".impotsource", StringComparison.Ordinal))
+        if (chemin.StartsWith("/depot-git/", StringComparison.Ordinal) || !chemin.EndsWith(".impotsource", StringComparison.Ordinal))
         {
-            throw new EnregistrementException(MotifErreur.EmplacementRefuse, "Emplacement refusé : hors du dossier ImpotSource.");
+            throw new EnregistrementException(MotifErreur.EmplacementRefuse, "Emplacement refusé : sous un dépôt git (simulé).");
         }
     }
 
@@ -108,6 +111,17 @@ internal sealed class DialoguesScriptes : IDialogues
 
     public Queue<bool> Confirmations { get; } = new();
 
+    public Queue<string?> FichiersPdf { get; } = new();
+
+    /// <summary>Réponse de l'écran de revue : vrai = « Appliquer », faux = « Annuler ».</summary>
+    public Queue<bool> Revues { get; } = new();
+
+    /// <summary>Revues reçues (le ViewModel passé à l'écran).</summary>
+    public List<RevueImport> RevuesRecues { get; } = [];
+
+    /// <summary>Dossier initial reçu au dernier choix de PDF.</summary>
+    public string? DossierInitialPdf { get; private set; }
+
     /// <summary>Ordre des dialogues affichés.</summary>
     public List<string> Journal { get; } = [];
 
@@ -127,7 +141,14 @@ internal sealed class DialoguesScriptes : IDialogues
 
     public string? NomSuggere { get; private set; }
 
-    public string? ChoisirFichierAOuvrir() => Prendre("ouvrir", FichiersAOuvrir);
+    /// <summary>Dossier initial reçu à la dernière ouverture.</summary>
+    public string? DossierInitialOuverture { get; private set; }
+
+    public string? ChoisirFichierAOuvrir(string dossierInitial)
+    {
+        DossierInitialOuverture = dossierInitial;
+        return Prendre("ouvrir", FichiersAOuvrir);
+    }
 
     public string? ChoisirFichierAEnregistrer(string dossierInitial, string nomSuggere)
     {
@@ -147,6 +168,18 @@ internal sealed class DialoguesScriptes : IDialogues
     {
         MessagesMotDePasse.Add(messageErreur);
         return Prendre("motdepasse", MotsDePasse);
+    }
+
+    public string? ChoisirPdfAImporter(string dossierInitial)
+    {
+        DossierInitialPdf = dossierInitial;
+        return Prendre("pdf", FichiersPdf);
+    }
+
+    public bool AfficherRevueImport(RevueImport revue)
+    {
+        RevuesRecues.Add(revue);
+        return Prendre("revue", Revues);
     }
 
     public bool ConfirmerAbandonModifications() => Prendre("confirmer", Confirmations);

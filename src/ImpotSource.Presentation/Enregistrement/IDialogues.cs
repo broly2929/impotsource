@@ -1,4 +1,5 @@
 using System.Text;
+using ImpotSource.Presentation.Import;
 
 namespace ImpotSource.Presentation.Enregistrement;
 
@@ -19,10 +20,10 @@ public sealed record ChoixProtection(ModeProtection Mode, string? MotDePasse, st
 /// </summary>
 public interface IDialogues
 {
-    /// <summary>Choix du fichier à ouvrir (n'importe quel dossier) ; null si annulé.</summary>
-    string? ChoisirFichierAOuvrir();
+    /// <summary>Choix du fichier à ouvrir (n'importe quel dossier), dialogue ouvert dans <paramref name="dossierInitial"/> (D31) ; null si annulé.</summary>
+    string? ChoisirFichierAOuvrir(string dossierInitial);
 
-    /// <summary>Choix du fichier à enregistrer, dans <paramref name="dossierInitial"/> (extension <c>.impotsource</c> ajoutée par le dialogue) ; null si annulé.</summary>
+    /// <summary>Choix du fichier à enregistrer, dialogue ouvert dans <paramref name="dossierInitial"/> (D31 ; extension <c>.impotsource</c> ajoutée par le dialogue) ; null si annulé.</summary>
     string? ChoisirFichierAEnregistrer(string dossierInitial, string nomSuggere);
 
     /// <summary>
@@ -33,6 +34,15 @@ public interface IDialogues
 
     /// <summary>Mot de passe d'ouverture ; <paramref name="messageErreur"/> non nul après un mot de passe incorrect (nouvel essai) ; null pour abandonner.</summary>
     string? DemanderMotDePasseOuverture(string? messageErreur);
+
+    /// <summary>Choix du PDF de la déclaration à importer (D32), dialogue ouvert dans <paramref name="dossierInitial"/> (D31, sans le modifier) ; null si annulé.</summary>
+    string? ChoisirPdfAImporter(string dossierInitial);
+
+    /// <summary>
+    /// Écran de revue de l'import (D32) : millésime du PDF, lignes (case, libellé, valeur, statut, motif) et compteurs, en lecture seule. Vrai seulement si l'utilisateur
+    /// choisit « Appliquer » ; faux pour « Annuler » (rien n'est appliqué).
+    /// </summary>
+    bool AfficherRevueImport(RevueImport revue);
 
     /// <summary>Vrai si l'utilisateur accepte d'abandonner les modifications non enregistrées.</summary>
     bool ConfirmerAbandonModifications();

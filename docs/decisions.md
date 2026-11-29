@@ -689,3 +689,89 @@ diffère deux de leurs points (signature, GitHub Releases). Aucune règle fiscal
   sous le dépôt), puis **artefact du run** `ImpotSource-<version>-win-x64` : exécutable, `.sha256`, `THIRD-PARTY-NOTICES.txt`. **Pas de GitHub Release automatique** (à décider avec Broly).
 - **Signature de code : non faite en J12** (pas de certificat) : SmartScreen avertit au premier lancement (« Windows a protégé votre ordinateur », éditeur inconnu) ; procédure de
   contournement et contrôle de l'empreinte documentés dans `docs/state.md`. SPEC § 8 (« signé », « GitHub Releases ») reste la cible ; amendé de façon incrémentale pour le signaler.
+
+## D31 — Emplacement d'enregistrement : partout sauf sous un dépôt git ; dossier initial des dialogues (étape 0 de J13) — 2026-11-29
+**Statut** : adoptée le 2026-11-29 sur **décision de Broly**. **Amende D28 par renvoi** (point « Emplacement (SPEC § 7, à la lettre) »), sans le réécrire ; les autres points de D28 et D29
+sont inchangés. Aucune règle fiscale ; aucun golden modifié.
+- **Emplacement d'écriture** : l'enregistrement d'un fichier `.impotsource` est admis **dans n'importe quel dossier** (Documents, Bureau, Téléchargements, clé USB…), **sauf** si le dossier
+  cible ou l'un de ses parents, **en remontant jusqu'à la racine du volume**, est un dossier nommé `.git` ou contient une entrée `.git` (dossier, ou fichier d'un worktree) : jamais sous
+  un clone, même profond. La restriction à `%LOCALAPPDATA%\ImpotSource` de D28 est levée ; ce dossier n'a plus de rôle particulier.
+- **Règles conservées de D28 et du correctif du 2026-11-29** : extension `.impotsource` obligatoire ; chemin **absolu** exigé (un chemin relatif est refusé) ; validation du chemin
+  **brut**, avant `Path.GetFullPath`, identique sur toutes les plateformes, appliquée à **chaque segment situé après la racine du volume** (`Path.GetPathRoot`), « . » et « .. » laissés à la
+  normalisation : refus d'un point ou d'un espace final, des caractères `< > : " | ? * \` et 0x00-0x1F, des noms réservés Windows (noms piégeux toujours refusés) ; écriture atomique par
+  `<nom>.impotsource.tmp` dans le même dossier puis remplacement. Un seul motif de refus d'emplacement, `EmplacementRefuse` (un dossier absent donne `EcritureImpossible`, ci-dessous).
+- **Liens (revue de l'étape 0, 2026-11-29)** : le contrôle « jamais sous un dépôt git » porte aussi sur la **cible réelle** : liens symboliques et jonctions du fichier, du dossier
+  cible et de chacun de ses parents résolus (cible finale) avant le contrôle ; un `<nom>.impotsource.tmp` préexistant est supprimé (le lien lui-même, jamais sa cible) puis recréé sans
+  suivre de lien. Les préfixes `\\?\` et `\\.\` sont refusés.
+- **Dossiers** : l'écriture ne crée plus de dossier : le dossier cible doit exister (il est choisi dans le dialogue système) ; sinon `EcritureImpossible`.
+- **Dossier initial des dialogues** (Ouvrir et Enregistrer sous) : **Documents** de l'utilisateur (`Environment.SpecialFolder.MyDocuments`, fourni par App et injecté dans Presentation ;
+  dossier temporaire dans les tests), ou, s'il existe, le **dossier du dernier fichier ouvert ou enregistré avec succès pendant la session** (mémoire seulement, rien n'est écrit sur
+  disque, rien n'est conservé d'une session à l'autre). Un échec d'ouverture ou d'enregistrement ne change pas le dernier dossier.
+- **SPEC § 7** : amendée de façon incrémentale (« Dossiers utilisateur stockés dans %LOCALAPPDATA%\ImpotSource » remplacé par renvoi à D31).
+- **Garde** : `tools/garde-donnees.sh` et `.gitignore` inchangés (ils refusent déjà `*.impotsource`, `.bak`, `.tmp`) ; le refus sous un dépôt git reste la protection côté application.
+- **Retours de Broly sous Windows (2026-11-29)** : J11 et J12 testés, conformes ; Ctrl+S et Ctrl+Maj+S proposent tous deux le choix « compte Windows / mot de passe » : **c'est voulu**.
+
+## D32 — Import du PDF de la déclaration de revenus (jalon J13) : document visé, cases reprises, bibliothèque, format attendu — 2026-11-29
+**Statut** : adoptée par l'orchestrateur le 2026-11-29 sur consigne de Broly (J13 : « cadrage avant code »). Précise SPEC § 5 (préremplissage) ; **s'articule avec D7 sans le réécrire** :
+D7 (import d'un PDF d'**avis d'impôt**, v1.x) reste inchangée et non réalisée ; D32 porte sur la **déclaration**. Aucune règle fiscale ; aucun golden modifié.
+- **Document visé** : le PDF de la **déclaration de revenus** (formulaire 2042, et ses annexes éventuelles dans le même fichier) téléchargé par l'usager depuis son espace particulier
+  impots.gouv.fr, rubrique « Documents » (« les déclarations de revenus et les avis d'impôt correspondants » : impots.gouv.fr, page « Quels documents puis-je consulter ? », consultée le
+  2026-11-29). Ne sont **pas** visés : l'avis d'impôt (D7), l'avis de situation déclarative (ASDIR, notice 2041-NOT 2026 p. 3), l'accusé de réception (notice p. 1), la 2044. Ils sont refusés
+  (« autre formulaire »), l'avis avec un message renvoyant à D7.
+- **Mise en page** : **aucune source publique ne décrit le texte du PDF de la déclaration en ligne** (fiche du verificateur-fiscal du 2026-11-29). La structure attendue est donc
+  déduite du **formulaire 2042 officiel** (revenus 2025, impots.gouv.fr `formulaires/2042/2026/2042_5535.pdf`, texte lu le 2026-11-29) et décrite dans `docs/import-declaration-pdf.md` ;
+  c'est une **hypothèse à confirmer** par Broly avec son propre PDF, en local (voir `docs/state.md`). Toute ligne non reconnue est ignorée ; rien n'est deviné.
+- **Millésimes admis** : le millésime du PDF (« DÉCLARATION DES REVENUS N ») doit être celui du ViewModel (revenus 2025) ou le précédent (revenus 2024) ; tout autre millésime, ou un PDF
+  sans millésime lisible, est refusé.
+- **Cases reprises et statuts** (écran de revue, colonne « statut ») :
+  - **repris** : situation de famille (M, O, D, C, V), années de naissance des déclarants (0DA, 0DB, tirées des dates de naissance de la rubrique « état civil »), personnes à charge
+    (lettres F, G, H, I de la rubrique « personnes à charge » → 0CF, 0CG, 0CH, 0CI), cases T (0BT), L (0AL), P (0AP), F de la rubrique « situation » (0AF) ;
+  - **à vérifier** : tous les montants et cases à cocher des revenus, charges, réductions, crédits et PAS gérés par le moteur (catalogue de `Presentation`) ; libellé « année précédente,
+    à vérifier » si le PDF est du millésime précédent, « à vérifier » s'il est du même millésime ;
+  - **ignoré** (toujours listé, avec son motif) : code inconnu du catalogue ou non géré par le moteur (ex. 1CJ, ØIF, lettres W, S, G de la demi-part, R, J, N, B, Y, Z) ; valeur illisible ;
+    même case présente deux fois avec des valeurs différentes ; et, **pour un PDF du millésime précédent seulement**, les cases dont le sens change d'un millésime à l'autre selon le
+    simulateur officiel (pages revenus 2024 et 2025 consultées le 2026-11-29) : 7UD (période des dons), 7UQ (absente en revenus 2024), 7XS, 7XT, 7XU, 7XW, 7XY (année d'origine des
+    reports décalée), 3VH (année de la moins-value). Aucune case n'est renumérotée ni recalculée.
+- **Application** : rien n'est appliqué sans confirmation explicite (« Appliquer » sur l'écran de revue ; « Annuler » ne change rien). Si le document courant a des modifications non enregistrées,
+  la confirmation d'abandon précède le choix du PDF (même ordre que D29). L'application remet tous les champs à leur valeur initiale puis renseigne les cases « repris » et « à vérifier »
+  (une seule revalidation, un seul recalcul, comme l'ouverture D28) ; le document devient un **nouveau foyer non enregistré** (pas de chemin courant, indicateur « modifié ») : un
+  `.impotsource` existant n'est jamais écrasé. Les champs « à vérifier » portent une marque visible dans la saisie, levée dès que l'utilisateur modifie le champ ; cette marque n'est pas
+  enregistrée dans le fichier (contenu D28 inchangé).
+- **Confidentialité** : le PDF est lu en mémoire (limite de 16 Mio, comme D28), jamais copié, écrit ni conservé ; ses octets sont effacés après extraction, le texte extrait n'est pas
+  conservé après l'analyse ; seuls les couples (case, valeur) de l'écran de revue restent en mémoire jusqu'à « Appliquer » ou « Annuler ». Aucun réseau, aucun journal. Le dialogue de choix
+  s'ouvre dans le dossier initial de D31 et ne le modifie pas.
+- **Erreurs** (message en français, ViewModel inchangé) : fichier introuvable, illisible ou trop volumineux ; fichier qui n'est pas un PDF ; **PDF chiffré** (protégé par mot de passe) ;
+  **PDF sans texte** (scanné ou image) ; **autre formulaire** ; **millésime différent** ; aucune case reconnue.
+- **Bibliothèque d'extraction : PdfPig 0.1.16** (paquet NuGet `PdfPig`, UglyToad), **Apache-2.0** (expression SPDX du `.nuspec`, admise par `licences-autorisees.txt`) ; code 100 % managé,
+  **aucune dépendance native** (aucun `DllImport`), aucune dépendance NuGet pour net6.0 et au-delà, **aucune référence à `System.Net`** (assemblies du paquet inspectées le 2026-11-29) ; elle
+  lit un tableau d'octets en mémoire. Version épinglée. Écartées : bibliothèques sous AGPL ou GPL, bibliothèques à moteur natif, bibliothèques sans extraction de texte.
+- **Architecture** : PdfPig est référencé par `ImpotSource.Presentation` seulement ; son usage est confiné à l'espace de noms `ImpotSource.Presentation.Import.Pdf` (un type : octets → texte
+  par page, ou erreur), contrôlé par un test d'architecture. L'analyse du texte (`ImpotSource.Presentation.Import`) est pure et testable sous Linux. La lecture du fichier passe par le
+  stockage (`IStockageFoyer.Lire`, seul code d'E/S, D28). App : menu Fichier > « Importer une déclaration PDF… », dialogue de choix, fenêtre de revue (vue seulement).
+- **Fixtures** : PDF **fictifs** générés par un outil du dépôt (`tools/pdf-fictif`, PdfPig `PdfDocumentBuilder`, sortie déterministe) à partir de la saisie des golden J8 (foyers fictifs) et
+  des cas d'erreur ; chacun porte la mention visible « FOYER FICTIF » et le marqueur `ImpotSource-FoyerFictif` dans ses métadonnées. Ils sont versionnés dans
+  `tests/ImpotSource.Presentation.Tests/Import/PdfFictifs/` ; un test vérifie qu'ils sont identiques, octet pour octet, à la sortie de l'outil. **Aucun vrai PDF de contribuable**, même
+  anonymisé. `tools/garde-donnees.sh` refuse tout `*.pdf` hors de ce dossier (y compris sous `docs/`, ce qui amende la règle de J0), tout `avis*.pdf`, et tout PDF de ce dossier sans le
+  marqueur ; `.gitignore` aligné. `tools/verif-licences.sh` contrôle aussi les projets de `tools/`.
+- **Précisions de J13 (ajout du 2026-11-29, sans modifier ce qui précède)** : (1) les choix de lecture que le format laissait ouverts (valeur de code lue en entier ou ignorée, codes inconnus listés
+  selon leur valeur, rubriques, dates, doublons, reconnaissance) sont consignés dans `docs/import-declaration-pdf.md`, section « Précisions de lecture retenues par l'implémentation » ;
+  (2) **écart avec la ligne « Fixtures » ci-dessus** : l'outil `tools/pdf-fictif` n'utilise pas `PdfDocumentBuilder` pour écrire les PDF (`/ID` aléatoire, compression dépendante de la plateforme :
+  sortie non reproductible octet pour octet) mais un écrivain minimal propre à l'outil (flux non compressés, `/ID` dérivé du nom du cas) ; PdfPig n'y sert qu'à la relecture de contrôle ;
+  (3) **point ouvert, non tranché** : PdfPig (Apache-2.0) est désormais embarqué dans l'exécutable ; l'obligation de reproduire la licence et les avis (Apache-2.0, § 4) n'est pas encore
+  couverte par la fenêtre « À propos » ni par `THIRD-PARTY-NOTICES.txt` (D30, qui ne listent que les paquets runtime) : à décider (D33 ou amendement de D30). (4) **revue de J13** : une ligne ignorée porte le texte lu, tronqué à 40 caractères, affiché dans la revue seulement et gardé en mémoire jusqu'à « Appliquer » ou « Annuler » (c'est le seul extrait du PDF
+  conservé) ; titre et millésime lus ligne à ligne ; plafond de 2000 observations (`TropDeCases`) ; exception imprévue traduite en `AnalyseImpossible` à message fixe, `OutOfMemoryException` laissée au
+  filet de D29 ; détail dans `docs/import-declaration-pdf.md`, section « Précisions de la revue de J13 ».
+
+## D33 — Licence de PdfPig embarqué (jalon J13) : avis tiers, « À propos », version 0.13.0 — 2026-11-29
+**Statut** : adoptée par l'orchestrateur le 2026-11-29 (point ouvert de D32). **Amende D30 par renvoi** (avis tiers et « À propos »), sans le réécrire. Aucune règle fiscale.
+- **Obligation** : Apache-2.0 § 4 a et c : remettre une copie de la licence et conserver les avis. Le paquet NuGet `PdfPig` 0.1.16 ne contient **aucun** fichier de licence ; le fichier
+  `LICENSE` du dépôt amont au commit cité par son `.nuspec` (`a7bb35662bbbf405efddad50aedc9bcdcf515afc`, récupéré le 2026-11-29, SHA-256
+  `4c510e162f896ea43b4b1cf1b743641d7c756f1004d0e5eaf0615b28b7ded409`) contient le texte Apache-2.0 **suivi d'une section sous licence BSD (Adobe Systems)** ; aucun fichier `NOTICE` à ce commit.
+- **Copie versionnée** : ce fichier, tel quel, dans `tools/licences-tiers/PdfPig-0.1.16-LICENSE.txt` ; un test vérifie son empreinte SHA-256 et que la version épinglée dans
+  `ImpotSource.Presentation.csproj` est celle du nom du fichier (toute montée de version impose une nouvelle copie).
+- **Avis tiers** : `tools/publier-exe.sh` et `tools/publier-exe.ps1` ajoutent ce fichier à `THIRD-PARTY-NOTICES.txt`, section « PdfPig 0.1.16 (Apache-2.0 ; inclut une section BSD) »,
+  après les paquets runtime de D30.
+- **« À propos »** : la liste des composants tiers embarqués cite PdfPig 0.1.16 (Apache-2.0, avec une section BSD), avec renvoi à `THIRD-PARTY-NOTICES.txt`.
+- **Contrôle général** : un test vérifie que tout `PackageReference` d'un projet embarqué dans l'exécutable (`src/`) est cité dans « À propos » et possède sa copie de licence sous
+  `tools/licences-tiers/` (les analyseurs `PrivateAssets=all` exceptés).
+- **Version** : `0.13.0` dans `Directory.Build.props` (schéma `0.<jalon>.<correctif>` de D30).

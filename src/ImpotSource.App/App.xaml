@@ -8,6 +8,8 @@
         <SolidColorBrush x:Key="CouleurErreur" Color="#B00020" />
         <SolidColorBrush x:Key="CouleurSecondaire" Color="#4A4A4A" />
         <SolidColorBrush x:Key="FondPanneau" Color="#F3F5F8" />
+        <!-- Valeur issue d'un import de déclaration, pas encore vérifiée par l'utilisateur (D32). -->
+        <SolidColorBrush x:Key="FondAVerifier" Color="#FFE9A8" />
 
         <Style TargetType="TextBlock">
             <Setter Property="FontSize" Value="14" />
@@ -105,23 +107,37 @@
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
+                    <!-- Marque d'un import (D32) : texte « à vérifier » (jamais la couleur seule), levée dès que l'utilisateur modifie le champ. -->
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding LibelleAVerifier}" Visibility="{Binding AVerifier, Converter={StaticResource BooleenVersVisibilite}}"
+                               Background="{StaticResource FondAVerifier}" FontSize="12" FontWeight="SemiBold" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center" />
                     <TextBlock Text="{Binding Libelle}" TextWrapping="Wrap" />
                 </DockPanel>
-                <ContentControl Grid.Row="0" Grid.Column="1" Content="{Binding}" HorizontalAlignment="Right" Focusable="False">
-                    <ContentControl.Style>
-                        <Style TargetType="ContentControl">
-                            <Setter Property="ContentTemplate" Value="{StaticResource SaisieTexte}" />
+                <Border Grid.Row="0" Grid.Column="1" HorizontalAlignment="Right" Padding="3" CornerRadius="3">
+                    <Border.Style>
+                        <Style TargetType="Border">
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding Type}" Value="Case">
-                                    <Setter Property="ContentTemplate" Value="{StaticResource SaisieCase}" />
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding Type}" Value="Situation">
-                                    <Setter Property="ContentTemplate" Value="{StaticResource SaisieSituation}" />
+                                <DataTrigger Binding="{Binding AVerifier}" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource FondAVerifier}" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </ContentControl.Style>
-                </ContentControl>
+                    </Border.Style>
+                    <ContentControl Content="{Binding}" Focusable="False">
+                        <ContentControl.Style>
+                            <Style TargetType="ContentControl">
+                                <Setter Property="ContentTemplate" Value="{StaticResource SaisieTexte}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Type}" Value="Case">
+                                        <Setter Property="ContentTemplate" Value="{StaticResource SaisieCase}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Type}" Value="Situation">
+                                        <Setter Property="ContentTemplate" Value="{StaticResource SaisieSituation}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ContentControl.Style>
+                    </ContentControl>
+                </Border>
                 <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,2,0,0" Text="{Binding Erreur}">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock" BasedOn="{StaticResource TexteErreur}">

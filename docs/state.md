@@ -1,6 +1,6 @@
 # État courant — ImpotSource
 
-_Dernière mise à jour : 2026-11-29 (J12 : exécutable Windows autonome, D30, voir « J12 — exécutable Windows autonome » ; avant : J11 : enregistrement du foyer, D28, commité ; App vue seulement par compilation ; prochain : test manuel sous Windows par Broly, voir « Étapes de test manuel sous Windows »)_
+_Dernière mise à jour : 2026-11-29 (J13 : import du PDF de la déclaration, D32, non commité, voir « J13 — import du PDF de la déclaration (2026-11-29) » en fin de fichier ; avant : J12 : exécutable Windows autonome, D30, voir « J12 — exécutable Windows autonome » ; avant : J11 : enregistrement du foyer, D28, commité ; App vue seulement par compilation ; prochain : test manuel sous Windows par Broly, voir « Étapes de test manuel sous Windows »)_
 
 ## J0 — socle (n'attend plus que la première CI Windows)
 
@@ -381,6 +381,7 @@ Branchement de l'enregistrement du foyer (D28) dans `ImpotSource.App`. Aucune r�
 - **Architecture** : `EnregistrementAppTests` (aucune `PasswordBox` liée ni préremplie, avec test du détecteur ; aucune journalisation dans App ; menu Fichier, trois `CommandBinding`, `KeyBinding` Ctrl+Maj+S, `Closing` ; DPAPI `CurrentUser` et entropie ; dialogues et filtre). `SourcesAppTests` et `LiaisonsXamlTests` inchangés et verts.
 
 ### Étapes de test manuel sous Windows (à faire par Broly)
+> Mention (étape 0 de J13) : les étapes 2, 7 et 10 ci-dessous, qui citent la restriction à `%LOCALAPPDATA%\ImpotSource`, sont **remplacées par l'étape 0 de J13 (D31)** (voir la section « Étape 0 de J13 » en fin de document) ; les autres restent valables.
 1. Lancer l'application, saisir un foyer fictif (0DA, 1AJ, Situation) : le titre devient « Sans titre* — ImpotSource — … ».
 2. Fichier, Enregistrer (Ctrl+S) : dialogue de fichier ouvert sur `%LOCALAPPDATA%\ImpotSource` (**à la toute première utilisation, ce dossier n'existe pas encore** : Windows ouvre son dossier par défaut ; naviguer jusqu'à `%LOCALAPPDATA%`, créer le dossier `ImpotSource` dans le dialogue et y entrer ; aux utilisations suivantes, le dialogue s'y ouvre directement) ; nom `foyer`, puis fenêtre de protection : « Compte Windows » est présélectionné ; valider. Le titre devient « foyer.impotsource — … » sans astérisque.
 3. Modifier une case, Ctrl+S : aucun dialogue, titre sans astérisque après. Fermer et relancer, Fichier, Ouvrir (Ctrl+O) : même saisie, même résultat.
@@ -564,3 +565,113 @@ Ordre de Broly, non réordonné. La feuille de route existante (SPEC § 4, jalon
 - Tests : `L_extension_impotsource_est_obligatoire` renommé `Le_nom_de_fichier_doit_etre_valide_et_porter_l_extension_impotsource` (+10 cas) ; nouveau `Un_dossier_intermediaire_sous_la_racine_doit_avoir_un_nom_valide` (5 cas). Aucun autre test modifié.
 - **Limite connue** : le cas `sous\foyer.impotsource` n'est pas testé : sous Windows `\` est un séparateur (sous-dossier légitime, indiscernable de `Path.Combine(dossier, "sous", "foyer.impotsource")`), il y est donc admis ; sous Linux il est refusé (caractère interdit).
 - **À faire** : confirmation sous Windows à la prochaine clôture (CI).
+
+### Clôture du 2026-11-29 (4) : CI Windows verte, correctifs confirmés (2026-11-29)
+- Commit de clôture `abae269` sur `origin/main` (fast-forward depuis `fe69fdc`) ; run 46266923269 : https://github.com/broly2929/impotsource/actions/runs/46266923269 — toutes les étapes en succès (construction, tests, garde des données, licences, version, publication, licences runtime, test de fumée, empreinte, artefact).
+- Tests sous Windows : Architecture 54, Optimiseur 88, Core 1083, Regles 529, Presentation 637 : tous verts. Le correctif du nom de fichier (validation avant `Path.GetFullPath`, `foyer.impotsource.` refusé) est **confirmé sous Windows**.
+- `verif-licences` : OK (16 paquets) puis OK (20 paquets, runtime compris).
+- Test de fumée de l'exécutable : `OK ProductVersion = 0.12.0`.
+- Exécutable `ImpotSource-0.12.0-win-x64.exe` : 65 159 139 octets (62,1 Mo), SHA-256 `bddeae2c0e45e308eff4a1c8c0f5f8f5f66c815762cd35c9d93567b3a2ac0c51` ; artefact du run `ImpotSource-0.12.0-win-x64` (59 656 455 octets zippé).
+- Reste : test manuel sous Windows par Broly (voir « Étapes de test manuel sous Windows »).
+
+## Étape 0 de J13 (2026-11-29) : emplacement d'enregistrement (D31)
+**Retours de Broly sous Windows (2026-11-29)** : J11 (enregistrement) et J12 (exécutable autonome) testés, conformes. Ctrl+S et Ctrl+Maj+S proposent tous deux le choix « compte Windows / mot de passe » : **c'est voulu** (D31).
+
+**Fait (non commité)** :
+- `StockageLocal` : plus de restriction à `<racine>/ImpotSource`. Écriture admise dans tout dossier **existant**, sauf sous un dépôt git (dossier `.git`, ou dossier contenant une entrée `.git`, dossier ou fichier de worktree, en remontant jusqu'à la racine du volume). Chemin absolu exigé (`Path.IsPathFullyQualified` sur le chemin brut), validation brute de chaque segment après `Path.GetPathRoot` (règle `NomValide` inchangée), extension `.impotsource` obligatoire. Plus de `Directory.CreateDirectory` : dossier absent, `EcritureImpossible`. Le constructeur reçoit `dossierParDefaut` (Documents).
+- `IStockageFoyer` : `DossierRacine` remplacé par `DossierParDefaut` et `DossierDe(chemin)`. `IDialogues.ChoisirFichierAOuvrir(string dossierInitial)`.
+- `DocumentFoyer.DossierInitial` : dossier du dernier fichier ouvert ou enregistré avec succès (mémoire seulement), sinon dossier par défaut ; échec et annulation sans effet.
+- App : `OpenFileDialog.InitialDirectory`, `StockageLocal(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments))` (aucun `System.IO` ajouté dans App). `garde-donnees.sh` et `.gitignore` inchangés. Aucune règle fiscale, aucun golden, pas d'entrée CHANGELOG-FISCAL.
+
+**Tests convertis (nom avant, nom après, pourquoi)** :
+- `StockageLocalTests.Le_dossier_racine_est_ImpotSource_sous_la_racine_injectee_et_n_est_pas_cree_a_la_construction`, `Le_dossier_par_defaut_est_celui_injecte_et_rien_n_est_cree_a_la_construction` : `DossierRacine` n'existe plus.
+- `Ecriture_cree_le_dossier_et_ecrit_le_fichier_sans_laisser_de_temporaire`, `Ecriture_ecrit_le_fichier_sans_laisser_de_temporaire` : plus de création de dossier.
+- `Les_sous_dossiers_sont_admis_et_crees`, remplacé par `Ecriture_admise_dans_n_importe_quel_dossier_existant_hors_depot_git` (Téléchargements, Documents, Bureau, dossier profond, nom avec espaces) : les dossiers ne sont plus créés.
+- `Un_chemin_normalise_qui_reste_dans_le_dossier_est_admis`, `Un_chemin_normalise_est_admis` (le dossier `a` est créé par le test).
+- `Ecriture_hors_du_dossier_ImpotSource_refusee_sans_rien_creer` (8 cas) : supprimé, le refus hors `ImpotSource` n'existe plus ; remplacé par `Dossier_absent_donne_EcritureImpossible_sans_rien_creer` et `Un_chemin_relatif_est_refuse`.
+- `Ecriture_refusee_si_un_parent_contient_un_dossier_git` : `..._a_n_importe_quel_niveau` (0, 1 et 4 niveaux au-dessus) ; `..._fichier_git_de_worktree` : même nom, sous-dossier profond ajouté ; `Ecriture_refusee_sous_la_racine_du_depot_courant_et_aucun_fichier_cree` : devient une théorie (racine, `tests`, `tests/ImpotSource.Presentation.Tests/bin`, `src/ImpotSource.Core`).
+- `Un_dossier_intermediaire_sous_la_racine_doit_avoir_un_nom_valide`, `Un_dossier_intermediaire_doit_avoir_un_nom_valide_meme_s_il_existe` (plus de « racine ») ; `Un_nom_piegeux_dans_un_dossier_intermediaire_profond_est_refuse` ajouté. Liste des noms de fichiers piégeux inchangée.
+- `AucunFichierDansLeDepotTests` : `Enregistrer_sous_dans_le_depot_est_refuse_par_le_stockage_dont_la_racine_est_ailleurs` devient `..._meme_si_le_dossier_par_defaut_est_ailleurs` (les chemins hors dépôt et hors racine ne sont plus refusés, retirés) ; `..._meme_si_la_racine_injectee_est_la_racine_du_depot` devient `..._le_dossier_par_defaut_est_la_racine_du_depot` ; `Enregistrer_dans_le_dossier_ImpotSource_temporaire_reussit...` devient une théorie `Enregistrer_dans_un_dossier_hors_depot_reussit...` (Téléchargements, Bureau, Documents/famille).
+- `DocumentFoyerTests` : `Enregistrer_sur_un_chemin_courant_hors_du_dossier_ImpotSource_bascule...` devient `..._sous_un_depot_git_bascule...` ; le double `StockageMemoire` refuse désormais `/depot-git/` (simulation d'un dépôt) au lieu de tout ce qui est hors `/memoire/ImpotSource` (chemins `/ailleurs/` devenus `/depot-git/`) ; dossier initial attendu `/memoire/Documents`. `EnregistrementGoldenTests` crée le sous-dossier `golden` ; `EnregistrementAppTests` : nom et assertion `MyDocuments` au lieu de `LocalApplicationData`.
+- Nouveau `DossierInitialTests` (6 tests : Documents au départ, dernier enregistrement, dernière ouverture, échec d'ouverture, échec d'enregistrement ou refus, annulation).
+
+**Vu seulement par compilation sous Windows** : `DialoguesWindows` (`InitialDirectory` de `OpenFileDialog`), `Environment.SpecialFolder.MyDocuments`, comportement réel de `IsPathFullyQualified`, `GetPathRoot` (racines `C:\`, UNC) et des dossiers Documents redirigés (OneDrive). Les tests de `StockageLocal` s'exécutent sous Windows à la prochaine clôture (CI).
+
+**Test manuel sous Windows (Broly)** :
+1. Enregistrer sous dans Documents, puis sur le Bureau, puis dans Téléchargements : chaque fichier est créé, rouvrable ; aucun `.tmp` résiduel.
+2. Dans un clone git (par exemple le dépôt du projet, y compris un sous-dossier profond), Enregistrer sous : message « jamais sous un dépôt git », aucun fichier créé. Le dialogue système ne permet pas de choisir un dossier inexistant ; ouvrir un fichier du clone reste possible (lecture).
+3. Dossier initial : au premier Ouvrir ou Enregistrer sous, le dialogue s'ouvre dans Documents ; après un enregistrement ou une ouverture réussie dans Téléchargements, les deux dialogues s'ouvrent dans Téléchargements ; après un refus (clone git) ou une annulation, le dossier ne change pas. Après redémarrage de l'application : Documents de nouveau.
+
+**Correctif après KO du validateur (étape 0)** : `Un_chemin_relatif_est_refuse` affirme désormais le motif ET le message « doit être absolu » (et l'absence de « git »), car le répertoire courant des tests est dans le dépôt et le refus git aurait masqué la neutralisation de `IsPathFullyQualified`. Vérifié : avec ce contrôle neutralisé, les 4 cas échouent ; restauré, vert.
+
+**Retouches de revue de l'étape 0 (2026-11-29)** :
+- **Liens (bloquant)** : `SousUnDepotGit` résout la cible finale (`ResolveLinkTarget(returnFinalTarget: true)`) du fichier, du dossier cible et de chaque ancêtre, et refait le contrôle git sur chaque cible (profondeur de liens limitée à 8 ; résolution impossible ou cycle : refus). Un `<nom>.impotsource.tmp` préexistant est supprimé (`File.Delete` : le lien, jamais sa cible) puis recréé en `FileMode.CreateNew`. Tests (liens symboliques, dépôt simulé par un dossier temporaire contenant `.git`, hors du vrai dépôt, cible vérifiée intacte) : dossier cible lien, ancêtre lien, lien de lien, fichier lien vers fichier existant du dépôt, fichier lien pendant, `.tmp` lien (cible dans ou hors dépôt, cible absente), lien vers dossier hors dépôt admis.
+- Préfixes `\\?\` et `\\.\` refusés (message « préfixe », avant le contrôle de chemin absolu) ; test d'un chemin absolu avec `..` aboutissant sous un dossier temporaire contenant `.git` ; doc XML de `MotifErreur.EmplacementRefuse` mise à jour ; `AucunFichierDansLeDepotTests` exige strictement `EmplacementRefuse` ; `MainWindow` : repli sur `UserProfile` si `MyDocuments` est vide (une expression, sans `System.IO`).
+- **Limite** : les chemins Windows (`C:\`, UNC, jonctions, préfixes de périphérique réels) ne sont exercés qu'à la CI Windows ; aucun test conditionné par la plateforme (décision de Broly). Les tests de liens utilisent `Directory.CreateSymbolicLink` / `File.CreateSymbolicLink` sans condition : à confirmer à la CI Windows (droit de créer des liens symboliques sur le runner).
+
+### Remarques non bloquantes reportées (étape 0 de J13)
+- `Un_ancetre_qui_est_un_lien_vers_un_depot_git…` ne discrimine pas la résolution des ancêtres (`lien/.git` est vu à travers le lien) ; pour discriminer : `lien -> depot/sous`, chemin `lien/y/foyer.impotsource`. Couvert en pratique par le test « dossier cible lien » (même boucle).
+- Tests de liens symboliques sans condition de plateforme : sous Windows, la création de liens exige le privilège ou le mode développeur ; à confirmer à la prochaine CI Windows.
+- Fenêtre TOCTOU entre le contrôle « jamais sous un dépôt git » et l'écriture (lien créé entre les deux) : admise (menace locale), à mentionner dans une prochaine décision si besoin.
+
+## J13 — import du PDF de la déclaration (2026-11-29)
+**Statut** : fait, commité en `0cb4a77` et poussé vers archive (2026-11-29), validateur OK et reviewer sans bloquant après retouches (aucune règle fiscale, aucun golden modifié, pas d'entrée CHANGELOG-FISCAL). Reste : test manuel de Broly sous Windows avec son PDF (ci-dessous), après la prochaine clôture. Spécification : D32, `docs/import-declaration-pdf.md` (hypothèse de structure **à confirmer sur un vrai PDF**, voir le test manuel ci-dessous).
+
+### Fait
+- **Bibliothèque** : PdfPig **0.1.16** (Apache-2.0, 100 % managée), référencée par `ImpotSource.Presentation` seulement ; `verif-licences.sh` : « OK (18 paquets) », PdfPig accepté (Apache-2.0). Usage confiné à `ImpotSource.Presentation.Import.Pdf`
+  (un type, `ExtracteurPdf` : octets → lignes par page ; chiffré → `PdfChiffre`, tout autre échec de lecture → `PasUnPdf` ; octets effacés après extraction, document disposé d'abord). Tests d'architecture : seul cet espace de noms
+  dépend de `UglyToad.PdfPig` ; il n'introduit ni `System.IO` ni `System.Net` (l'API utilisée, `PdfDocument.Open(byte[], ParsingOptions)`, n'ajoute aucune dépendance `System.IO` à l'IL de Presentation : vérifié par NetArchTest) ; Core, Regles, Optimiseur sans PdfPig.
+- **Analyse pure** (`ImpotSource.Presentation.Import`) : `AnalyseDeclaration.Analyser(pages, millésime)` → `ImportDeclaration` (lignes `Repris` / `AVerifier` / `Ignore` avec motif) ou erreur typée (`FichierIllisible`, `PasUnPdf`, `PdfChiffre`, `PdfSansTexte`, `AutreFormulaire` — l'avis renvoie à D7 —, `MillesimeDifferent`, `AucuneCaseReconnue`).
+  114 tests unitaires sur des lignes de texte. Choix de lecture précisés **par ajout** dans `docs/import-declaration-pdf.md` et à la fin de D32 (valeur lue en entier ou ignorée, codes inconnus, rubriques, dates, doublons, reconnaissance).
+- **Orchestration** : `DocumentFoyer.ImporterDeclarationAsync()` (fichier `DocumentFoyer.Import.cs`) : confirmation d'abandon **avant** le choix du PDF (D29), dialogue (`IDialogues.ChoisirPdfAImporter`, dossier initial de D31 sans le modifier), lecture par `IStockageFoyer.Lire`
+  (16 Mio), extraction et analyse hors du thread de l'interface (`CalculEnCours`), revue (`IDialogues.AfficherRevueImport(RevueImport)`, lecture seule), application : tous les champs remis à leur valeur initiale puis cases reprises et à vérifier, une seule revalidation, un seul recalcul ;
+  le document devient un **nouveau foyer sans chemin, modifié** (le `.impotsource` précédent n'est jamais écrasé). Marque `ChampSaisie.AVerifier` / `LibelleAVerifier` (« à vérifier » ou « année précédente, à vérifier »), notifiée, levée à la première modification, **non enregistrée** (contenu D28 inchangé, testé).
+  Annulation ou erreur : ViewModel, chemin, protection, indicateur « modifié » inchangés (testé). Rien n'est écrit ni copié pendant un import (testé) ; les octets lus sont effacés (testé).
+- **Outil et fixtures** : `tools/pdf-fictif/ImpotSource.OutilPdfFictif.csproj` (net10.0, ajouté à `ImpotSource.sln` et à `ImpotSource.Linux.slnf`). Il génère des PDF **déterministes** (écrivain minimal : Helvetica, flux non compressés, `/ID` dérivé du nom du cas, aucune date, texte sans accents ;
+  écart avec D32 consigné : `PdfDocumentBuilder` n'est pas reproductible) avec la mention « FOYER FICTIF - document genere par ImpotSource » sur chaque page et le marqueur `ImpotSource-FoyerFictif` en clair (`/Producer`, `/Title`, commentaire de tête). 25 fixtures dans
+  `tests/ImpotSource.Presentation.Tests/Import/PdfFictifs/` (2,5 à 3,4 Ko chacune) : 18 foyers J8 qui couvrent ensemble tous les codes et les 5 situations des `Saisie` J8 (T10, A09, A18, T05, T06, T16, T23, T07, T30, T11, T17, T25, V75c, T14, V57c, V72, T29, T27), `declaration-2024-T27.pdf`
+  (millésime précédent, 7UD ignorée), et 6 cas d'erreur : `erreur-chiffre` (RC4 40 bits, mot de passe utilisateur inconnu), `erreur-sans-texte` (mention tracée en rectangles), `erreur-autre-formulaire-2044`, `erreur-document-impot` (renvoi à D7), `erreur-millesime-2023`, `erreur-case-inconnue` (1CJ et ØIF).
+  Tests : (a) chaque fixture est identique octet pour octet à la sortie de l'outil, aucun autre PDF dans le dossier ; (b) **aller-retour sur les 123 golden J8** (PDF en mémoire → import → champs égaux à la `Saisie`) et sur les 18 fixtures versionnées ; (c) chaque cas d'erreur donne son motif ; (d) case inconnue ignorée et listée ;
+  table xref exacte, marqueur et mention présents, génération déterministe, couverture des codes du catalogue.
+- **Garde** : `tools/garde-donnees.sh` refuse tout `*.pdf` hors de `tests/ImpotSource.Presentation.Tests/Import/PdfFictifs/` (y compris sous `docs/`, directement dans ce dossier seulement), tout `avis*.pdf` partout, tout PDF du dossier sans `ImpotSource-FoyerFictif` dans son contenu **indexé** ; en-tête mis à jour ; `.gitignore` aligné ;
+  test shell `tools/tests/garde-donnees-pdf.sh` (dépôt git temporaire hors du dépôt) : 17 scénarios conformes, comme la sortie réelle du script (12 refus en mode complet dont l'index sans marqueur et la casse, 2 refus en mode `--indexes`, 3 acceptations dont les 25 fixtures). `tools/verif-licences.sh` parcourt aussi `tools/`.
+- **App** (vue **seulement par compilation**, 0 avertissement) : menu Fichier > « Importer une déclaration PDF… » (après Enregistrer sous, séparateur), commande `ImporterDeclaration` désactivée pendant `CalculEnCours` ; `DialoguesWindows` (`OpenFileDialog`, filtre `Déclaration PDF (*.pdf)|*.pdf`, `InitialDirectory`) ;
+  `FenetreRevueImport` (DataGrid en lecture seule : Case, Libellé, Valeur, Statut, Motif ; millésime, compteurs et avertissement en en-tête ; « Appliquer », et « Annuler » par défaut et Échap) ; marque « à vérifier » dans la saisie (texte et fond, liés à la propriété du champ).
+  Contrôles de sources : `ImportAppTests` (7), `LiaisonsXamlTests` étendu (types de la revue, déclencheur `StatutBrut`).
+- **CLAUDE.md** : ligne ajoutée au tableau des commandes. **Commande de régénération** : `dotnet run --project tools/pdf-fictif` (depuis la racine ; `-- --verifier` contrôle sans écrire).
+- **Tests** (`dotnet test ImpotSource.Linux.slnf`) : Architecture 67 (54 avant), Core 1083, Regles 529, Optimiseur 88, Presentation 1058 (637 avant) ; tous verts. Build App : 0 avertissement.
+
+### Points ouverts
+- ~~Licence Apache-2.0 de PdfPig~~ : **tranché par D33** (mis en œuvre, non commité) : copie `tools/licences-tiers/PdfPig-0.1.16-LICENSE.txt` (SHA-256 vérifié par test), section PdfPig dans `THIRD-PARTY-NOTICES.txt` par `publier-exe.sh` (généré et vérifié sous Linux) et `publier-exe.ps1` (**vu seulement par lecture**), « À propos » mis à jour, test général sur les `PackageReference` de `src/` (`LicencesTiersTests`).
+- ~~Version~~ : **0.13.0** (D33), `Directory.Build.props` ; aucun test ne citait 0.12.0 en dur.
+- La mise en page réelle du PDF en ligne est **inconnue** : l'import peut ne reconnaître que peu de cases avec un vrai PDF ; ce n'est pas un défaut de l'implémentation mais l'objet du test ci-dessous.
+
+### Test manuel sous Windows (Broly) avec SON PDF, en local, sans rien envoyer
+Ne jamais transmettre le PDF ni ses montants (ni à un agent, ni dans le dépôt, ni dans un ticket) ; tout se passe sur votre machine.
+1. Télécharger le PDF de votre déclaration depuis votre espace particulier impots.gouv.fr, rubrique **Documents** (déclaration de revenus 2025 ; si vous avez celui de 2024, l'essayer aussi). L'enregistrer dans Téléchargements : **ne pas le copier dans le dossier du projet** (la garde refuserait de toute façon un PDF).
+2. Lancer `ImpotSource-0.13.0-win-x64.exe` (version de J13, récupérable comme **artefact du run de CI après la prochaine clôture demandée par Broly** : voir « Où récupérer l'exécutable après la prochaine clôture » dans la section J12 ; vérifier l'empreinte `.sha256`), puis **Fichier > Importer une déclaration PDF…**. Si le foyer a des modifications non enregistrées, la confirmation d'abandon vient **avant** le choix du fichier ; le dialogue s'ouvre dans Documents (ou le dernier dossier utilisé) et filtre les `.pdf`.
+3. Sur l'écran de revue, comparer **visuellement, case par case**, avec votre PDF ouvert à côté : la liste « repris » (situation, années de naissance, personnes à charge, cases T, L, P, F), « à vérifier » (montants et cases à cocher) et « ignoré » (avec le motif). Vérifier les compteurs et le millésime affichés.
+4. Noter, **sans aucun montant ni nom** : les cases de votre PDF qui manquent à la liste, celles mal lues (indiquer seulement le code, par exemple « 1AJ lue vide » ou « 7UF valeur coupée »), les rubriques mal reconnues (situation, naissance, personnes à charge). Si tout est ignoré, noter le message d'erreur exact (par exemple « autre formulaire », « millésime différent »).
+5. **Annuler** : le foyer, le titre de la fenêtre et l'astérisque sont strictement inchangés. Refaire l'import et cliquer **Appliquer** : les champs sont renseignés, ceux « à vérifier » portent la marque (texte « à vérifier » et fond jaune), qui disparaît dès qu'on modifie le champ ; le titre devient « Sans titre* » ; Ctrl+S demande un emplacement (le foyer précédent n'est pas écrasé).
+6. Vérifier que le PDF n'est **copié nulle part** : aucun nouveau fichier à côté de l'exécutable, ni dans Documents, ni dans le dossier du PDF (hormis un éventuel `.impotsource` que vous enregistrez vous-même) ; fermer sans enregistrer, rouvrir : rien ne subsiste.
+7. Essayer aussi : un PDF qui n'est pas une déclaration (accusé de réception, avis d'impôt : message renvoyant à D7), un fichier quelconque renommé en `.pdf` (« n'est pas un PDF lisible »).
+Retour attendu : la liste des codes manquants ou mal lus (sans valeurs). Un écart de mise en page se corrige par une nouvelle décision, jamais en devinant.
+
+### Revue de J13 (2026-11-29) : retouches
+- Titre « DÉCLARATION DES REVENUS » lu **ligne à ligne** (un titre seul n'emprunte plus le nombre de la ligne suivante) ; messages sans texte du PDF de longueur non bornée (millésime cité seulement s'il a 4 chiffres).
+- Texte hostile : dédoublonnage à l'insertion et plafond de 2000 observations (`TropDeCases`) ; tests de robustesse (ligne de 5 Mio, millions de codes, titre + 1 Mio de chiffres, valeur géante ; temps < 10 s).
+- Toute exception imprévue de l'extraction ou de l'analyse devient `AnalyseImpossible` (message fixe, D29) ; **`OutOfMemoryException` n'est volontairement pas traduite** : elle remonte au filet global de D29 (`CalculEnCours` est remis à faux).
+- Bornes de l'année de naissance testées (1899, 1900, 2025, 2026) ; commentaires sur le texte conservé (ligne ignorée : 40 caractères au plus, en mémoire, revue seulement) ; test d'ordre des sections de `THIRD-PARTY-NOTICES.txt` par positions ; `La_version_est_0_13_0` supprimé (source unique : D30).
+- **Observations du validateur** : `erreur-chiffre.pdf` et `erreur-sans-texte.pdf` n'ont pas la mention « FOYER FICTIF » en clair par construction (contenu chiffré ; mention tracée en rectangles) ; le marqueur `ImpotSource-FoyerFictif` y est bien présent en clair. `tools/tests/verif-licences-download-dependencies.sh` exige une publication ou une restauration RID win-x64 préalable (`bash tools/publier-exe.sh`).
+- Contrainte VM (3,3 Go, sans swap) : une seule commande dotnet à la fois, `-m:1`, `dotnet build-server shutdown` après chaque cycle.
+
+### Prochaine étape
+Validateur puis reviewer sur J13 (D32 et D33 tranchées, version 0.13.0) ; commit sur demande ; clôture demandée par Broly pour obtenir l'exécutable 0.13.0 en artefact de CI ; retour du test manuel de Broly pour ajuster la lecture (D32, nouvelle décision si la structure du PDF en ligne diffère).
+
+### Remarques non bloquantes reportées (J13, revues et validations)
+- Tests de robustesse de l'analyse chronométrés (< 10 s, temps réel) : marge large, à surveiller sur une CI lente ou la VM de 3,3 Go.
+- `DocumentFoyer.Analyseur` : propriété `internal` modifiable, introduite pour tester l'exception imprévue ; `InternalsVisibleTo` limité à `ImpotSource.Presentation.Tests` (vérifié), App sans accès.
+- Remplacer l'espace littérale du titre par `\s+` n'a plus d'effet observable (analyse ligne à ligne) : aucun test ne peut le discriminer, sans conséquence.
+- `tools/tests/verif-licences-download-dependencies.sh` exige une publication ou une restauration RID win-x64 préalable (`dotnet restore src/ImpotSource.App/ImpotSource.App.csproj -r win-x64 -p:EnableWindowsTargeting=true -m:1`).
+- `erreur-chiffre.pdf` et `erreur-sans-texte.pdf` ne portent pas la mention « FOYER FICTIF » en clair, par construction ; le marqueur `ImpotSource-FoyerFictif` y est présent (contrôlé par la garde).
+- Les noms de bibliothèques PDF écartées ont été remplacés dans D32 par une formule générique (règle 4 de CLAUDE.md) ; seule PdfPig, embarquée, est citée.

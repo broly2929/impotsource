@@ -10,7 +10,7 @@ namespace ImpotSource.Presentation.Enregistrement;
 /// code-behind d'App (pas d'<c>ICommand</c> : <c>System.Windows.Input</c> est interdit dans Presentation). Un échec ou une annulation laisse le ViewModel, le chemin et la
 /// protection inchangés. Le mot de passe n'est pas conservé : seuls la clé AES, le sel et le vérificateur le sont (<see cref="ProtectionDocument"/>).
 /// </summary>
-public sealed class DocumentFoyer : INotifyPropertyChanged
+public sealed partial class DocumentFoyer : INotifyPropertyChanged
 {
     /// <summary>Nom affiché tant que le foyer n'a pas de fichier.</summary>
     public const string NomSansTitre = "Sans titre";
@@ -27,6 +27,7 @@ public sealed class DocumentFoyer : INotifyPropertyChanged
     private bool _chargement;
     private EnregistrementException? _derniereErreur;
     private bool _calculEnCours;
+    private string? _dernierDossier;
 
     internal DocumentFoyer(MainViewModel vm, IStockageFoyer stockage, IProtectionCompte compte, IDialogues dialogues)
     {
@@ -58,6 +59,12 @@ public sealed class DocumentFoyer : INotifyPropertyChanged
     /// <summary>Chemin du fichier courant ; null tant que le foyer n'a été ni ouvert ni enregistré.</summary>
     public string? CheminCourant => _chemin;
 
+    /// <summary>
+    /// Dossier proposé par les dialogues Ouvrir et Enregistrer sous (D31) : dossier du dernier fichier ouvert ou enregistré <b>avec succès</b> pendant la session (mémoire seulement),
+    /// sinon dossier par défaut du stockage (Documents). Un échec ou une annulation ne le change pas.
+    /// </summary>
+    public string DossierInitial => _dernierDossier ?? _stockage.DossierParDefaut;
+
     /// <summary>Nom du fichier courant, ou « Sans titre ».</summary>
     public string Nom => _chemin is null ? NomSansTitre : _stockage.NomFichier(_chemin);
 
@@ -84,7 +91,7 @@ public sealed class DocumentFoyer : INotifyPropertyChanged
             return false;
         }
 
-        var chemin = _dialogues.ChoisirFichierAOuvrir();
+        var chemin = _dialogues.ChoisirFichierAOuvrir(DossierInitial);
         if (chemin is null)
         {
             return false;
@@ -114,6 +121,7 @@ public sealed class DocumentFoyer : INotifyPropertyChanged
 
             Charger(champs);
             _chemin = chemin;
+            _dernierDossier = _stockage.DossierDe(chemin);
             Remplacer(ouvert.Protection);
             DefinirModifie(false);
             Notifier(nameof(CheminCourant));
@@ -148,7 +156,7 @@ public sealed class DocumentFoyer : INotifyPropertyChanged
         }
         catch (EnregistrementException e) when (e.Motif == MotifErreur.EmplacementRefuse)
         {
-            // Fichier ouvert hors du dossier ImpotSource (ouverture admise de n'importe où) : on propose un nouvel emplacement, sans message d'erreur préalable.
+            // Fichier ouvert sous un dépôt git (ouverture admise de n'importe où, écriture jamais sous un dépôt, D31) : on propose un nouvel emplacement, sans message d'erreur préalable.
             return await EnregistrerSousAsync();
         }
         catch (EnregistrementException e)
@@ -170,7 +178,7 @@ public sealed class DocumentFoyer : INotifyPropertyChanged
         }
 
         Echec(null);
-        var chemin = _dialogues.ChoisirFichierAEnregistrer(_stockage.DossierRacine, _chemin is null ? NomSuggereParDefaut : _stockage.NomFichier(_chemin));
+        var chemin = _dialogues.ChoisirFichierAEnregistrer(DossierInitial, _chemin is null ? NomSuggereParDefaut : _stockage.NomFichier(_chemin));
         if (chemin is null)
         {
             return false;
@@ -303,6 +311,7 @@ public sealed class DocumentFoyer : INotifyPropertyChanged
         var changeChemin = !string.Equals(_chemin, chemin, StringComparison.Ordinal);
         var changeMode = _protection?.Mode != protection.Mode;
         _chemin = chemin;
+        _dernierDossier = _stockage.DossierDe(chemin);
         Remplacer(protection);
         DefinirModifie(false);
         if (changeChemin)
@@ -320,8 +329,11 @@ public sealed class DocumentFoyer : INotifyPropertyChanged
         return true;
     }
 
-    /// <summary>Remet tous les champs à leur valeur initiale puis renseigne ceux du fichier : une seule revalidation et un seul recalcul.</summary>
-    private void Charger(System.Collections.Generic.IReadOnlyDictionary<string, string> champs)
+    /// <summary>
+    /// Remet tous les champs à leur valeur initiale puis renseigne ceux du fichier (ou de l'import) : une seule revalidation et un seul recalcul. Toute marque « à vérifier » est d'abord levée ;
+    /// <paramref name="aVerifier"/> (codes) reçoit ensuite la marque <paramref name="libelleAVerifier"/> (D32).
+    /// </summary>
+    private void Charger(System.Collections.Generic.IReadOnlyDictionary<string, string> champs, System.Collections.Generic.IReadOnlySet<string>? aVerifier = null, string? libelleAVerifier = null)
     {
         _chargement = true;
         try
@@ -330,7 +342,12 @@ public sealed class DocumentFoyer : INotifyPropertyChanged
             {
                 foreach (var champ in _vm.Formulaire.Champs.Concat(_vm.Formulaire.ChampsVariantes))
                 {
+                    champ.DefinirAVerifier(null);
                     champ.Texte = champs.TryGetValue(champ.Code, out var texte) ? texte : champ.TexteInitial;
+                    if (libelleAVerifier is not null && aVerifier is not null && aVerifier.Contains(champ.Code))
+                    {
+                        champ.DefinirAVerifier(libelleAVerifier);
+                    }
                 }
             }
         }

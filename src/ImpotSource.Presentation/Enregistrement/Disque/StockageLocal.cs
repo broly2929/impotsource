@@ -10,26 +10,27 @@ using System.Security;
 namespace ImpotSource.Presentation.Enregistrement.Disque;
 
 /// <summary>
-/// Stockage local des fichiers de foyer (D28, SPEC § 7) : écriture <b>uniquement</b> sous <c>&lt;racine injectée&gt;/ImpotSource</c> (sous-dossiers admis), extension
-/// <c>.impotsource</c> obligatoire, jamais sous un dépôt git ; écriture atomique par <c>&lt;nom&gt;.impotsource.tmp</c> puis remplacement ; lecture depuis n'importe où,
-/// limitée à 16 Mio. Les erreurs d'entrée-sortie sont traduites en <see cref="EnregistrementException"/>.
+/// Stockage local des fichiers de foyer (D28 amendée par D31, SPEC § 7) : écriture admise dans <b>n'importe quel dossier existant</b>, sauf sous un dépôt git (le dossier cible
+/// ou l'un de ses parents, jusqu'à la racine du volume, est un dossier <c>.git</c> ou contient une entrée <c>.git</c>) ; chemin absolu et extension <c>.impotsource</c> obligatoires ;
+/// aucun dossier n'est créé ; écriture atomique par <c>&lt;nom&gt;.impotsource.tmp</c> puis remplacement ; lecture depuis n'importe où, limitée à 16 Mio.
+/// Les erreurs d'entrée-sortie sont traduites en <see cref="EnregistrementException"/>.
 /// </summary>
 public sealed class StockageLocal : IStockageFoyer
 {
     private const string Extension = ".impotsource";
-    private const string NomDossier = "ImpotSource";
 
-    /// <param name="racineLocale">Dossier des données locales de l'utilisateur (<c>LocalApplicationData</c>, fourni par App ; un dossier temporaire dans les tests).</param>
-    public StockageLocal(string racineLocale)
+    /// <param name="dossierParDefaut">Dossier initial des dialogues tant qu'aucun fichier n'a été ouvert ou enregistré (Documents, fourni par App ; un dossier temporaire dans les tests).</param>
+    public StockageLocal(string dossierParDefaut)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(racineLocale);
-        DossierRacine = Path.Combine(racineLocale, NomDossier);
+        ArgumentException.ThrowIfNullOrWhiteSpace(dossierParDefaut);
+        DossierParDefaut = dossierParDefaut;
     }
 
     /// <inheritdoc />
-    public string DossierRacine { get; }
+    public string DossierParDefaut { get; }
 
-    private static StringComparison Comparaison => OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+    /// <inheritdoc />
+    public string DossierDe(string chemin) => Path.GetDirectoryName(chemin) is { Length: > 0 } dossier ? dossier : DossierParDefaut;
 
     /// <inheritdoc />
     public string NomFichier(string chemin) => Path.GetFileName(chemin);
@@ -45,8 +46,9 @@ public sealed class StockageLocal : IStockageFoyer
         var temporaire = complet + ".tmp";
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(complet)!);
-            using (var flux = new FileStream(temporaire, FileMode.Create, FileAccess.Write, FileShare.None))
+            // Un temporaire préexistant (éventuellement un lien) est supprimé lui-même, jamais sa cible, puis recréé sans suivre de lien (D31).
+            File.Delete(temporaire);
+            using (var flux = new FileStream(temporaire, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
                 flux.Write(donnees);
                 flux.Flush(flushToDisk: true);
@@ -82,26 +84,33 @@ public sealed class StockageLocal : IStockageFoyer
         }
     }
 
-    /// <summary>Chemin complet normalisé (les « .. » sont résolus avant tout contrôle) si l'écriture y est admise ; sinon <see cref="MotifErreur.EmplacementRefuse"/>.</summary>
-    private string CheminAutorise(string chemin)
+    /// <summary>
+    /// Chemin complet normalisé (les « .. » sont résolus avant le contrôle du dépôt git) si l'écriture y est admise ; sinon <see cref="MotifErreur.EmplacementRefuse"/>
+    /// (chemin relatif, nom invalide, extension, dépôt git) ou <see cref="MotifErreur.EcritureImpossible"/> (dossier absent).
+    /// </summary>
+    private static string CheminAutorise(string chemin)
     {
         string complet;
-        string racine;
         try
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(chemin);
-            racine = Path.GetFullPath(DossierRacine).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
-            ValiderNomsBruts(chemin, racine);
+            var normalise = chemin.Replace('/', '\\');
+            if (normalise.StartsWith(@"\\?\", StringComparison.Ordinal) || normalise.StartsWith(@"\\.\", StringComparison.Ordinal))
+            {
+                throw EnregistrementException.EmplacementRefuse("les chemins à préfixe de périphérique (\\\\?\\ ou \\\\.\\) sont refusés.");
+            }
+
+            if (!Path.IsPathFullyQualified(chemin))
+            {
+                throw EnregistrementException.EmplacementRefuse("le chemin du fichier doit être absolu.");
+            }
+
+            ValiderNomsBruts(chemin);
             complet = Path.GetFullPath(chemin);
         }
         catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException or SecurityException)
         {
             throw EnregistrementException.EmplacementRefuse("chemin invalide.");
-        }
-
-        if (!complet.StartsWith(racine, Comparaison))
-        {
-            throw EnregistrementException.EmplacementRefuse("l'enregistrement n'est admis que dans le dossier " + DossierRacine + " (ou un sous-dossier).");
         }
 
         var nom = Path.GetFileName(complet);
@@ -115,6 +124,12 @@ public sealed class StockageLocal : IStockageFoyer
             throw EnregistrementException.EmplacementRefuse("jamais sous un dépôt git (dossier .git dans le chemin ou l'un de ses parents).");
         }
 
+        var dossier = Path.GetDirectoryName(complet);
+        if (dossier is null || !Directory.Exists(dossier))
+        {
+            throw EnregistrementException.EcritureImpossible("le dossier « " + dossier + " » n'existe pas.");
+        }
+
         return complet;
     }
 
@@ -124,19 +139,15 @@ public sealed class StockageLocal : IStockageFoyer
 
     /// <summary>
     /// Règle de nommage identique sur toutes les plateformes, appliquée au chemin <b>brut</b> (avant <c>Path.GetFullPath</c>, qui retire sous Windows les points et espaces
-    /// finaux) et à la seule partie située sous la racine, obtenue par préfixe textuel (séparateurs alternatifs normalisés). Un chemin qui ne commence pas textuellement par la
-    /// racine est refusé. Les segments « . » et « .. » sont laissés à la normalisation (le contrôle de racine suit). Chaque autre segment relatif est refusé s'il se termine par « . » ou un espace, contient l'un de <c>&lt; &gt; : " | ? * \</c>
+    /// finaux) à chaque segment situé après la racine du volume (<see cref="Path.GetPathRoot(string)"/>), séparateurs alternatifs normalisés. Les segments « . » et « .. »
+    /// sont laissés à la normalisation. Chaque autre segment est refusé s'il se termine par « . » ou un espace, contient l'un de <c>&lt; &gt; : " | ? * \</c>
     /// ou un caractère de contrôle (0x00-0x1F), ou porte un nom réservé Windows (partie avant le premier point, espaces finaux retirés, sans tenir compte de la casse).
     /// Sous Windows « \ » est un séparateur et ne peut donc jamais figurer dans un segment ; sous Linux il est refusé comme caractère.
     /// </summary>
-    private static void ValiderNomsBruts(string chemin, string racine)
+    private static void ValiderNomsBruts(string chemin)
     {
         var brut = chemin.Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar);
-        if (!brut.StartsWith(racine, Comparaison))
-        {
-            throw EnregistrementException.EmplacementRefuse("l'enregistrement n'est admis que dans le dossier " + racine + " (ou un sous-dossier).");
-        }
-
+        var racine = Path.GetPathRoot(brut) ?? string.Empty;
         foreach (var segment in brut[racine.Length..].Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries))
         {
             if (segment is not ("." or "..") && !NomValide(segment))
@@ -164,23 +175,59 @@ public sealed class StockageLocal : IStockageFoyer
             || !(char.IsAsciiDigit(radical[3]) || radical[3] is '\u00B9' or '\u00B2' or '\u00B3');
     }
 
-    private static bool SousUnDepotGit(string complet)
+    private const int ProfondeurMaxLiens = 8;
+
+    /// <summary>
+    /// Vrai si <paramref name="chemin"/> (fichier ou dossier), l'un de ses parents ou la <b>cible finale</b> d'un lien (symbolique ou jonction) rencontré sur le chemin est un
+    /// dossier <c>.git</c> ou contient une entrée <c>.git</c> (dossier ou fichier de worktree), en remontant jusqu'à la racine du volume. Un lien dont la cible ne se résout pas
+    /// (cycle, profondeur excessive, erreur d'entrée-sortie) est traité comme un dépôt : refus par prudence.
+    /// </summary>
+    private static bool SousUnDepotGit(string chemin, int profondeur = 0)
     {
-        for (var dossier = Path.GetDirectoryName(complet); dossier is not null; dossier = Path.GetDirectoryName(dossier))
+        if (profondeur > ProfondeurMaxLiens)
         {
-            if (string.Equals(Path.GetFileName(dossier), ".git", StringComparison.OrdinalIgnoreCase))
+            return true;
+        }
+
+        for (var noeud = chemin; noeud is not null; noeud = Path.GetDirectoryName(noeud))
+        {
+            if (string.Equals(Path.GetFileName(noeud), ".git", StringComparison.OrdinalIgnoreCase))
             {
                 return true;
             }
 
-            var git = Path.Combine(dossier, ".git");
+            var git = Path.Combine(noeud, ".git");
             if (Directory.Exists(git) || File.Exists(git))
+            {
+                return true;
+            }
+
+            if (CibleDuLien(noeud) is { } cible && SousUnDepotGit(cible, profondeur + 1))
             {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /// <summary>Cible finale du lien situé à <paramref name="noeud"/> ; null si ce n'est pas un lien ; chemin impossible (refus) si la résolution échoue.</summary>
+    private static string? CibleDuLien(string noeud)
+    {
+        try
+        {
+            FileSystemInfo info = Directory.Exists(noeud) ? new DirectoryInfo(noeud) : new FileInfo(noeud);
+            if (info.LinkTarget is null)
+            {
+                return null;
+            }
+
+            return info.ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? Path.Combine(noeud, ".git");
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException or SecurityException or ArgumentException)
+        {
+            return Path.Combine(noeud, ".git");
+        }
     }
 
     private static void Supprimer(string chemin)

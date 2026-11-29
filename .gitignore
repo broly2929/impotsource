@@ -34,8 +34,8 @@ Thumbs.db
 *.impotsource.tmp
 donnees-utilisateur/
 
-# PDF interdits hors docs/ ; avis d'imposition interdits partout (y compris docs/)
+# PDF interdits partout (y compris docs/), sauf les PDF fictifs générés par tools/pdf-fictif (D32) ; avis d'imposition interdits partout
 *.pdf
-!docs/**/*.pdf
+!tests/ImpotSource.Presentation.Tests/Import/PdfFictifs/*.pdf
 **/avis*.pdf
 *.exe

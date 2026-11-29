@@ -20,9 +20,12 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         var vm = new MainViewModel();
-        _document = vm.AttacherDocument(new StockageLocal(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)), new ProtectionDpapi(), new DialoguesWindows(this));
+        _document = vm.AttacherDocument(new StockageLocal(DossierDocuments()), new ProtectionDpapi(), new DialoguesWindows(this));
         DataContext = vm;
     }
+
+    // Documents de l'utilisateur ; repli sur le profil si Windows ne renvoie rien (D31).
+    private static string DossierDocuments() => Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) is { Length: > 0 } documents ? documents : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
     // Dérivation du mot de passe hors du thread de l'interface (D29) : gestionnaires async void d'une instruction, la reprise se fait sur le thread de l'interface.
     private async void SurOuvrir(object sender, ExecutedRoutedEventArgs e) => await _document.OuvrirAsync();
@@ -30,6 +33,8 @@ public partial class MainWindow : Window
     private async void SurEnregistrer(object sender, ExecutedRoutedEventArgs e) => await _document.EnregistrerAsync();
 
     private async void SurEnregistrerSous(object sender, ExecutedRoutedEventArgs e) => await _document.EnregistrerSousAsync();
+
+    private async void SurImporter(object sender, ExecutedRoutedEventArgs e) => await _document.ImporterDeclarationAsync();
 
     private void SurPeutLancer(object sender, CanExecuteRoutedEventArgs e) => e.CanExecute = !_document.CalculEnCours;
 

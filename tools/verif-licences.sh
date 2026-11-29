@@ -4,7 +4,7 @@
 #
 # Prérequis : restauration effectuée (dotnet restore / build) ; jq installé.
 # Usage : bash tools/verif-licences.sh
-# Source : fichiers obj/project.assets.json de src/ et tests/, puis .nuspec du cache NuGet. Contrôle aussi les downloadDependencies
+# Source : fichiers obj/project.assets.json de src/, tests/ et tools/ (outils compris, D32), puis .nuspec du cache NuGet. Contrôle aussi les downloadDependencies
 # (paquets runtime, hôte, refs téléchargés par une publication autonome, D30), avec la même logique.
 set -Eeuo pipefail
 trap 'echo "verif-licences : arrêt inattendu ligne $LINENO (commande : $BASH_COMMAND)" >&2' ERR
@@ -43,7 +43,7 @@ expression_autorisee() {
   return 1
 }
 
-mapfile -t fichiers_assets < <(find src tests -path '*/obj/project.assets.json' 2>/dev/null | sort)
+mapfile -t fichiers_assets < <(find src tests tools -path '*/obj/project.assets.json' 2>/dev/null | sort)
 if (( ${#fichiers_assets[@]} == 0 )); then
   echo "verif-licences : aucun project.assets.json — lancer dotnet restore d'abord" >&2
   exit 2

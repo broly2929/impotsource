@@ -23,6 +23,7 @@ public class LiaisonsXamlTests
     [
         typeof(MainViewModel), typeof(GroupeChamps), typeof(ChampSaisie), typeof(OptionChoix), typeof(LigneResultat), typeof(LigneTraceAffichee), typeof(LigneVariante),
         typeof(EffetMarginalAffiche), typeof(PointMarginalAffiche), typeof(ErreurSaisie), typeof(FormulaireSaisie), typeof(APropos),
+        typeof(ImpotSource.Presentation.Import.RevueImport), typeof(ImpotSource.Presentation.Import.LigneRevue),
     ];
 
     private static readonly Regex Liaison = new(@"\{Binding(?<corps>[^}]*)\}", RegexOptions.CultureInvariant);
@@ -103,12 +104,17 @@ public class LiaisonsXamlTests
                 var attributs = m.Groups["attributs"].Value;
                 var binding = DeclencheurBinding.Match(attributs);
                 var valeur = DeclencheurValeur.Match(attributs);
-                if (!binding.Success || !valeur.Success || binding.Groups["prop"].Value is not ("Type" or "Section"))
+                if (!binding.Success || !valeur.Success || binding.Groups["prop"].Value is not ("Type" or "Section" or "StatutBrut"))
                 {
                     continue;
                 }
 
-                var enumeration = binding.Groups["prop"].Value == "Type" ? typeof(TypeChamp) : typeof(SectionSaisie);
+                var enumeration = binding.Groups["prop"].Value switch
+                {
+                    "Type" => typeof(TypeChamp),
+                    "Section" => typeof(SectionSaisie),
+                    _ => typeof(ImpotSource.Presentation.Import.StatutImport),
+                };
                 if (!Enum.GetNames(enumeration).Contains(valeur.Groups["valeur"].Value, StringComparer.Ordinal))
                 {
                     violations.Add($"{fichier} : valeur de déclencheur « {valeur.Groups["valeur"].Value} » absente de {enumeration.Name}");
@@ -154,15 +160,15 @@ public class LiaisonsXamlTests
         {
             ("a.xaml", "<TextBlock Text=\"{Binding Lignez}\"/><TextBlock Text=\"{Binding Path=Erreurr, Mode=OneWay}\"/><ComboBox DisplayMemberPath=\"NomInconnu\"/>"
                 + "<TextBlock Text=\"{x:Static p:Libelles.Inconnu}\"/><DataTrigger Binding=\"{Binding Type}\" Value=\"Texte\"/>"
-                + "<DataTrigger Value=\"Inconnue\" Binding=\"{Binding Section}\"/>"),
+                + "<DataTrigger Value=\"Inconnue\" Binding=\"{Binding Section}\"/><DataTrigger Binding=\"{Binding StatutBrut}\" Value=\"Ignorer\"/>"),
         };
-        Assert.Equal(6, Violations(fautif).Count);
+        Assert.Equal(7, Violations(fautif).Count);
 
         var correct = new[]
         {
             ("b.xaml", "<TextBlock Text=\"{Binding Lignes}\"/><TextBlock Text=\"{Binding Formulaire.EstCouple}\"/><Grid DataContext=\"{Binding Sections[0]}\"/>"
                 + "<TextBlock Text=\"{Binding Code, StringFormat={}{0} — }\"/><TextBlock Text=\"{Binding}\"/><TextBlock Text=\"{x:Static p:Libelles.Variante}\"/>"
-                + "<DataTrigger Binding=\"{Binding Type}\" Value=\"Case\"/><DataTrigger Value=\"Pas\" Binding=\"{Binding Section}\"/>"),
+                + "<DataTrigger Binding=\"{Binding Type}\" Value=\"Case\"/><DataTrigger Value=\"Pas\" Binding=\"{Binding Section}\"/><DataTrigger Binding=\"{Binding StatutBrut}\" Value=\"Ignore\"/>"),
         };
         Assert.Empty(Violations(correct));
     }

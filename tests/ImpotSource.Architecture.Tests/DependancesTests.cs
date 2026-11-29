@@ -140,6 +140,61 @@ public class DependancesTests
         Assert.DoesNotContain(Assemblies.References(Assemblies.Presentation), r => r.StartsWith("System.IO.", StringComparison.Ordinal));
     }
 
+    /// <summary>Seul espace de noms de Presentation autorisé à utiliser PdfPig (D32) : un seul type d'extraction.</summary>
+    private const string EspacePdf = "ImpotSource.Presentation.Import.Pdf";
+
+    [Fact]
+    public void Presentation_contient_l_extracteur_Pdf_et_l_espace_Import()
+    {
+        // Garde-fou : une règle « hors Pdf » sur un espace vide ne prouverait rien.
+        var pdf = Types.InAssembly(Assemblies.Presentation).That().ResideInNamespace(EspacePdf).GetTypes()
+            .Where(t => !t.IsDefined(typeof(System.Runtime.CompilerServices.CompilerGeneratedAttribute), false)).ToList();
+        Assert.Single(pdf);
+        Assert.NotEmpty(Types.InAssembly(Assemblies.Presentation).That().ResideInNamespace("ImpotSource.Presentation.Import").And().DoNotResideInNamespace(EspacePdf).GetTypes());
+        Assert.Contains(Assemblies.References(Assemblies.Presentation), r => r == "UglyToad.PdfPig");
+    }
+
+    [Fact]
+    public void Seul_l_espace_Pdf_depend_de_PdfPig()
+    {
+        var resultat = Types.InAssembly(Assemblies.Presentation)
+            .That().DoNotResideInNamespace(EspacePdf)
+            .ShouldNot()
+            .HaveDependencyOn("UglyToad.PdfPig")
+            .GetResult();
+
+        AssertRespectee(resultat, $"Presentation ne doit dépendre de UglyToad.PdfPig que dans {EspacePdf} (D32)");
+
+        // L'espace Pdf, lui, dépend bien de PdfPig (sinon la règle ci-dessus ne contrôlerait rien).
+        Assert.True(Types.InAssembly(Assemblies.Presentation).That().ResideInNamespace(EspacePdf).Should().HaveDependencyOn("UglyToad.PdfPig").GetResult().IsSuccessful);
+    }
+
+    [Theory]
+    [InlineData("ImpotSource.Core")]
+    [InlineData("ImpotSource.Regles")]
+    [InlineData("ImpotSource.Optimiseur")]
+    public void Les_autres_projets_ne_referencent_pas_PdfPig(string nomAssembly)
+    {
+        var assembly = Assemblies.ParNom(nomAssembly);
+        Assert.DoesNotContain(Assemblies.References(assembly), r => r.StartsWith("UglyToad", StringComparison.Ordinal));
+        AssertRespectee(Types.InAssembly(assembly).ShouldNot().HaveDependencyOn("UglyToad.PdfPig").GetResult(), $"{nomAssembly} ne doit pas dépendre de PdfPig (D32)");
+    }
+
+    [Fact]
+    public void L_espace_Pdf_n_introduit_ni_System_IO_ni_System_Net()
+    {
+        foreach (var espace in new[] { "System.IO", "System.Net" })
+        {
+            var resultat = Types.InAssembly(Assemblies.Presentation)
+                .That().ResideInNamespace(EspacePdf)
+                .ShouldNot()
+                .HaveDependencyOn(espace)
+                .GetResult();
+
+            AssertRespectee(resultat, $"{EspacePdf} ne doit pas dépendre de {espace} (D32 : lecture d'un tableau d'octets en mémoire)");
+        }
+    }
+
     [Theory]
     [InlineData("System.Net")]
     [InlineData("System.Windows")]

@@ -6,6 +6,7 @@
       "src/ImpotSource.Regles/ImpotSource.Regles.csproj",
       "src/ImpotSource.Optimiseur/ImpotSource.Optimiseur.csproj",
       "src/ImpotSource.Presentation/ImpotSource.Presentation.csproj",
+      "tools/pdf-fictif/ImpotSource.OutilPdfFictif.csproj",
       "tests/ImpotSource.Core.Tests/ImpotSource.Core.Tests.csproj",
       "tests/ImpotSource.Regles.Tests/ImpotSource.Regles.Tests.csproj",
       "tests/ImpotSource.Optimiseur.Tests/ImpotSource.Optimiseur.Tests.csproj",

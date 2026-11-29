@@ -20,6 +20,7 @@ public sealed class ChampSaisie : INotifyPropertyChanged, INotifyDataErrorInfo
     private string? _erreur;
     private bool _obligatoire;
     private bool _visible = true;
+    private string? _libelleAVerifier;
 
     internal ChampSaisie(DefinitionChamp definition, string texteInitial)
     {
@@ -63,6 +64,12 @@ public sealed class ChampSaisie : INotifyPropertyChanged, INotifyDataErrorInfo
     /// <summary>Faux pour une case du déclarant 2 vide tant que la situation n'est pas un couple (la vue peut la masquer) ; une case réservée au couple et remplie reste visible, en erreur, jusqu'à ce qu'elle soit vidée.</summary>
     public bool Visible => _visible;
 
+    /// <summary>Vrai si la valeur vient d'un import de déclaration et n'a pas encore été modifiée par l'utilisateur (D32) ; jamais enregistré dans le fichier.</summary>
+    public bool AVerifier => _libelleAVerifier is not null;
+
+    /// <summary>« à vérifier » ou « année précédente, à vérifier » tant que <see cref="AVerifier"/> est vrai ; vide sinon.</summary>
+    public string LibelleAVerifier => _libelleAVerifier ?? string.Empty;
+
     /// <summary>Texte saisi. Vide = case absente.</summary>
     public string Texte
     {
@@ -76,6 +83,7 @@ public sealed class ChampSaisie : INotifyPropertyChanged, INotifyDataErrorInfo
             }
 
             _texte = v;
+            DefinirAVerifier(null);
             Notifier(nameof(Texte));
             Notifier(nameof(EstVide));
             Notifier(nameof(Coche));
@@ -127,6 +135,24 @@ public sealed class ChampSaisie : INotifyPropertyChanged, INotifyDataErrorInfo
         }
 
         return Array.Empty<string>();
+    }
+
+    /// <summary>Pose (libellé non nul) ou lève (null) la marque « à vérifier » d'un import (D32) ; notifiée, sans revalidation ni effet sur le texte, jamais enregistrée.</summary>
+    internal void DefinirAVerifier(string? libelle)
+    {
+        if (string.Equals(_libelleAVerifier, libelle, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        var etait = AVerifier;
+        _libelleAVerifier = libelle;
+        if (etait != AVerifier)
+        {
+            Notifier(nameof(AVerifier));
+        }
+
+        Notifier(nameof(LibelleAVerifier));
     }
 
     /// <summary>Revalide le champ dans le contexte du formulaire et notifie les changements.</summary>

@@ -6,7 +6,10 @@
 #   bash tools/garde-donnees.sh --indexes  # contrôle uniquement les fichiers indexés pour le commit (hook pre-commit)
 #
 # Échoue (code 1) si un fichier contrôlé :
-#   - correspond à *.impotsource, *.impotsource.bak, *.impotsource.tmp, donnees-utilisateur/, avis*.pdf, ou *.pdf hors docs/ ;
+#   - correspond à *.impotsource, *.impotsource.bak, *.impotsource.tmp, donnees-utilisateur/, ou avis*.pdf (refusé partout) ;
+#   - est un *.pdf hors de tests/ImpotSource.Presentation.Tests/Import/PdfFictifs/ (y compris sous docs/ ; D32) : seuls les PDF fictifs générés par
+#     tools/pdf-fictif y sont admis, directement dans ce dossier ;
+#   - est un PDF de ce dossier sans l'octet-chaîne « ImpotSource-FoyerFictif » (contenu de l'index, git show :fichier ; D32) ;
 #   - se trouve sous tests/**/Golden/ sans le marqueur "FoyerFictif": true ;
 #   - (mode --indexes seulement) l'auteur du commit en cours n'a pas une adresse noreply GitHub
 #     de la forme <id>+<login>@users.noreply.github.com.
@@ -29,6 +32,10 @@ else
   # Contenu de l'index = fichiers suivis + fichiers indexés.
   liste() { git ls-files -z --cached; }
 fi
+
+# PDF fictifs (D32) : seul dossier admis pour un *.pdf, et marqueur obligatoire dans le contenu.
+dossier_pdf="tests/ImpotSource.Presentation.Tests/Import/PdfFictifs"
+marqueur_pdf="ImpotSource-FoyerFictif"
 
 shopt -s nocasematch
 erreurs=0
@@ -62,8 +69,17 @@ while IFS= read -r -d '' fichier; do
 
   if [[ "$nom" == avis*.pdf ]]; then
     signaler "$fichier" "avis d'imposition (avis*.pdf)"
-  elif [[ "$nom" == *.pdf && "$fichier" != docs/* ]]; then
-    signaler "$fichier" "PDF hors docs/"
+  elif [[ "$nom" == *.pdf ]]; then
+    # PDF : admis seulement dans le dossier des PDF fictifs (comparaison de chemin sensible à la casse), avec le marqueur dans le contenu indexé.
+    shopt -u nocasematch
+    [[ "$fichier" == "$dossier_pdf"/* && "${fichier#"$dossier_pdf"/}" != */* ]] && dans_dossier_pdf=1 || dans_dossier_pdf=0
+    shopt -s nocasematch
+    if (( dans_dossier_pdf == 0 )); then
+      signaler "$fichier" "PDF hors de $dossier_pdf/ (seuls les PDF fictifs générés y sont admis)"
+    # Sortie de grep vers /dev/null et non -q : grep -q peut fermer le tube avant la fin de git show (SIGPIPE, échec sous pipefail).
+    elif ! git show ":$fichier" 2>/dev/null | grep -aF "$marqueur_pdf" >/dev/null; then
+      signaler "$fichier" "PDF sans le marqueur $marqueur_pdf dans son contenu indexé"
+    fi
   fi
 
   case "$fichier" in
