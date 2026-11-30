@@ -29,7 +29,7 @@ public class GoldenCampagneJ8Tests
     private static readonly string[] MotifsExistantsEtJ9 = MotifsExistants.Append(MotifJ9).ToArray();
 
     /// <summary>Champs écartés de la comparaison : information que le moteur ne produit pas (justification de chacun).</summary>
-    private static readonly Dictionary<string, string> NonCompares = new(StringComparer.Ordinal)
+    internal static readonly Dictionary<string, string> NonCompares = new(StringComparer.Ordinal)
     {
         ["TXMARJ"] = "taux marginal d'imposition : information du simulateur, non calculée par le moteur",
         ["PERPPLAFTV"] = "plafond d'épargne retraite des revenus 2026 du déclarant 1 : non modélisé (le moteur reçoit le plafond saisi, 6PS)",
@@ -45,7 +45,7 @@ public class GoldenCampagneJ8Tests
     };
 
     /// <summary>Champs relatifs aux revenus hors v1 (BIC, BNC, BA, revenus des personnes à charge, crédit d'impôt étranger, acompte de CDHR…) : attendus nuls.</summary>
-    private static readonly HashSet<string> Nuls = new(StringComparer.Ordinal)
+    internal static readonly HashSet<string> Nuls = new(StringComparer.Ordinal)
     {
         "IRETS2", "AGASSUR", "BATAUXF", "BICPROTAUX", "BICNPROTAUX", "BICTAUXF", "BNCPROTAUX", "BNCNPROTAUX", "BNCTAUXF", "CIPAS", "GERANT", "INDBICTAUX",
         "INDBNCTAUX", "LOCNPROTAUX", "NUMBAPAC", "PASPRNAOM", "PASPRNBOM", "PASPRNPAC", "PASPRNP", "PASTSN1AG", "PASTSN1BG", "PASTSN1PAC", "PASTSNTP",
@@ -58,7 +58,7 @@ public class GoldenCampagneJ8Tests
     /// montant figure sous un autre champ de la même page (la règle d'affichage exacte n'est pas établie par la campagne). Plutôt que d'écarter le champ, le
     /// moteur est comparé à l'équivalent lu sur la même page (valeur attendue ci-dessous) ; tout autre champ comparé absent est attendu nul.
     /// </summary>
-    private static readonly Dictionary<string, (string Justification, Func<Contexte, JsonElement, decimal> Equivalent)> AbsentsEquivalents = new(StringComparer.Ordinal)
+    internal static readonly Dictionary<string, (string Justification, Func<Contexte, JsonElement, decimal> Equivalent)> AbsentsEquivalents = new(StringComparer.Ordinal)
     {
         ["NAPTIR"] = (
             "impôt net positif avant seuil : ligne non affichée quand elle est identique à l'impôt net IINETIR, qui porte alors le montant ; ramené à 0 si l'impôt net est négatif, comme le moteur qui compare Math.Max(0, ImpotNet)",
@@ -84,7 +84,7 @@ public class GoldenCampagneJ8Tests
             (c, r) => RestantPs(c, r)),
     };
 
-    private static decimal Page(JsonElement resultat, string champ) => resultat.TryGetProperty(champ, out var v) ? v.GetDecimal() : 0m;
+    internal static decimal Page(JsonElement resultat, string champ) => resultat.TryGetProperty(champ, out var v) ? v.GetDecimal() : 0m;
 
     private static decimal RestantPs(Contexte c, JsonElement r)
     {
@@ -92,7 +92,7 @@ public class GoldenCampagneJ8Tests
         return (total >= c.P.ReductionsCredits.SeuilRecouvrement.Valeur ? total : 0m) + Page(r, "RASACOPS");
     }
 
-    private sealed record Contexte(JsonElement Saisie, Foyer Foyer, ResultatImpotFoyer R, ResultatPrelevementSource Pas, ParametresFoyer P);
+    internal sealed record Contexte(JsonElement Saisie, Foyer Foyer, ResultatImpotFoyer R, ResultatPrelevementSource Pas, ParametresFoyer P);
 
     private static decimal Cle(JsonElement saisie, string cle) => SaisieCases.Cle(saisie, cle);
 
@@ -104,7 +104,7 @@ public class GoldenCampagneJ8Tests
     /// par le moteur en cas de mutualisation (6QR), comparée en somme à part. Un champ absent de la page est nul pour le simulateur :
     /// le moteur doit alors donner 0, sauf exception justifiée dans <see cref="AbsentsEquivalents"/>.
     /// </summary>
-    private static readonly Dictionary<string, Func<Contexte, decimal?>> Compares = new(StringComparer.Ordinal)
+    internal static readonly Dictionary<string, Func<Contexte, decimal?>> Compares = new(StringComparer.Ordinal)
     {
         // Foyer, revenu, charges.
         ["NBPT"] = c => c.R.Impot.QuotientFamilial.NombreParts,

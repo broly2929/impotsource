@@ -1,0 +1,10 @@
+<UserControl x:Class="ImpotSource.App.VueAVenir"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Vue commune des modules « à venir » (D40). DataContext : le module (IModule) ; nom, état et mention seulement, aucune saisie ni aucun calcul. -->
+    <StackPanel Margin="24" MaxWidth="720" HorizontalAlignment="Left">
+        <TextBlock Text="{Binding Nom}" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,4" />
+        <TextBlock Text="{Binding EtatAffiche}" FontWeight="SemiBold" Foreground="{StaticResource CouleurSecondaire}" Margin="0,0,0,12" />
+        <TextBlock Text="{Binding Mention}" TextWrapping="Wrap" />
+    </StackPanel>
+</UserControl>

@@ -24,6 +24,9 @@ public enum SectionSaisie
 {
     Foyer,
     Revenus,
+
+    /// <summary>Cases de location meublée non professionnelle de la 2042 C PRO (J15, D42) : colonnes déclarant 1, déclarant 2, personnes à charge, déficits 5GA à 5GJ.</summary>
+    LocationMeublee,
     Charges,
     ReductionsCredits,
     Pas,

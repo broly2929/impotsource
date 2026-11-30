@@ -450,6 +450,16 @@ public class AnalyseDeclarationTests
     [InlineData("7XW")]
     [InlineData("7XY")]
     [InlineData("3VH")]
+    [InlineData("5GA")]
+    [InlineData("5GB")]
+    [InlineData("5GC")]
+    [InlineData("5GD")]
+    [InlineData("5GE")]
+    [InlineData("5GF")]
+    [InlineData("5GG")]
+    [InlineData("5GH")]
+    [InlineData("5GI")]
+    [InlineData("5GJ")]
     public void Les_cases_au_sens_changeant_sont_ignorees_pour_l_annee_precedente_seulement(string code)
     {
         var precedent = Reussi(Doc(2024, SituationC(), $"{code} Une case : 500", "7UF Dons : 100"));

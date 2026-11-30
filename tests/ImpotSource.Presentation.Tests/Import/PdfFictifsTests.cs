@@ -289,6 +289,43 @@ public class PdfFictifsTests
         Assert.DoesNotContain("7777", inconnu.Libelle + inconnu.Valeur + inconnu.Motif, StringComparison.Ordinal);
     }
 
+    // --- Cases de location meublée (J15, D42) ----------------------------------------------------------------------------------------------------------
+
+    private const string FixtureLocationMeublee = "declaration-2025-location-meublee.pdf";
+
+    private static readonly string[] SixCasesLmnp = ["5GH=1500", "5GI=800", "5NA=9000", "5NM=2500", "5NY=1200", "5WE=600"];
+
+    [Fact]
+    public void La_fixture_location_meublee_donne_les_six_cases_LMNP_reconnues_a_verifier()
+    {
+        var import = Import(FixtureLocationMeublee);
+
+        // Les montants sont « à vérifier » (D32) : appliqués au formulaire, jamais « repris » comme la situation de famille.
+        Assert.Equal(["1AJ=30000", .. SixCasesLmnp], AVerifier(import).Order(StringComparer.Ordinal).ToArray());
+        Assert.DoesNotContain(import.Lignes, l => l.Statut == StatutImport.Ignore && l.Code.StartsWith('5'));
+        Assert.Equal(["0DA=1975", "Situation=C"], Repris(import));
+        Assert.False(import.AnneePrecedente);
+    }
+
+    [Fact]
+    public async Task L_import_de_la_fixture_location_meublee_renseigne_les_six_cases_et_calcule_le_resultat_LMNP()
+    {
+        var (vm, _, dialogues) = await Importer(Fixture(FixtureLocationMeublee));
+
+        Assert.Equal("9000", vm.Formulaire["5NA"].Texte);
+        Assert.Equal("2500", vm.Formulaire["5NM"].Texte);
+        Assert.Equal("1200", vm.Formulaire["5NY"].Texte);
+        Assert.Equal("600", vm.Formulaire["5WE"].Texte);
+        Assert.Equal("1500", vm.Formulaire["5GH"].Texte);
+        Assert.Equal("800", vm.Formulaire["5GI"].Texte);
+        Assert.All(SixCasesLmnp.Select(c => c[..3]), code => Assert.True(vm.Formulaire[code].AVerifier, code));
+        Assert.True(vm.EstCalcule, vm.MessageEtat);
+        // S = 9 000 − 1 200 = 7 800 ; C = 2 500 − 600 = 1 900 ; R = 9 700 ; imputé 1 500 + 800 = 2 300 ; résultat 7 400.
+        Assert.Equal(7400m, vm.Lmnp!.Resultat.Valeur);
+        var revue = Assert.Single(dialogues.RevuesRecues);
+        Assert.Equal(SixCasesLmnp.Length + 1, revue.Lignes.Count(l => l.StatutBrut == StatutImport.AVerifier));
+    }
+
     [Fact]
     public void La_fixture_principale_reprend_la_situation_M_les_deux_annees_et_deux_enfants_et_signale_leurs_annees()
     {

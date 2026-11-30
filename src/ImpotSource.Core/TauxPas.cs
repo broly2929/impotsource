@@ -140,15 +140,19 @@ public static class TauxPas
         }
         else
         {
-            var communsSignes = revenus.RcmEtPlusValues + revenus.FoncierNet;
+            // Location meublée (D42 R8, V99) : le résultat de chaque déclarant est un revenu propre (L04, L07) ; celui des personnes à charge reste commun, par moitié.
+            var lmnpFaible = revenus.LmnpDeclarants[faible];
+            var lmnpFort = revenus.LmnpDeclarants[fort];
+            var lmnpCommun = revenus.Lmnp - lmnpFaible - lmnpFort;
+            var communsSignes = revenus.RcmEtPlusValues + revenus.FoncierNet + lmnpCommun;
             var rev = resultatImpot.RevenuImposable;
-            var base2 = propres[faible].Net + (communsSignes - rev.TotalCharges - rev.AbattementSpecial) / 2m;
+            var base2 = propres[faible].Net + lmnpFaible + (communsSignes - rev.TotalCharges - rev.AbattementSpecial) / 2m;
             var revenuImposable2 = Math.Max(0m, Montants.Euro(base2));
             var parts2 = Parts.Moitie(resultatImpot.Impot.QuotientFamilial.Parts);
             var impot2 = ImpotBrut.CalculerPourParts(revenuImposable2, parts2, new SituationFoyer(SituationFamiliale.Celibataire), parametres.Impot);
-            var b2 = Math.Max(0m, propres[faible].SalairesNets) + propres[faible].PensionsNettes + revenus.FoncierPositif / 2m;
-            var c2 = Math.Max(0m, propres[faible].SalairesNets) + propres[faible].PensionsNettes + (revenus.RcmEtPlusValues + revenus.FoncierPositif) / 2m;
-            var f2 = propres[faible].Brut + revenus.FoncierPositif / 2m;
+            var b2 = Math.Max(0m, propres[faible].SalairesNets) + propres[faible].PensionsNettes + revenus.FoncierPositif / 2m + lmnpFaible + lmnpCommun / 2m;
+            var c2 = Math.Max(0m, propres[faible].SalairesNets) + propres[faible].PensionsNettes + (revenus.RcmEtPlusValues + revenus.FoncierPositif + lmnpCommun) / 2m + lmnpFaible;
+            var f2 = propres[faible].Brut + revenus.FoncierPositif / 2m + lmnpFaible + lmnpCommun / 2m;
             trace.Add(new LigneTrace(
                 "Taux individualisé — Revenu imposable du conjoint faible (revenus propres + moitié des communs − moitié des charges et de l'abattement 157 bis, arrondi)", base2, 0m,
                 revenuImposable2, ReferenceIndividualise, CodesTrace.PasIndividualiseRevenuImposable));
@@ -173,10 +177,10 @@ public static class TauxPas
             }
             else
             {
-                var fCommuns = Math.Max(0m, tauxFoyer.DenominateurF - propres[fort].Brut - propres[faible].Brut);
+                var fCommuns = Math.Max(0m, tauxFoyer.DenominateurF - propres[fort].Brut - lmnpFort - propres[faible].Brut - lmnpFaible);
                 // Taux ARRONDIS (à la décimale) du conjoint faible et du foyer dans la déduction (simulateur officiel, campagne J8, cas T02 : 7,84 -> 7,8 ; D2d, D2e ; D22).
-                var reste = tauxFoyer.NumerateurE - detail.Taux / 100m * propres[faible].Brut - tauxFoyer.Taux / 100m * fCommuns;
-                tauxFort = propres[fort].Brut > 0m ? ArrondirTaux(Math.Max(0m, reste) / propres[fort].Brut * 100m, pas) : 0m;
+                var reste = tauxFoyer.NumerateurE - detail.Taux / 100m * (propres[faible].Brut + lmnpFaible) - tauxFoyer.Taux / 100m * fCommuns;
+                tauxFort = propres[fort].Brut + lmnpFort > 0m ? ArrondirTaux(Math.Max(0m, reste) / (propres[fort].Brut + lmnpFort) * 100m, pas) : 0m;
             }
         }
 
@@ -242,7 +246,8 @@ public static class TauxPas
     private static ParametresPas Pas(ParametresFoyer parametres)
         => parametres.Pas ?? throw new ArgumentException("Les paramètres du prélèvement à la source (J7) sont absents des paramètres du foyer.", nameof(parametres));
 
-    private sealed record RevenusPas(decimal B, decimal C, decimal F, decimal FoncierPositif, decimal FoncierNet, decimal RcmEtPlusValues);
+    private sealed record RevenusPas(
+        decimal B, decimal C, decimal F, decimal FoncierPositif, decimal FoncierNet, decimal RcmEtPlusValues, decimal Lmnp, decimal[] LmnpDeclarants);
 
     private static RevenusPas Revenus(ResultatImpotFoyer r, Foyer foyer)
     {
@@ -250,12 +255,15 @@ public static class TauxPas
         var foncierNet = rev.Foncier?.RevenuNet ?? 0m;
         var foncierPositif = Math.Max(0m, foncierNet);
         var rcmEtPv = (rev.Rcm?.AuBareme ?? 0m) + (rev.PlusValues?.AuBareme ?? 0m);
-        var b = Math.Max(0m, rev.SalairesNets) + rev.PensionsNettes + foncierPositif;
+        // Location meublée (D42 R8, V99) : base du PAS = résultats positifs par personne moins les déficits antérieurs imputés ; elle entre dans B, C et F comme un revenu foncier.
+        var lmnp = rev.Lmnp?.ResultatPas ?? 0m;
+        var lmnpDeclarants = new[] { rev.Lmnp?.Personnes[0].ResultatPas ?? 0m, rev.Lmnp?.Personnes[1].ResultatPas ?? 0m };
+        var b = Math.Max(0m, rev.SalairesNets) + rev.PensionsNettes + foncierPositif + lmnp;
         var c = b + rcmEtPv;
         var declares = foyer.Declarant1.Salaires + foyer.Declarant1.Pensions
             + (foyer.Declarant2?.Salaires ?? 0m) + (foyer.Declarant2?.Pensions ?? 0m)
             + foyer.PersonnesACharge.Sum(p => p.Salaires + p.Pensions);
-        return new RevenusPas(b, c, declares + foncierPositif, foncierPositif, foncierNet, rcmEtPv);
+        return new RevenusPas(b, c, declares + foncierPositif + lmnp, foncierPositif, foncierNet, rcmEtPv, lmnp, lmnpDeclarants);
     }
 
     private sealed record RevenusPropres(decimal SalairesNets, decimal PensionsNettes, decimal Brut)

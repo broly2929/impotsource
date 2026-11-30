@@ -135,11 +135,14 @@ public sealed record ParametresRfr
     public ParametreFiscal CoefficientReintegrationAbattements { get; }
 }
 
-/// <summary>Paramètres des revenus catégoriels du jalon J5.</summary>
+/// <summary>Paramètres des revenus catégoriels du jalon J5 et, optionnellement, de la location meublée non professionnelle (J15).</summary>
 public sealed record ParametresCategories(
     ParametresRcm Rcm, ParametresPlusValues PlusValues, ParametresFoncier Foncier,
-    ParametresPrelevementsSociaux PrelevementsSociaux, ParametresRfr Rfr)
+    ParametresPrelevementsSociaux PrelevementsSociaux, ParametresRfr Rfr, ParametresLmnp? Lmnp = null)
 {
+    /// <summary>Paramètres de la location meublée non professionnelle (J15) ; null = cases LMNP non calculables.</summary>
+    public ParametresLmnp? Lmnp { get; } = Lmnp;
+
     public ParametresRcm Rcm { get; } = Rcm ?? throw new ArgumentNullException(nameof(Rcm));
 
     public ParametresPlusValues PlusValues { get; } = PlusValues ?? throw new ArgumentNullException(nameof(PlusValues));

@@ -69,8 +69,21 @@ public static class CorrespondanceFoyer
             Montant(f, "7GE"), Montant(f, "7GF"), Montant(f, "7GG"), Entier(f, "7EA"), Entier(f, "7EB"), Entier(f, "7EC"), Entier(f, "7ED"), Entier(f, "7EF"),
             Entier(f, "7EG"), Montant(f, "7AC"), Montant(f, "7AE"), Montant(f, "8EA"), naissance1, naissance2);
         var pas = new PrelevementSourceFoyer(Montant(f, "8HV"), Montant(f, "8IV"), Montant(f, "8HW"), Montant(f, "8IW"), Montant(f, "8HX"), Montant(f, "8IX"));
-        return new Foyer(foyerSituation, d1, d2, charges: charges, capitaux: capitaux, plusValues: plusValues, fonciers: fonciers, reductionsCredits: reductions, prelevementSource: pas);
+        var locationMeublee = new LocationMeubleeFoyer(
+            ColonneLmnp(f, "N", "5WE", "5EY"), couple ? ColonneLmnp(f, "O", "5XE", "5FY") : null, ColonneLmnp(f, "P", "5YE", "5GY"),
+            new DeficitsAnterieursLmnp(
+                Montant(f, "5GA"), Montant(f, "5GB"), Montant(f, "5GC"), Montant(f, "5GD"), Montant(f, "5GE"), Montant(f, "5GF"), Montant(f, "5GG"), Montant(f, "5GH"), Montant(f, "5GI"),
+                Montant(f, "5GJ")));
+        return new Foyer(
+            foyerSituation, d1, d2, charges: charges, capitaux: capitaux, plusValues: plusValues, fonciers: fonciers, reductionsCredits: reductions, prelevementSource: pas,
+            locationMeublee: locationMeublee);
     }
+
+    /// <summary>Colonne de la location meublée (J15, D42) : <paramref name="lettre"/> N (déclarant 1), O (déclarant 2) ou P (personnes à charge) ; 5EY, 5FY et 5GY sont transmises au moteur, qui les refuse (R6).</summary>
+    private static LocationMeubleePersonne ColonneLmnp(FormulaireSaisie f, string lettre, string deficitCotisations, string sourceEtrangere) => new(
+        Montant(f, "5" + lettre + "G"), Montant(f, "5" + lettre + "H"), Montant(f, "5" + lettre + "I"), Montant(f, "5" + lettre + "J"), Montant(f, "5" + lettre + "K"),
+        Montant(f, "5" + lettre + "L"), Montant(f, "5" + lettre + "A"), Montant(f, "5" + lettre + "M"), Montant(f, "5" + lettre + "Y"), Montant(f, deficitCotisations),
+        Montant(f, sourceEtrangere));
 
     /// <summary>Données d'alternatives de l'optimiseur : champ vide = non fourni ; le résultat de la 2044 n'existe que si une de ses cases est renseignée.</summary>
     public static AlternativesSaisies Alternatives(FormulaireSaisie formulaire)

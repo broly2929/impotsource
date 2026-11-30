@@ -66,6 +66,7 @@ commit + push archive ; KO → dev, ou debugger (opus) si la cause n'est pas év
 ## D10 — Cadrage micro-BIC/BNC et LMNP — 2026-11-28
 **Statut** : **ouverte**.
 À instruire avant la v2 : régimes couverts, saisies, articles applicables, articulation avec le millésime figé.
+**Renvoi (2026-11-29)** : close par D41 (arbitrage de Broly).
 
 ## D11 — J1 : sources, arrondi et golden du barème 2025 — 2026-11-28
 **Statut** : adoptée.
@@ -1029,3 +1030,112 @@ Aucune règle fiscale ; aucun golden modifié.
   de gauche, tout le cadre A est zone de marques (sinon les cases L à G, plus bas que l'intitulé du cadre C, ne seraient jamais lues) ; les zones d'interligne de D38 suivent la même règle. À confirmer sur l'empreinte réelle.
   (2) Lignes des années des enfants : code `NaissanceEnfants/<lettre>` ; un libellé rattaché deux fois à la même lettre → signalé ; aucune ligne si zéro année et case à 0 ; sans libellé, signalement générique de D35.
   (3) Variantes de D39 en tests d'analyse sur mots positionnés ; 13 PDF fictifs régénérés (date et libellé « Année de naissance » placés selon D39 ; saisies JSON inchangées).
+
+## D40 — Navigation en modules (jalon J14) : coquille, contrat de module, en-tête commun, fichier du foyer — 2026-11-29
+**Statut** : adoptée par l'orchestrateur le 2026-11-29 sur consigne de Broly (J14, backlog réordonné, point 1). Amende D8 (saisie par écrans) et D27 (fenêtre principale) sans les réécrire ;
+précise D28 (contenu du fichier) pour les modules futurs. **Aucune règle fiscale ; aucun golden ni paramètre modifié ; aucun changement de calcul.** D10 reste ouverte.
+- **Modules** (ordre d'affichage fixe) :
+  1. **IR** (« Impôt sur le revenu ») : **disponible** ; enveloppe l'existant (saisie par sections, panneau de résultat permanent, récapitulatif, trace, variantes, import), sans aucun changement de calcul ni de saisie ;
+  2. **LMNP** (« Location meublée (LMNP) ») : **à venir** ; écran vide portant une mention (« à venir ; aucune saisie ni aucun calcul ; les revenus de location meublée ne sont pas pris en compte (SPEC § 10, D4, D10) ») ;
+  3. **Taxe foncière** : **à venir** ; **hors du périmètre fonctionnel actuel** (SPEC § 2 : impôt sur le revenu seul) ; mention seulement, aucune saisie ni aucun calcul. Son entrée dans le périmètre exigera un
+     amendement de SPEC et une décision propres.
+  Un module « à venir » ne lit ni ne modifie le foyer, la saisie ou le résultat, et n'écrit rien dans le fichier.
+- **Navigation : barre latérale** (liste verticale à gauche, sélection unique), et non des onglets de premier niveau. Justification WPF : le module IR est déjà organisé en `TabControl`
+  (sections, récapitulatif, variantes) et le récapitulatif contient lui-même un `TabControl` (trace) ; des onglets de modules donneraient trois niveaux d'onglets imbriqués, de lecture et de
+  navigation clavier confuses. Une `ListBox` liée à la liste des modules (`ItemsSource`, `SelectedItem` = module actif) et un `ContentControl` choisissant la vue par `DataTemplate` (par type de
+  module) sont du WPF standard sans code-behind, navigables au clavier (flèches), et laissent la place à un état visible (« à venir ») et à des modules supplémentaires sans élargir la fenêtre.
+- **Module actif au démarrage : IR**, toujours (aucun module mémorisé d'une session à l'autre). Ouvrir, enregistrer ou importer ne change pas le module actif.
+- **Bascule sans perte** : chaque module garde son ViewModel pendant toute la session ; changer de module ne recrée ni ne réinitialise la saisie, le résultat, le document (chemin, indicateur « modifié »).
+  Seule la vue WPF est recréée (les champs de saisie sont liés en `UpdateSourceTrigger=PropertyChanged` : aucune frappe n'est en attente au moment de la bascule).
+- **En-tête commun** (au-dessus de la barre latérale et du module, toujours visible) : nom et version de l'application, millésime du foyer (« Revenus 2025 — imposition 2026 »), et la
+  **mention légale « simulation indicative »** de SPEC § 1, bandeau non masquable quel que soit le module actif. Titre de fenêtre inchangé (D28, D30 : nom du fichier, astérisque, version, millésime).
+- **Foyer et modules** : **un seul fichier `.impotsource` par foyer** ; le document (D28 : chemin, « modifié », confirmation d'abandon) appartient à la coquille, non à un module.
+  - **Menu Fichier commun** à tous les modules (Ouvrir, Enregistrer, Enregistrer sous, Importer une déclaration PDF) ; il agit sur le foyer, quel que soit le module actif. Menu Aide inchangé.
+  - **Format** : en J14, le contenu écrit reste **exactement** celui de D28 (`"contenu":1`, millésime, `"champs"` de l'IR), octet pour octet ; un fichier écrit par 0.13.x se rouvre en 0.14.0 et
+    réciproquement. En-tête binaire (format v1, D28) inchangé.
+  - **Modules futurs** : le premier module qui enregistre des données passera le contenu en **version 2** : `"champs"` reste la section de l'IR, et un objet facultatif `"modules"` reçoit une
+    section par identifiant de module (`"lmnp"`, …), chacune versionnée par son module. La lecture accepte toute version de contenu ≤ la version maximale connue (rétrocompatibilité) ; une version
+    supérieure, un identifiant de module inconnu ou une section invalide sont **refusés** avec un message (« contenu invalide »), jamais ignorés en silence. Un module sans données n'écrit aucune section.
+- **Architecture** (Presentation, espace de noms `ImpotSource.Presentation.Modules`) :
+  - **contrat de module** : identifiant stable (« ir », « lmnp », « taxe-fonciere »), nom affiché, icône éventuelle (null en J14 ; icône propre au backlog), vue (objet servant de `DataContext`
+    à la vue du module, choisie par App par `DataTemplate`), état « disponible » ou « à venir », mention (texte affiché pour un module « à venir ») ;
+  - **coquille** : liste ordonnée des modules, module actif (IR au démarrage), en-tête commun, document du foyer et titre de fenêtre (délégués au ViewModel existant de l'IR) ;
+  - chaque module dans son sous-espace (`Modules.Ir`, `Modules.Lmnp`, `Modules.TaxeFonciere`) ; le module IR enveloppe `MainViewModel` existant, inchangé dans ses calculs ;
+  - **tests d'architecture** : Core et Regles ne dépendent ni de Presentation (donc de ses modules) ni d'App ni d'une assembly WPF (existant, complété si besoin) ; **aucun module ne dépend d'un
+    autre module** (un type de `Modules.X` ne dépend d'aucun type de `Modules.Y`, Y ≠ X) ; les modules « à venir » ne dépendent pas des types de l'IR (`MainViewModel`, `FormulaireSaisie`,
+    `Enregistrement`, `Import`) ; les interdits de D27 et D28 (WPF, réseau, E/S) s'appliquent aux modules.
+  - Limite admise : les types existants de l'IR restent dans l'espace de noms `ImpotSource.Presentation` (et ses sous-espaces) pour ne rien changer à l'existant ; leur déplacement sous
+    `Modules.Ir` n'est pas fait en J14.
+- **App** : `MainWindow` a pour `DataContext` la coquille ; en-tête, menu Fichier commun, barre latérale ; la vue IR (contenu actuel de la fenêtre : onglets et panneau de résultat) passe dans une vue
+  dédiée sans changement de liaison sur le ViewModel de l'IR ; une vue « à venir » commune affiche nom et mention.
+- **Version** : `0.14.0`.
+
+## D41 — Arbitrage de D10 : LMNP en deux étapes (option A dans le module IR, puis B et C dans le module Location meublée) — 2026-11-29
+**Statut** : adoptée le 2026-11-29 sur arbitrage de Broly. **Clôt D10** (et lève le report de D4 pour la location meublée non professionnelle), sans les réécrire ; note de cadrage :
+`docs/fiscal/lmnp-cadrage.md` (options A, B, C, § 3 ; recommandation A, § 4).
+- **Étape 1 (jalon J15) : option A, dans le module IR.** Saisie des cases de la série 5 LMNP de la 2042 C PRO : micro (recettes par catégorie) et réel (résultat déjà déterminé),
+  déficits antérieurs 5GA à 5GJ, prélèvements sociaux, **alerte** LMP (aucune bascule, le LMP reste hors périmètre) et reconnaissance de ces cases à l'import PDF (D32).
+  L'optimiseur **n'ajoute pas** de levier micro / réel LMNP dans ce jalon. Règles et cas : décision propre au jalon (D42).
+- **Étape 2 (jalons suivants) : option B, puis option C, dans le module « Location meublée » (D40).** Le module calcule le résultat et les cases 5 à partir des recettes, des charges,
+  des immobilisations, de l'emprunt et des reports ; plus tard, aide à la liasse 2031 / 2033, **sans télétransmission**. Les **cerfa vierges officiels** servent de référence. Aucune
+  donnée réelle n'entre dans le dépôt. Le module **produit des valeurs que le module IR reprend** (contrat neutre, D40 : aucun module ne dépend d'un autre module). Données d'entrée
+  minimales : `docs/fiscal/lmnp-cadrage.md`, § 6.
+- **Limites rappelées** (note, § 3 et § 4) : la partie propre à B et C n'a pas de golden officiel (le simulateur part du résultat) ; ImpotSource simule et ne conseille pas (SPEC § 1).
+
+## D42 — Cases LMNP dans le module IR (jalon J15, option A de D41) : règles adoptées, source simulateur — 2026-11-29
+**Statut** : adoptée par l'orchestrateur le 2026-11-29 (D41). Lève D4 pour la location meublée non professionnelle (option A seulement ; micro-BIC/BNC hors LMNP toujours hors périmètre).
+- **Sources** : CGI art. 50-0, 1 (version du 2025-02-16, LEGIARTI000051219252 ; loi 2024-1039 art. 7), 155 IV 2 (LEGIARTI000041468265), 156 I 1° ter (LEGIARTI000051765216), 235 ter III ;
+  CSS L136-6 I f et L136-8 I 2° ; **LFSS 2026 (loi n° 2025-1403 du 30 décembre 2025, JORFTEXT000053226384) art. 12 I 2° a et II** : CSG des revenus de L136-6 portée à 10,6 %
+  « à compter de l'imposition des revenus de l'année 2025 » ; les BIC (L136-6 I f) ne relèvent pas de l'exception à 9,2 % (L136-8 IV, qui ne vise que le a : revenus fonciers) ;
+  ordonnance n° 96-50 art. 19 I (CRDS 0,5 %). **PS à 18,6 % sur les BIC LMNP confirmé** (texte et simulateur). Point à relire, non bloquant : la réserve du II de l'art. 34 de
+  la loi n° 2016-1918, citée par l'art. 12 II. Simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, requête `cgi-bin/calc-2026.cgi`),
+  consulté le 2026-11-29 : 24 golden `simulateur-j15-L01` à `L24` (jeu `tools/simulateur/foyers/lmnp.json`). BOFiP : site joignable avec un agent de navigateur, fiches utiles non
+  localisées ; rien n'est sourcé par le BOFiP. Correction de référence : le § 2.5 de la note de cadrage cite « CGI art. 235 III » ; lire **art. 235 ter, III**.
+- **Cases** (2042 C PRO 2026, toutes présentes au simulateur) — déclarant 1 / déclarant 2 / personnes à charge :
+  micro, recettes : 5NG/5OG/5PG (tourisme classé, chambres d'hôtes, 50 %), 5NH/5OH/5PH (tourisme non classé, 30 %), 5NI/5OI/5PI (autres, 50 %), et les mêmes soumises aux
+  cotisations sociales 5NJ/5OJ/5PJ (50 %), 5NK/5OK/5PK (30 %), 5NL/5OL/5PL (50 %) ; réel : 5NA/5OA/5PA (bénéfice), 5NM/5OM/5PM (bénéfice soumis aux cotisations), 5NY/5OY/5PY
+  (déficit), 5WE/5XE/5YE (déficit soumis aux cotisations), 5EY/5FY/5GY (source étrangère) ; foyer : 5GA (2015) à 5GJ (2024). Non codées : 5CD/5DD/5FD, 5CF/5CI/5CM (sans effet de calcul au simulateur, non demandées).
+- **R1 — Micro** (L01 à L05, L13, L20 à L24) : par **personne** (déclarant 1, déclarant 2, colonne des personnes à charge) et par **groupe de taux** (50 % : G, I, J, L ; 30 % : H, K) :
+  R = somme des recettes du groupe ; abattement = max(arrondi(taux × R), min(305, R)) ; net = R − abattement. Arrondi à l'euro le plus proche, **0,5 vers le haut** (5NI 10 001 → 5 000 ;
+  5NH 10 003 → 7 002). Part soumise aux PS du groupe = arrondi(net × recettes G, H, I du groupe / R), 0,5 vers le haut (L22 : 500,5 → 501) ; le reste est hors PS. Le minimum de 305 €
+  n'est **pas** apprécié par ligne (L20 : 5NI 305 + 5NG 306 → 305) ni par foyer (L21, L23). Lecture compatible avec CGI 50-0, 1 (« Ces abattements ne peuvent être inférieurs à 305 € »).
+- **R2 — Seuils** : 77 700 € (recettes micro d'une personne, toutes catégories) et 15 000 € (5NH + 5NK d'une personne) : **alerte seulement**, l'abattement reste appliqué (L04 ; le
+  simulateur ne refuse rien, la sortie du régime dépend de N-1 et N-2 : CGI 50-0, 1). Seuil apprécié par personne (le texte raisonne par entreprise ou contribuable, jamais par foyer).
+- **R3 — Résultat LMNP du foyer** (L06 à L12, L17, L18) : S = Σ personnes (5NA − 5NY + parts micro soumises aux PS) ; C = Σ personnes (5NM − 5WE + parts micro hors PS) ; R = S + C
+  (compensation au niveau du foyer, art. 156 I 1° ter « déficits du foyer fiscal », L07). Si R ≤ 0 : résultat 0, déficit de l'année −R reportable, 5GA à 5GJ non utilisés (L18). Sinon
+  imputé = min(5GA + … + 5GJ, R), résultat = R − imputé (L08, L09). Le résultat entre au revenu brut global (BIC) et au RFR ; un déficit LMNP ne s'impute jamais sur le revenu global (L18).
+- **R4 — Assiette des PS** (L06, L07, L10 à L12, L16, L17) : 0 si S ≤ 0 ou R ≤ 0 ; sinon arrondi(S × résultat / R), à l'euro le plus proche (L10 : 4 665,73 → 4 666). Elle s'ajoute aux
+  bases des revenus du patrimoine à 18,6 % (CSG-CRDS 11,10 % et solidarité 7,5 %, cumulées avec RCM et plus-values selon D18 A5 ; foncier inchangé à 17,2 %, L16). Non sourcé hors simulateur
+  (aucun texte lu ne décrit la répartition par nature et le prorata) ; conforme à L136-6 I (montant net retenu pour l'IR) et I f (exclusion des revenus soumis aux cotisations).
+- **R5 — Reports restants** (affichage, non calculé par le simulateur) : 5GA à 5GJ imputés **du plus ancien au plus récent** ; solde de 5GA perdu après 2025 (dix ans) ; déficit de
+  l'année ajouté pour 2025. Ordre non fixé par le texte (156 I 1° ter) : **V97**.
+- **R6 — 5EY, 5FY, 5GY** : saisie **refusée** comme par le simulateur (L15), message « Locations meublées ouvrant droit à crédit d'impôt égal à l'impôt français : contactez votre service des
+  impôts des particuliers ».
+- **R7 — Alerte LMP** (CGI 155 IV 2 ; L14, sans effet au simulateur) : recettes du foyer = recettes micro (toutes lignes, toutes personnes) + bénéfices du réel 5NA et 5NM (minorant des recettes,
+  non saisies) ; alerte si elles **excèdent 23 000 €** et excèdent les revenus d'activité du foyer (traitements, salaires et pensions **nets catégoriels**, art. 79 ; autres BIC, BA, BNC et art. 62
+  hors périmètre, donc nuls). Alerte seulement, aucun effet de calcul ; si du réel est saisi sans alerte, mention que le contrôle porte sur le bénéfice faute de recettes. Lecture nette ou brute
+  et inclusion des pensions non sourcées : **V98**.
+- **R8 — PAS** : le résultat LMNP entre dans le taux de foyer (RASTXFOYER des golden, L19). **Acomptes BIC** (RASBICM1, RASTOT1, RASTOTFM) **hors périmètre** (SPEC § 10, D21) : champs
+  écartés des comparaisons avec cette justification ; aucune autre exception.
+- **Saisie et fichier** : les cases sont des champs du **module IR** (section « Location meublée (LMNP) ») ; fichier `"contenu":1` inchangé dans sa structure (nouveaux codes dans `"champs"` ; un
+  fichier 0.14.0 se rouvre en 0.15.0). Le module « Location meublée » de la coquille reste « à venir » (étape 2, D41), mention mise à jour.
+- **Import PDF (D32)** : les cases du catalogue LMNP sont reconnues par le mécanisme existant ; 5NA, 5NM, 5NY, 5WE, 5GH, 5GI testées sur une fixture fictive.
+- **Optimiseur** : aucun levier ajouté (D41). **Version** : 0.15.0.
+- **Amendement de R8 (2026-11-29, partie 1 de J15, source simulateur)** : la base LMNP du taux de foyer n'est **pas** le résultat du foyer de R3 : c'est la somme des résultats **positifs par personne**
+  (plancher 0, sans compensation entre personnes), diminuée des déficits antérieurs imputés (L07 : résultat du foyer 9 400, base du PAS 10 000, RASTXFOYER 5,7 et non 5,8 ; L10, L14 rouges avant
+  correction). Taux individualisés (art. 204 M) : le résultat LMNP de chaque déclarant est un revenu propre ; celui de la colonne des personnes à charge est commun, par moitié (L04 : 18,9 / 6,7 ;
+  L07 : 8,3 / 0,6). Points sans golden (répartition des déficits antérieurs entre personnes, personne à charge dans un couple, résultat du foyer ≤ 0 avec une personne bénéficiaire, désignation du
+  conjoint le plus faible) : **V99**. Champs d'acomptes BIC écartés des comparaisons (hors périmètre, D21) : RASBICM1, RASBICM2, RASPACM, RASTOT1, RASTOT2, RASTOTF, RASTOTFM.
+- **Précisions de la partie 2 de J15 (2026-11-29, sans modifier ce qui précède ; aucune règle de calcul ni golden modifié)** :
+  - **Saisie** : section « Location meublée (LMNP) » du module IR, placée **après « Revenus »** (onglet et `Sections` du ViewModel) ; 43 champs : pour chacune des neuf lignes (5G, 5H, 5I, 5J, 5K, 5L, 5A, 5M, 5Y) les colonnes
+    déclarant 1, déclarant 2 (réservée au couple) et personnes à charge, puis 5WE / 5XE / 5YE, 5EY / 5FY / 5GY, puis 5GA à 5GJ avec l'année d'origine (2015 à 2024) dans le libellé. 5EY, 5FY, 5GY sont saisissables ;
+    le refus du moteur (R6) s'affiche comme les autres refus (« Calcul refusé : … »). Libellés abrégés de la 2042 C PRO ; « bénéfice » y est le terme officiel des cases 5NA, 5NM, 5OA, 5OM, 5PA, 5PM : le contrôle des mots de
+    conseil des libellés (`VariantesTests`) l'admet pour ces seules cases, tous les autres mots interdits le restent.
+  - **Résultat** : le panneau de résultat (module IR) montre, si des cases LMNP sont saisies, le résultat LMNP, l'assiette des prélèvements sociaux, les reports restants par année d'origine (R5, mention « affichage
+    ImpotSource, non calculé par le simulateur (V97) »), le solde perdu de 5GA, les alertes (« Alerte : … », R2 par personne, R7 avec le bénéfice comme minorant s'il y a du réel) et la mention du contrôle porté sur le
+    bénéfice faute de recettes ; le résultat et l'assiette figurent aussi dans les lignes du récapitulatif. Aucun conseil : aucun verbe d'injonction.
+  - **Import PDF** : 5GA à 5GJ rejoignent les cases au sens changeant (D32) : **ignorées pour un PDF du millésime précédent** (l'année d'origine de chaque case est décalée d'un an, comme 7XS à 7XY) ; toutes les
+    autres cases LMNP du catalogue sont reconnues par le mécanisme existant et passent en « à vérifier » (comme tous les montants, D35).
+  - **Optimiseur** : aucun levier ajouté ; **défaut corrigé** : `EffetsMarginaux.Reconstruire` recréait le foyer sans ses cases LMNP, faussant l'effet marginal d'un foyer LMNP ; elles sont maintenant conservées
+    (test `LocationMeubleeOptimiseurTests`).
+  - **Version** : `0.15.0` ; fichier `.impotsource` : `"contenu":1` inchangé, un fichier 0.14.0 se rouvre.

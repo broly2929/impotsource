@@ -20,7 +20,16 @@ internal static class SaisieCases
         "6DE", "6EL", "6EM", "6GU", "6NS", "6PS", "6NT", "6PT", "6QR",
         "7UD", "7UQ", "7UF", "7XS", "7XT", "7XU", "7XW", "7XY", "7DB", "7DR", "7DQ", "7DG", "7DL", "7GA", "7GB", "7GC", "7GE", "7GF", "7GG",
         "7EA", "7EB", "7EC", "7ED", "7EF", "7EG", "7AC", "7AE", "8EA", "8HV", "8IV", "8HW", "8IW", "8HX", "8IX",
+        // Location meublée non professionnelle (J15, D42) : colonnes 5N* (déclarant 1), 5O* (déclarant 2), 5P* (personnes à charge), déficits 5GA à 5GJ.
+        "5NG", "5NH", "5NI", "5NJ", "5NK", "5NL", "5NA", "5NM", "5NY", "5WE", "5EY",
+        "5OG", "5OH", "5OI", "5OJ", "5OK", "5OL", "5OA", "5OM", "5OY", "5XE", "5FY",
+        "5PG", "5PH", "5PI", "5PJ", "5PK", "5PL", "5PA", "5PM", "5PY", "5YE", "5GY",
+        "5GA", "5GB", "5GC", "5GD", "5GE", "5GF", "5GG", "5GH", "5GI", "5GJ",
     };
+
+    private static LocationMeubleePersonne Colonne(JsonElement s, string n, string anneeDeficitCotisations, string sourceEtrangere) => new(
+        Cle(s, "5" + n + "G"), Cle(s, "5" + n + "H"), Cle(s, "5" + n + "I"), Cle(s, "5" + n + "J"), Cle(s, "5" + n + "K"), Cle(s, "5" + n + "L"),
+        Cle(s, "5" + n + "A"), Cle(s, "5" + n + "M"), Cle(s, "5" + n + "Y"), Cle(s, anneeDeficitCotisations), Cle(s, sourceEtrangere));
 
     /// <summary>
     /// Âge de l'art. 157 bis déduit de l'année de naissance saisie : plus de 65 ans au 31 décembre 2025 pour une naissance en 1960 ou avant, lecture du
@@ -87,6 +96,12 @@ internal static class SaisieCases
             Entier(s, "7EA"), Entier(s, "7EB"), Entier(s, "7EC"), Entier(s, "7ED"), Entier(s, "7EF"), Entier(s, "7EG"), Cle(s, "7AC"), Cle(s, "7AE"), Cle(s, "8EA"),
             naissance1, couple ? naissance2 : null);
         var pas = new PrelevementSourceFoyer(Cle(s, "8HV"), Cle(s, "8IV"), Cle(s, "8HW"), Cle(s, "8IW"), Cle(s, "8HX"), Cle(s, "8IX"));
-        return new Foyer(foyerSituation, d1, d2, charges: charges, capitaux: capitaux, plusValues: plusValues, fonciers: fonciers, reductionsCredits: reductions, prelevementSource: pas);
+        var locationMeublee = new LocationMeubleeFoyer(
+            Colonne(s, "N", "5WE", "5EY"), Colonne(s, "O", "5XE", "5FY"), Colonne(s, "P", "5YE", "5GY"),
+            new DeficitsAnterieursLmnp(
+                Cle(s, "5GA"), Cle(s, "5GB"), Cle(s, "5GC"), Cle(s, "5GD"), Cle(s, "5GE"), Cle(s, "5GF"), Cle(s, "5GG"), Cle(s, "5GH"), Cle(s, "5GI"), Cle(s, "5GJ")));
+        return new Foyer(
+            foyerSituation, d1, d2, charges: charges, capitaux: capitaux, plusValues: plusValues, fonciers: fonciers, reductionsCredits: reductions, prelevementSource: pas,
+            locationMeublee: locationMeublee);
     }
 }

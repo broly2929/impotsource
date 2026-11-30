@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace ImpotSource.Presentation;
 
@@ -37,6 +38,66 @@ internal static class Catalogue
     private static DefinitionChamp E(string code, string libelle, SectionSaisie section) => new(code, libelle, section, TypeChamp.Entier);
 
     private static DefinitionChamp C(string code, string libelle, SectionSaisie section, bool couple = false) => new(code, libelle, section, TypeChamp.Case, ReserveCouple: couple);
+
+    /// <summary>Colonnes de la 2042 C PRO pour la location meublée : lettre de la case (5N*, 5O*, 5P*), libellé de colonne, réservée au couple.</summary>
+    private static readonly (string Lettre, string Colonne, bool Couple)[] ColonnesLmnp =
+    [
+        ("N", "déclarant 1", false),
+        ("O", "déclarant 2", true),
+        ("P", "personnes à charge", false),
+    ];
+
+    /// <summary>Lignes de la 2042 C PRO (location meublée non professionnelle) : suffixe de case commun aux trois colonnes et libellé abrégé (J15, D42).</summary>
+    private static readonly (string Suffixe, string Libelle)[] LignesLmnp =
+    [
+        ("G", "Meublés de tourisme classés, chambres d'hôtes : recettes (micro-BIC)"),
+        ("H", "Meublés de tourisme non classés : recettes (micro-BIC)"),
+        ("I", "Autres locations meublées : recettes (micro-BIC)"),
+        ("J", "Meublés de tourisme classés, chambres d'hôtes : recettes soumises aux cotisations sociales (micro-BIC)"),
+        ("K", "Meublés de tourisme non classés : recettes soumises aux cotisations sociales (micro-BIC)"),
+        ("L", "Autres locations meublées : recettes soumises aux cotisations sociales (micro-BIC)"),
+        ("A", "Régime réel : bénéfice"),
+        ("M", "Régime réel : bénéfice soumis aux cotisations sociales"),
+        ("Y", "Régime réel : déficit"),
+    ];
+
+    /// <summary>Cases propres à une colonne : déficit soumis aux cotisations sociales (5WE, 5XE, 5YE) et source étrangère (5EY, 5FY, 5GY, saisie refusée par le moteur : D42 R6).</summary>
+    private static readonly (string[] Codes, string Libelle)[] LignesLmnpParColonne =
+    [
+        (["5WE", "5XE", "5YE"], "Régime réel : déficit soumis aux cotisations sociales"),
+        (["5EY", "5FY", "5GY"], "Locations meublées ouvrant droit à crédit d'impôt égal à l'impôt français (refusé par le moteur)"),
+    ];
+
+    private static readonly string[] CodesDeficitsLmnp = ["5GA", "5GB", "5GC", "5GD", "5GE", "5GF", "5GG", "5GH", "5GI", "5GJ"];
+
+    /// <summary>Première année d'origine des déficits reportables (5GA) du millésime 2025 : 2015, dix ans avant l'année des revenus (D42 R5).</summary>
+    private const int AnneeOrigine5Ga = 2015;
+
+    private static IEnumerable<DefinitionChamp> CasesLocationMeublee()
+    {
+        var section = SectionSaisie.LocationMeublee;
+        foreach (var (suffixe, libelle) in LignesLmnp)
+        {
+            foreach (var (lettre, colonne, couple) in ColonnesLmnp)
+            {
+                yield return M("5" + lettre + suffixe, libelle + " — " + colonne, section, couple);
+            }
+        }
+
+        foreach (var (codes, libelle) in LignesLmnpParColonne)
+        {
+            for (var i = 0; i < ColonnesLmnp.Length; i++)
+            {
+                yield return M(codes[i], libelle + " — " + ColonnesLmnp[i].Colonne, section, ColonnesLmnp[i].Couple);
+            }
+        }
+
+        for (var i = 0; i < CodesDeficitsLmnp.Length; i++)
+        {
+            yield return M(
+                CodesDeficitsLmnp[i], "Déficit de location meublée reportable — année d'origine " + (AnneeOrigine5Ga + i).ToString(CultureInfo.InvariantCulture), section);
+        }
+    }
 
     internal static IReadOnlyList<DefinitionChamp> Champs { get; } =
     [
@@ -78,6 +139,8 @@ internal static class Catalogue
         M("4BB", "Revenus fonciers réels : déficit imputable sur les revenus fonciers", SectionSaisie.Revenus),
         M("4BC", "Revenus fonciers réels : déficit imputable sur le revenu global", SectionSaisie.Revenus),
         M("4BD", "Revenus fonciers réels : déficits antérieurs", SectionSaisie.Revenus),
+
+        .. CasesLocationMeublee(),
 
         M("6DE", "CSG déductible", SectionSaisie.Charges),
         M("6EL", "Pension versée à un enfant majeur — 1", SectionSaisie.Charges),

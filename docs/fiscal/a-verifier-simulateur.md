@@ -776,3 +776,23 @@ https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/taux/taux_pas.php). F
 - **Lecture alternative** : PS des produits de placement déjà prélevés à la source (CSS art. L136-7) exclus de l'assiette et du seuil ; PS affichés 0 et 0 dû (alternative 1) ; ou PS de 2TR traités à part du seuil : 60 dus (alternative 2).
 - **Statut (2026-11-28)** : ouvert (à soumettre au simulateur officiel ; foyer non couvert par les golden J8 ni J9).
 
+
+## Cas de D42 : location meublée non professionnelle (jalon J15, partie 1)
+
+### V97 — Ordre d'imputation des déficits antérieurs 5GA à 5GJ et solde de 5GA perdu
+- **Décision d'origine** : D42 R5 (CGI art. 156 I 1° ter : l'ordre d'imputation n'est pas fixé par le texte). **Foyer fictif** : C, 0DA = 1980, 1AJ = 30 000, 5NA = 1 000, 5GA = 3 000, 5GB = 500.
+- **Lecture retenue** (moteur) : imputation du plus ancien (5GA) au plus récent (5GJ) ; 1 000 imputés sur 5GA ; restent 2 000 sur 5GA, **perdus après 2025** (dix ans), et 500 sur 5GB reportables ; le déficit de l'année s'ajoute aux reports restants (exemple : 5NY au lieu de 5NA).
+- **Lecture alternative** : imputation du plus récent au plus ancien (1 000 imputés sur 5GB : restent 3 000 sur 5GA, perdus, et 0 sur 5GB), ou imputation proportionnelle.
+- **Statut (2026-11-29)** : **non discriminant au simulateur** : l'impôt, la base des prélèvements sociaux et le résultat ne dépendent que du total des déficits imputé (golden simulateur-j15-L08, L09, L10) ; les reports restants sont un affichage d'ImpotSource, que le simulateur ne calcule pas. À confirmer par un texte (BOFiP, non accessible) ; le calcul fiscal de l'année n'est pas affecté.
+
+### V98 — Comparaison des conditions du loueur en meublé professionnel (LMP)
+- **Décision d'origine** : D42 R7 (CGI art. 155 IV 2). **Foyer fictif** : C, 0DA = 1980, 1AJ = 10 000, 5NA = 30 000 (golden L14 : calcul inchangé au simulateur) ; variantes : 1AJ = 20 000 avec 1AS = 5 000 (pensions) ; 5NI = 25 000 avec 1AJ = 25 000.
+- **Lecture retenue** (moteur) : recettes du foyer (micro, plus 5NA et 5NM comme minorant des recettes) > 23 000 € et > revenus d'activité du foyer pris **nets catégoriels** (salaires après déduction de 10 % ou frais réels, pensions après abattement ; art. 79) ; pensions incluses ; autres BIC, BA, BNC et art. 62 hors périmètre, donc nuls. Alerte seulement, aucun effet de calcul.
+- **Lecture alternative** : comparaison aux revenus d'activité **bruts** (montants déclarés 1AJ, 1AS) ; ou pensions exclues des revenus d'activité (un retraité n'exerce pas d'activité).
+- **Statut (2026-11-29)** : **ouvert** : le simulateur ne produit aucune alerte (L14 : aucun message, aucun effet) ; la lecture dépend d'un texte ou du BOFiP (inaccessible). Les lectures nette et brute ne diffèrent que dans une bande étroite (recettes entre le net et le brut des revenus d'activité).
+
+### V99 — Base du prélèvement à la source des BIC : plancher par personne, déficits imputés, taux individualisés
+- **Décision d'origine** : D42 R8 ; non sourcé hors golden. **Foyer fictif** : M, 0DA = 1980, 0DB = 1982, 1AJ = 30 000, 1BJ = 20 000, 5NA = 10 000, 5OY = 4 000, 5OM = 3 000, 5XE = 1 000, 5OK = 2 000 (golden L07).
+- **Lecture retenue** (moteur) : la base du PAS (LOCNPROTAUX, B, C, F) est la somme des résultats **positifs par personne** (D1 : 10 000 ; D2 : −600 compté 0 ; base 10 000, alors que le résultat imposable du foyer est 9 400), moins les déficits antérieurs imputés (L08, L10) ; taux individualisés : résultat de chaque déclarant dans ses revenus propres (L04 : 18,9 % et 6,7 % ; L07 : 8,3 % et 0,6 %), celui des personnes à charge commun par moitié.
+- **Lecture alternative** : base du PAS = résultat du foyer après compensation (9 400, taux de foyer 5,8 % au lieu de 5,7 %, infirmée par L07) ; comparaison des revenus propres des conjoints avec ou sans BIC pour désigner le conjoint aux revenus les plus faibles.
+- **Statut (2026-11-29)** : **confirmé par les golden** L04, L07, L10, L19 pour le plancher par personne et les taux individualisés ; **ouverts** (aucun golden) : couple avec déficit antérieur imputé réparti entre les personnes (moteur : au prorata des résultats positifs, non arrondi), personnes à charge avec BIC dans un couple (commun par moitié), résultat du foyer ≤ 0 avec une personne bénéficiaire (moteur : base de cette personne conservée), désignation du conjoint le plus faible sur les revenus hors BIC.

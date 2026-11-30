@@ -922,3 +922,154 @@ Validateur puis reviewer ; commit sur demande ; Broly réimporte son PDF réel (
 - Remarques non bloquantes reportées (revue) : le signalement « à saisir » des années d'enfants n'est émis par lettre que si un libellé est rattaché ; F libellée et 0CG > 0 sans libellé : aucune ligne pour G (test manquant) ; libellé « année de naissance » sans lettre au-dessus ignoré en silence ; pas de test d'une marque du cadre B proche d'une lettre du cadre C ; pas de plafond de mots en page 1 (coût linéaire) ; commentaire de garantie sur `int.Parse` de `LireDate` ; renvoi « corrigé en D39 » sur la ligne des colonnes de D38 de la doc d'import.
 - À confirmer sur l'empreinte réelle : ordonnée de l'intitulé « Personnes à charge » (limite du cadre C, désormais colonne de droite seulement).
 - Prochaine étape : exécutable 0.13.6 à la prochaine clôture demandée par Broly ; test manuel avec le PDF réel (M, 0CF = 3, 0DA et 0DB attendus, 3 années conformes signalées).
+
+## Clôture du 2026-11-29 (6) : faite
+
+- Demandée par Broly. Commit `1c9322d` sur `origin/main` (fast-forward depuis `4e31a67`, un commit de plus) ; arbre identique à `travail` (`0eebe31`) ; adresse noreply seule.
+- Publie les correctifs d'import PDF 0.13.1 à 0.13.6 (D34 à D39), validés par Broly sous Windows sur sa déclaration réelle en 0.13.6 (montants, situation M, 0CF, 0DA, 0DB lus).
+- Contrôles avant publication : build 0 avertissement ; Architecture 94, Core 1083, Optimiseur 88, Regles 529, Presentation 1434 verts ; garde-donnees et verif-licences (18 paquets) OK ; aucun `*.impotsource`, exe ni empreinte réelle suivis ; PDF seulement dans `PdfFictifs`
+  (17 sur 19 avec la mention « FOYER FICTIF » ; `erreur-chiffre` et `erreur-sans-texte` portent le marqueur `ImpotSource-FoyerFictif`, par construction) ; `*.ps1` avec BOM ; aucun secret ni produit tiers hors textes de licence et tests.
+- CI : run 46312133142, https://github.com/broly2929/impotsource/actions/runs/46312133142 — toutes les étapes vertes (build et tests solution complète, garde, licences, publication win-x64, licences runtime, test de fumée : ProductVersion = 0.13.6, titre « ImpotSource 0.13.6 — Revenus 2025 », état git inchangé).
+- Artefact : `ImpotSource-0.13.6-win-x64` (SHA-256 de l'exe : `5579a7a4d22a1e58991f1f05983edc571a47335ee47d5cd19f5c712456396e3f`).
+- Prochaine étape : selon les retours de Broly.
+
+## Étape 0 de J14 (2026-11-29) : backlog réordonné par Broly
+Ordre de Broly du 2026-11-29, qui **remplace l'ordre** de la section « Backlog (demandes de Broly du 2026-11-29) » ci-dessus (contenu et doublons signalés inchangés) :
+1. Navigation en modules (**J14**, D40).
+2. Module LMNP « expert-comptable » : cases 5ND, 5NG, 5NA…, déficits 5GA à 5GJ ; suppose de trancher **D10** (ouverte).
+3. Taxe foncière : hors SPEC (§ 2 : impôt sur le revenu seul) ; amendement de SPEC et décision requis avant tout code.
+4. Rattachement d'un enfant majeur (« Travaux futurs » ; SPEC § 2, Optimiseur D24, hors v1).
+5. Millésime revenus 2024 (SPEC § 2, « ajoutés ensuite »).
+6. Champ « années de naissance des enfants » (aucun champ aujourd'hui, D39 : années contrôlées et signalées seulement).
+7. Recherche par mot clé (code ou libellé de case).
+
+Ensuite, sans ordre imposé : icône propre au projet ; signature de code et GitHub Release (D30) ; E2 dans la trace de `RegularisationPas` ; relecture des libellés contre la notice 2042 ;
+remarques non bloquantes des reviewers sur l'import (J13, D34 à D39) ; cas V88, V89, V94 et V95 (`docs/fiscal/a-verifier-simulateur.md`).
+
+## J14 — navigation en modules (0.14.0)
+Réalisé par dev le 2026-11-29 selon D40 (non modifiée) ; non commité ; validateur et reviewer à lancer. Aucun calcul, aucune saisie, aucun golden ni paramètre fiscal modifié ; format de fichier inchangé.
+
+### Fait
+- Presentation, `ImpotSource.Presentation.Modules` : `IModule` (identifiant, nom, icône null, vue, état, `EstAVenir`, `EtatAffiche`, mention), `EtatModule` (Disponible, AVenir), `Coquille` (modules IR, LMNP, taxe foncière dans cet ordre ;
+  `ModuleActif` = IR au démarrage ; en-tête : `NomEtVersion`, `Millesime`, `MentionLegale` ; `Document`, `TitreFenetre`, `APropos`, `AttacherDocument` délégués au `MainViewModel`, `PropertyChanged` relayé).
+  Sous-espaces `Modules.Ir` (`ModuleIr`, enveloppe de `MainViewModel`, sa vue), `Modules.Lmnp` (`ModuleLmnp`), `Modules.TaxeFonciere` (`ModuleTaxeFonciere`) ; mentions dans les modules, en français.
+- App (compilée, non exécutable ici) : `MainWindow` a pour `DataContext` la coquille ; `VueModuleIr.xaml` reprend tel quel le contenu de l'ancienne fenêtre (panneau de résultat, onglets) ; `VueAVenir.xaml` commune ; un `DataTemplate` par type de module ;
+  « À propos » : cast sur `Coquille`.
+- Version 0.14.0 (`Directory.Build.props`) ; commentaires de version mis à jour.
+- Tests d'architecture : `ModulesTests` (isolation des modules deux à deux, modules à venir sans dépendance vers MainViewModel, FormulaireSaisie, ChampSaisie, Enregistrement, Import ; pureté ; Core, Regles, Optimiseur sans dépendance vers Presentation, App, WPF ; espaces non vides),
+  `ModulesAppTests` (sources d'App), `LiaisonsXamlTests` (nouveaux types de contexte).
+- Arborescence de la fenêtre : Menu (Fichier : Ouvrir, Enregistrer, Enregistrer sous, Importer ; Aide : Empreinte, À propos) ; en-tête (« ImpotSource 0.14.0 », « Revenus 2025 — imposition 2026 ») ; bandeau de mention légale ; barre latérale gauche (ListBox : Impôt sur le revenu, Location meublée (LMNP) « À venir », Taxe foncière « À venir ») ;
+  contenu du module actif (IR : onglets Foyer, Revenus, Charges, Réductions et crédits, PAS, Récapitulatif, Variantes, et panneau de résultat à droite ; modules à venir : nom, état, mention).
+
+### Tests
+- Rouge 1 (Presentation, avant le code) : `error CS0246: The type or namespace name 'Coquille' could not be found` et `CS0234: ... 'Modules' does not exist in the namespace 'ImpotSource.Presentation'` (CoquilleTests.cs).
+- Rouge 2 (Architecture, `ModulesTests` avant le code) : Failed 4, Passed 14 (espaces Ir, Lmnp, TaxeFonciere vides et espace Modules vide).
+- Rouge 3 (mutation temporaire dans `ModuleLmnp` : champs de types `ModuleIr` et `MainViewModel`, retirés ensuite) : Failed 2 (`Un_module_ne_depend_d_aucun_autre_module(Lmnp, Ir)` et `Un_module_a_venir_ne_depend_ni_de_l_IR...(Lmnp)`).
+- Vert (`dotnet test` projet par projet, `-m:1`) : Architecture 115 (avant 94), Core 1083, Optimiseur 88, Regles 529, Presentation 1568 (avant 1434), 0 échec. App : `dotnet build ... -p:EnableWindowsTargeting=true -m:1` 0 avertissement, 0 erreur.
+  `bash tools/garde-donnees.sh` OK ; `dotnet run --project tools/pdf-fictif -- --verifier` : 19 fixtures identiques.
+- Couverture : liste et ordre ; IR actif ; bascule IR, LMNP, TF, IR sans perte (textes, résultat, « modifié », chemin, titre) ; module à venir sans effet (contenu octet pour octet, résultat, état, aucun appel de l'optimiseur) ;
+  enregistrer puis rouvrir via la coquille sur tous les golden J8 rejouables (contenu chiffré puis déchiffré identique, textes, état, lignes, trace) ; contenu JSON v1 de 0.13.6 figé, rouvert puis réécrit à l'identique.
+
+### Remarques et écarts à D40
+- Aucun point de D40 inapplicable. Précisions de réalisation : `ModuleActif = null` est ignoré (renotifié) car une liaison de sélection peut le poser transitoirement ; un module étranger à la liste est refusé (`ArgumentException`).
+- `Coquille.Ir` expose le `MainViewModel` ; la vue d'un module à venir est le module lui-même (`Vue`).
+- Contrôle visuel impossible sous Linux : mise en page, focus et navigation clavier de la barre latérale non vus.
+
+### Ce que Broly doit vérifier sous Windows
+- La fenêtre s'ouvre sur l'IR ; en-tête, mention légale et barre latérale visibles ; flèches haut et bas changent de module.
+- Saisir un foyer, passer à LMNP puis à la taxe foncière et revenir : saisie, résultat et astérisque du titre intacts ; Ouvrir, Enregistrer et Importer fonctionnent depuis un module « à venir ».
+- Un fichier `.impotsource` écrit en 0.13.6 s'ouvre en 0.14.0.
+- Prochaine étape : validateur puis reviewer, commit sur demande ; ensuite point 2 du backlog (LMNP, suppose de trancher D10).
+
+### J14 (D40, 0.14.0) : commité
+- Commit `5d093cc` poussé vers `archive/travail` ; validateur OK, en deux passes. La première a rendu KO faute de preuve de rouge. Les rouges ont ensuite été prouvés par l'orchestrateur, avec deux mutations restaurées et contrôlées par sha256 :
+  - module actif initial LMNP : 2 échecs dans `CoquilleTests` ;
+  - champ `ModuleIr` dans `ModuleLmnp` : 1 échec, `Un_module_ne_depend_d_aucun_autre_module(Lmnp, Ir)`.
+- Reviewer sans bloquant.
+- Tests : Architecture 115, Core 1083, Optimiseur 88, Regles 529, Presentation 1568 ; build App 0 avertissement ; garde-donnees OK.
+- Remarques non bloquantes reportées (revue) :
+  - la vue IR est recréée à chaque bascule : l'onglet sélectionné, le défilement et le focus reviennent à l'état initial, alors que les données sont conservées ; à voir sous Windows, ou à corriger en conservant la vue ou en liant `SelectedIndex` à la coquille ;
+  - `La_version_est_0_14_0` écrit la version en dur : comparer à `InformationsApplication.Version` ;
+  - `ModulesAppTests` repose sur des regex du XAML, fragiles à un réordonnancement d'attributs ;
+  - `using ImpotSource.Presentation.Import.Empreinte;` à vérifier dans `Coquille.cs`, peut-être inutile.
+- À vérifier aussi sous Windows : l'onglet IR affiché après un retour sur le module IR (remarque ci-dessus).
+- Prochaine étape : exécutable 0.14.0 à la prochaine clôture demandée par Broly ; ensuite point 2 du backlog (module LMNP, D10 à trancher).
+
+## J15 — cadrage du module LMNP (2026-11-29)
+- Note de cadrage `docs/fiscal/lmnp-cadrage.md` : règles vérifiées par verificateur-fiscal pour les revenus 2025 (BOFiP inaccessible en 403, simulateur lu sans soumission), cases de la 2042 C PRO 2026, options A, B, C pour D10, recommandation A.
+- Aucun code, aucun paramètre ni golden modifié ; aucune entrée au CHANGELOG fiscal (rien n'est codé).
+- **Remarque : D10 en attente de l'arbitrage de Broly.**
+
+## J15 — cases LMNP, partie 1 (paramètres, moteur, golden) (2026-11-29)
+Décision : D42 (option A de D41). Partie 2 (Presentation, import PDF, fichier, version 0.15.0) : cycle suivant, non commencée.
+
+### Fait
+- **Regles** : `lmnp.json` (millésime 2025, 7 paramètres sourcés, vérifiés le 2026-11-29 : seuils micro 77 700 € et 15 000 €, abattements 50 % et 30 %, minimum 305 €, seuil LMP 23 000 €, report 10 ans) ; `FabriqueParametres.Lmnp(2025)` ; `ParametresCategories.Lmnp` (optionnel, jamais null avec `FabriqueParametres`). Taux de PS 18,6 % : paramètres D18 réutilisés.
+- **Core** : `LocationMeublee.cs` (cases 5N*, 5O*, 5P*, 5GA à 5GJ ; refus de 5EY/5FY/5GY), `CalculLmnp.cs` (R1 micro, R3 résultat du foyer, R4 assiette des PS, R5 reports restants, R7 alertes ; trace par étape), `ParametresLmnp.cs`. Intégrations : résultat dans le revenu brut global et le RFR (`RevenuImposable`), assiette dans les bases à 18,6 % (`PrelevementsSociaux.Calculer`, paramètre optionnel), R8 dans `TauxPas` (B, C, F du taux de foyer ; revenus propres des taux individualisés). `Foyer.LocationMeublee` (optionnel, vide par défaut).
+- **Golden** : `GoldenCampagneJ15Tests` rejoue les 24 golden `simulateur-j15-L01..L24` (aucun modifié) sur tous les champs, sans tolérance ; L15 = refus. Champs écartés (justifiés dans le test) : acomptes BIC `RASBICM1`, `RASBICM2`, `RASTOT1`, `RASTOT2`, `RASTOTF`, `RASTOTFM`, `RASPACM` (hors périmètre D21, SPEC § 10). Champs désormais comparés : `LOCNPROTAUX`, `BICTAUXF`, `INDBICTAUX`, `REVACOMP` (foncier + BIC), `NUMBA`, `TSRASF`.
+- **Cas non sourcés** : V97, V98, V99 dans `docs/fiscal/a-verifier-simulateur.md`. V99 (base du PAS : plancher 0 par personne, déduit de L07 ; répartition des déficits imputés et personnes à charge en couple) est un ajout à la demande : le golden L07 (résultat du foyer 9 400, base du PAS 10 000) l'impose.
+- `docs/fiscal/CHANGELOG-FISCAL.md` : 14 entrées (7 paramètres ou taux, règles R1, R3, R4, R5, R6, R7, R8).
+
+### Rouge puis vert
+- Rouge 1 (Regles) : `LmnpParametresTests` ne compile pas (`FabriqueParametres.ChargerLmnp`, `Lmnp` absents : 9 erreurs CS0117) ; vert : Regles 536 réussis (529 avant).
+- Rouge 2 (Core) : `LocationMeubleeTests` ne compile pas (CS0246 : `LocationMeubleePersonne`, `DeficitsAnterieursLmnp`, `ResultatLmnp` introuvables).
+- Rouge 3 (golden, moteur sans R8) : 14 golden J15 en échec, uniquement sur le PAS, ex. L10 `RASTXFOYER` simulateur 8.7, moteur 10.7 ; `PASDENF` 36666 contre 30000 ; `REVTOT` 33666 contre 27000 ; L04 `RASTXDEC1` 18.9 contre 50.8. Impôt, RFR et prélèvements sociaux déjà égaux.
+- Vert : après R8 (`TauxPas`), 24 golden J15 verts ; `RASTOTF` de L13 (acompte BIC des personnes à charge) déclaré hors périmètre.
+- Un test de Presentation a cassé (`Le_catalogue_couvre_exactement_les_cases_de_SaisieCases`) : les cases LMNP ajoutées à `SaisieCases.CasesSaisie` n'ont pas de champ au catalogue. Correctif minimal : ensemble `SaisieCases.CasesLocationMeublee` à part, accepté par `Construire` ; la partie 2 les fusionnera au catalogue.
+
+### Tests (vert final, `dotnet test ImpotSource.Linux.slnf -m:1`)
+- Architecture 115 ; Core 1148 (1083 avant : +65) ; Optimiseur 88 ; Regles 536 (+7) ; Presentation 1568. Build 0 avertissement ; `tools/garde-donnees.sh` OK.
+- Golden J8 à J9 et antérieurs inchangés et verts. `GoldenCampagneJ8Tests` : seule modification, la visibilité (`internal`) de ses tables de champs, reprises par J15.
+
+### Prochaine étape
+- Validateur puis reviewer sur cette partie 1 ; ensuite partie 2 de J15 (catalogue du formulaire, section « Location meublée (LMNP) » du module IR, import des cases, affichage des alertes et des reports restants, version 0.15.0).
+- Points à relire : V99 (cas ouverts), V97 et V98 (statuts), correspondance du libellé des trois colonnes (déclarant 1, déclarant 2, personnes à charge) pour l'affichage.
+
+## J15 — cases LMNP, partie 2 (catalogue, résultat, fichier, import, version 0.15.0) (2026-11-29)
+Décision : D42 (option A de D41) et ses précisions de la partie 2. Aucune règle de calcul ni golden modifié ; non commité (à valider par le validateur puis le reviewer).
+
+### Fait
+- **Catalogue et saisie (Presentation)** : section `SectionSaisie.LocationMeublee` « Location meublée (LMNP) » placée après « Revenus » (onglet du module IR et `MainViewModel.SectionLocationMeublee`, `Sections` à 6 entrées) ; 43 champs (neuf lignes × déclarant 1 / déclarant 2 réservé au couple / personnes à charge, 5WE-5XE-5YE, 5EY-5FY-5GY, 5GA à 5GJ avec l'année d'origine 2015 à 2024) ; `CorrespondanceFoyer` vers `LocationMeubleeFoyer`. 5EY, 5FY, 5GY saisissables : le refus du moteur (R6) s'affiche « Calcul refusé : … ». La liste provisoire `SaisieCases.CasesLocationMeublee` est supprimée : ses cases sont dans `CasesSaisie`, absorbées par le test de couverture du catalogue.
+- **Résultat et trace** : `LmnpAffiche` (`MainViewModel.Lmnp`, `AfficheLmnp`) : résultat LMNP et assiette des PS (aussi dans `Lignes` du récapitulatif), reports restants par année d'origine avec la mention « affichage ImpotSource, non calculé par le simulateur (V97) », solde perdu de 5GA, alertes (R2 par personne, R7 avec le bénéfice comme minorant) et mention du contrôle sur le bénéfice faute de recettes ; libellés neutres (« Alerte : … »). Bloc ajouté au panneau de résultat (`VueModuleIr.xaml`) ; la trace du moteur, déjà alimentée en partie 1, reste dans les onglets de trace.
+- **Fichier** : nouveaux codes dans `"champs"`, `"contenu":1` inchangé ; un fichier 0.14.0 (contenu v1 figé) se rouvre en 0.15.0 octet pour octet ; un foyer LMNP à 40 cases enregistré puis rouvert restitue toutes les cases, le résultat, les reports et les alertes ; 5EY enregistrée se rouvre avec son refus.
+- **Import PDF (D32)** : toutes les cases LMNP du catalogue sont reconnues par le mécanisme existant ; 5GA à 5GJ ajoutées aux cases au sens changeant (ignorées pour un PDF revenus 2024 : année d'origine décalée). Fixture fictive `declaration-2025-location-meublee.pdf` (générateur `tools/pdf-fictif` étendu : 21 lignes à code de la série 5, colonne « Personnes à charge » pour les lignes à trois codes) ; les 19 fixtures existantes sont inchangées octet pour octet.
+- **Module « Location meublée (LMNP) » de la coquille** : reste « à venir » ; mention mise à jour (cases dans le module IR, calcul du résultat à venir dans ce module).
+- **Optimiseur** : aucun levier ajouté ; **défaut corrigé** : `EffetsMarginaux.Reconstruire` recréait le foyer sans `LocationMeublee` (effets marginaux d'un foyer LMNP calculés sur un foyer sans LMNP).
+- **Version 0.15.0** (`Directory.Build.props`, test de version). **SPEC.md** : sous-section « LMNP (D41, D42, J15) » (§ 2), précisions du § 2 (D4) et du § 10. `docs/decisions.md` : précisions de la partie 2 sous D42. `docs/fiscal/CHANGELOG-FISCAL.md` : 3 entrées (R5 affichage, R2 et R7 libellés, import 5GA à 5GJ). `docs/import-declaration-pdf.md` : liste des cases au sens changeant.
+
+### Rouge puis vert
+- Rouge 1 (Optimiseur) : `LocationMeubleeOptimiseurTests.Les_effets_marginaux_conservent_les_cases_LMNP_du_foyer_saisi` en échec, `Assert.All() Failure: 6 out of 6 items did not pass` (`RecettesAutres = 12000` attendu, `0` obtenu). Vert : `Reconstruire` transmet `f.LocationMeublee` ; Optimiseur 90 réussis (88 avant).
+- Rouge 2 (Presentation) : `LocationMeubleeSaisieTests`, `LocationMeubleeResultatTests`, `PdfFictifsTests`, `CoquilleTests` ne compilent pas : `CS0117: 'SectionSaisie' does not contain a definition for 'LocationMeublee'`, `CS1061: 'MainViewModel' does not contain a definition for 'Lmnp'`, `CS1061 … 'SectionLocationMeublee'`, `CS0117: 'ClesResultat' does not contain a definition for 'ResultatLmnp'`. Vert : après catalogue, correspondance, `LmnpAffiche`, générateur et fixture, Presentation 1636 réussis (1568 avant).
+- Rouge 3 (garde des libellés) : `VariantesTests.Aucun_libelle_produit_ne_contient_de_mot_de_conseil` : « mot de conseil dans : Régime réel : bénéfice — déclarant 1 » (la liste interdit « bénéfic »). Décision : « bénéfice » est le terme officiel des cases 5NA, 5NM, 5OA, 5OM, 5PA, 5PM ; le test l'admet pour ces six cases seulement (assertion exacte), les autres mots interdits le restent.
+
+### Tests (vert final, `dotnet test ImpotSource.Linux.slnf -m:1`)
+- Architecture 115 ; Core 1148 ; Optimiseur 90 (+2) ; Regles 536 ; Presentation 1636 (+68). Build App `-p:EnableWindowsTargeting=true -m:1` : 0 avertissement, 0 erreur. `tools/garde-donnees.sh` OK. `dotnet run --project tools/pdf-fictif -- --verifier` : « OK : 20 fixtures identiques ».
+- Rejeu des 24 golden J15 par le ViewModel (simulateur officiel et moteur) : L15 refusé, 23 calculés avec impôt net, RFR, prélèvements sociaux et taux de PAS égaux à ceux du moteur.
+
+### Écarts et remarques
+- Les six cases de la fixture (5NA, 5NM, 5NY, 5WE, 5GH, 5GI) sont « **à vérifier** » et non « repris » : D32 et D35 réservent « repris » à la situation, aux années de naissance et aux cases du foyer ; tous les montants sont « à vérifier ». Appliquées au formulaire, elles calculent le résultat LMNP (7 400 € sur la fixture).
+- Tests existants modifiés : nombre de sections (5 vers 6) dans `MainViewModelTests` et `FormulaireSaisieTests`, assertion de la mention du module LMNP (`CoquilleTests`), test de version, `LiaisonsXamlTests` (types `LmnpAffiche` et `ReportAffiche` ajoutés aux contextes de liaison), exception « bénéfic » ci-dessus.
+- Point à relire : libellés de la 2042 C PRO abrégés de mémoire des intitulés des cases (D42), à comparer au formulaire officiel.
+
+### Ce que Broly doit vérifier sous Windows
+- Onglet « Location meublée (LMNP) » du module IR entre « Revenus » et « Charges » : saisir 5NI = 10 000 (déclarant 1) ; le panneau de résultat montre « Résultat de la location meublée (LMNP) » 5 000 € et l'assiette des prélèvements sociaux 5 000 € ; la 2e colonne (déclarant 2) n'apparaît que pour un couple.
+- Reports : 5GA = 1 000, 5GH = 2 000, 5GJ = 500 avec 5NI = 4 000 : reports restants 2022 (1 000 €) et 2024 (500 €) et la mention « affichage ImpotSource, non calculé par le simulateur (V97) ». Seuil : 5NI = 80 000 affiche une « Alerte » sans changer le calcul.
+- 5EY = 1 000 : message « Calcul refusé : Locations meublées ouvrant droit à crédit d'impôt… ». Lisibilité des libellés longs, du bloc ajouté au panneau de résultat (défilement) et de l'onglet.
+- Enregistrer puis rouvrir un foyer LMNP ; ouvrir un fichier enregistré en 0.14.0 ; menu Fichier > importer une déclaration PDF (fixture fictive `declaration-2025-location-meublee.pdf` du dossier de tests) : six cases « à vérifier » dans la revue.
+- Module « Location meublée (LMNP) » de la barre latérale : toujours « à venir », mention mise à jour.
+
+### Prochaine étape
+- Validateur puis reviewer sur les parties 1 et 2 de J15 ; commit atomique ; exécutable 0.15.0 à la prochaine clôture demandée par Broly. Ensuite étape 2 de D41 (module « Location meublée » : recettes, charges, amortissements).
+
+### J15 (D41, D42, 0.15.0) : commité
+- Commit `0aab17b` poussé vers `archive/travail`. Validateur OK : Architecture 115, Core 1148, Optimiseur 90, Regles 536, Presentation 1636 ; build App 0 avertissement ;
+  garde-donnees OK ; pdf-fictif 20 fixtures identiques ; rouge par mutation (minimum 305 → 300 : 3 golden J15 en échec, restauré, sha256 identique). Reviewer sans bloquant.
+- Remarques non bloquantes reportées : références des lignes de trace S, C et assiette PS (`CalculLmnp.cs`, citer 156 I 1° ter et CSS L136-6 I f au lieu de 50-0) ; libellé de la ligne R = S + C ;
+  proportion non arrondie de `ResultatPas` par personne à noter dans V99 ; tout futur millésime devra fournir `lmnp.json` (`FabriqueParametres.Categories`) ; libellés de la 2042 C PRO à relire sur le cerfa ;
+  réserve du II de l'art. 34 de la loi n° 2016-1918 (citée par la LFSS 2026 art. 12 II) à relire.
+- Prochaine étape : exécutable 0.15.0 à la prochaine clôture demandée par Broly ; étape 2 de D41 (module Location meublée, option B).
+
+### Clôture du 2026-11-30 (1) : modules (J14) et cases LMNP (J15), 0.15.0
+- Demandée explicitement par Broly ; calculs de la 0.15.0 validés par Broly sous Windows. Publie J14 (navigation en modules, D40) et J15 (cases LMNP dans le module IR, option A, D41 et D42, golden L01 à L24) depuis la clôture `1c9322d`.
+- Contrôles avant publication : `git status` propre ; `travail` = `archive/travail` (`d030352`) ; build 0 avertissement ; tests Architecture 115, Core 1148, Optimiseur 90, Regles 536, Presentation 1636 ; `garde-donnees.sh` OK ; `verif-licences.sh` OK (18 paquets) ; une seule adresse (noreply) ; occurrences de mots sensibles toutes justifiées (mot de passe de l'enregistrement chiffré, tests associés) ; mentions de licences interdites seules (CLAUDE.md, consignes dev, licences-autorisees) ; aucun `*.impotsource`, exe ni empreinte suivis ; 20 PDF, tous dans le dossier des fixtures fictives et marqués ; `*.ps1` avec BOM ; 890 golden, tous `"FoyerFictif": true`.
+- Commit de clôture selon D26 (arbre de `travail`, parent `origin/main`) ; CI à suivre par `gh run watch`.

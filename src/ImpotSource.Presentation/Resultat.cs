@@ -26,11 +26,12 @@ public sealed record LigneTraceAffichee(
 /// <summary>Résultat détaillé d'un calcul : lignes, trace (impôt puis prélèvement à la source) et résultat brut du moteur.</summary>
 public sealed class ResultatDetaille
 {
-    internal ResultatDetaille(ResultatImpotFoyer moteur, IReadOnlyList<LigneResultat> lignes, IReadOnlyList<LigneTraceAffichee> trace)
+    internal ResultatDetaille(ResultatImpotFoyer moteur, IReadOnlyList<LigneResultat> lignes, IReadOnlyList<LigneTraceAffichee> trace, LmnpAffiche? lmnp = null)
     {
         Moteur = moteur;
         Lignes = lignes;
         Trace = trace;
+        Lmnp = lmnp;
     }
 
     /// <summary>Résultat du moteur dont les lignes sont tirées (aucun recalcul).</summary>
@@ -40,11 +41,14 @@ public sealed class ResultatDetaille
 
     public IReadOnlyList<LigneTraceAffichee> Trace { get; }
 
+    /// <summary>Résultat de la location meublée (J15, D42) ; null si aucune case de location meublée n'est saisie.</summary>
+    public LmnpAffiche? Lmnp { get; }
+
     /// <summary>Ligne par clé.</summary>
     public LigneResultat Ligne(string cle) => Lignes.FirstOrDefault(l => l.Cle == cle) ?? throw new ArgumentException("Ligne inconnue : " + cle, nameof(cle));
 
-    /// <summary>Construit les lignes et la trace à partir du résultat du moteur (PAS compris).</summary>
-    internal static ResultatDetaille Construire(ResultatImpotFoyer r)
+    /// <summary>Construit les lignes et la trace à partir du résultat du moteur (PAS compris) ; <paramref name="lmnp"/> : paramètres de la location meublée du millésime (seuils des alertes).</summary>
+    internal static ResultatDetaille Construire(ResultatImpotFoyer r, ParametresLmnp? lmnp = null)
     {
         var pas = r.PrelevementSource ?? throw new ArgumentException("Le résultat du moteur doit comporter le prélèvement à la source.", nameof(r));
         var reg = pas.Regularisation;
@@ -72,8 +76,16 @@ public sealed class ResultatDetaille
             Euros(ClesResultat.MontantAPayer, "Montant à payer", reg.MontantAPayer),
             Euros(ClesResultat.MontantRembourse, "Montant remboursé", reg.MontantRembourse),
         };
+        LmnpAffiche? affichage = null;
+        if (r.RevenuImposable.Lmnp is { } resultatLmnp)
+        {
+            affichage = LmnpAffiche.Construire(resultatLmnp, lmnp ?? throw new ArgumentException("Les paramètres de la location meublée sont requis pour afficher son résultat.", nameof(lmnp)));
+            lignes.Insert(2, affichage.Resultat);
+            lignes.Insert(3, affichage.AssiettePs);
+        }
+
         var trace = r.Trace.Select(l => LigneDeTrace(SectionTrace.Impot, l)).Concat(pas.Trace.Select(l => LigneDeTrace(SectionTrace.PrelevementSource, l))).ToList();
-        return new ResultatDetaille(r, lignes, trace);
+        return new ResultatDetaille(r, lignes, trace, affichage);
     }
 
     private static LigneResultat Euros(string cle, string libelle, decimal valeur) => new(cle, libelle, valeur, Formats.Euros(valeur));

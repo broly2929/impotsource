@@ -118,7 +118,7 @@ public class VariantesTests
         textes.AddRange(vm.Variantes.SelectMany(v => new[] { v.Identifiant, v.Description, v.Marque, v.Statut }));
         textes.AddRange(vm.EffetsMarginaux.SelectMany(e => new[] { e.Levier, e.Description }));
         textes.AddRange(vm.EffetsMarginaux.SelectMany(e => e.Points).SelectMany(p => new[] { p.Statut }));
-        textes.AddRange(vm.Sections.SelectMany(s => s.Champs).Select(c => c.Libelle));
+        textes.AddRange(vm.Sections.Where(s => s.Section != SectionSaisie.LocationMeublee).SelectMany(s => s.Champs).Select(c => c.Libelle));
         textes.AddRange(vm.SectionVariantes.Champs.Select(c => c.Libelle));
         textes.AddRange(vm.Lignes.Select(l => l.Libelle));
         textes.Add(vm.MessageEtat);
@@ -126,6 +126,15 @@ public class VariantesTests
         foreach (var t in textes)
         {
             Assert.True(!MotsInterdits.Any(m => t.Contains(m, StringComparison.OrdinalIgnoreCase)), "mot de conseil dans : " + t);
+        }
+
+        // Libellés de la section « Location meublée (LMNP) » (J15, D42) : « bénéfice » y est le terme officiel de la 2042 C PRO (cases 5NA, 5NM, 5OA…), sans valeur de conseil ;
+        // tous les autres mots de la liste restent interdits.
+        var motsLmnp = MotsInterdits.Where(m => !m.StartsWith("bénéfic", StringComparison.Ordinal) && !m.StartsWith("benefic", StringComparison.Ordinal)).ToArray();
+        foreach (var c in vm.SectionLocationMeublee.Champs)
+        {
+            Assert.True(!motsLmnp.Any(m => c.Libelle.Contains(m, StringComparison.OrdinalIgnoreCase)), "mot de conseil dans : " + c.Libelle);
+            Assert.Equal(c.Code is "5NA" or "5OA" or "5PA" or "5NM" or "5OM" or "5PM", c.Libelle.Contains("bénéfice", StringComparison.Ordinal));
         }
     }
 

@@ -35,6 +35,23 @@ Cette mention figure dans l'application (écran d'accueil, récapitulatif, expor
 
 ### Micro-BIC / BNC et LMNP (D4)
 - Prévus en **v2** ; cadrage en cours (**D10 ouverte**).
+- Amendement (D41, 2026-11-29) : **D10 est close** ; la LMNP est couverte **en cases** depuis J15 (sous-section suivante) ; le micro-BIC et le micro-BNC hors LMNP restent prévus en v2.
+
+### LMNP (D41, D42, J15)
+Location meublée non professionnelle, **option A de D41** : saisie des cases de la série 5 de la 2042 C PRO dans le module IR (section « Location meublée (LMNP) »), règles vérifiées au simulateur officiel du millésime 2025 (24 golden J15).
+- **Cases** (déclarant 1 / déclarant 2 / personnes à charge) : micro, recettes 5NG, 5NH, 5NI, 5NJ, 5NK, 5NL / 5OG à 5OL / 5PG à 5PL ; réel, 5NA (bénéfice), 5NM (bénéfice soumis aux cotisations), 5NY (déficit),
+  5WE (déficit soumis aux cotisations) / 5OA, 5OM, 5OY, 5XE / 5PA, 5PM, 5PY, 5YE ; déficits antérieurs 5GA (2015) à 5GJ (2024) pour le foyer ; 5EY, 5FY, 5GY saisissables, **refusées** par le moteur (message du simulateur).
+- **Micro (R1)** : abattement de 50 % (5G, 5I, 5J, 5L) ou de 30 % (5H, 5K), minimum de 305 €, par personne et par groupe de taux, arrondi à l'euro (0,5 vers le haut) ; part soumise aux prélèvements sociaux au prorata.
+- **Résultat du foyer (R3)** : réel et micro compensés au niveau du foyer ; résultat négatif : déficit de l'année reportable, jamais imputé sur le revenu global ; sinon, déficits antérieurs imputés du plus ancien
+  au plus récent ; le résultat entre au revenu brut global et au RFR.
+- **Prélèvements sociaux (R4)** : assiette = part soumise aux prélèvements sociaux au prorata du résultat, à 18,6 % avec les revenus du patrimoine ; les recettes soumises aux cotisations sociales en sont exclues.
+- **Reports restants (R5)** : affichés par année d'origine ; **affichage ImpotSource, non calculé par le simulateur** (ordre d'imputation : V97) ; le solde de 5GA est perdu après dix ans.
+- **Prélèvement à la source (R8)** : le résultat entre dans le taux de foyer ; les acomptes sur BIC restent hors périmètre (§ 10).
+- **Alertes (R2, R7), sans effet de calcul, libellés neutres** : recettes du micro d'une personne au-delà de 77 700 € ou des meublés de tourisme non classés au-delà de 15 000 € (l'abattement reste appliqué) ;
+  recettes du foyer au-delà de 23 000 € et des revenus d'activité (indice du loueur en meublé professionnel ; le bénéfice du réel sert de minorant des recettes non saisies ; lecture : V98).
+- **Fichier et import** : les cases sont des champs du fichier du foyer (contenu 1 inchangé, D40) ; l'import PDF (D32) les reconnaît ; 5GA à 5GJ sont ignorées pour un PDF du millésime précédent (année d'origine décalée).
+- **Hors périmètre de cette étape** : calcul du résultat réel (recettes, charges, amortissements ; étape 2, module « Location meublée », D41), loueur en meublé professionnel (LMP), plus-values de cession,
+  acomptes sur BIC, cases 5CD, 5CF et voisines (sans effet de calcul au simulateur).
 
 ### Cases de la déclaration 2042
 Les numéros de cases ne figurent pas encore dans ce document : ils y entreront jalon par jalon, après
@@ -81,6 +98,10 @@ L'optimiseur (`ImpotSource.Optimiseur`) compare des variantes d'un même foyer s
 - **Hors v1** : rattachement d'un enfant majeur et pension alimentaire (modélisation dans Core, CGI art. 6-3 et 196 B), jalon dédié ultérieur.
 - **Mention légale** : la mention du § 1 (simulation, pas un conseil), reprise à l'identique, est portée par le modèle de résultat ; libellés neutres (« variante », « écart »), aucun verbe de conseil.
 
+### Modules (D40, J14)
+L'application est une coquille à modules, dans cet ordre : **IR** (disponible : tout le périmètre ci-dessus, sans changement de calcul), **LMNP** (à venir : écran vide avec mention ; D4, D10)
+et **taxe foncière** (à venir : mention seulement, **hors du périmètre fonctionnel actuel**, voir § 10). Un module « à venir » ne lit ni ne modifie le foyer, la saisie ou le résultat.
+
 ## 3. Architecture
 
 | Projet | Rôle | Références autorisées |
@@ -97,6 +118,8 @@ Contraintes vérifiées par `tests/ImpotSource.Architecture.Tests` et par l'anal
 - Regles : aucune dépendance vers Optimiseur ni App.
 - Presentation (D27) : aucune dépendance vers App ni vers une assembly WPF, pas de `System.Net` ni de `System.IO` ; Core, Regles et Optimiseur ne dépendent pas de Presentation.
 - Aucun projet hors App ne dépend de `System.Net` (application 100 % locale).
+- Modules (D40) : contrat de module et coquille dans `ImpotSource.Presentation.Modules`, un sous-espace par module ; aucun module ne dépend d'un autre module ; les modules « à venir »
+  ne dépendent pas des types de l'IR.
 
 **Trace** : chaque calcul produit une trace ordonnée de lignes (libellé, montant, référence CGI/BOFiP).
 
@@ -127,6 +150,11 @@ Contraintes vérifiées par `tests/ImpotSource.Architecture.Tests` et par l'anal
 - **Fiche de report case par case** pour la déclaration en ligne.
 - **Export PDF local** (aucun envoi réseau), portant la mention légale.
 
+### Navigation en modules (D40, J14)
+- **Barre latérale** à gauche (liste des modules, sélection unique) ; **IR actif au démarrage** ; changer de module ne fait perdre aucune saisie.
+- **En-tête commun** toujours visible : nom et version, millésime du foyer, **mention légale du § 1** (bandeau non masquable).
+- **Menu Fichier commun** (Ouvrir, Enregistrer, Enregistrer sous, Importer une déclaration PDF), qui agit sur le foyer quel que soit le module actif.
+
 ### Import de l'avis (D7)
 - v1 : saisie manuelle des éléments de l'avis.
 - v1.x : import local d'un PDF d'avis (traitement en local uniquement, aucun envoi).
@@ -150,6 +178,8 @@ explication dans `docs/decisions.md`.
 - Dossiers utilisateur (extension `.impotsource`) : enregistrables dans n'importe quel dossier **sauf sous un dépôt git** ; dialogues ouverts dans Documents ou le dernier dossier utilisé pendant la session (**D31**, amende D28 ; était : `%LOCALAPPDATA%\ImpotSource` seulement).
 - **Chiffrement local DPAPI par défaut** (compte Windows) ; **mot de passe en option**.
 - Format, algorithmes, dérivation de clé, emplacement du code et erreurs d'ouverture : **D28** (AES-256-GCM ; DPAPI ou PBKDF2-HMAC-SHA256 ; format `.impotsource` v1).
+- **Un seul fichier `.impotsource` par foyer** pour tous les modules (D40) : contenu inchangé en J14 (fichiers 0.13.x et 0.14.0 interchangeables) ; les modules futurs y ajouteront leurs
+  sections (contenu version 2, rétrocompatible et versionné ; toute version ou section inconnue est refusée).
 - Aucune communication réseau, aucune télémétrie.
 
 ## 8. Distribution (D9)
@@ -173,11 +203,14 @@ explication dans `docs/decisions.md`.
 ## 10. Hors périmètre
 
 - Revenus des indépendants en v1 ; micro-BIC/BNC et LMNP avant v2 (D4, D10).
+- Précision (J15, D41, D42) : la **LMNP en cases** (saisie des cases 5N*, 5O*, 5P*, 5GA à 5GJ) est **couverte depuis J15** ; restent hors périmètre le **micro-BIC et le micro-BNC hors LMNP**, le calcul du résultat de la
+  location meublée (étape 2), le loueur en meublé professionnel, les plus-values de cession et les acomptes sur BIC.
 - Calcul de la déclaration 2044 (seul son résultat est saisi).
 - Télédéclaration, envoi de données à l'administration ou à un tiers.
 - Conseil fiscal personnalisé.
 - Mise à jour automatique, télémétrie, synchronisation en ligne.
 - Applications mobiles ou web, autres systèmes d'exploitation que Windows pour l'application.
+- **Taxe foncière** (D40) : module affiché « à venir », sans saisie ni calcul ; son entrée dans le périmètre exige un amendement de ce document et une décision.
 
 ### Réductions et crédits d'impôt hors v1 (D20)
 Le périmètre couvert est décrit au § 2, « Réductions et crédits d'impôt (D20) ».

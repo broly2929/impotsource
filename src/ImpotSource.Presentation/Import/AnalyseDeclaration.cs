@@ -27,8 +27,14 @@ internal static class AnalyseDeclaration
     private const string MotifAnneesConformes = "signalé : {0} années lues, conformes à la case ; à saisir (pas de champ dans ImpotSource)";
     private const string MotifAnneesDiscordantes = "signalé : nombre d'années différent de la case, non importées";
 
-    /// <summary>Cases dont le sens change d'un millésime à l'autre (D32, simulateur officiel) : ignorées pour un PDF du millésime précédent.</summary>
-    private static readonly HashSet<string> SensChangeant = new(StringComparer.Ordinal) { "7UD", "7UQ", "7XS", "7XT", "7XU", "7XW", "7XY", "3VH" };
+    /// <summary>
+    /// Cases dont le sens change d'un millésime à l'autre (D32, simulateur officiel) : ignorées pour un PDF du millésime précédent. J15 (D42) y ajoute les déficits de location meublée
+    /// 5GA à 5GJ, dont l'année d'origine est décalée d'un an d'un millésime à l'autre, comme les reports de dons 7XS à 7XY.
+    /// </summary>
+    private static readonly HashSet<string> SensChangeant = new(StringComparer.Ordinal)
+    {
+        "7UD", "7UQ", "7XS", "7XT", "7XU", "7XW", "7XY", "3VH", "5GA", "5GB", "5GC", "5GD", "5GE", "5GF", "5GG", "5GH", "5GI", "5GJ",
+    };
 
     /// <summary>Une ligne du récapitulatif est une case si elle commence par un code (chiffre et deux majuscules) suivi d'une espace ; « 1AJ) » n'est pas un code.</summary>
     private static readonly Regex DebutCode = new("^[0-9][A-Z]{2} ", RegexOptions.CultureInvariant);

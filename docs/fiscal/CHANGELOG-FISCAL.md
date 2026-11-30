@@ -1303,3 +1303,147 @@ BOFiP-Impôts, brochure pratique IR, simulateur officiel impots.gouv.fr.
 - Vérifié le : sans objet (aucune règle fiscale)
 - Test : ImpotSource.Presentation.Tests/Import/AnalyseNaissancesTests, AnalyseDeclarationTests, PdfFictifsTests (fixture `declaration-2025-pdf-reel.pdf` étendue, fixtures à cadre C régénérées)
 - Nature : correction d'un format de lecture (aucune règle fiscale)
+
+### 2026-11-29 — J14 (D40, version 0.14.0) — navigation en modules (aucun changement fiscal)
+- Valeur : aucune règle fiscale ajoutée ni modifiée ; aucun paramètre, aucun résultat de calcul, aucun golden modifié ; coquille à modules (IR disponible, LMNP et taxe foncière « à venir »), contenu du fichier du foyer inchangé (contenu 1, octet pour octet)
+- Millésime : sans objet
+- Référence : docs/decisions.md D40 (navigation en modules) ; SPEC § 2 « Modules », § 5 « Navigation en modules »
+- Vérifié le : sans objet (aucune règle fiscale)
+- Test : ImpotSource.Presentation.Tests/Modules/CoquilleTests (golden J8 enregistrés puis rouverts via la coquille), ImpotSource.Architecture.Tests/ModulesTests et ModulesAppTests
+- Nature : interface (aucune règle fiscale)
+
+### 2026-11-29 — J15 (partie 1) — Paramètre seuilMicroBic (lmnp.json)
+- Valeur : 77 700 € (recettes d'une personne ; alerte seulement)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 50-0, 1, 2° (LEGIARTI000051219252 ; loi n° 2024-1039 art. 7) ; docs/decisions.md D42 R2
+- Vérifié le : 2026-11-29 — URL officielle : https://www.legifrance.gouv.fr/ (textes cités) ; simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-29)
+- Test : ImpotSource.Regles.Tests/LmnpParametresTests.Valeurs_et_sources_2025 ; ImpotSource.Core.Tests/LocationMeubleeTests.Alerte_du_seuil_micro_par_personne_sans_effet_de_calcul ; golden simulateur-j15-L04
+- Nature : ajout (millésime non publié ; D42)
+
+### 2026-11-29 — J15 (partie 1) — Paramètre seuilMicroTourismeNonClasse (lmnp.json)
+- Valeur : 15 000 € (5NH + 5NK d'une personne ; alerte seulement)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 50-0, 1, 1° bis (LEGIARTI000051219252 ; loi n° 2024-1039 art. 7) ; docs/decisions.md D42 R2
+- Vérifié le : 2026-11-29 — URL officielle : https://www.legifrance.gouv.fr/ (textes cités) ; simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-29)
+- Test : ImpotSource.Regles.Tests/LmnpParametresTests.Valeurs_et_sources_2025 ; ImpotSource.Core.Tests/LocationMeubleeTests.Alerte_du_seuil_de_15000_des_meubles_de_tourisme_non_classes ; golden simulateur-j15-L04
+- Nature : ajout (millésime non publié ; D42)
+
+### 2026-11-29 — J15 (partie 1) — Paramètres tauxAbattementMicroBic50 et tauxAbattementMicroBic30 (lmnp.json)
+- Valeur : abattements de 50 % (tourisme classé, chambres d'hôtes, longue durée : 5xG, 5xI, 5xJ, 5xL) et de 30 % (tourisme non classé : 5xH, 5xK)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 50-0, 1, 6e alinéa (LEGIARTI000051219252) ; loi n° 2024-1039 du 2024-11-19 art. 7 ; docs/decisions.md D42 R1
+- Vérifié le : 2026-11-29 — URL officielle : https://www.legifrance.gouv.fr/ (textes cités) ; simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-29)
+- Test : ImpotSource.Regles.Tests/LmnpParametresTests.Valeurs_et_sources_2025 ; ImpotSource.Core.Tests/LocationMeubleeTests.Micro_arrondi_de_l_abattement_a_l_euro_le_plus_proche_0_5_vers_le_haut ; golden simulateur-j15-L01, L02
+- Nature : ajout (millésime non publié ; D42)
+
+### 2026-11-29 — J15 (partie 1) — Paramètre minimumAbattementMicroBic (lmnp.json)
+- Valeur : 305 € par personne et par groupe de taux (50 % : G, I, J, L ; 30 % : H, K), non apprécié par ligne ni par foyer
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 50-0, 1 (LEGIARTI000051219252) ; docs/decisions.md D42 R1
+- Vérifié le : 2026-11-29 — URL officielle : https://www.legifrance.gouv.fr/ (textes cités) ; simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-29)
+- Test : ImpotSource.Regles.Tests/LmnpParametresTests.Valeurs_et_sources_2025 ; ImpotSource.Core.Tests/LocationMeubleeTests.Micro_abattement_minimal_de_305_aux_bornes, Micro_le_minimum_est_apprecie_par_groupe_de_taux_et_non_par_ligne ; golden simulateur-j15-L03, L20, L21, L23, L24
+- Nature : ajout (millésime non publié ; D42)
+
+### 2026-11-29 — J15 (partie 1) — Paramètre seuilLmp (lmnp.json)
+- Valeur : 23 000 € (recettes du foyer ; alerte seulement, comparaison aux revenus d'activité nets catégoriels : V98)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 155 IV 2 (LEGIARTI000041468265) ; docs/decisions.md D42 R7 ; docs/fiscal/a-verifier-simulateur.md V98
+- Vérifié le : 2026-11-29 — URL officielle : https://www.legifrance.gouv.fr/ (textes cités) ; simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-29)
+- Test : ImpotSource.Regles.Tests/LmnpParametresTests.Valeurs_et_sources_2025 ; ImpotSource.Core.Tests/LocationMeubleeTests.Alerte_LMP_* ; golden simulateur-j15-L14 (aucun effet de calcul)
+- Nature : ajout (millésime non publié ; D42)
+
+### 2026-11-29 — J15 (partie 1) — Paramètre dureeReportDeficits (lmnp.json)
+- Valeur : 10 ans (déficits 5GA, année 2015, à 5GJ, année 2024 ; solde de 5GA perdu après 2025)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 156 I 1° ter (LEGIARTI000051765216) ; docs/decisions.md D42 R3 et R5 ; V97
+- Vérifié le : 2026-11-29 — URL officielle : https://www.legifrance.gouv.fr/ (textes cités) ; simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-29)
+- Test : ImpotSource.Regles.Tests/LmnpParametresTests.Valeurs_et_sources_2025 ; ImpotSource.Core.Tests/LocationMeubleeTests.Le_solde_de_5GA_non_impute_est_perdu_apres_dix_ans_V97
+- Nature : ajout (millésime non publié ; D42)
+
+### 2026-11-29 — J15 (partie 1) — Prélèvements sociaux sur les BIC de location meublée : taux réutilisés (aucun nouveau paramètre)
+- Valeur : 18,6 % (CSG 10,6 % + CRDS 0,5 % + solidarité 7,5 %), paramètres de prelevements-sociaux.json inchangés ; le foncier reste à 17,2 %
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CSS art. L136-6 I f et L136-8 I 2° ; LFSS 2026 (loi n° 2025-1403) art. 12 I 2° a et II ; ordonnance n° 96-50 art. 19 I ; docs/decisions.md D18 A5, D42
+- Vérifié le : 2026-11-29 — URL officielle : https://www.legifrance.gouv.fr/ (textes cités) ; simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-29)
+- Test : ImpotSource.Regles.Tests/LmnpParametresTests.Taux_de_prelevements_sociaux_reutilises_18_6_pour_cent ; golden simulateur-j15-L16 (cumul foncier, RCM, BIC)
+- Nature : ajout de règle sans nouveau paramètre
+
+### 2026-11-29 — J15 (partie 1) — Règle R1 — micro-BIC par personne et par groupe de taux
+- Valeur : R = recettes du groupe ; abattement = max(arrondi(taux × R), min(305, R)) ; net = R − abattement ; part soumise aux PS = arrondi(net × recettes G, H, I / R) ; arrondis à l'euro, 0,50 vers le haut (MidpointRounding.AwayFromZero)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 50-0, 1 ; docs/decisions.md D42 R1 ; part PS au prorata : non sourcée hors simulateur (L22, L24)
+- Vérifié le : 2026-11-29 — URL officielle : https://www.legifrance.gouv.fr/ (textes cités) ; simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-29)
+- Test : ImpotSource.Core.Tests/LocationMeubleeTests ; GoldenCampagneJ15Tests ; golden simulateur-j15-L01 à L05, L13, L20 à L24
+- Nature : ajout (millésime non publié ; D42)
+
+### 2026-11-29 — J15 (partie 1) — Règle R3 — résultat LMNP du foyer et déficits
+- Valeur : S = Σ personnes (5NA − 5NY + part micro PS) ; C = Σ (5NM − 5WE + part micro hors PS) ; R = S + C compensé au niveau du foyer ; R ≤ 0 : résultat 0, déficit −R reportable, 5GA à 5GJ non utilisés ; sinon imputation min(Σ 5G, R) ; le résultat entre au revenu brut global et au RFR, un déficit ne s'impute jamais sur le revenu global
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 156 I 1° ter (LEGIARTI000051765216) ; docs/decisions.md D42 R3
+- Vérifié le : 2026-11-29 — URL officielle : https://www.legifrance.gouv.fr/ (textes cités) ; simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-29)
+- Test : ImpotSource.Core.Tests/LocationMeubleeTests ; GoldenCampagneJ15Tests ; golden simulateur-j15-L06 à L12, L17, L18
+- Nature : ajout (millésime non publié ; D42)
+
+### 2026-11-29 — J15 (partie 1) — Règle R4 — assiette des prélèvements sociaux des BIC
+- Valeur : 0 si S ≤ 0 ou R ≤ 0 ; sinon arrondi(S × résultat / R), ajoutée aux bases à 18,6 % des revenus du patrimoine (CSG-CRDS 11,10 % et solidarité 7,5 %) ; foncier inchangé à 17,2 %
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CSS art. L136-6 I et I f ; docs/decisions.md D18 A5, D42 R4 (prorata non sourcé hors simulateur)
+- Vérifié le : 2026-11-29 — URL officielle : https://www.legifrance.gouv.fr/ (textes cités) ; simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-29)
+- Test : ImpotSource.Core.Tests/LocationMeubleeTests ; GoldenCampagneJ15Tests ; golden simulateur-j15-L06, L07, L10 à L12, L16, L17
+- Nature : ajout (millésime non publié ; D42)
+
+### 2026-11-29 — J15 (partie 1) — Règle R5 — reports restants par année d'origine
+- Valeur : imputation du plus ancien (5GA) au plus récent (5GJ) ; solde de 5GA perdu après 2025 ; déficit de l'année ajouté aux reports ; affichage seulement (non calculé par le simulateur)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 156 I 1° ter ; docs/decisions.md D42 R5 ; ordre d'imputation non fixé par le texte : docs/fiscal/a-verifier-simulateur.md V97
+- Vérifié le : 2026-11-29 — URL officielle : https://www.legifrance.gouv.fr/ (textes cités) ; simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-29)
+- Test : ImpotSource.Core.Tests/LocationMeubleeTests ; GoldenCampagneJ15Tests.Reports_imputes_du_plus_ancien_au_plus_recent_V97, Le_solde_de_5GA_non_impute_est_perdu_apres_dix_ans_V97, Le_deficit_de_l_annee_s_ajoute_aux_reports_restants
+- Nature : ajout (millésime non publié ; D42)
+
+### 2026-11-29 — J15 (partie 1) — Règle R6 — refus de 5EY, 5FY, 5GY
+- Valeur : saisie refusée (ArgumentException) avec le message « Locations meublées ouvrant droit à crédit d'impôt égal à l'impôt français : contactez votre service des impôts des particuliers »
+- Millésime : revenus 2025 / imposition 2026
+- Référence : docs/decisions.md D42 R6 ; simulateur officiel, cas L15
+- Vérifié le : 2026-11-29 — URL officielle : https://www.legifrance.gouv.fr/ (textes cités) ; simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-29)
+- Test : ImpotSource.Core.Tests/LocationMeubleeTests ; GoldenCampagneJ15Tests.Source_etrangere_5EY_5FY_5GY_refusee_avec_le_message_du_simulateur ; golden simulateur-j15-L15 (refus)
+- Nature : ajout (millésime non publié ; D42)
+
+### 2026-11-29 — J15 (partie 1) — Règle R7 — alertes seuils micro par personne et LMP (sans effet de calcul)
+- Valeur : alertes : recettes micro d'une personne > 77 700 € ; 5NH + 5NK > 15 000 € ; LMP si recettes du foyer (micro, plus bénéfices 5NA et 5NM du réel) > 23 000 € et > revenus d'activité nets catégoriels (traitements, salaires, pensions) ; aucun effet sur l'impôt
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 50-0, 1 et 155 IV 2 ; docs/decisions.md D42 R2 et R7 ; lecture nette et pensions incluses non sourcées : V98
+- Vérifié le : 2026-11-29 — URL officielle : https://www.legifrance.gouv.fr/ (textes cités) ; simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-29)
+- Test : ImpotSource.Core.Tests/LocationMeubleeTests ; GoldenCampagneJ15Tests.Alerte_* ; golden simulateur-j15-L04, L14
+- Nature : ajout (millésime non publié ; D42)
+
+### 2026-11-29 — J15 (partie 1) — Règle R8 — prélèvement à la source (taux de foyer et taux individualisés)
+- Valeur : le résultat LMNP entre dans B, C et F du taux de foyer ; base = résultats positifs par personne (plancher 0, sans compensation entre personnes), moins les déficits antérieurs imputés ; taux individualisés : résultat de chaque déclarant = revenu propre, celui des personnes à charge = revenu commun par moitié ; acomptes BIC (RASBICM1, RASBICM2, RASTOT1, RASTOT2, RASTOTF, RASTOTFM, RASPACM) hors périmètre
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 204 H I, 204 M ; docs/decisions.md D21, D42 R8 ; SPEC § 10 ; règles non sourcées hors golden : docs/fiscal/a-verifier-simulateur.md V99
+- Vérifié le : 2026-11-29 — URL officielle : https://www.legifrance.gouv.fr/ (textes cités) ; simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-29)
+- Test : ImpotSource.Core.Tests/LocationMeubleeTests ; GoldenCampagneJ15Tests ; golden simulateur-j15-L04, L07, L10, L13, L16, L19
+- Nature : ajout (millésime non publié ; D42)
+
+### 2026-11-29 — J15 (partie 2) — Règle R5 — affichage des reports restants et mention V97
+- Valeur : le panneau de résultat liste les reports de déficits restants strictement positifs par année d'origine (5GA à 5GJ, déficit de l'année), le solde perdu de 5GA, avec la mention « affichage ImpotSource, non calculé par le simulateur (V97) » ; valeurs du moteur, aucun calcul nouveau
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 156 I 1° ter ; docs/decisions.md D42 R5 et précisions de la partie 2 ; ordre d'imputation non fixé par le texte : docs/fiscal/a-verifier-simulateur.md V97
+- Vérifié le : 2026-11-29 — URL officielle : https://www.legifrance.gouv.fr/ (textes cités) ; simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm, consulté le 2026-11-29)
+- Test : ImpotSource.Presentation.Tests/LocationMeubleeResultatTests.Les_reports_restants_sont_listes_par_annee_d_origine_avec_la_mention_V97, Le_solde_perdu_de_la_plus_ancienne_annee_est_affiche
+- Nature : ajout (affichage ; millésime non publié ; D42)
+
+### 2026-11-29 — J15 (partie 2) — Règles R2 et R7 — libellés des alertes (seuils du micro, loueur en meublé professionnel)
+- Valeur : alertes neutres sans effet de calcul, seuils lus dans les paramètres du millésime (77 700 € et 15 000 € par personne, 23 000 € pour le foyer, bénéfice du réel comme minorant des recettes) ; aucun seuil ni règle nouveau
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 50-0, 1 et 155 IV 2 ; docs/decisions.md D42 R2 et R7 ; lecture nette et pensions incluses non sourcées : V98
+- Vérifié le : 2026-11-29 — URL officielle : https://www.legifrance.gouv.fr/ (textes cités)
+- Test : ImpotSource.Presentation.Tests/LocationMeubleeResultatTests.Les_seuils_du_micro_sont_signales_par_personne_sans_effet_sur_le_calcul, L_alerte_LMP_avec_du_reel_precise_que_le_benefice_est_un_minorant_des_recettes, Les_libelles_d_alerte_sont_neutres_sans_conseil
+- Nature : ajout (affichage ; millésime non publié ; D42)
+
+### 2026-11-29 — J15 (partie 2) — Import PDF — 5GA à 5GJ au sens changeant d'un millésime à l'autre
+- Valeur : pour un PDF du millésime précédent, 5GA à 5GJ sont ignorées avec le motif « sens différent d'un millésime à l'autre » (l'année d'origine de chaque case est décalée d'un an) ; pour le millésime courant, elles sont « à vérifier »
+- Millésime : revenus 2025 / imposition 2026 (PDF 2025) ; PDF revenus 2024 : ignorées
+- Référence : CGI art. 156 I 1° ter (report sur dix ans, année d'origine par case) ; docs/decisions.md D32 (liste des cases au sens changeant), D42
+- Vérifié le : 2026-11-29 — URL officielle : https://www.legifrance.gouv.fr/ (texte cité)
+- Test : ImpotSource.Presentation.Tests/Import/AnalyseDeclarationTests.Les_cases_au_sens_changeant_sont_ignorees_pour_l_annee_precedente_seulement (5GA à 5GJ)
+- Nature : ajout (règle d'import ; millésime non publié ; D42)

@@ -1,0 +1,20 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "L15",
+  "Campagne": "J15",
+  "Categorie": "lmnp",
+  "Description": "5EY (source étrangère, crédit égal à l'impôt français) : refus du simulateur",
+  "JeuDeFoyers": "tools/simulateur/foyers/lmnp.json",
+  "Saisie": {
+    "Situation": "C",
+    "0DA": 1980,
+    "1AJ": 30000,
+    "5EY": 10000
+  },
+  "Requete": "pre_situation_famille=C&pre_situation_residence=M&0DA=1980&1AJ=30000&5EY=10000",
+  "Refus": [
+    "Locations meublées ouvrant droit à crédit d'impôt égal à l'impôt français : merci de contacter votre service des impôts des particuliers"
+  ],
+  "Source": "Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm (requête https://simulateur-ir-ifi.impots.gouv.fr/cgi-bin/calc-2026.cgi ; fiche de calcul du taux : https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/taux/taux_pas.php), consulté le 2026-11-29 : saisie : situation C, 0DA 1980, 1AJ 30000, 5EY 10000 ; résultats : refus « Calcul impossible » : Locations meublées ouvrant droit à crédit d'impôt égal à l'impôt français : merci de contacter votre service des impôts des particuliers (cas L15, campagne J15, docs/fiscal/lmnp-cadrage.md)"
+}

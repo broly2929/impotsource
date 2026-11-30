@@ -94,7 +94,13 @@ public static class FabriqueParametres
 
     /// <summary>Paramètres des revenus catégoriels du jalon J5.</summary>
     public static ParametresCategories Categories(int millesime)
-        => new(Rcm(millesime), PlusValues(millesime), Foncier(millesime), PrelevementsSociaux(millesime), Rfr(millesime));
+        => new(Rcm(millesime), PlusValues(millesime), Foncier(millesime), PrelevementsSociaux(millesime), Rfr(millesime), Lmnp(millesime));
+
+    /// <summary>Location meublée non professionnelle (CGI art. 50-0, 155 IV 2, 156 I 1° ter) : micro-BIC, seuil du loueur professionnel, report des déficits.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Millésime sans paramètres.</exception>
+    /// <exception cref="InvalidDataException">Fichier de paramètres invalide.</exception>
+    public static ParametresLmnp Lmnp(int millesime)
+        => ChargerLmnp(LireRessource(millesime, "lmnp", "Aucun paramètre de location meublée pour ce millésime."), millesime);
 
     /// <summary>Réductions et crédits d'impôt (dons, salarié à domicile, garde, scolarité, cotisations syndicales, plafonnement global, seuil de recouvrement) du millésime donné ; arrondi du barème.</summary>
     /// <exception cref="ArgumentOutOfRangeException">Millésime sans paramètres.</exception>
@@ -153,6 +159,12 @@ public static class FabriqueParametres
     private static readonly string[] ClesPrelevementsSociaux =
     {
         "tauxCsgPatrimoine", "tauxCsgRevenusFonciers", "tauxCrds", "tauxPrelevementSolidarite", "tauxCsgDeductible",
+    };
+
+    private static readonly string[] ClesLmnp =
+    {
+        "seuilMicroBic", "seuilMicroTourismeNonClasse", "tauxAbattementMicroBic50", "tauxAbattementMicroBic30", "minimumAbattementMicroBic", "seuilLmp",
+        "dureeReportDeficits",
     };
 
     private static readonly string[] ClesRfr = { "coefficientReintegrationAbattements" };
@@ -327,6 +339,20 @@ public static class FabriqueParametres
         catch (ArgumentException ex)
         {
             throw new InvalidDataException("Paramètres de prélèvements sociaux incohérents : " + ex.Message, ex);
+        }
+    }
+
+    internal static ParametresLmnp ChargerLmnp(string json, int millesime)
+    {
+        var lire = LireParametres(json, "lmnp", millesime, ClesLmnp);
+        try
+        {
+            return new ParametresLmnp(
+                millesime, lire(ClesLmnp[0]), lire(ClesLmnp[1]), lire(ClesLmnp[2]), lire(ClesLmnp[3]), lire(ClesLmnp[4]), lire(ClesLmnp[5]), lire(ClesLmnp[6]));
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidDataException("Paramètres de location meublée incohérents : " + ex.Message, ex);
         }
     }
 

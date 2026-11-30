@@ -11,7 +11,7 @@ public static class InformationsApplication
 {
     public const string Nom = "ImpotSource";
 
-    /// <summary>Version SemVer (« 0.13.0 »), lue par réflexion ; un éventuel suffixe « +révision » est ignoré.</summary>
+    /// <summary>Version SemVer (« 0.15.0 »), lue par réflexion ; un éventuel suffixe « +révision » est ignoré.</summary>
     public static string Version { get; } = LireVersion();
 
     private static string LireVersion()

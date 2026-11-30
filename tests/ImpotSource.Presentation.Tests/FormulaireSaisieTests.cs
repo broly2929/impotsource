@@ -26,7 +26,7 @@ public class FormulaireSaisieTests
             Assert.True(Enum.IsDefined(c.Section));
             Assert.NotEqual(SectionSaisie.Variantes, c.Section);
         });
-        Assert.Equal(5, f.Champs.Select(c => c.Section).Distinct().Count());
+        Assert.Equal(6, f.Champs.Select(c => c.Section).Distinct().Count());
         Assert.Equal(("Foyer", "Revenus"), (f["0DA"].Section.ToString(), f["1AJ"].Section.ToString()));
         Assert.Equal(SectionSaisie.Charges, f["6NS"].Section);
         Assert.Equal(SectionSaisie.ReductionsCredits, f["7UF"].Section);

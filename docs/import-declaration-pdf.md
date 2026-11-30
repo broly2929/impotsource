@@ -57,7 +57,7 @@ Ligne « Date de naissance » suivie d'une ou deux dates `jj mm aaaa` (ou `jj/mm
 statut **repris**. Le jour et le mois ne sont pas conservés. 0DA et 0DB ne sont pas imprimés sur le formulaire (codes du projet, D20).
 
 ## Changements de sens entre millésimes (PDF du millésime précédent)
-Ignorés avec motif « sens différent d'un millésime à l'autre » : 7UD, 7UQ, 7XS, 7XT, 7XU, 7XW, 7XY, 3VH (D32).
+Ignorés avec motif « sens différent d'un millésime à l'autre » : 7UD, 7UQ, 7XS, 7XT, 7XU, 7XW, 7XY, 3VH (D32) ; 5GA à 5GJ, déficits de location meublée dont l'année d'origine est décalée d'un an (J15, D42).
 
 ## Fixtures fictives
 Générées par `tools/pdf-fictif` selon cette structure (texte sans accents : police standard Helvetica de PdfPig), mention « FOYER FICTIF » sur chaque page, marqueur

@@ -42,6 +42,27 @@ public static class GenerateurPdf
         ("Micro-foncier", ["4BE"]),
         ("Revenus fonciers reels", ["4BA", "4BB"]),
         ("Deficits fonciers", ["4BC", "4BD"]),
+        ("Location meublee tourisme classe - recettes micro-BIC", ["5NG", "5OG", "5PG"]),
+        ("Location meublee tourisme non classe - recettes micro-BIC", ["5NH", "5OH", "5PH"]),
+        ("Location meublee autres - recettes micro-BIC", ["5NI", "5OI", "5PI"]),
+        ("Location meublee tourisme classe - recettes cotisations sociales", ["5NJ", "5OJ", "5PJ"]),
+        ("Location meublee tourisme non classe - recettes cotisations sociales", ["5NK", "5OK", "5PK"]),
+        ("Location meublee autres - recettes cotisations sociales", ["5NL", "5OL", "5PL"]),
+        ("Location meublee regime reel - benefice", ["5NA", "5OA", "5PA"]),
+        ("Location meublee regime reel - benefice cotisations sociales", ["5NM", "5OM", "5PM"]),
+        ("Location meublee regime reel - deficit", ["5NY", "5OY", "5PY"]),
+        ("Location meublee regime reel - deficit cotisations sociales", ["5WE", "5XE", "5YE"]),
+        ("Location meublee credit d'impot egal a l'impot francais", ["5EY", "5FY", "5GY"]),
+        ("Deficit de location meublee reportable 2015", ["5GA"]),
+        ("Deficit de location meublee reportable 2016", ["5GB"]),
+        ("Deficit de location meublee reportable 2017", ["5GC"]),
+        ("Deficit de location meublee reportable 2018", ["5GD"]),
+        ("Deficit de location meublee reportable 2019", ["5GE"]),
+        ("Deficit de location meublee reportable 2020", ["5GF"]),
+        ("Deficit de location meublee reportable 2021", ["5GG"]),
+        ("Deficit de location meublee reportable 2022", ["5GH"]),
+        ("Deficit de location meublee reportable 2023", ["5GI"]),
+        ("Deficit de location meublee reportable 2024", ["5GJ"]),
         ("Contribution sociale generalisee deductible", ["6DE"]),
         ("Pensions versees a des enfants majeurs", ["6EL", "6EM"]),
         ("Autres pensions alimentaires", ["6GU"]),
@@ -250,6 +271,15 @@ public static class GenerateurPdf
     /// <summary>Fixture fidèle au PDF réel (D37) : police du cerfa distincte de celle de la saisie, points de conduite espacés, M et C sur une même ligne, saisie écrite après tout le texte.</summary>
     public const string NomPdfReel = "declaration-2025-pdf-reel.pdf";
 
+    /// <summary>
+    /// Saisie de la fixture de location meublée (J15, D42) : célibataire fictif, un salaire et les six cases testées (5NA, 5NM, 5NY, 5WE du déclarant 1 ; 5GH et 5GI, déficits
+    /// antérieurs 2022 et 2023). Aucun golden n'est lu : foyer inventé.
+    /// </summary>
+    public const string SaisieLocationMeublee = """{"Situation":"C","0DA":1975,"1AJ":30000,"5NA":9000,"5NM":2500,"5NY":1200,"5WE":600,"5GH":1500,"5GI":800}""";
+
+    /// <summary>Fixture de la location meublée (J15, D42) : six cases de la série 5 dans le récapitulatif.</summary>
+    public const string NomLocationMeublee = "declaration-2025-location-meublee.pdf";
+
     /// <summary>Codes de la série 5 (non-résidents) absents du référentiel : listés par code seulement.</summary>
     public static IReadOnlyList<string> CodesInconnusPrincipale { get; } = ["5XY"];
 
@@ -289,6 +319,7 @@ public static class GenerateurPdf
         fixtures.Add(new("declaration-2025-deux-marques.pdf", Declaration("deux-marques", 2025, principale, null, ["M", "D"], MarqueFictive.Coche)));
         fixtures.Add(new(NomCadreCHorsOrdre, Declaration("cadre-c-hors-ordre", 2025, Json(SaisieCadreCHorsOrdre), null, null, MarqueFictive.Coche, cadreCCompact: true)));
         fixtures.Add(new(NomPdfReel, Declaration("pdf-reel", 2025, Json(SaisieCadreCHorsOrdre), fidelePdfReel: true)));
+        fixtures.Add(new(NomLocationMeublee, Declaration("location-meublee", 2025, Json(SaisieLocationMeublee))));
         return fixtures;
     }
 
@@ -332,7 +363,7 @@ public static class GenerateurPdf
                 }
 
                 var separateur = codes[i] == "7EA" ? "  : " : " : ";
-                recapitulatif.Add($"{codes[i]} {libelle}{(codes.Length > 1 ? $" - Déclarant {i + 1}" : string.Empty)}{separateur}{ValeurRecapitulatif(saisie, codes[i])}");
+                recapitulatif.Add($"{codes[i]} {libelle}{(codes.Length > 1 ? " - " + Colonne(codes.Length, i) : string.Empty)}{separateur}{ValeurRecapitulatif(saisie, codes[i])}");
                 if (codes[i] == "1AJ")
                 {
                     // Bloc de détail : jamais une case (double compte).
@@ -537,6 +568,9 @@ public static class GenerateurPdf
     /// <summary>Ordre de flux non monotone en y, déterministe : éléments d'indice impair puis éléments d'indice pair pris à rebours.</summary>
     private static List<EcrivainPdf.ElementPositionne> MelangerFlux(List<EcrivainPdf.ElementPositionne> elements) =>
         [.. elements.Where((_, i) => i % 2 == 1), .. elements.Where((_, i) => i % 2 == 0).Reverse()];
+
+    /// <summary>Colonne d'une ligne à plusieurs codes : « Déclarant 1 » et « Déclarant 2 » ; une ligne à trois codes (location meublée, J15) ajoute les personnes à charge.</summary>
+    private static string Colonne(int nombreDeCodes, int indice) => nombreDeCodes == 3 && indice == 2 ? "Personnes à charge" : $"Déclarant {indice + 1}";
 
     private static string ValeurRecapitulatif(JsonElement saisie, string code)
     {

@@ -22,7 +22,9 @@ public class LiaisonsXamlTests
     private static readonly Type[] TypesContexte =
     [
         typeof(MainViewModel), typeof(GroupeChamps), typeof(ChampSaisie), typeof(OptionChoix), typeof(LigneResultat), typeof(LigneTraceAffichee), typeof(LigneVariante),
-        typeof(EffetMarginalAffiche), typeof(PointMarginalAffiche), typeof(ErreurSaisie), typeof(FormulaireSaisie), typeof(APropos),
+        typeof(EffetMarginalAffiche), typeof(PointMarginalAffiche), typeof(LmnpAffiche), typeof(ReportAffiche), typeof(ErreurSaisie), typeof(FormulaireSaisie), typeof(APropos),
+        typeof(ImpotSource.Presentation.Modules.Coquille), typeof(ImpotSource.Presentation.Modules.IModule), typeof(ImpotSource.Presentation.Modules.Ir.ModuleIr),
+        typeof(ImpotSource.Presentation.Modules.Lmnp.ModuleLmnp), typeof(ImpotSource.Presentation.Modules.TaxeFonciere.ModuleTaxeFonciere),
         typeof(ImpotSource.Presentation.Import.RevueImport), typeof(ImpotSource.Presentation.Import.LigneRevue), typeof(ImpotSource.Presentation.Import.Empreinte.ApercuEmpreinte),
     ];
 

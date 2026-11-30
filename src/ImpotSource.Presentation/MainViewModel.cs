@@ -85,10 +85,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _titreFenetre = _titreBase;
         SectionFoyer = Groupe(SectionSaisie.Foyer, "Foyer");
         SectionRevenus = Groupe(SectionSaisie.Revenus, "Revenus");
+        SectionLocationMeublee = Groupe(SectionSaisie.LocationMeublee, "Location meublée (LMNP)");
         SectionCharges = Groupe(SectionSaisie.Charges, "Charges");
         SectionReductionsCredits = Groupe(SectionSaisie.ReductionsCredits, "Réductions et crédits d'impôt");
         SectionPas = Groupe(SectionSaisie.Pas, "Prélèvement à la source");
-        Sections = [SectionFoyer, SectionRevenus, SectionCharges, SectionReductionsCredits, SectionPas];
+        Sections = [SectionFoyer, SectionRevenus, SectionLocationMeublee, SectionCharges, SectionReductionsCredits, SectionPas];
         SectionVariantes = new GroupeChamps(SectionSaisie.Variantes, "Données pour les variantes", Formulaire.ChampsVariantes);
         Formulaire.SaisieModifiee += (_, _) => Recalculer();
         Recalculer();
@@ -106,7 +107,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public APropos APropos { get; }
 
     /// <summary>
-    /// Titre de la fenêtre : « ImpotSource 0.13.0 — Revenus 2025 — imposition 2026 » (version : D30) ; avec un document attaché (<see cref="AttacherDocument"/>) : « foyer.impotsource* — ImpotSource 0.13.0 — … »
+    /// Titre de la fenêtre : « ImpotSource 0.15.0 — Revenus 2025 — imposition 2026 » (version : D30) ; avec un document attaché (<see cref="AttacherDocument"/>) : « foyer.impotsource* — ImpotSource 0.15.0 — … »
     /// (nom du fichier ou « Sans titre », suffixé d'un astérisque si la saisie est modifiée).
     /// </summary>
     public string TitreFenetre => _titreFenetre;
@@ -148,6 +149,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
     /// <summary>Section « Revenus ».</summary>
     public GroupeChamps SectionRevenus { get; }
 
+    /// <summary>Section « Location meublée (LMNP) » (J15, D42) : cases 5N*, 5O*, 5P* et déficits 5GA à 5GJ de la 2042 C PRO.</summary>
+    public GroupeChamps SectionLocationMeublee { get; }
+
     /// <summary>Section « Charges ».</summary>
     public GroupeChamps SectionCharges { get; }
 
@@ -157,7 +161,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     /// <summary>Section « Prélèvement à la source ».</summary>
     public GroupeChamps SectionPas { get; }
 
-    /// <summary>Sections de saisie dans l'ordre de l'interface : foyer, revenus, charges, réductions et crédits, PAS.</summary>
+    /// <summary>Sections de saisie dans l'ordre de l'interface : foyer, revenus, location meublée, charges, réductions et crédits, PAS.</summary>
     public IReadOnlyList<GroupeChamps> Sections { get; }
 
     /// <summary>Champs d'alternatives de l'optimiseur.</summary>
@@ -182,6 +186,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     /// <summary>Résultat détaillé ; null si la saisie est incomplète ou refusée.</summary>
     public ResultatDetaille? Resultat => _resultat;
+
+    /// <summary>Résultat de la location meublée (résultat, assiette des PS, reports restants, alertes) ; null sans résultat ou sans case de location meublée saisie (J15, D42).</summary>
+    public LmnpAffiche? Lmnp => _resultat?.Lmnp;
+
+    /// <summary>Vrai si <see cref="Lmnp"/> est affiché.</summary>
+    public bool AfficheLmnp => Lmnp is not null;
 
     /// <summary>Lignes du résultat détaillé ; vide sans résultat.</summary>
     public IReadOnlyList<LigneResultat> Lignes => _lignes;
@@ -248,7 +258,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             messageVariantes = "Variantes indisponibles : " + e.Message;
         }
 
-        Appliquer(EtatCalcul.Calcule, Libelles.CalculAJour, null, ResultatDetaille.Construire(moteur), optimisation, messageVariantes);
+        Appliquer(EtatCalcul.Calcule, Libelles.CalculAJour, null, ResultatDetaille.Construire(moteur, _parametres.Categories.Lmnp), optimisation, messageVariantes);
     }
 
     private static readonly string[] LignesClesAffichees =
@@ -275,7 +285,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         foreach (var nom in new[]
         {
             nameof(Etat), nameof(EstIncomplet), nameof(EstRefuse), nameof(EstCalcule), nameof(MessageEtat), nameof(MessageRefus), nameof(Erreurs), nameof(Resultat),
-            nameof(Lignes), nameof(LignesCles), nameof(Trace), nameof(TraceImpot), nameof(TracePas), nameof(Variantes), nameof(EffetsMarginaux), nameof(MessageVariantes),
+            nameof(Lignes), nameof(Lmnp), nameof(AfficheLmnp), nameof(LignesCles), nameof(Trace), nameof(TraceImpot), nameof(TracePas), nameof(Variantes), nameof(EffetsMarginaux), nameof(MessageVariantes),
         })
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nom));

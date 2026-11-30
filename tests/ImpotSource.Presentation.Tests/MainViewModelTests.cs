@@ -78,7 +78,7 @@ public class MainViewModelTests
     {
         var vm = new MainViewModel(Outils.Parametres);
         Assert.Equal(
-            new[] { SectionSaisie.Foyer, SectionSaisie.Revenus, SectionSaisie.Charges, SectionSaisie.ReductionsCredits, SectionSaisie.Pas },
+            new[] { SectionSaisie.Foyer, SectionSaisie.Revenus, SectionSaisie.LocationMeublee, SectionSaisie.Charges, SectionSaisie.ReductionsCredits, SectionSaisie.Pas },
             vm.Sections.Select(s => s.Section));
         Assert.All(vm.Sections, s =>
         {
@@ -97,14 +97,16 @@ public class MainViewModelTests
         var vm = new MainViewModel(Outils.Parametres);
         Assert.Equal(SectionSaisie.Foyer, vm.SectionFoyer.Section);
         Assert.Equal(SectionSaisie.Revenus, vm.SectionRevenus.Section);
+        Assert.Equal(SectionSaisie.LocationMeublee, vm.SectionLocationMeublee.Section);
         Assert.Equal(SectionSaisie.Charges, vm.SectionCharges.Section);
         Assert.Equal(SectionSaisie.ReductionsCredits, vm.SectionReductionsCredits.Section);
         Assert.Equal(SectionSaisie.Pas, vm.SectionPas.Section);
         Assert.Same(vm.Sections[0], vm.SectionFoyer);
         Assert.Same(vm.Sections[1], vm.SectionRevenus);
-        Assert.Same(vm.Sections[2], vm.SectionCharges);
-        Assert.Same(vm.Sections[3], vm.SectionReductionsCredits);
-        Assert.Same(vm.Sections[4], vm.SectionPas);
+        Assert.Same(vm.Sections[2], vm.SectionLocationMeublee);
+        Assert.Same(vm.Sections[3], vm.SectionCharges);
+        Assert.Same(vm.Sections[4], vm.SectionReductionsCredits);
+        Assert.Same(vm.Sections[5], vm.SectionPas);
     }
 
     [Fact]

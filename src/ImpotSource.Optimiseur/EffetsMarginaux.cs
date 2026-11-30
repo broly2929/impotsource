@@ -115,5 +115,5 @@ internal static class EffetsMarginaux
     }
 
     private static Foyer Reconstruire(Foyer f, ChargesDeductibles? charges, ReductionsCreditsFoyer reductions) => new(
-        f.Situation, f.Declarant1, f.Declarant2, f.PersonnesACharge, charges, f.Capitaux, f.PlusValues, f.Fonciers, reductions, f.PrelevementSource);
+        f.Situation, f.Declarant1, f.Declarant2, f.PersonnesACharge, charges, f.Capitaux, f.PlusValues, f.Fonciers, reductions, f.PrelevementSource, f.LocationMeublee);
 }

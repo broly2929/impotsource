@@ -5,6 +5,12 @@ public static class ClesResultat
 {
     public const string RevenuBrutGlobal = "RevenuBrutGlobal";
     public const string RevenuNetImposable = "RevenuNetImposable";
+    public const string ResultatLmnp = "ResultatLmnp";
+    public const string AssiettePsLmnp = "AssiettePsLmnp";
+    public const string SoldePerduLmnp = "SoldePerduLmnp";
+
+    /// <summary>Préfixe des clés des reports de déficits de location meublée restants (suivi de l'année d'origine : « ReportLmnp2022 »).</summary>
+    public const string ReportLmnp = "ReportLmnp";
     public const string NombreParts = "NombreParts";
     public const string DroitsSimples = "DroitsSimples";
     public const string Decote = "Decote";

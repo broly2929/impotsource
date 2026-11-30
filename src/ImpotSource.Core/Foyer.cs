@@ -75,14 +75,14 @@ public sealed record ChargesDeductibles(
     }
 }
 
-/// <summary>Foyer des jalons J4 à J7 : situation, revenus des déclarants et des personnes à charge, charges déductibles, revenus de capitaux mobiliers, plus-values, revenus fonciers, réductions et crédits d'impôt, prélèvement à la source déjà payé.</summary>
+/// <summary>Foyer des jalons J4 à J7 et J15 (location meublée) : situation, revenus des déclarants et des personnes à charge, charges déductibles, revenus de capitaux mobiliers, plus-values, revenus fonciers, réductions et crédits d'impôt, prélèvement à la source déjà payé.</summary>
 public sealed record Foyer
 {
     public Foyer(
         SituationFoyer situation, RevenusPersonne declarant1, RevenusPersonne? declarant2 = null,
         IReadOnlyList<RevenusPersonne>? personnesACharge = null, ChargesDeductibles? charges = null,
         RevenusCapitaux? capitaux = null, PlusValuesMobilieres? plusValues = null, RevenusFonciers? fonciers = null,
-        ReductionsCreditsFoyer? reductionsCredits = null, PrelevementSourceFoyer? prelevementSource = null)
+        ReductionsCreditsFoyer? reductionsCredits = null, PrelevementSourceFoyer? prelevementSource = null, LocationMeubleeFoyer? locationMeublee = null)
     {
         ArgumentNullException.ThrowIfNull(situation);
         ArgumentNullException.ThrowIfNull(declarant1);
@@ -123,6 +123,7 @@ public sealed record Foyer
 
         var reductionsFoyer = (reductionsCredits ?? new ReductionsCreditsFoyer()).Valider(situation);
         var prelevementFoyer = (prelevementSource ?? new PrelevementSourceFoyer()).Valider(situation);
+        var locationFoyer = (locationMeublee ?? new LocationMeubleeFoyer()).Valider(situation);
 
         Situation = situation;
         Declarant1 = declarant1;
@@ -134,6 +135,7 @@ public sealed record Foyer
         Fonciers = fonciersFoyer;
         ReductionsCredits = reductionsFoyer;
         PrelevementSource = prelevementFoyer;
+        LocationMeublee = locationFoyer;
     }
 
     public SituationFoyer Situation { get; }
@@ -160,4 +162,7 @@ public sealed record Foyer
 
     /// <summary>Prélèvement à la source déjà payé (8HV à 8IX) et indicateur du taux nul (J7) (jamais null ; vide par défaut).</summary>
     public PrelevementSourceFoyer PrelevementSource { get; }
+
+    /// <summary>Cases de location meublée non professionnelle (J15, D42) : colonnes 5N*, 5O*, 5P* et déficits antérieurs 5GA à 5GJ (jamais null ; vide par défaut).</summary>
+    public LocationMeubleeFoyer LocationMeublee { get; }
 }

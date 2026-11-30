@@ -4,12 +4,13 @@ using System.Windows.Input;
 using ImpotSource.Presentation;
 using ImpotSource.Presentation.Enregistrement;
 using ImpotSource.Presentation.Enregistrement.Disque;
+using ImpotSource.Presentation.Modules;
 
 namespace ImpotSource.App;
 
 /// <summary>
-/// Fenêtre principale : code-behind réduit à <c>InitializeComponent</c>, au <c>DataContext</c>, à la construction du document (D28) et à des gestionnaires d'une
-/// instruction déléguant à <see cref="DocumentFoyer"/>. Le <c>DataContext</c> est posé après <c>InitializeComponent</c> : les liaisons (dont celle du titre) sont
+/// Fenêtre principale (coquille à modules, D40) : code-behind réduit à <c>InitializeComponent</c>, au <c>DataContext</c>, à la construction du document (D28) et à des gestionnaires d'une
+/// instruction déléguant à <see cref="DocumentFoyer"/> (document de la coquille). Le <c>DataContext</c> (la <see cref="Coquille"/>) est posé après <c>InitializeComponent</c> : les liaisons (dont celle du titre) sont
 /// réévaluées par WPF à l'affectation du <c>DataContext</c>, héritée par la fenêtre elle-même.
 /// </summary>
 public partial class MainWindow : Window
@@ -19,9 +20,9 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        var vm = new MainViewModel();
-        _document = vm.AttacherDocument(new StockageLocal(DossierDocuments()), new ProtectionDpapi(), new DialoguesWindows(this), new PressePapiersWindows());
-        DataContext = vm;
+        var coquille = new Coquille();
+        _document = coquille.AttacherDocument(new StockageLocal(DossierDocuments()), new ProtectionDpapi(), new DialoguesWindows(this), new PressePapiersWindows());
+        DataContext = coquille;
     }
 
     // Documents de l'utilisateur ; repli sur le profil si Windows ne renvoie rien (D31).
@@ -41,7 +42,7 @@ public partial class MainWindow : Window
     private void SurPeutLancer(object sender, CanExecuteRoutedEventArgs e) => e.CanExecute = !_document.CalculEnCours;
 
     private void SurAPropos(object sender, RoutedEventArgs e) =>
-        new FenetreAPropos { Owner = this, DataContext = ((MainViewModel)DataContext).APropos }.ShowDialog();
+        new FenetreAPropos { Owner = this, DataContext = ((Coquille)DataContext).APropos }.ShowDialog();
 
     private void SurFermeture(object sender, CancelEventArgs e) => e.Cancel = !_document.PeutFermer();
 }

@@ -25,6 +25,9 @@ public sealed record ResultatRevenuImposable(
     /// <summary>Revenus fonciers (J5) ; null sans paramètres des revenus catégoriels.</summary>
     public ResultatFoncier? Foncier { get; init; }
 
+    /// <summary>Location meublée non professionnelle (J15, D42) ; null sans paramètres des revenus catégoriels.</summary>
+    public ResultatLmnp? Lmnp { get; init; }
+
     /// <summary>CSG déductible calculée sur les revenus de capitaux mobiliers (hors case 6DE saisie).</summary>
     public decimal CsgDeductibleCalculee { get; init; }
 
@@ -106,6 +109,7 @@ public static class RevenuImposable
         ResultatRcm? rcm = null;
         ResultatPlusValues? plusValues = null;
         ResultatFoncier? foncier = null;
+        ResultatLmnp? lmnp = null;
         var categoriel = 0m;
         if (categories is not null)
         {
@@ -115,7 +119,16 @@ public static class RevenuImposable
             trace.AddRange(rcm.Trace);
             trace.AddRange(plusValues.Trace);
             trace.AddRange(foncier.Trace);
-            categoriel = rcm.AuBareme + plusValues.AuBareme + foncier.RevenuNet;
+            if (!foyer.LocationMeublee.Vide)
+            {
+                var parametresLmnp = categories.Lmnp
+                    ?? throw new ArgumentException("Les paramètres de la location meublée (J15) sont requis : le foyer comporte des cases 5N*, 5O*, 5P* ou 5GA à 5GJ.", nameof(categories));
+                // V98 : revenus d'activité = traitements, salaires et pensions nets catégoriels (art. 79), autres revenus d'activité hors périmètre.
+                lmnp = CalculLmnp.Calculer(foyer.LocationMeublee, parametresLmnp, Math.Max(0m, salairesNets) + abattementPensions.PensionsNettes);
+                trace.AddRange(lmnp.Trace);
+            }
+
+            categoriel = rcm.AuBareme + plusValues.AuBareme + foncier.RevenuNet + (lmnp?.Resultat ?? 0m);
         }
 
         var somme = salairesNets + abattementPensions.PensionsNettes + categoriel;
@@ -195,6 +208,7 @@ public static class RevenuImposable
             Rcm = rcm,
             PlusValues = plusValues,
             Foncier = foncier,
+            Lmnp = lmnp,
             CsgDeductibleCalculee = csgCalculee,
             DeductionPer = deductionPer,
             FraisReelsRetenusDeclarant1 = fraisReelsRetenus[0],
@@ -202,12 +216,12 @@ public static class RevenuImposable
         };
     }
 
-    /// <summary>Vrai si le foyer porte un montant de revenu de capitaux mobiliers, de plus-value (hors moins-value reportable 3VH) ou de revenu foncier.</summary>
+    /// <summary>Vrai si le foyer porte un montant de revenu de capitaux mobiliers, de plus-value (hors moins-value reportable 3VH), de revenu foncier ou de location meublée.</summary>
     private static bool ACategories(Foyer foyer)
     {
         var c = foyer.Capitaux;
         var f = foyer.Fonciers;
         return c.TotalBrut > 0m || c.Case2CK > 0m || c.Case2CA > 0m || foyer.PlusValues.Case3VG > 0m
-            || f.Case4BE > 0m || f.Case4BA > 0m || f.Case4BB > 0m || f.Case4BC > 0m || f.Case4BD > 0m;
+            || f.Case4BE > 0m || f.Case4BA > 0m || f.Case4BB > 0m || f.Case4BC > 0m || f.Case4BD > 0m || !foyer.LocationMeublee.Vide;
     }
 }

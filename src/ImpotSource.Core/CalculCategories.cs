@@ -237,18 +237,20 @@ public sealed record ResultatPrelevementsSociaux(
 /// <summary>CSG-CRDS et prélèvement de solidarité. Fonction pure.</summary>
 public static class PrelevementsSociaux
 {
-    public static ResultatPrelevementsSociaux Calculer(decimal baseRcm, decimal basePlusValues, decimal baseFonciere, ParametresPrelevementsSociaux parametres)
+    /// <param name="baseLocationMeublee">Assiette des prélèvements sociaux des BIC de location meublée non professionnelle (J15, D42 R4), cumulée avec les RCM et les plus-values à 18,6 %.</param>
+    public static ResultatPrelevementsSociaux Calculer(
+        decimal baseRcm, decimal basePlusValues, decimal baseFonciere, ParametresPrelevementsSociaux parametres, decimal baseLocationMeublee = 0m)
     {
         ArgumentNullException.ThrowIfNull(parametres);
-        if (baseRcm < 0m || basePlusValues < 0m || baseFonciere < 0m)
+        if (baseRcm < 0m || basePlusValues < 0m || baseFonciere < 0m || baseLocationMeublee < 0m)
         {
             throw new ArgumentOutOfRangeException(
-                baseRcm < 0m ? nameof(baseRcm) : basePlusValues < 0m ? nameof(basePlusValues) : nameof(baseFonciere),
+                baseRcm < 0m ? nameof(baseRcm) : basePlusValues < 0m ? nameof(basePlusValues) : baseFonciere < 0m ? nameof(baseFonciere) : nameof(baseLocationMeublee),
                 "Une base de prélèvements sociaux ne peut pas être négative.");
         }
 
         var trace = new List<LigneTrace>();
-        var base1110 = baseRcm + basePlusValues;
+        var base1110 = baseRcm + basePlusValues + baseLocationMeublee;
         var taux1110 = parametres.TauxCsgPatrimoine.Valeur + parametres.TauxCrds.Valeur;
         var montant1110 = Montants.Euro(taux1110 * base1110);
         var taux970 = parametres.TauxCsgRevenusFonciers.Valeur + parametres.TauxCrds.Valeur;
@@ -258,7 +260,7 @@ public static class PrelevementsSociaux
         if (base1110 > 0m)
         {
             trace.Add(new LigneTrace(
-                string.Create(CultureInfo.InvariantCulture, $"Prélèvements sociaux — CSG-CRDS {taux1110 * 100:0.00} % sur les revenus de capitaux mobiliers et les plus-values, arrondie à l'euro"),
+                string.Create(CultureInfo.InvariantCulture, $"Prélèvements sociaux — CSG-CRDS {taux1110 * 100:0.00} % sur les revenus de capitaux mobiliers{(baseLocationMeublee > 0m ? ", les plus-values et les BIC de location meublée" : " et les plus-values")}, arrondie à l'euro"),
                 base1110, taux1110, montant1110,
                 parametres.TauxCsgPatrimoine.Source.Reference + " ; " + parametres.TauxCrds.Source.Reference + " ; " + Montants.ReferenceArrondi("V29, V42")));
         }

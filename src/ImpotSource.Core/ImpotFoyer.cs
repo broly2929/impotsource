@@ -70,7 +70,7 @@ public static class ImpotFoyer
         var pfu = Pfu.Calculer(rcm, plusValues, categories);
         var rfrCalcule = Rfr.Calculer(revenu.RevenuImposable, rcm, plusValues, revenu.DeductionPer, categories);
         var rfrRetenu = rfr ?? rfrCalcule.Valeur;
-        var ps = PrelevementsSociaux.Calculer(rcm.BasePs, plusValues.BasePs, revenu.Foncier!.BasePs, categories.PrelevementsSociaux);
+        var ps = PrelevementsSociaux.Calculer(rcm.BasePs, plusValues.BasePs, revenu.Foncier!.BasePs, categories.PrelevementsSociaux, revenu.Lmnp?.AssiettePs ?? 0m);
 
         var cehr = Cehr.Calculer(rfrRetenu, foyer.Situation, parametres.Cehr, lissage);
         var commune = foyer.Situation.Situation == SituationFamiliale.Marie;

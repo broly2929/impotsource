@@ -31,6 +31,8 @@
     <Compile Include="..\ImpotSource.Core.Tests\SaisieCases.cs" Link="SaisieCases.cs" />
     <!-- Golden de la campagne J8 (simulateur officiel), lus sans être modifiés ni dupliqués. -->
     <Content Include="..\ImpotSource.Core.Tests\Golden\2025\simulateur-j8-*.json" Link="Golden\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Golden de la campagne J15 (cases de location meublée, simulateur officiel), lus sans être modifiés ni dupliqués. -->
+    <Content Include="..\ImpotSource.Core.Tests\Golden\2025\simulateur-j15-*.json" Link="Golden\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
