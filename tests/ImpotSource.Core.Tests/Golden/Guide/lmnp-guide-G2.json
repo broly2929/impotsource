@@ -1,0 +1,178 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "exercice 2026 (transposition de test : l'application ne calcule que revenus 2025 / imposition 2026)",
+  "Cas": "G2",
+  "Nature": "construit, guide",
+  "Source": "Jeu construit pour le guide docs/guide/guide-lmnp.md (D44, J22), foyer fictif ; CGI art. 39 C II, BOI-BIC-AMT-20-40-10-20-20170301 § 50, 60 et 100, BOI-BIC-AMT-20-40-10-30-20120912 § 1 et 10, BOI-BIC-AMT-20-10-20120912 § 240, BOI-BIC-AMT-10-30-30-10-20140908 § 50 ; V105 (jours exacts de la première année), V113 (partage des frais incorporés au prorata des valeurs), V119 (arrondi de chaque ligne de la liasse) ; second calcul indépendant du verificateur-fiscal du 2026-12-01, identique au centime. Ce n'est pas un golden officiel. Transposition de test : paramètres 2026 = copie de ceux de 2025 (AnneeRevenus = 2026) pour le module.",
+  "Calcul": "Guide, partie A, année 2 (exercice 2026, transposition de test : le module de l'application ne calcule que 2025 ; le moteur Core ne dépend pas du millésime pour ce calcul). Année pleine, sans début de location (une date 2025 est refusée en 2026). Dotations : 1 584 + 1 500 + 400 = 3 484 (années pleines) ; recettes 7 200 ; charges du bien 1 150 + 150 + 600 + 800 + 120 = 2 820 ; plafond 4 380 ; dotation déduite 3 484, il reste 896 sous la limite ; stock repris 490,83 (origine 2025) imputé en entier, stock final 0. Résultat comptable du bien 896 ; fiscal 896 − 490,83 = 405,17. Titulaire : comptabilité 300 ; 7 200 − 1 370 − 600 − 1 150 − 3 484 = 596 ; moins 490,83 = 105,17 ; arrondi 105 (case 5NA). Cumul pratiqué 2 920,832877 + 3 484 = 6 404,83 ; admis 6 404,83.",
+  "Exercice": 2026,
+  "OptionFraisAcquisition": "Incorporation",
+  "ComptabiliteSuperSimplifiee": false,
+  "Biens": [
+    {
+      "Identifiant": "A",
+      "Libelle": "Studio rue des Lilas",
+      "Titulaire": "Declarant1",
+      "FraisAcquisition": 9000,
+      "DateAcquisition": "2025-02-03",
+      "Immobilisations": [
+        {
+          "Libelle": "Terrain",
+          "Nature": "Terrain",
+          "ValeurOrigine": 18000,
+          "DureeAnnees": null,
+          "MiseEnService": "2025-03-01",
+          "Sortie": null
+        },
+        {
+          "Libelle": "Gros œuvre",
+          "Nature": "Construction",
+          "ValeurOrigine": 72000,
+          "DureeAnnees": 50,
+          "MiseEnService": "2025-03-01",
+          "Sortie": null
+        },
+        {
+          "Libelle": "Agencements et équipements",
+          "Nature": "AgencementsTravaux",
+          "ValeurOrigine": 30000,
+          "DureeAnnees": 20,
+          "MiseEnService": "2025-03-01",
+          "Sortie": null
+        },
+        {
+          "Libelle": "Mobilier",
+          "Nature": "Mobilier",
+          "ValeurOrigine": 4000,
+          "DureeAnnees": 10,
+          "MiseEnService": "2025-03-01",
+          "Sortie": null
+        }
+      ]
+    }
+  ],
+  "Exercices": [
+    {
+      "Bien": "A",
+      "Loyers": 7200,
+      "ValeurLocativeOccupationPrivee": 0,
+      "Charges": [
+        {
+          "Libelle": "Intérêts d'emprunt",
+          "Nature": "ChargesFinancieres",
+          "Montant": 1150
+        },
+        {
+          "Libelle": "Assurance emprunteur",
+          "Nature": "AutresChargesExternes",
+          "Montant": 150
+        },
+        {
+          "Libelle": "Taxe foncière",
+          "Nature": "ImpotsTaxes",
+          "Montant": 600
+        },
+        {
+          "Libelle": "Charges de copropriété",
+          "Nature": "AutresChargesExternes",
+          "Montant": 800
+        },
+        {
+          "Libelle": "Assurance propriétaire non occupant",
+          "Nature": "AutresChargesExternes",
+          "Montant": 120
+        }
+      ],
+      "DifferesAnterieurs": [
+        {
+          "Annee": 2025,
+          "Montant": 490.83
+        }
+      ]
+    }
+  ],
+  "Titulaires": [
+    {
+      "Titulaire": "Declarant1",
+      "ChargesNonAfferentes": [
+        {
+          "Libelle": "Comptabilité",
+          "Nature": "AutresChargesExternes",
+          "Montant": 300
+        }
+      ],
+      "RecettesCotisationsSociales": false
+    }
+  ],
+  "SecondCalcul": {
+    "Dotation": 3484,
+    "Plafond": 4380,
+    "DifferesImputes": 490.83,
+    "StockFin": 0,
+    "ResultatFiscalArrondi": 105,
+    "CumulPratique": 6404.83,
+    "CumulAdmis": 6404.83
+  },
+  "Attendu": {
+    "Biens": [
+      {
+        "Identifiant": "A",
+        "Recettes": 7200,
+        "AutresCharges": 2820,
+        "Dotation": 3484,
+        "Plafond": 4380,
+        "DotationDeduite": 3484,
+        "DiffereExercice": 0,
+        "DifferesImputes": [
+          {
+            "Annee": 2025,
+            "Montant": 490.83
+          }
+        ],
+        "StockFin": [],
+        "ResultatComptable": 896,
+        "ResultatFiscal": 405.17,
+        "Reintegration": 0,
+        "Deduction": 490.83,
+        "CumulPratique": 6404.8328767123287671232876712,
+        "CumulAdmis": 6404.8328767123287671232876712
+      }
+    ],
+    "Liasses": [
+      {
+        "Titulaire": "Declarant1",
+        "Exactes": {
+          "L218": 7200,
+          "L242": 1370,
+          "L244": 600,
+          "L294": 1150,
+          "FraisAcquisitionEnCharge": 0,
+          "VncSorties": 0,
+          "L254": 3484,
+          "L310": 596,
+          "L318": 0,
+          "L350": 490.83,
+          "L352": 105.17,
+          "L354": 0,
+          "ResultatFiscal": 105.17
+        },
+        "Arrondies": {
+          "L218": 7200,
+          "L242": 1370,
+          "L244": 600,
+          "L294": 1150,
+          "FraisAcquisitionEnCharge": 0,
+          "VncSorties": 0,
+          "L254": 3484,
+          "L310": 596,
+          "L318": 0,
+          "L350": 491,
+          "L352": 105,
+          "L354": 0,
+          "ResultatFiscal": 105
+        },
+        "ResultatFiscalArrondiSurExact": 105
+      }
+    ]
+  }
+}

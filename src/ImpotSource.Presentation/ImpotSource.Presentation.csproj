@@ -27,6 +27,17 @@
     <AdditionalFiles Include="BannedSymbols.txt" />
   </ItemGroup>
 
+  <!-- D44 : GuideLmnp.resx référence docs/guide/guide-lmnp.md par ResXFileRef ; GenerateResource ne suit pas ce fichier lié,
+       donc un build incrémental pourrait embarquer un guide périmé. Quand le guide est plus récent que la ressource
+       intermédiaire, on supprime celle-ci pour forcer sa régénération (ligne de commande, CI et publication comprises).
+       Limite : la détection repose sur les dates des fichiers ; un guide restauré avec une date antérieure à celle de la ressource intermédiaire n'est pas vu.
+       Le test La_ressource_embarquee_est_identique_au_fichier_du_guide (Presentation.Tests) sert de filet : il échoue si la ressource embarquée diffère du guide. -->
+  <Target Name="InvaliderRessourceGuideLmnp" BeforeTargets="CoreResGen;GenerateResource"
+          Inputs="$(MSBuildProjectDirectory)\..\..\docs\guide\guide-lmnp.md"
+          Outputs="$(IntermediateOutputPath)$(RootNamespace).Modules.Lmnp.GuideLmnp.resources">
+    <Delete Files="$(IntermediateOutputPath)$(RootNamespace).Modules.Lmnp.GuideLmnp.resources" />
+  </Target>
+
   <ItemGroup>
     <InternalsVisibleTo Include="ImpotSource.Presentation.Tests" />
   </ItemGroup>

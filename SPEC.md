@@ -53,6 +53,10 @@ Location meublée non professionnelle, **option A de D41** : saisie des cases de
 - **Hors périmètre de cette étape** : calcul du résultat réel (recettes, charges, amortissements ; étape 2, module « Location meublée », D41), loueur en meublé professionnel (LMP), plus-values de cession,
   acomptes sur BIC, cases 5CD, 5CF et voisines (sans effet de calcul au simulateur).
 
+- **Immobilisations et amortissements du réel (D43, J17)** : le moteur calcule, par bien meublé (logement et meubles) et par immobilisation (terrain, construction, agencements et travaux, mobilier), les dotations de l'exercice,
+  les cumuls et la VNC (amortissement linéaire, prorata en jours, durées et dates saisies sans valeur par défaut, frais d'acquisition en charge ou incorporés) et les totaux de la 2033-C ; calcul seul, sans écran ni lien avec le module IR avant J18 et J19 (V101 à V106, V113).
+- **Compte de résultat et art. 39 C II (D43, J18)** : le moteur calcule, par bien meublé, les recettes (loyers et valeur locative de l'occupation privée), les autres charges (externes, impôts, intérêts, frais d'acquisition passés en charge, VNC des sorties), le plafond de déduction de l'amortissement (loyer acquis diminué des autres charges, par bien), la dotation déduite, le différé de l'exercice et l'imputation des différés antérieurs, les résultats comptable et fiscal, puis une liasse 2033-B par titulaire (lignes arrondies à l'euro, résultat recalculé) et le cumul des amortissements admis en déduction ; calcul seul, sans écran ni lien avec le module IR avant J19 ; cessation de la location, cession et cases 5NM / 5WE hors J18 (V107 à V112, V117 à V119).
+
 ### Cases de la déclaration 2042
 Les numéros de cases ne figurent pas encore dans ce document : ils y entreront jalon par jalon, après
 vérification sur les formulaires et notices officiels du millésime.
@@ -101,6 +105,27 @@ L'optimiseur (`ImpotSource.Optimiseur`) compare des variantes d'un même foyer s
 ### Modules (D40, J14)
 L'application est une coquille à modules, dans cet ordre : **IR** (disponible : tout le périmètre ci-dessus, sans changement de calcul), **LMNP** (à venir : écran vide avec mention ; D4, D10)
 et **taxe foncière** (à venir : mention seulement, **hors du périmètre fonctionnel actuel**, voir § 10). Un module « à venir » ne lit ni ne modifie le foyer, la saisie ou le résultat.
+- **Amendement J19 (passe B, 0.19.0)** : le module **LMNP est disponible** (ViewModel testé sous Linux ; l'écran XAML suit en passe C). Il ne dépend ni du module IR ni de l'enregistrement : la coquille le relie au fichier
+  (section « locationMeublee ») et au module IR (reprise des cases calculées).
+- **Amendement J19 (passe C, 0.19.0)** : l'écran XAML du module LMNP est livré en J19 passe C (la mention « l'écran XAML suit en passe C » ci-dessus est périmée).
+- **Location meublée au réel, module LMNP (D43, J19)** : saisie par bien (titulaire, acquisition, période de location, case « non loué sur tout l'exercice », cession, immobilisations, loyers, valeur locative de l'occupation privée,
+  charges, stock différé repris par année d'origine), charges non afférentes et choix « recettes soumises aux cotisations sociales » par titulaire, option des frais d'acquisition, déficits antérieurs 5GA à 5GJ ; montants en euros
+  avec virgule décimale, dates JJ/MM/AAAA. Résultats recalculés à chaque modification : par bien et par titulaire (limite de l'art. 39 C II globale par titulaire, différés, case 5NA / 5NY / 5NM / 5WE et équivalents), 2033-C,
+  cumuls des amortissements pratiqués et admis, suivi des différés, reprise de l'exercice suivant, trace complète. Mentions : hors périmètre (art. 199 sexvicies, art. 39 G), faible valeur (500 €, information), alerte d'information
+  au-delà de 23 000 € (CSS art. L. 611-1, 6°), « ImpotSource simule, il ne conseille pas » et la mention du § 1.
+- **Reprise dans le module IR (J19)** : une commande du module LMNP remplace dans le module IR les cases du réel des trois titulaires (5NA, 5NM, 5NY, 5WE et équivalents ; une case sans objet est vidée) et 5GA à 5GJ ;
+  les cases du micro ne sont pas touchées ; confirmation (ancienne → nouvelle valeur) si une saisie existante différente est écrasée ; refus sans effet ; commande refusée si le calcul du module est en erreur.
+- **Aide (D44, J22)** : onglet « Aide » du module Location meublée : guide utilisateur `docs/guide/guide-lmnp.md` en lecture seule (titres, paragraphes, listes, tableaux), embarqué dans l'application
+  (ressource, aucun accès réseau ni lecture de fichier à l'exécution), défilement, clavier et lecteur d'écran, sans débordement à 1 000 px ; mention légale du § 1 en tête du guide ; exemples chiffrés
+  contrôlés par test contre le résultat du module (jeux « construits, guide » G1 à G3, foyers fictifs).
+- **Ergonomie de la saisie (D45, J23c)** : aide courte par champ (infobulle et bouton « ? » accessibles au clavier et au lecteur d'écran ; usage, obligatoire ou facultatif, effet si vide, où trouver
+  le chiffre chez le comptable ; textes centralisés dans Presentation) ; guide ouvrable dans une fenêtre non modale et redimensionnable, une seule à la fois, même contenu que l'onglet « Aide » ;
+  onglets groupés **Saisie** (Biens, Titulaires, Reprise de l'année précédente), **Résultats** (Résultat, Cumul des amortissements et 2033-C, Suivi des différés, Reprise pour l'année suivante, Trace,
+  Mentions), puis **Aide** ; légende « * obligatoire » et mention « (facultatif) » ; zones « Cas particuliers » repliées par défaut (cession, non loué sur tout l'exercice, valeur locative de l'occupation
+  privée, sortie des immobilisations ; comptabilité super simplifiée), dépliées dès qu'une valeur y figure ; libellé du cumul du comptable daté de l'exercice précédent. Sans effet de calcul.
+- **Reprise du bilan d'un comptable (D46, J23d)** : dans chaque immobilisation amortissable, zone « Je n'ai pas la durée » : durée proposée = valeur d'origine ÷ dotation d'une année pleine (saisie, ou
+  différence de deux cumuls de fin d'années pleines successives), valeur exacte et entier le plus proche, avertissements (première année partielle, durée non entière : composants) ; la durée n'est
+  remplie qu'à la demande et rien de la zone n'est enregistré. Guide : cas « bilan seul » (jeu G4). Sans effet de calcul.
 
 ## 3. Architecture
 
@@ -154,6 +179,8 @@ Contraintes vérifiées par `tests/ImpotSource.Architecture.Tests` et par l'anal
 - **Barre latérale** à gauche (liste des modules, sélection unique) ; **IR actif au démarrage** ; changer de module ne fait perdre aucune saisie.
 - **En-tête commun** toujours visible : nom et version, millésime du foyer, **mention légale du § 1** (bandeau non masquable).
 - **Menu Fichier commun** (Ouvrir, Enregistrer, Enregistrer sous, Importer une déclaration PDF), qui agit sur le foyer quel que soit le module actif.
+- **Amendement (D45, J23c)** : dans un module, les onglets de saisie précèdent les onglets de résultat et les groupes sont visibles ; chaque champ porte une aide courte ; le guide d'un module
+  peut s'ouvrir dans une fenêtre non modale à côté de la saisie.
 
 ### Import de l'avis (D7)
 - v1 : saisie manuelle des éléments de l'avis.
@@ -180,6 +207,10 @@ explication dans `docs/decisions.md`.
 - Format, algorithmes, dérivation de clé, emplacement du code et erreurs d'ouverture : **D28** (AES-256-GCM ; DPAPI ou PBKDF2-HMAC-SHA256 ; format `.impotsource` v1).
 - **Un seul fichier `.impotsource` par foyer** pour tous les modules (D40) : contenu inchangé en J14 (fichiers 0.13.x et 0.14.0 interchangeables) ; les modules futurs y ajouteront leurs
   sections (contenu version 2, rétrocompatible et versionné ; toute version ou section inconnue est refusée).
+- **Amendement J19 (0.19.0) — contenu version 2** : section `"locationMeublee"` (la **saisie** du module LMNP, textes tels que saisis, jamais un résultat). Règle d'écriture : **contenu 1 si la section est vide**
+  (fichier toujours lisible par 0.15 à 0.18), **contenu 2 sinon**. Règle de lecture : contenus 1 et 2 ; un fichier contenu 1 (0.15 à 0.18) s'ouvre avec un module LMNP vide ; toute version autre que 1 et 2,
+  toute section inconnue ou répétée, une section dans un contenu 1, un contenu 2 sans section ou un champ de section invalide est refusé, sans rien modifier. Chiffrement inchangé (D28).
+  - **Amendement J19 (correctifs de relecture)** : une section dont la **forme** est invalide (objet, propriétés connues et non répétées, types JSON, valeurs énumérées, au plus 1 000 éléments par tableau) est refusée ; un **texte de champ invalide** (montant, date, entier) est rechargé tel quel et signalé à l'écran par le champ, comme dans l'IR (le fichier reste lisible). À l'écriture, un substitut Unicode isolé dans un texte de section est refusé (jamais de U+FFFD silencieux).
 - Aucune communication réseau, aucune télémétrie.
 
 ## 8. Distribution (D9)

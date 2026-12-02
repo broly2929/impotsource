@@ -11,12 +11,12 @@
         FontFamily="Segoe UI" FontSize="14"
         Closing="SurFermeture">
     <Window.Resources>
-        <!-- Une vue par type de module (D40). La vue IR a pour DataContext le MainViewModel de l'IR ; la vue « à venir » est commune (nom et mention). -->
+        <!-- Une vue par type de module (D40). La vue IR a pour DataContext le MainViewModel de l'IR ; la vue « à venir » est commune aux modules non disponibles (nom et mention). -->
         <DataTemplate DataType="{x:Type mi:ModuleIr}">
             <v:VueModuleIr DataContext="{Binding Vue}" />
         </DataTemplate>
         <DataTemplate DataType="{x:Type ml:ModuleLmnp}">
-            <v:VueAVenir />
+            <v:VueModuleLmnp />
         </DataTemplate>
         <DataTemplate DataType="{x:Type mt:ModuleTaxeFonciere}">
             <v:VueAVenir />

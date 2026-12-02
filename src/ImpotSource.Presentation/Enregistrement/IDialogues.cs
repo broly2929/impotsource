@@ -59,6 +59,12 @@ public interface IDialogues
     /// <summary>Vrai si l'utilisateur accepte d'abandonner les modifications non enregistrées.</summary>
     bool ConfirmerAbandonModifications();
 
+    /// <summary>
+    /// Confirmation de la reprise des cases du module « Location meublée » dans le module IR (J19) : liste des cases (code, libellé, ancienne valeur, nouvelle valeur) dont une saisie existante serait écrasée ;
+    /// vrai seulement si l'utilisateur accepte (refus : aucune case ne change).
+    /// </summary>
+    bool ConfirmerRepriseDansIr(System.Collections.Generic.IReadOnlyList<ImpotSource.Presentation.Modules.ChangementCaseIr> changements);
+
     /// <summary>Affiche un message d'erreur en français.</summary>
     void AfficherErreur(string message);
 }

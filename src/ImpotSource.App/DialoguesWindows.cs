@@ -1,7 +1,10 @@
+using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using ImpotSource.Presentation.Enregistrement;
 using ImpotSource.Presentation.Import;
 using ImpotSource.Presentation.Import.Empreinte;
+using ImpotSource.Presentation.Modules;
 using Microsoft.Win32;
 
 namespace ImpotSource.App;
@@ -92,6 +95,13 @@ internal sealed class DialoguesWindows(Window proprietaire) : IDialogues
 
     public bool ConfirmerAbandonModifications() =>
         MessageBox.Show(proprietaire, "Le foyer contient des modifications non enregistrées. Les abandonner ?", Titre, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
+
+    public bool ConfirmerRepriseDansIr(IReadOnlyList<ChangementCaseIr> changements)
+    {
+        var lignes = changements.Select(c => $"{c.Code} ({c.Libelle}) : {(c.Ancienne.Length == 0 ? "(vide)" : c.Ancienne)} \u2192 {(c.Nouvelle.Length == 0 ? "(vide)" : c.Nouvelle)}");
+        var message = "La reprise remplace ces cases du module Impôt sur le revenu (ancienne valeur \u2192 nouvelle valeur) :\n\n" + string.Join("\n", lignes) + "\n\nContinuer ?";
+        return MessageBox.Show(proprietaire, message, Titre, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
+    }
 
     public void AfficherErreur(string message) =>
         MessageBox.Show(proprietaire, message, Titre, MessageBoxButton.OK, MessageBoxImage.Error);

@@ -11,7 +11,7 @@
     <NeutralLanguage>fr-FR</NeutralLanguage>
     <!-- Version applicative, source unique (D30) : lue à l'exécution par Presentation (AssemblyInformationalVersion) et par tools/publier-exe.*.
          Avant la v1 : 0.<jalon>.<correctif>. Pas de hash git dans la version (même version sur travail et main). -->
-    <Version>0.15.0</Version>
+    <Version>0.24.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>ImpotSource</Product>
     <Company>Broly</Company>

@@ -7,7 +7,14 @@ namespace ImpotSource.Architecture.Tests;
 /// <summary>Licences des composants tiers embarqués (D33) : copie versionnée de la licence de PdfPig, version épinglée, « À propos », avis tiers de la publication.</summary>
 public class LicencesTiersTests
 {
-    private const string EmpreinteLicencePdfPig = "4c510e162f896ea43b4b1cf1b743641d7c756f1004d0e5eaf0615b28b7ded409";
+    internal const string EmpreinteAttendue = "4c510e162f896ea43b4b1cf1b743641d7c756f1004d0e5eaf0615b28b7ded409";
+
+    /// <summary>SHA-256 du texte UTF-8 dont les fins de ligne sont normalisées en LF : indépendant des fins de ligne du checkout (J23a, 0.22.1).</summary>
+    internal static string EmpreinteNormalisee(byte[] octets)
+    {
+        var texte = System.Text.Encoding.UTF8.GetString(octets).ReplaceLineEndings("\n");
+        return Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(texte))).ToLowerInvariant();
+    }
 
     private static string Racine => SourcesAppTests.RacineDuDepot();
 
@@ -38,7 +45,7 @@ public class LicencesTiersTests
     {
         var octets = File.ReadAllBytes(Path.Combine(Dossier, "PdfPig-0.1.16-LICENSE.txt"));
 
-        Assert.Equal(EmpreinteLicencePdfPig, Convert.ToHexString(SHA256.HashData(octets)).ToLowerInvariant());
+        Assert.Equal(EmpreinteAttendue, EmpreinteNormalisee(octets));
     }
 
     [Fact]

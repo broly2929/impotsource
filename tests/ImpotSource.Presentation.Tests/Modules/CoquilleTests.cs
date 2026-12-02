@@ -38,8 +38,8 @@ public class CoquilleTests
         var coquille = Nouvelle();
         Assert.Equal(["ir", "lmnp", "taxe-fonciere"], coquille.Modules.Select(m => m.Identifiant).ToArray());
         Assert.Equal(["Impôt sur le revenu", "Location meublée (LMNP)", "Taxe foncière"], coquille.Modules.Select(m => m.Nom).ToArray());
-        Assert.Equal([EtatModule.Disponible, EtatModule.AVenir, EtatModule.AVenir], coquille.Modules.Select(m => m.Etat).ToArray());
-        Assert.Equal([false, true, true], coquille.Modules.Select(m => m.EstAVenir).ToArray());
+        Assert.Equal([EtatModule.Disponible, EtatModule.Disponible, EtatModule.AVenir], coquille.Modules.Select(m => m.Etat).ToArray());
+        Assert.Equal([false, false, true], coquille.Modules.Select(m => m.EstAVenir).ToArray());
         Assert.All(coquille.Modules, m => Assert.Null(m.Icone));
         Assert.All(coquille.Modules.Where(m => m.EstAVenir), m => Assert.False(string.IsNullOrWhiteSpace(m.Mention)));
         Assert.True(string.IsNullOrEmpty(coquille.Modules[0].Mention));
@@ -52,14 +52,8 @@ public class CoquilleTests
     public void Les_mentions_des_modules_a_venir_suivent_D40()
     {
         var coquille = Nouvelle();
-        Assert.Contains("à venir", coquille.Modules[1].Mention, StringComparison.Ordinal);
-        Assert.Contains("aucune saisie ni aucun calcul", coquille.Modules[1].Mention, StringComparison.Ordinal);
-        // J15 (D42) : les cases LMNP se saisissent dans le module IR ; ce module garde le calcul du résultat (recettes, charges, amortissements) pour l'étape 2 (D41).
-        Assert.Contains("module Impôt sur le revenu", coquille.Modules[1].Mention, StringComparison.Ordinal);
-        Assert.Contains("Location meublée (LMNP)", coquille.Modules[1].Mention, StringComparison.Ordinal);
-        Assert.Contains("recettes, charges, amortissements", coquille.Modules[1].Mention, StringComparison.Ordinal);
-        Assert.Contains("viendra dans ce module", coquille.Modules[1].Mention, StringComparison.Ordinal);
-        Assert.DoesNotContain("ne sont pas pris en compte", coquille.Modules[1].Mention, StringComparison.Ordinal);
+        // J19 : le module LMNP est disponible, il ne porte plus de mention « à venir » ; seule la taxe foncière reste annoncée.
+        Assert.True(string.IsNullOrEmpty(coquille.Modules[1].Mention));
         Assert.Contains("hors du périmètre", coquille.Modules[2].Mention, StringComparison.Ordinal);
         Assert.Contains("aucune saisie ni aucun calcul", coquille.Modules[2].Mention, StringComparison.Ordinal);
     }
@@ -90,9 +84,9 @@ public class CoquilleTests
     }
 
     [Fact]
-    public void La_version_est_0_15_0()
+    public void La_version_est_0_24_0()
     {
-        Assert.Equal("0.15.0", InformationsApplication.Version);
+        Assert.Equal("0.24.0", InformationsApplication.Version);
     }
 
     [Fact]

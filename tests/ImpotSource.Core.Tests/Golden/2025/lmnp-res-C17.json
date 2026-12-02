@@ -1,0 +1,114 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "C17",
+  "Nature": "construit",
+  "Source": "cas construit, CGI art. 39 C II, 2 et 3, CGI art. 39 B, 2033-NOT-SD 2026 p. 6 et 8 ; BOI-BIC-AMT-20-40-10-20-20170301 § 1, § 100 ; BOI-BIC-AMT-20-40-10-30-20120912 § 130 à 150 ; BOI-BIC-AMT-20-10-20120912 § 250, al. 1 ; V105, V108, V110, V111, V112, V120, V121, V122, V123, V127, V128 ; vérifié le 2026-12-01",
+  "Calcul": "Successeur de C15 (entrées de C15 sauf la date de cession ; C15, figé, reste présent). Construction de 20 × D sur 20 ans mise en service le 2020-01-01 avec D = 3 000 (cumul au 31/12/2024 = 15 000). Bien A cédé le 2025-03-15 : dotation de la période d'utilisation jusqu'à la cession (AMT-20-10 § 250, al. 1), jour de cession non compté (V105) : 73 jours (31 + 28 + 14) sur 365, 60 000 × 73 / (20 × 365) = 600. Loyers 10 000, charges 2 000, stock repris {2023 : 1 000} éteint par la cession (V111). Limite 8 000 ≥ 600 : dotation déduite en entier. Fiscal = 10 000 − 2 000 − 600 = 7 400 ; cumul pratiqué = 15 000 + 600 = 15 600, admis = 15 600 − 1 000 (éteint) = 14 600. La VNC à la cession n'est pas une charge du résultat (plus-value hors périmètre). Lecture alternative (dotation de l'exercice non réduite, C15) : dotation 3 000, fiscal 5 000 ; (jour de cession compté, 74 jours : dotation 608,22, fiscal 7 391,78) ; (dispense de dotation, V127) : fiscal 8 000.",
+  "Exercice": 2025,
+  "OptionFraisAcquisition": "Incorporation",
+  "ComptabiliteSuperSimplifiee": false,
+  "Biens": [
+    {
+      "Identifiant": "A",
+      "Libelle": "Bien fictif A",
+      "Titulaire": "Declarant1",
+      "FraisAcquisition": 0,
+      "DateAcquisition": null,
+      "Immobilisations": [
+        {
+          "Libelle": "Construction",
+          "Nature": "Construction",
+          "ValeurOrigine": 60000,
+          "DureeAnnees": 20,
+          "MiseEnService": "2020-01-01",
+          "Sortie": null
+        }
+      ]
+    }
+  ],
+  "Exercices": [
+    {
+      "Bien": "A",
+      "Loyers": 10000,
+      "ValeurLocativeOccupationPrivee": 0,
+      "Charges": [
+        {
+          "Libelle": "AutresChargesExternes",
+          "Nature": "AutresChargesExternes",
+          "Montant": 2000
+        }
+      ],
+      "DifferesAnterieurs": [
+        {
+          "Annee": 2023,
+          "Montant": 1000
+        }
+      ],
+      "Cession": "2025-03-15"
+    }
+  ],
+  "Attendu": {
+    "Biens": [
+      {
+        "Identifiant": "A",
+        "Recettes": 10000,
+        "AutresCharges": 2000,
+        "Dotation": 600,
+        "Plafond": 8000,
+        "DotationDeduite": 600,
+        "DiffereExercice": 0,
+        "DifferesImputes": [],
+        "StockFin": [],
+        "ResultatComptable": 7400,
+        "ResultatFiscal": 7400,
+        "Reintegration": 0,
+        "Deduction": 0,
+        "CumulPratique": 15600,
+        "CumulAdmis": 14600,
+        "StockEteint": [
+          {
+            "Annee": 2023,
+            "Montant": 1000
+          }
+        ]
+      }
+    ],
+    "Liasses": [
+      {
+        "Titulaire": "Declarant1",
+        "Exactes": {
+          "L218": 10000,
+          "L242": 2000,
+          "L244": 0,
+          "L294": 0,
+          "FraisAcquisitionEnCharge": 0,
+          "VncSorties": 0,
+          "L254": 600,
+          "L310": 7400,
+          "L318": 0,
+          "L350": 0,
+          "L352": 7400,
+          "L354": 0,
+          "ResultatFiscal": 7400
+        },
+        "Arrondies": {
+          "L218": 10000,
+          "L242": 2000,
+          "L244": 0,
+          "L294": 0,
+          "FraisAcquisitionEnCharge": 0,
+          "VncSorties": 0,
+          "L254": 600,
+          "L310": 7400,
+          "L318": 0,
+          "L350": 0,
+          "L352": 7400,
+          "L354": 0,
+          "ResultatFiscal": 7400
+        },
+        "ResultatFiscalArrondiSurExact": 7400
+      }
+    ]
+  }
+}

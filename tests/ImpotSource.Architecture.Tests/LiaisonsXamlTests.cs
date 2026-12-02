@@ -25,7 +25,16 @@ public class LiaisonsXamlTests
         typeof(EffetMarginalAffiche), typeof(PointMarginalAffiche), typeof(LmnpAffiche), typeof(ReportAffiche), typeof(ErreurSaisie), typeof(FormulaireSaisie), typeof(APropos),
         typeof(ImpotSource.Presentation.Modules.Coquille), typeof(ImpotSource.Presentation.Modules.IModule), typeof(ImpotSource.Presentation.Modules.Ir.ModuleIr),
         typeof(ImpotSource.Presentation.Modules.Lmnp.ModuleLmnp), typeof(ImpotSource.Presentation.Modules.TaxeFonciere.ModuleTaxeFonciere),
-        typeof(ImpotSource.Presentation.Import.RevueImport), typeof(ImpotSource.Presentation.Import.LigneRevue), typeof(ImpotSource.Presentation.Import.Empreinte.ApercuEmpreinte),
+        typeof(ImpotSource.Presentation.Modules.Lmnp.BienSaisie), typeof(ImpotSource.Presentation.Modules.Lmnp.ImmobilisationSaisie), typeof(ImpotSource.Presentation.Modules.Lmnp.ChargeSaisie),
+        typeof(ImpotSource.Presentation.Modules.Lmnp.DiffereSaisie), typeof(ImpotSource.Presentation.Modules.Lmnp.DeficitSaisie), typeof(ImpotSource.Presentation.Modules.Lmnp.TitulaireSaisie),
+        typeof(ImpotSource.Presentation.Modules.Lmnp.ChampLmnp), typeof(ImpotSource.Presentation.Modules.Lmnp.DeductionDuree), typeof(ImpotSource.Presentation.Modules.Lmnp.ErreurLmnp), typeof(ImpotSource.Presentation.Modules.Lmnp.ResultatBienAffiche),
+        typeof(ImpotSource.Presentation.Modules.Lmnp.ResultatTitulaireAffiche), typeof(ImpotSource.Presentation.Modules.Lmnp.Ligne2033CAffichee), typeof(ImpotSource.Presentation.Modules.Lmnp.SuiviDifferesAffiche),
+        typeof(ImpotSource.Presentation.Modules.Lmnp.OrigineAffichee), typeof(ImpotSource.Presentation.Modules.Lmnp.StockBienAffiche), typeof(ImpotSource.Presentation.Modules.Lmnp.DeficitAffiche),
+        typeof(ImpotSource.Presentation.Modules.Lmnp.RepriseAffichee), typeof(ImpotSource.Presentation.Modules.Lmnp.ChoixLmnp<>), typeof(ImpotSource.Presentation.Modules.Lmnp.ControleCumulAffiche),
+        typeof(ImpotSource.Presentation.Modules.Lmnp.BlocAide), typeof(ImpotSource.Presentation.Modules.Lmnp.BlocTitre), typeof(ImpotSource.Presentation.Modules.Lmnp.BlocParagraphe),
+        typeof(ImpotSource.Presentation.Modules.Lmnp.BlocListe), typeof(ImpotSource.Presentation.Modules.Lmnp.ElementListeAide), typeof(ImpotSource.Presentation.Modules.Lmnp.BlocTableau),
+        typeof(ImpotSource.Presentation.Modules.Lmnp.LigneTableauAide), typeof(ImpotSource.Presentation.Modules.Lmnp.CelluleAide), typeof(ImpotSource.Presentation.Modules.Lmnp.BlocCitation),
+        typeof(ImpotSource.Presentation.Modules.Lmnp.GroupeOngletsLmnp), typeof(ImpotSource.Presentation.Import.RevueImport), typeof(ImpotSource.Presentation.Import.LigneRevue), typeof(ImpotSource.Presentation.Import.Empreinte.ApercuEmpreinte),
     ];
 
     private static readonly Regex Liaison = new(@"\{Binding(?<corps>[^}]*)\}", RegexOptions.CultureInvariant);
@@ -77,7 +86,13 @@ public class LiaisonsXamlTests
     }
 
     internal static IReadOnlyList<(string Fichier, string Nom)> ContenusLiaisons(IEnumerable<(string Fichier, string Contenu)> fichiers) =>
-        fichiers.SelectMany(f => Liaison.Matches(f.Contenu).Select(m => PremierNiveau(m.Groups["corps"].Value)).Where(n => n is not null).Select(n => (f.Fichier, n!))).ToList();
+        fichiers.SelectMany(f => Liaison.Matches(f.Contenu).Where(m => !EstLiaisonSurUnElement(m.Groups["corps"].Value)).Select(m => PremierNiveau(m.Groups["corps"].Value)).Where(n => n is not null).Select(n => (f.Fichier, n!))).ToList();
+
+    /// <summary>
+    /// Liaison sur un autre élément de la vue (<c>ElementName=</c>) : elle vise une propriété WPF (« IsChecked » du bouton d'aide, J23c) et non le <c>DataContext</c> ; elle n'est pas contrôlée contre Presentation.
+    /// Le nom de l'élément est contrôlé par <c>ErgonomieLmnpAppTests</c> (chaque bouton d'aide est référencé une fois).
+    /// </summary>
+    internal static bool EstLiaisonSurUnElement(string corps) => corps.Contains("ElementName=", StringComparison.Ordinal);
 
     internal static IReadOnlyList<string> Violations(IEnumerable<(string Fichier, string Contenu)> fichiers)
     {
@@ -137,6 +152,24 @@ public class LiaisonsXamlTests
     }
 
     [Fact]
+    public void Les_liaisons_de_la_vue_LMNP_existent_dans_les_seuls_types_du_module_LMNP()
+    {
+        var lmnp = typeof(ImpotSource.Presentation.Modules.Lmnp.ModuleLmnp).Assembly.GetTypes()
+            .Where(t => t.Namespace == "ImpotSource.Presentation.Modules.Lmnp" && t.IsPublic)
+            .Concat([typeof(LigneTraceAffichee)])
+            .SelectMany(t => t.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            .Select(p => p.Name)
+            .ToHashSet(StringComparer.Ordinal);
+        var vue = FichiersXaml().Where(f => f.Fichier == "VueModuleLmnp.xaml").ToList();
+        Assert.Single(vue);
+        var liaisons = ContenusLiaisons(vue);
+        Assert.True(liaisons.Count >= 60, "Moins de 60 liaisons dans la vue LMNP : le contrôle ne prouve rien.");
+        var inconnues = liaisons.Select(l => l.Nom).Distinct(StringComparer.Ordinal).Where(n => !lmnp.Contains(n)).ToList();
+        Assert.True(inconnues.Count == 0, "Liaisons inconnues du module LMNP : " + string.Join(", ", inconnues));
+        Assert.Empty(Violations(vue));
+    }
+
+    [Fact]
     public void Les_vues_n_utilisent_ni_liaison_indexee_ni_titre_code_en_dur_ni_colonne_triable()
     {
         foreach (var (fichier, contenu) in FichiersXaml())
@@ -170,8 +203,10 @@ public class LiaisonsXamlTests
         {
             ("b.xaml", "<TextBlock Text=\"{Binding Lignes}\"/><TextBlock Text=\"{Binding Formulaire.EstCouple}\"/><Grid DataContext=\"{Binding Sections[0]}\"/>"
                 + "<TextBlock Text=\"{Binding Code, StringFormat={}{0} — }\"/><TextBlock Text=\"{Binding}\"/><TextBlock Text=\"{x:Static p:Libelles.Variante}\"/>"
-                + "<DataTrigger Binding=\"{Binding Type}\" Value=\"Case\"/><DataTrigger Value=\"Pas\" Binding=\"{Binding Section}\"/><DataTrigger Binding=\"{Binding StatutBrut}\" Value=\"Ignore\"/>"),
+                + "<DataTrigger Binding=\"{Binding Type}\" Value=\"Case\"/><DataTrigger Value=\"Pas\" Binding=\"{Binding Section}\"/><DataTrigger Binding=\"{Binding StatutBrut}\" Value=\"Ignore\"/>"
+                + "<TextBlock Visibility=\"{Binding IsChecked, ElementName=BoutonAide1, Converter={StaticResource C}}\"/>"),
         };
         Assert.Empty(Violations(correct));
+        Assert.DoesNotContain(ContenusLiaisons(correct), l => l.Nom == "IsChecked");
     }
 }

@@ -17,6 +17,9 @@ public enum SectionTrace
 {
     Impot,
     PrelevementSource,
+
+    /// <summary>Trace du module « Location meublée » (J19).</summary>
+    LocationMeublee,
 }
 
 /// <summary>Ligne de trace formatée : libellé, base, taux, montant, référence et code du moteur, avec les valeurs brutes.</summary>
@@ -92,7 +95,7 @@ public sealed class ResultatDetaille
 
     // Colonne « Taux » vide si le taux de la ligne vaut 0 : par convention du moteur, une ligne de trace sans taux porte 0 (« sans objet », cf. AbattementSpecial,
     // colonne Taux à 0) ; un vrai taux nul n'a pas de ligne à afficher. La valeur brute (Taux) reste disponible dans la ligne.
-    private static LigneTraceAffichee LigneDeTrace(SectionTrace section, LigneTrace l) => new(
+    internal static LigneTraceAffichee LigneDeTrace(SectionTrace section, LigneTrace l) => new(
         section, l.Libelle, Formats.Euros(l.Base), l.Taux == 0m ? string.Empty : Formats.Pourcentage(l.Taux * 100m), Formats.Euros(l.Montant), l.Reference, l.Code,
         l.Base, l.Taux, l.Montant);
 }

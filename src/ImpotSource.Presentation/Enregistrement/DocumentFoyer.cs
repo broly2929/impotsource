@@ -44,6 +44,11 @@ public sealed partial class DocumentFoyer : INotifyPropertyChanged
         _dialogues = dialogues;
         _pressePapiers = pressePapiers;
         _vm.Formulaire.SaisieModifiee += (_, _) => SurModification();
+        foreach (var section in _vm.SectionsFichier)
+        {
+            section.SaisieModifiee += (_, _) => SurModification();
+        }
+
         MettreAJourTitre();
     }
 
@@ -112,10 +117,10 @@ public sealed partial class DocumentFoyer : INotifyPropertyChanged
             }
 
             // Validation complète avant toute modification : un contenu refusé laisse le ViewModel inchangé, et la clé ouverte n'est pas conservée.
-            System.Collections.Generic.IReadOnlyDictionary<string, string> champs;
+            ContenuFoyer.ContenuLu lu;
             try
             {
-                champs = ContenuFoyer.Lire(ouvert.Contenu, _vm.Formulaire);
+                lu = ContenuFoyer.LireContenu(ouvert.Contenu, _vm.Formulaire, _vm.SectionsFichier);
             }
             catch (EnregistrementException)
             {
@@ -123,7 +128,7 @@ public sealed partial class DocumentFoyer : INotifyPropertyChanged
                 throw;
             }
 
-            Charger(champs);
+            Charger(lu.Champs, sections: lu.Sections);
             _chemin = chemin;
             _dernierDossier = _stockage.DossierDe(chemin);
             Remplacer(ouvert.Protection);
@@ -303,7 +308,7 @@ public sealed partial class DocumentFoyer : INotifyPropertyChanged
     {
         try
         {
-            var octets = FormatFichier.Ecrire(ContenuFoyer.Serialiser(_vm.Formulaire), protection, _compte);
+            var octets = FormatFichier.Ecrire(ContenuFoyer.Serialiser(_vm.Formulaire, _vm.SectionsFichier), protection, _compte);
             _stockage.Ecrire(chemin, octets);
         }
         catch (EnregistrementException e)
@@ -337,7 +342,9 @@ public sealed partial class DocumentFoyer : INotifyPropertyChanged
     /// Remet tous les champs à leur valeur initiale puis renseigne ceux du fichier (ou de l'import) : une seule revalidation et un seul recalcul. Toute marque « à vérifier » est d'abord levée ;
     /// <paramref name="aVerifier"/> (codes) reçoit ensuite la marque <paramref name="libelleAVerifier"/> (D32).
     /// </summary>
-    private void Charger(System.Collections.Generic.IReadOnlyDictionary<string, string> champs, System.Collections.Generic.IReadOnlySet<string>? aVerifier = null, string? libelleAVerifier = null, System.Collections.Generic.IReadOnlySet<string>? aSaisir = null)
+    private void Charger(
+        System.Collections.Generic.IReadOnlyDictionary<string, string> champs, System.Collections.Generic.IReadOnlySet<string>? aVerifier = null, string? libelleAVerifier = null,
+        System.Collections.Generic.IReadOnlySet<string>? aSaisir = null, System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? sections = null)
     {
         _chargement = true;
         try
@@ -357,6 +364,12 @@ public sealed partial class DocumentFoyer : INotifyPropertyChanged
                     {
                         champ.DefinirAVerifier(libelleAVerifier);
                     }
+                }
+
+                // Sections de modules (J19) : remplacées par celles du fichier, ou vidées (fichier sans section, import) ; aucune ne signale de modification pendant le chargement.
+                foreach (var section in _vm.SectionsFichier)
+                {
+                    section.ChargerSection(sections is not null && sections.TryGetValue(section.CleSection, out var element) ? element : null);
                 }
             }
         }

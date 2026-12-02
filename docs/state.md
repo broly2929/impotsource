@@ -1073,3 +1073,762 @@ Décision : D42 (option A de D41) et ses précisions de la partie 2. Aucune règ
 - Demandée explicitement par Broly ; calculs de la 0.15.0 validés par Broly sous Windows. Publie J14 (navigation en modules, D40) et J15 (cases LMNP dans le module IR, option A, D41 et D42, golden L01 à L24) depuis la clôture `1c9322d`.
 - Contrôles avant publication : `git status` propre ; `travail` = `archive/travail` (`d030352`) ; build 0 avertissement ; tests Architecture 115, Core 1148, Optimiseur 90, Regles 536, Presentation 1636 ; `garde-donnees.sh` OK ; `verif-licences.sh` OK (18 paquets) ; une seule adresse (noreply) ; occurrences de mots sensibles toutes justifiées (mot de passe de l'enregistrement chiffré, tests associés) ; mentions de licences interdites seules (CLAUDE.md, consignes dev, licences-autorisees) ; aucun `*.impotsource`, exe ni empreinte suivis ; 20 PDF, tous dans le dossier des fixtures fictives et marqués ; `*.ps1` avec BOM ; 890 golden, tous `"FoyerFictif": true`.
 - Commit de clôture selon D26 (arbre de `travail`, parent `origin/main`) ; CI à suivre par `gh run watch`.
+
+## J16 — cadrage du résultat LMNP au réel (étape 2 de D41, option B) (2026-11-30)
+- Note `docs/fiscal/lmnp-reel-cadrage.md` et décision **D43 proposée, en attente de Broly**. Aucun code, aucun paramètre ni golden modifié.
+- verificateur-fiscal : BOFiP toujours inaccessible (403), aucun cas chiffré officiel ; 17 règles non sourcées proposées (V100 à V116) ; art. 199 quater B abrogé pour 2025 ; date d'effet de l'art. 150 VB III confirmée au 2025-02-15.
+- Prochaine étape : arbitrage de Broly sur Q1 à Q8 (découpage, valeurs par défaut, accès au BOFiP, plusieurs biens, lien avec le module IR, recettes, golden construits, cumul des amortissements admis), puis J17.
+
+## J17 — immobilisations et amortissements LMNP (2026-11-30)
+Non commité (validateur et reviewer à lancer). Version 0.17.0. D43 validée ; périmètre : Core pur, sans écran, sans compte de résultat, sans art. 39 C, sans lien IR, sans fichier.
+
+### Fait
+- Core : `ImmobilisationsLmnp.cs` (titulaire, nature, option des frais, `Immobilisation`, `BienMeuble`, résultats, lignes de la 2033-C) et `CalculAmortissementsLmnp.cs` (`Calculer(biens, option, exercice)`, `FinDuPlan`).
+  Linéaire seul (V106), départ à la mise en service (V104), prorata en jours exacts en une division et dernière année résiduelle (V105), ventilation des frais incorporés entre Terrain et Construction (V113), aucun arrondi
+  (arrondi à l'euro de la 2033-NOT-SD p. 6 : J18). Terrain jamais amorti, aucune valeur par défaut. Sorties : par immobilisation (base, cumul début, dotation, cumul fin, VNC ou VNC de sortie, jours), par bien et total
+  (2033-C par nature : brut début, augmentations, diminutions, brut fin ; amortissements début, dotations, diminutions, fin), frais passés en charge, VNC des sorties ; trace (codes `lmnp-amort.*`).
+- Regles : aucun paramètre ni JSON (aucune valeur chiffrée sourcée à coder pour J17).
+- Golden `lmnp-amort-O1, O2` (exemples officiels BOFiP) et `C1` à `C5` (cas construits, double calcul du verificateur-fiscal), tous `"FoyerFictif": true`.
+- Documents : V101 à V106 et V113 dans `a-verifier-simulateur.md` ; 8 entrées dans `CHANGELOG-FISCAL.md`.
+
+### Rouge puis vert
+- Rouge (tests écrits avant le code) : `dotnet test ImpotSource.Linux.slnf -m:1` : `error CS0246: The type or namespace name 'Immobilisation' could not be found` (et `NatureImmobilisation`, `BienMeuble`, `OptionFraisAcquisition`, `ResultatAmortissementsLmnp`).
+- Premier vert partiel : `Failed: 3` (`Le_29_fevrier_…` : test erroné, 2028 étant bissextile, remplacé par une durée de 3 ans ; golden C1 et C2 : jours du terrain attendus 73 au lieu de 0, golden corrigés : un terrain n'est jamais amorti).
+- Version : `La_version_est_0_17_0` rouge (`Expected: "0.17.0" Actual: "0.15.0"`) puis vert après `Directory.Build.props`.
+- Vert final : Architecture 115, Core 1186 (+38), Optimiseur 90, Regles 536, Presentation 1636 ; build 0 avertissement ; `garde-donnees.sh` OK.
+
+### Écarts et points à trancher
+- Les frais d'acquisition passés en charge sont exposés tels que saisis par bien : le modèle n'a pas de date d'acquisition, J18 devra décider de l'exercice où ils sont déduits (V110).
+- Une immobilisation sortie le 1er janvier N reste dans l'exercice N (diminution du brut, 0 jour) ; sortie avant le 1er janvier N ou mise en service après le 31 décembre N : exclue.
+- Les frais ventilés autres que le dernier élément ne sont pas arrondis (decimal exact) ; le reste est au dernier Terrain ou Construction.
+
+### Prochaine étape
+- Validateur puis reviewer sur J17 ; commit atomique. Puis J18 : compte de résultat, art. 39 C II (limite par bien, V108 à V112), cumul des amortissements affiché, arrondi à l'euro des lignes déclarées (2033-NOT-SD p. 6) ; fiches BOFiP à demander : § 8.4 de `lmnp-reel-cadrage.md`.
+
+### J17 (D43, 0.17.0) : commité
+- Commits `3bbef48` (D43 validée, lecture BOFiP, statut V100 à V116) et `bd62e87` (code J17), poussés vers `archive/travail`. Validateur OK : Architecture 115, Core 1186, Optimiseur 90,
+  Regles 536, Presentation 1636 ; builds 0 avertissement ; garde-donnees OK ; rouge par mutation (résiduel désactivé : 8 échecs ; jour de sortie compté : 2 échecs ; restauré, sha256 identique).
+  Reviewer sans bloquant.
+- Cas V : **V100 levé** (terrain non amortissable, ventilation par le loueur, CHAMP-40-20 § 58). Partiellement levés : V101, V102, V103, V106, V109, V115, V116. **Toujours non sourcés** :
+  V104 (point de départ), V105 (prorata), V107, V108, V110, V111, V112, V113 (ventilation des frais), V114. Codés en J17 et inscrits dans `a-verifier-simulateur.md` : V101 à V106, V113.
+- Golden : O1 (BOI-BIC-AMT-10-30-20 § 30) et O2 (BOI-BIC-CHAMP-40-20 § 340) « exemple officiel » ; C1 à C5 « construit » (double calcul du verificateur-fiscal), à remplacer dès qu'un exemple BOFiP existe.
+- Remarques non bloquantes reportées à J18 : tests dédiés des bornes (sortie avant la fin du plan dans l'année de fin, sortie = fin, sortie = MES, durée 1 an) ; plafond de la durée saisie
+  (débordement de date au-delà de l'an 9999) ; valeur littérale dans le test à quotient non décimal fini ; trace des totaux 2033-C et des exclusions ; exercice de déduction des frais
+  d'acquisition en charge (date d'acquisition absente du modèle, V110) ; Vxx de J17 sans résultat chiffré selon chaque lecture (à compléter en J18, quand le résultat existe).
+- Points à arbitrer par Broly : (1) fiches BOFiP à télécharger (`lmnp-reel-cadrage.md` § 8.4, en priorité BOI-BIC-AMT-20-10 pour V104/V105 et BOI-BIC-AMT-20-40-10 pour 39 C) ;
+  (2) occupation privée du bien par le loueur (CHAMP-40-20 § 59) : saisie ou hors périmètre (V117 proposé pour J18) ; (3) réduction 199 sexvicies / art. 39 G : hors périmètre avec message ?
+  (4) seuil de 500 € HT : affichage informatif ou rien ; HT ou TTC pour un loueur non redevable de la TVA.
+- Prochaine étape : **J18** — compte de résultat, art. 39 C II (par bien : logement et meubles), cumul des amortissements admis affiché, arrondi à l'euro des lignes déclarées (2033-NOT-SD).
+
+## J18 — compte de résultat LMNP au réel et art. 39 C II (2026-11-30)
+Version 0.18.0. Périmètre : Core (calcul seul) et deux textes de présentation ; ni écran, ni fichier, ni lien avec le module IR (J19).
+
+### Fait
+- D43 : ajout daté du 2026-11-30 (arbitrages de Broly sur les points J17). Cadrage § 8.5 : lecture de BOI-BIC-AMT-20-10-20120912 et BOI-BIC-AMT-20-40-10-20120912 (hors dépôt).
+- Core : `CalculResultatLmnp` / `ResultatLmnpReel` : par bien, recettes (loyers + valeur locative d'occupation privée), charges par ligne 2033-B (242, 244, 294), frais d'acquisition en charge
+  l'année d'acquisition seulement (date obligatoire dans ce cas), VNC des sorties ; plafond 39 C II.2 = max(0, recettes − autres charges) par bien ; dotation de l'année d'abord, puis différés
+  du plus ancien au plus récent ; stock différé de fin par année d'origine ; cumuls pratiqué et admis en déduction. Liasse 2033-B par titulaire, lignes arrondies à l'euro (0,50 → 1), résultat
+  recalculé sur les lignes arrondies (V119). Case « comptabilité super-simplifiée » tracée, sans effet de calcul (V107).
+- Remarques J17 : bornes de sortie testées (caractérisation, aucun défaut), durée plafonnée (fin du plan ≤ an 9999), trace des totaux 2033-C et des exclusions, `BienMeuble.DateAcquisition`.
+- Présentation : `ModuleLmnp.MentionHorsPerimetre` (art. 199 sexvicies, art. 39 G) et `MentionFaibleValeur` (500 € HT, information seulement, V118).
+- Golden construits `lmnp-res-C1` à `C8` (double calcul du verificateur-fiscal conforme) ; aucun golden existant modifié.
+
+### Rouge puis vert
+- Rouge : compilation (`CS0246 'ChargeLmnp'`, `'ExerciceBienMeuble'`…), golden `Expected: 8 / Actual: 0`, durée maximale `No exception was thrown`, trace 2033-C `Assert.Single() Failure`,
+  mentions (`'ModuleLmnp' does not contain a definition for 'MentionHorsPerimetre'`), version `Expected: "0.18.0" Actual: "0.17.0"`.
+- Vert final (validateur) : Architecture 115, Core 1233 (+47), Optimiseur 90, Regles 536, Presentation 1640 (+4) ; builds Linux et App 0 avertissement ; garde-donnees OK.
+  Mutations : plafond 39 C supprimé 14 échecs, ordre des différés inversé 2, arrondi bancaire 6 ; fichier restauré (sha256 identique).
+- Reviewer : aucun bloquant.
+
+### Cas V
+- Levés : **V104** (principe : mise en service, AMT-20-10 § 110 à 160) ; **V117** pour les recettes (CHAMP-40-20 § 59).
+- Partiellement levés : V105 (jours exacts, § 240 ; dénominateur, dernière année, jour de sortie et arrondi non écrits), V109 (CHAMP-40-20 § 57, inchangé).
+- Non sourcés (codés selon la lecture retenue) : V107, V108, V110, V112, V117 (loyer acquis), V118, V119 ; V111 (cessation, cession) non codé (J19 ou hors périmètre).
+- Constat : BOI-BIC-AMT-20-40-10 n'est qu'un sommaire ; les règles de l'art. 39 C sont dans ses sous-fiches -10, -20, -30, -40, non fournies. Aucun exemple chiffré officiel de 39 C.
+
+### Remarques non bloquantes du reviewer (reportées à J19)
+1. Trace J17 « frais d'acquisition passés en charge » émise à chaque exercice alors que J18 ne les déduit que l'année d'acquisition (libellé ou émission à corriger).
+2. Cumul admis négatif possible si le stock différé saisi dépasse le cumul pratiqué (bien repris en cours) : plancher et message, ou validation.
+3. Cumul pratiqué : un composant sorti compte l'année de sa sortie puis disparaît (chute d'une année sur l'autre) : à inscrire en Vxx ou documenter.
+4. Test manquant : bien sans dotation dont les différés antérieurs sont imputés.
+5. Bornes à tester : dotation = plafond (± 0,01) ; frais acquis en N−1, N, N+1 ; année d'origine d'un différé = exercice − 1.
+6. Commentaire XML de `MainViewModel.TitreFenetre` : exemple resté en 0.17.0.
+- Pistes du verificateur-fiscal : golden C1 avec la case super-simplifiée cochée ; alternative V117 de C6 à compléter (stock, réintégration, cumul admis).
+
+### Prochaine étape
+- **J19** : reports pluriannuels (reprise N−1 → N), section `"locationMeublee"` du fichier (contenu version 2), bouton « reprendre dans le module IR » (5NA / 5NY, 5GA à 5GJ), écran du module
+  (mentions J18 comprises), cessation de la location (39 C II.3, V111), remarques ci-dessus.
+
+### J18 (D43, 0.18.0) : commité
+- Commits `beff092` (ajout à D43, cadrage § 8.5) et `8d6eb55` (code J18), poussés vers `archive/travail`.
+
+## J19 — passe A (Core) : limite globale, cessation, période, affectation, reprise (2026-11-30)
+Passe A seulement : Core, tests et golden ; ni écran, ni section `"locationMeublee"` du fichier, ni bouton « reprendre dans le module IR » (passe B). Pas de changement de version (0.18.0). Non commité (le validateur et le reviewer suivent).
+
+### Fait
+- **Limite 39 C II globale par titulaire** (BOI-BIC-AMT-20-40-10-20-20170301 § 100) à la place de la limite par bien ; fraction exclue répartie au prorata des excédents (V120) ; différés antérieurs imputés dans le reste
+  de la limite globale, plus ancien d'abord tous biens confondus, à origine égale dans l'ordre de saisie (V121) ; `RefPlafond` corrigée (CHAMP-40-20 § 57 devient -20 § 100). Suivi par bien et par année d'origine conservé
+  (`SuiviDifferesBien` : stock de début, différé de l'année, imputé, éteint, stock de fin ; -40 § 1). `ResultatLmnpReel.Limites` expose la limite de chaque titulaire.
+- **V117** : valeur locative dans les recettes, exclue du loyer acquis de la limite (-20 § 50).
+- **Charges non afférentes aux biens** (-20 § 70) : `ExerciceTitulaireLmnp.ChargesNonAfferentes`, hors limite ; ligne 2033-B de leur nature (242 pour comptabilité, honoraires, domiciliation : lecture tracée).
+- **Période de location** (-20 § 1, al. 2) : `ExerciceBienMeuble` (dates de début et de fin facultatives, une seule période, V122) ; fraction limitée = dotation × jours loués / jours de l'année, le reste déduit sans limite.
+- **Cessation (V111)** : case `NonLoue` ; bien hors limite, dotation hors limite, stock imputé après la limite 39 C sur le bénéfice restant du titulaire sans déficit, plus ancien d'abord (E4). **Cession (V123)** : date facultative ;
+  stock du bien cédé éteint (affiché, non déductible), plus-value hors périmètre (trace), bien non repris.
+- **Affectation par titulaire** (V124) : 5NA/5NM/5NY/5WE, 5OA/5OM/5OY/5XE, 5PA/5PM/5PY/5YE selon le choix saisi ; **alerte d'information** au-delà de 23 000 € de recettes du titulaire (V125, `ParametresLmnp` facultatif).
+- **Reprise N vers N+1** : `CalculResultatLmnp.RepriseExerciceSuivant` (pure) : stocks par bien et origine (cédés exclus), déficits 5GA à 5GJ décalés, imputation de J15 réutilisée via `CalculLmnp.Reports` (surcharge interne, sans duplication).
+- **Cumul admis négatif** : refus avec message explicite (stock repris > cumul pratiqué au début de l'exercice). **Composant sorti** : note de trace (baisse du cumul affiché). Remarques du reviewer J18 : trace des frais d'acquisition
+  émise seulement l'exercice d'acquisition ; bornes testées (dotation = plafond et ± 0,01, frais acquis en N−1, N, N+1, différé d'origine exercice − 1, bien sans dotation avec différés imputés).
+- **Golden** : `lmnp-res-E1` à `E4` (exemples officiels transposés, BOFiP § 70, 90, 150, 190, 200) ; successeurs `C9` (remplace C5) et `C10` (remplace C6) ; cas construits `C11` (période), `C12` (cessation), `C13` (charges non afférentes),
+  `C14` (répartition), `C15` (cession). **`C5` et `C6` (J18) faux selon les sous-fiches : fichiers NON modifiés**, inscrits dans `GoldenResultatLmnpTests.Remplaces` (successeur et motif), exclus de la théorie, test d'existence du successeur.
+  C1 à C4, C7, C8 inchangés et verts. Tous `"FoyerFictif": true`.
+- Docs : `a-verifier-simulateur.md` (statuts J19 sur V105, V107 à V112, V117 à V119 ; nouveaux V111, V120 à V126), `CHANGELOG-FISCAL.md` (dont les corrections de V109 et V117).
+
+### Rouge puis vert
+- Golden d'abord : `Failed: 3, Passed: 12` (C9 `Expected: 5000 Actual: 3000`, C10 `Expected: 4000 Actual: 5000`, E4 `Expected: [AmortissementDiffere { AnneeOrigine = 2021, Montant = 30000 }] Actual: []`) ; **E1 à E3 verts d'emblée** (l'arithmétique par bien coïncide
+  avec les exemples).
+- Limite globale : compilation `CS0246 'ExerciceTitulaireLmnp'` puis vert `Passed: 123` (filtre `Lmnp`).
+- Période, cessation, cession : `Failed: 13, Passed: 3` (ex. `Expected: 184 Actual: 0`, `Expected: 8000 Actual: 4000`) puis, après deux corrections de test et de code, `Passed: 139`.
+- Golden C11 à C15 (lecteur de golden inchangé) : `Failed: 3` (C11 `Expected: 4500 Actual: 500`, C13 `Expected: 3000 Actual: 2400`, C15 `Expected: [] Actual: [... 2023 ... 1000]`) puis `Passed: 144`.
+- Affectation : `CS0117 'CodesTrace' does not contain a definition for 'LmnpResAffectation'`, `CS1061 'LiasseLmnp' ... 'Affectation'`, `CS1501 ... 7 arguments` ; puis un échec de bornes (`recettes: "23000.01"`, alerte sur l'arrondi au lieu de l'exact) corrigé ; `Passed: 164`.
+- Reprise : `CS0117 ... 'RepriseExerciceSuivant'` puis `Passed: 205` (un test mal posé corrigé : deux biens d'un même titulaire se compensent).
+- Composant sorti : `Failed: 1 (Expected: 2 Actual: 0)` puis `Passed: 124` (filtre `ResultatLmnp`).
+- **Vert final** (`dotnet test ImpotSource.Linux.slnf -m:1`) : Architecture 115, **Core 1318 (+85)**, Optimiseur 90, Regles 536, Presentation 1640 ; build 0 avertissement, 0 erreur.
+
+### Écarts et lectures retenues
+- Tests J18 **modifiés** (ce sont des tests, pas des golden) : `Les_biens_d_un_titulaire_se_compensent_mais_la_limite_reste_par_bien` (renommé, titulaire 2 000) et `La_valeur_locative_est_ajoutee_aux_recettes_et_au_plafond` (renommé, V117 corrigé) ;
+  `GoldenResultatLmnpTests.Les_8_golden_existent…` remplacé par des contrôles sans effectif fixe (nature construite ou officielle).
+- E4 : l'immobilisation du bien A est fictive (100 000 sur 7 ans, 2018, dotation 2025 nulle) pour que le cumul admis reste positif ; la fiche n'en donne pas.
+- Seuil de 23 000 € : lu dans `ParametresLmnp.SeuilLmp` (même montant, art. 155 IV 2) faute de paramètre dédié ; à séparer en passe B (Regles) si la fiche l'exige (V125).
+- Le « cumul des amortissements pratiqués antérieurs » n'est pas une entrée : le modèle J18 le recalcule depuis la mise en service des immobilisations.
+- Limite connue : la dotation de l'exercice de cession n'est pas réduite à la date de cession (V123).
+
+### Prochaine étape
+- Validateur puis reviewer sur la passe A ; commit atomique. Puis **passe B** : section `"locationMeublee"` du fichier (contenu version 2 : reprise, titulaires, dates), bouton « reprendre dans le module IR » (5NA/5NM/5NY/5WE, 5GA à 5GJ),
+  écran du module (mentions J18 comprises), éventuel paramètre dédié du seuil de 23 000 €.
+
+## J19 — passe B (Presentation, Regles, App minimale) (2026-11-30)
+Version **0.19.0**. Non commité (la passe A reste non commitée ; validateur puis reviewer suivent). Écran XAML du module : **passe C**.
+
+### Fait
+- **Regles / Core** : paramètre `seuilCotisationsSocialesLoueursMeubles` (23 000 €, CSS art. L. 611-1, 6°, LEGIARTI000042683852, en vigueur au 2025-12-31 ; vérifié le 2026-11-30), `ParametresLmnp.SeuilCotisationsSociales`, distinct de `SeuilLmp` ;
+  l'alerte de la passe A le lit (plus de constante ni de lecture de `SeuilLmp`). Entrée CHANGELOG-FISCAL ; V125 mis à jour.
+- **ViewModel `ModuleLmnp`** (`ImpotSource.Presentation.Modules.Lmnp`, partial : saisie, calcul, section, reprise) : module **Disponible**, sa propre vue (`Vue => this`), sans WPF, E/S ni `ICommand` (méthodes simples, comme `DocumentFoyer`).
+  Saisie en champs texte `ChampLmnp` (montants fr-FR explicite : virgule, ≤ 2 décimales, espaces de milliers ; dates JJ/MM/AAAA ; entiers ; erreur par champ ; champ obligatoire vide = brouillon, « saisie incomplète »).
+  Refus du moteur (`ArgumentException`, y compris cumul admis négatif) = message `MessageRefus`, jamais d'exception ; résultat jamais périmé.
+- **Fichier** : contrat neutre `Modules.ISectionEnregistrable` (clé, `EstVide`, `SaisieModifiee`, `EcrireSection`, `VerifierSection`, `ChargerSection`) ; `ContenuFoyer` : contenu **1 si la section est vide (octets identiques à 0.18), 2 sinon** ;
+  lecture 1 et 2 ; version 3, section inconnue ou répétée, section en contenu 1, contenu 2 sans section, champ LMNP invalide : refusés. `DocumentFoyer` : indicateur « modifié », Ouvrir et Importer couvrent le module (Ouvrir d'un contenu 1 ou
+  Importer vident le module ; un contenu invalide laisse tout inchangé). **Il n'existe pas de commande « Nouveau »** dans le code (seuls Ouvrir, Enregistrer, Enregistrer sous, Importer) : rien à couvrir. Chiffrement inchangé (D28).
+- **Reprise dans le module IR** : `ReprendreDansIr()` produit `ReprisePourIr` (contrat neutre) ; la `Coquille` l'applique à `MainViewModel` : changements = cases dont le texte normalisé diffère ; **confirmation**
+  `IDialogues.ConfirmerRepriseDansIr` seulement si une saisie existante non vide serait écrasée ou vidée ; refus ou dialogues non attachés = aucune case modifiée ; un seul recalcul de l'IR (`GrouperModifications`).
+  Implémentée dans `DialoguesWindows` (MessageBox Oui/Non, liste « code (libellé) : ancienne → nouvelle »).
+- **Version 0.19.0** (`Directory.Build.props`) ; commentaires de version corrigés (`MainViewModel.TitreFenetre`, `Coquille.NomEtVersion`, `InformationsApplication`).
+- Tests d'architecture : test renommé (`Un_module_ne_depend_ni_de_l_IR_…`, appliqué à LMNP sans affaiblissement), contrats neutres sans dépendance vers les modules, Enregistrement, IR, Import ni WPF ; types du module ; `DialoguesWindows`.
+
+### Rouge puis vert
+- Regles : compilation `CS1061 'ParametresLmnp' does not contain a definition for 'SeuilCotisationsSociales'` puis `Passed: 538` (une assertion de test trop stricte sur « 155 IV 2 » corrigée) ; Core filtre `ResultatLmnp` : `Passed: 125`.
+- Presentation : compilation `CS0246 'BienSaisie'`, `CS0234 'ChangementCaseIr'` ; première exécution `Failed: 9, Passed: 1738` (version `Expected: "0.19.0" Actual: "0.18.0"`, mention « à venir » du LMNP, golden de fichier attendu avec « Situation C »
+  alors que la valeur initiale n'est pas écrite, 4 attentes chiffrées de test corrigées : limite globale entre deux biens d'un même titulaire, déficit 5GA imputé par l'IR, E3 résultat comptable −1 550) ; après code : `Failed: 1` (version seule) puis `Passed: 1747`, 1748 avec le test d'import.
+- Aucun golden modifié ; aucun test de la passe A affaibli (le seul ajout est le paramètre du constructeur dans `ResultatLmnpRepriseTests`).
+
+### Choix d'architecture
+- Contrats neutres dans l'espace racine `Modules` (aucune dépendance vers un module, Enregistrement, IR, Import) ; `IDialogues` (Enregistrement) référence `ChangementCaseIr` (Modules) : dépendance Enregistrement → Modules, la coquille faisant déjà l'inverse (pas de règle d'architecture contre).
+- Section écrite = textes saisis (`"loyers":"6 000,50"`), seuls les champs non vides ; clés : `optionFrais`, `comptabiliteSuperSimplifiee`, `titulaires[{titulaire, recettesSoumisesCotisations, chargesNonAfferentes[]}]`, `biens[{libelle, titulaire,
+  dateAcquisition, fraisAcquisition, debutLocation, finLocation, nonLoue, dateCession, loyers, valeurLocative, immobilisations[], charges[], differes[]}]`, `deficitsAnterieurs{5GA…}` ; identifiants de bien non écrits (`B1`, `B2`… recalculés).
+- Un champ obligatoire vide est **admis dans le fichier** (brouillon enregistrable) ; un texte non vide invalide le refuse.
+- La reprise exige au moins un bien et un calcul à jour (sinon un module vide effacerait les cases de l'IR). Les cases du déclarant 2 hors couple sont recopiées telles quelles : l'IR les signale (saisie incomplète) ; le module LMNP ne connaît pas la situation du foyer.
+- Alerte 23 000 € (information) et mentions affichées par le module ; `Mention` (IModule) vide : **la vue actuelle `VueAVenir` du LMNP n'affiche donc plus rien** jusqu'à la passe C (`MainWindow.xaml` : le `DataTemplate` de `ModuleLmnp` est à remplacer).
+- `MainViewModel` : `EnregistrerSection` (avant `AttacherDocument`), `SectionsFichier`, `ParametresLmnp`, `AnneeRevenus` internes.
+
+### À lier par l'écran XAML (passe C) — `DataContext` = `ModuleLmnp`
+- Saisie : `Biens` (`ObservableCollection<BienSaisie>`), `AjouterBien()`, `SupprimerBien(bien)`, `OptionFrais` (+ `ChoixModuleLmnp.OptionsFrais`), `ComptabiliteSuperSimplifiee`, `Titulaires` (3 : `Nom`, `RecettesSoumisesCotisations`, `ChargesNonAfferentes`,
+  `AjouterCharge()`, `SupprimerCharge(c)`), `Deficits` (10 : `Code`, `Libelle`, `AnneeOrigine`, `Montant`). `BienSaisie` : `Libelle`, `Titulaire` (+ `ChoixModuleLmnp.Titulaires`), `DateAcquisition`, `FraisAcquisition`, `DebutLocation`, `FinLocation`,
+  `NonLoueSurExercice`, `DateCession`, `Loyers`, `ValeurLocative`, `Immobilisations` / `Charges` / `Differes` avec `Ajouter…()` et `Supprimer…(x)`. `ImmobilisationSaisie` : `Libelle`, `Nature` (+ `ChoixModuleLmnp.Natures`), `Valeur`, `DureeAnnees`,
+  `DureeApplicable`, `MiseEnService`, `Sortie`. `ChargeSaisie` : `Libelle`, `Nature` (+ `NaturesCharges`), `Montant`. `DiffereSaisie` : `AnneeOrigine`, `Montant`. Chaque champ `ChampLmnp` : `Libelle`, `Texte` (TwoWay), `Erreur`, `HasErreur`, `Obligatoire`.
+- État : `EtatCalcul`, `EstIncomplet`, `EstRefuse`, `EstCalcule`, `MessageEtat`, `MessageRefus`, `Erreurs` (`Contexte`, `Message`).
+- Résultats : `ResultatsBiens` (`ResultatBienAffiche` dont `Suivi`), `ResultatsTitulaires` (dont `CaseAffectation`, `MontantAffecte`), `Immobilisations2033C`, `CumulPratiqueTotal`, `CumulAdmisTotal`, `Reprise` (`Stocks`, `Deficits`, `ResultatFoyer`,
+  `DeficitsImputes`, `SoldePerdu`), `Trace` (`LigneTraceAffichee`, `SectionTrace.LocationMeublee`), `AlertesCotisations`.
+- Reprise : `PeutReprendreDansIr` (activation du bouton), `ReprendreDansIr()` (clic), `MessageReprise`.
+- Mentions : `MentionLegale`, `MentionNeConseillePas`, `MentionHorsPerimetre`, `MentionFaibleValeur`. Fichier : rien à lier (menu commun inchangé).
+
+### Limites et points ouverts
+- Pas de commande « Nouveau » ; l'import PDF vide le module LMNP (comme tous les champs de l'IR).
+- La reprise N+1 (stocks, déficits) est affichée, pas recopiée dans le module IR ni dans un fichier N+1.
+- Saisie : un titulaire sans bien ne peut porter que des charges non afférentes refusées par le moteur (message) ; la case « soumises aux cotisations » d'un titulaire sans bien est ignorée.
+
+## J19 — passe C (écran WPF du module Location meublée) (2026-11-30)
+Version 0.19.0 inchangée. Non commité (passes A et B non commitées ; validateur puis reviewer suivent). Aucun paramètre ni règle fiscale modifié : pas d'entrée CHANGELOG-FISCAL.
+
+### Fait
+- `src/ImpotSource.App/VueModuleLmnp.xaml` et `.xaml.cs` : vue du module (DataContext = `ModuleLmnp`, hérité du `DataTemplate` de `MainWindow.xaml`, qui remplace `VueAVenir` pour le LMNP ; `VueAVenir` ne sert plus qu'à la taxe foncière).
+  Code-behind : relais des clics vers `AjouterBien`, `SupprimerBien`, `Ajouter/SupprimerImmobilisation`, `Ajouter/SupprimerCharge` (bien, titulaire), `Ajouter/SupprimerDiffere`, `ReprendreDansIr` ; aucune logique ni calcul
+  (la suppression d'un élément imbriqué essaie chaque bien ou titulaire : la méthode publique retourne faux si l'élément n'y figure pas).
+- En-tête du module : `MentionNeConseillePas` et `MentionLegale` toujours visibles (la `MentionLegale` est donc affichée aussi dans l'en-tête commun de la fenêtre : doublon voulu par la consigne de la passe C, à arbitrer par Broly s'il gêne).
+- Panneau de droite permanent : `MessageEtat`, `Erreurs` (si incomplet), `MessageRefus` (si refusé), bouton « Reprendre dans le module IR » (`PeutReprendreDansIr`) et `MessageReprise`.
+- Onglets : Biens (option des frais, super simplifiée ; par bien : champs, période de location, « non loué sur tout l'exercice », cession, immobilisations, recettes, charges, différés repris) ; Titulaires ; Reprise de l'année précédente
+  (déficits 5GA à 5GJ) ; Résultat (par bien, par titulaire avec case d'affectation et montant) ; Cumul des amortissements et 2033-C ; Suivi des différés ; Reprise pour l'année suivante ; Trace ; Mentions
+  (`MentionHorsPerimetre`, `MentionFaibleValeur`, `AlertesCotisations`). Les résultats ne s'affichent que si `EstCalcule`.
+- Chaque champ : gabarit unique `GabaritChamp` (libellé, « * » si obligatoire, TextBox `Texte` en `UpdateSourceTrigger=PropertyChanged`, `Erreur` visible via `HasErreur`, `AutomationProperties.Name`). Aucune couleur ni aucun style global nouveau (styles locaux à la vue).
+
+### Rouge puis vert
+- Rouge : `dotnet test tests/ImpotSource.Architecture.Tests` : `Failed: 6, Passed: 121` (fichiers `VueModuleLmnp.xaml(.cs)` absents, `DataTemplate` du LMNP encore sur `VueAVenir`).
+- Vert : `Passed: 127` ; puis `dotnet test ImpotSource.Linux.slnf` : Architecture 127, Core 1319, Optimiseur 90, Regles 538, Presentation 1748, tous verts ; `tools/garde-donnees.sh` OK ; build App `0 Warning(s), 0 Error(s)` (BAML généré).
+- Tests ajoutés (`ModulesAppTests`) : template LMNP, liaisons obligatoires et intitulés des sections, `AutomationProperties.Name` sur chaque TextBox/Button/ComboBox/CheckBox et liaison `Texte` en `PropertyChanged`, code-behind limité aux méthodes publiques et sans type numérique,
+  gestionnaires `Click` existants, `VueAVenir` réservé à la taxe foncière. `LiaisonsXamlTests` : types du module ajoutés à l'union, et contrôle strict de `VueModuleLmnp.xaml` contre les seuls types publics du module LMNP (≥ 60 liaisons).
+- Limite du contrôle : premier niveau de chemin seulement ; les `x:Static` vers `ChoixModuleLmnp` et les contextes réels ne sont validés qu'à l'exécution.
+
+### À vérifier par Broly sous Windows (écran LMNP)
+1. Barre latérale : « Location meublée (LMNP) » affiche l'écran (plus « à venir ») ; basculer vers l'IR et revenir conserve la saisie. Mentions (ne conseille pas, mention légale) visibles en haut sur tous les onglets ; lisibilité, pas de débordement à 1000 px de large.
+2. Onglet Biens : « Ajouter un bien » crée un bloc ; titre du bloc suit le libellé ; « Supprimer le bien » le retire (avec ses sous-listes) ; plusieurs biens ; listes déroulantes (option des frais, titulaire) affichent les libellés français et prennent la valeur choisie.
+3. Saisie d'un bien complet : libellé, titulaire, date d'acquisition, frais, début et fin de location, cession, loyers, valeur locative ; une immobilisation de chaque nature (le champ Durée disparaît pour un terrain et réapparaît sinon) ;
+   une charge de chaque nature ; un stock différé (année d'origine, montant). Ajout et suppression de chaque sous-élément retirent bien l'élément cliqué (et pas un autre).
+4. Case « Non loué sur tout l'exercice » : effet sur le résultat (cessation) et message ; cession en cours d'exercice.
+5. Erreurs : montant « 12,345 », date « 31/02/2025 », entier négatif ou texte : message rouge sous le champ ; champ obligatoire vide : « saisie incomplète » dans le panneau de droite avec contexte (bien, élément, champ) ; le résultat disparaît (jamais périmé).
+6. Onglet Titulaires : case « recettes soumises aux cotisations » par titulaire ; ajout et suppression d'une charge non afférente ; effet sur la case d'affectation (5NA/5NY ou 5NM/5WE et équivalents).
+7. Onglet Reprise de l'année précédente : 10 cases 5GA à 5GJ avec leur année d'origine ; saisie en euros entiers, refus d'une décimale.
+8. Onglet Résultat : par bien et par titulaire (recettes, charges, dotation, limite 39 C, déduit, différé, imputé, résultat fiscal, case d'affectation et montant) ; indications « location cessée » et « bien cédé ».
+9. Refus du cumul négatif : saisir une situation menant à un cumul d'amortissements admis négatif : `MessageRefus` rouge dans le panneau, aucun résultat affiché, aucune exception ni fermeture.
+10. Onglets Cumul et 2033-C (tableau, alignement des montants), Suivi des différés (stocks par année d'origine : début, imputé, éteint, fin), Reprise pour l'année suivante (stocks, déficits 5GA à 5GJ décalés d'un an, résultat du foyer, imputé, solde perdu), Trace (lignes, références).
+11. Onglet Mentions : hors périmètre, faible valeur (information), alertes cotisations (23 000 €) sans effet sur le calcul.
+12. Bouton « Reprendre dans le module IR » : grisé tant que le calcul n'est pas à jour avec au moins un bien ; recopie sans confirmation si les cases de l'IR sont vides ou identiques (message affiché) ;
+    avec une saisie IR existante différente : boîte Oui/Non listant « code (libellé) : ancienne → nouvelle » ; Non = aucune case modifiée ; Oui = cases écrasées et un seul recalcul de l'IR ; le message est effacé à la modification suivante de la saisie LMNP.
+13. Fichier : enregistrer avec des données LMNP, fermer, rouvrir : tout est restitué (biens, sous-éléments, titulaires, déficits, option) ; enregistrer sans aucune saisie LMNP puis rouvrir avec la version 0.18 si disponible (contenu 1) ;
+    ouvrir un fichier 0.18 : le module LMNP est vide, aucun avertissement ; ouvrir un fichier avec section LMNP invalide : refus avec message, saisie courante inchangée ; fichier chiffré (D28) idem ; indicateur « modifié » après une saisie LMNP.
+14. Accessibilité : navigation au clavier (Tab, flèches des listes déroulantes, Espace sur les cases), lecteur d'écran (noms des champs et boutons), message d'erreur lisible sans la couleur seule.
+
+## J19 — correctifs de relecture (non commités)
+### Bloquant 2 : double prorata de la dotation l'année de mise en service (Core)
+- Rouge : `dotnet test tests/ImpotSource.Core.Tests --filter PeriodeCessation` : `Failed: 2, Passed: 16` (`Expected: 2520.5479... Actual: 1270.6323...` ; `Expected: 1260.27 Actual: 635.32`).
+- Vert : Core `Passed: 1321` (aucun golden modifié). `Etat.DotationLimitee` calculée par immobilisation sur la fenêtre amortie (mêmes bornes que J17). Note : la fraction du second cas vaut 1 260,27 (2 520,5479 / 2), non 1 260,275 (arrondi de la valeur arrondie).
+- V122 bis (a-verifier-simulateur.md) et CHANGELOG-FISCAL ajoutés.
+### Bloquant 1 : un champ LMNP invalide ne rend plus le fichier illisible (Presentation)
+- Rouge : `dotnet test tests/ImpotSource.Presentation.Tests` : `Failed: 10, Passed: 1743` (ouverture refusée avec « Loyers : Caractères non admis… » ; substitut isolé non refusé à l'écriture ; plus de 1 000 éléments accepté).
+- Vert : `Passed: 1754`. `VerifierSection` ne contrôle plus que la forme (plus d'`ErreursDeTexte`), au plus 1 000 éléments par tableau (`ModuleLmnp.ElementsMaximum`) ; texte invalide rechargé tel quel et signalé par le champ. `ContenuFoyer.Serialiser` refuse un substitut isolé dans une section (`ContenuInvalide`). Tests : aller-retour enregistrer puis ouvrir avec `12,5x` et `31/02/2020` (IR et LMNP rechargés, `HasErreur`), forme invalide toujours refusée. Module jetable conservé dans `VerifierSection` (pas d'alternative simple sans dupliquer le schéma).
+- SPEC § 7 amendé (ligne ajoutée) ; ligne d'amendement « écran livré en passe C » ajoutée au paragraphe Modules.
+### Non bloquants
+- V120 : reprise manuelle au centime (statut daté). Doublon L318/L350 de `AfficherTitulaire` commenté (les deux libellés de l'écran sont conservés, aucune liaison modifiée). Cession : note sous les dates de l'écran (limite V123 rappelée).
+### Vérifications finales
+- `dotnet test ImpotSource.Linux.slnf -m:1` : Architecture 127, Core 1321, Optimiseur 90, Regles 538, Presentation 1754, tous verts ; build App `0 Warning(s), 0 Error(s)` ; `tools/garde-donnees.sh` OK.
+- Point 13 de la liste Windows ci-dessus : un fichier avec un champ LMNP invalide s'ouvre désormais (champ en rouge) ; seule une forme invalide est refusée.
+
+### J19 (D43, 0.19.0) : commité
+- Commits `2ce7b8f` (ajout à D43 : arbitrages J18 et correction J19 ; cadrage § 8.6) et `ba94fa9` (code J19), poussés vers `archive/travail`.
+- Validateur OK (deux passages, le second après les correctifs de relecture) : Architecture 127, Core 1321, Optimiseur 90, Regles 538, Presentation 1754 (3 830 tests) ; builds Linux et App 0 avertissement ;
+  garde-donnees OK ; mutations détectées : limite globale supprimée, imputation en cessation neutralisée, contenu 2 toujours écrit (280 échecs), confirmation de reprise supprimée, dénominateur jours de l'année, contrôle Unicode des sections.
+- Reviewer : première relecture, 2 bloquants (fichier rendu illisible par un champ LMNP invalide ; double prorata de la dotation l'année de mise en service), corrigés (option a) ; seconde relecture sans bloquant.
+- Fiches : sous-fiches 39 C et BOI-BIC-CHG-40-30 lues ; **fiche du prix de revient / TVA non récupérable manquante** (probablement BOI-BIC-AMT-10-30-10 ; BOI-BIC-AMT-10-30-20 n'est pas cette fiche).
+- Cas V : **levés** : V108 (dotation de l'exercice d'abord), V109 (limite **globale** par titulaire, corrige J18), V111 pour la cessation. **Partiellement levés** : V107 (loyer acquis), V110 (charges afférentes, § 70),
+  V111 (cession, par analogie), V112 (suivi par bien), V117 (valeur locative exclue du loyer acquis, corrige J18), V118 (TVA non récupérable dans le prix de revient), V105 (inchangé). **Non sourcés** (lecture retenue codée) :
+  V119, V120 (répartition de la fraction exclue), V121 (ordre entre origines et biens), V122 / V122 bis (période de location unique, prorata en jours amortis), V123 (cession : stock éteint, dotation non réduite à la date de cession),
+  V124 à V126 (voir `a-verifier-simulateur.md` : part du loyer afférente au terrain non modélisée, 5NM / 5WE par titulaire, alerte 23 000 €).
+- Remarques non bloquantes reportées à J20 : fin de location antérieure au début acceptée sans message (jours loués négatifs, dotation entière hors limite) : à refuser avec test ; commentaire sur le `ModuleLmnp` jetable de `VerifierSection` ;
+  doublon de la mention légale (en-tête commun et en-tête du module LMNP) à arbitrer.
+- Test Windows à faire par Broly : liste « À vérifier par Broly sous Windows (écran LMNP) » de la section « J19 — passe C » ci-dessus (14 points).
+- Prochaine étape : arbitrages de Broly (voir le compte rendu J19), puis J20.
+
+## J20 — corrections du réel LMNP (2026-12-01)
+(non commité ; version 0.20.0 ; arbitrages de Broly : voir l'ajout du 2026-12-01 à D43 dans `decisions.md` et `lmnp-reel-cadrage.md` § 8.7)
+
+### Fait
+- **V120** : `CalculResultatLmnp.Repartir` répartit la fraction exclue au prorata des **loyers nets** (-20 § 100, al. 2), cas limites (i) à (v) codés (concernés = dotation limitée > loyer net ; poids max(0 ; net) ; part plafonnée avec remplissage itératif ; reliquat au prorata de la dotation restante ; reliquat d'arrondi sans dépasser la dotation). `RefRepartition`, trace et commentaires mis à jour.
+- **V123** : dotation de l'exercice de cession prorata temporis (AMT-20-10 § 250, al. 1) : `CalculAmortissementsLmnp.Calculer` reçoit les cessions de l'exercice (paramètre optionnel) ; immobilisation sans sortie antérieure ou égale à la cession amortie jusqu'à la veille ; VNC à la cession hors résultat (`AmortissementImmobilisation.SortieParCession`, trace « VNC à la cession : hors résultat (plus-value hors périmètre) ») ; période de location arrêtée à la veille de la cession. `RefCession` et note de l'écran mis à jour (limite connue de J19 levée).
+- **Mention légale** retirée de l'en-tête de `VueModuleLmnp.xaml` (la propriété `ModuleLmnp.MentionLegale` est conservée : utilisée par `ModuleLmnpCalculTests`).
+- **Fin de location antérieure au début** : refus explicite (`ExerciceBienMeuble`, paramètre optionnel `libelleBien`) ; le module affiche le message en `MessageRefus`. Pas d'erreur de champ sur `FinLocation` (validation croisée non triviale : le refus suffit).
+- Golden ajoutés : `lmnp-res-C16` (remplace C14), `C17` (remplace C15), `C18` (part plafonnée) ; C1 à C15 et E1 à E4 inchangés. Documents : V120, V123, V111, V122, V126 (statuts datés), V127, V128 (nouveaux), CHANGELOG-FISCAL (3 entrées).
+
+### Rouge puis vert
+- V120 : `dotnet test ... --filter ResultatLmnpRepartitionTests` : `Failed: 4, Passed: 2` (`Expected: 9000 Actual: 1000` ; `Expected: -2479 Actual: -3000` après correction de mon attendu : le résultat de la liasse s'entend fiscal, L310 vaut −3 000). Golden C16/C18/C17 : `Failed: 3, Passed: 18` (`Expected: 5900 Actual: 7000` ; `Expected: 0 Actual: 8000` ; `Expected: 600 Actual: 3000`). Vert après le code : golden C16 et C18 verts.
+- V123 : `--filter CessionDotation` : `Failed: 6, Passed: 1` (`Expected: 600 Actual: 3000` ; `Expected: 73 Actual: 151`). Vert : `Passed: 1335` (Core), golden C17 vert.
+- Mention légale : Architecture `Failed: 1, Passed: 126` puis `Passed: 127`.
+- Fin < début : `Failed: 2` (Core) et `Failed: 1` (Presentation) (`Expected start: "La fin de la période de location du bien « …`), puis tout vert.
+- Version : `La_version_est_0_20_0` rouge (`Expected: "0.20.0" Actual: "0.19.0"`) puis vert.
+
+### Tests par projet (final)
+Architecture 127, Core 1338, Optimiseur 90, Regles 538, Presentation 1755 (3 848 tests) ; `dotnet build ImpotSource.Linux.slnf` et build App : 0 avertissement ; `tools/garde-donnees.sh` OK.
+
+### Écarts
+- Tests non golden dont l'attendu a changé (valeurs recalculées à la main, justifiées en commentaire) : `ResultatLmnpLimiteGlobaleTests` (2 : prorata des loyers nets : A 2 100 / B 900 ; A 0 / B 3 500), `ResultatLmnpRepriseTests.Un_bien_cede_n_est_pas_repris` (stock de B 100 000 × 180 / 7 300 − 1 000 ≈ 1 465,75), `ResultatLmnpPeriodeCessationTests` (2 : dotation de cession 60 000 × 272 / 7 300 et 160 000 × 364 / 7 300).
+- Aucun golden C1 à C15 ni E1 à E4 modifié.
+- Le contrôle de période inversée existait déjà dans le constructeur d'`ExerciceBienMeuble` (message générique) : message précisé, pas de contrôle redondant dans `Etat`.
+- Points ouverts : V120 cas limites, V123 jour de cession et dotation, V127, V128 (non sourcés / non modélisés) ; test Windows de l'écran LMNP à refaire (note sous les dates, en-tête sans mention légale).
+
+### J20 (D43, 0.20.0) : commité
+- Commits `75525b5` (ajout à D43 du 2026-12-01 : arbitrages de Broly sur les points J19 ; cadrage § 8.7) et `f480303` (code J20), poussés vers `archive/travail`.
+- Étape 0 : BOI-BIC-AMT-10-30-10-20170104 présente et lue (hors dépôt) : muette sur la TVA non récupérable et le seuil de 500 € ; **V118 inchangé** (fiche suivante : BOI-BIC-AMT-10-30-30-10, utile aussi pour V113).
+- Validateur OK : Architecture 127, Core 1338, Optimiseur 90, Regles 538, Presentation 1755 (3 848) ; builds Linux et App 0 avertissement ; garde-donnees OK ; golden : ajouts seuls (C16, C17, C18).
+  Mutations détectées : répartition au prorata des excédents (6 échecs), plafonnement de la part supprimé (2), date de cession ignorée (9), VNC de cession en charge (9), refus fin < début supprimé (3 Core + 1 Presentation).
+- Reviewer : aucun bloquant. Remarques non bloquantes reportées à J21 :
+  1. `CalculResultatLmnp.cs` : dictionnaire des cessions construit avant le contrôle de doublon (message .NET anglais au lieu du message français) ; test à ajouter.
+  2. Début de location postérieur ou égal à la cession : 0 jour loué sans message (loyers dans le plafond) ; refus ou trace ; trace aussi pour la fin ramenée à la veille de la cession.
+  3. Sortie de composant le jour même de la cession : traitée comme sortie de composant (VNC en charge) ; test et mention en V123.
+  4. Immobilisation mise en service le jour de la cession ou après : augmentation et diminution dans la 2033-C (affichage seulement) ; mention en V123.
+  5. `MainViewModel.cs:112` : commentaire XML à moitié en 0.19.0.
+  6. Tests à attendu en formule (`60000m * 272m / 7300m`) : ajouter un attendu littéral au centime.
+  7. Répartition : tests manquants (dernier bien plein et `Ajuster` sur le bien précédent ; biens concernés tous plafonnés puis reliquat sur les autres biens).
+- Golden : **ajoutés** C16 (successeur de C14), C17 (successeur de C15), C18 (part plafonnée), construits, second calcul indépendant du verificateur-fiscal ; **remplacés** (fichiers non modifiés) : C14, C15.
+- Cas V : **partiellement levés** : V120 (prorata des loyers nets, § 100 al. 2 ; cas limites non sourcés), V123 (prorata temporis, AMT-20-10 § 250 al. 1 ; jour de cession non sourcé).
+  **Mis à jour** (lecture conservée par Broly) : V111, V122, V126. **Ouverts** : V127 (dispense de dotation l'exercice de cession, § 250 al. 2), V128 (cession des meubles : résultat BIC, CHAMP-40-20 § 280).
+
+### Ajout au backlog (Broly, 2026-12-01)
+Inséré dans l'ordre de l'étape 0 de J14 **juste après la fin du module LMNP (point 2) et avant la taxe foncière (point 3)** :
+- **Guide utilisateur LMNP pour débutant** : un couple achète un appartement de 20 m² et le met en location meublée ; pas à pas de la saisie dans le module, avec exemples chiffrés à chaque étape
+  (achat, terrain, composants, mobilier, frais, loyers, charges, amortissements, 39 C, report, reprise dans l'IR). Foyer fictif uniquement.
+
+### Ce que Broly doit vérifier sous Windows en 0.20.0
+Les 14 points de la section « J19 — passe C » (« À vérifier par Broly sous Windows (écran LMNP) »), avec ces modifications et ajouts :
+- Point 1 modifié : l'en-tête du module Location meublée n'affiche plus que « ne conseille pas » ; la mention légale n'apparaît qu'**une fois**, dans le bandeau commun de la fenêtre.
+- 15. Fin de location antérieure au début (ex. début 01/07/2025, fin 30/06/2025) : message de refus explicite dans le panneau de droite, aucun résultat ; fin = début accepté (1 jour).
+- 16. Cession en cours d'année (ex. 15/03/2025) : dotation réduite à la période jusqu'à la veille de la cession ; aucune VNC en charge ; stock différé affiché « éteint » ; note sous les dates mise à jour (plus de mention « dotation non réduite »).
+- 17. Deux biens d'un même titulaire au-delà de la limite : stocks de l'année répartis au prorata des loyers nets (ex. C16 : 2 100 et 900) ; trace « au prorata des loyers nets ».
+- 18. Titre de la fenêtre et « À propos » : version 0.20.0.
+- Prochaine étape : arbitrages de Broly (points ci-dessous du compte rendu J20), puis J21 (remarques non bloquantes ci-dessus) et fin du module LMNP, puis le guide utilisateur LMNP.
+
+## J21 — finitions du réel LMNP (2026-12-01)
+Version **0.21.0**. Non commité (consigne : ni commit ni push). Cadre : D43, « Ajout du 2026-12-01 (2) ».
+
+### Fait
+- **V128** : `ModuleLmnp.MentionCessionHorsPerimetre` (+ `ACessionSaisie`) ; message affiché sous les dates de cession dans `VueModuleLmnp.xaml` ; vide sans cession ; notifié à chaque recalcul.
+- **Trace de la répartition (V120)** : une ligne détaillée par titulaire, bien par bien (concerné ou non, loyer net, poids, part proportionnelle, plafonnement et excédent redistribué, part de reliquat, part retenue).
+- **Exercice en double** : le dictionnaire des cessions est construit après le contrôle des doublons (message français).
+- **Début de location à partir de la cession** : refus dans le constructeur de `ExerciceBienMeuble` ; fin postérieure à la veille toujours ramenée, avec une ligne de trace.
+- **V129** : sortie de composant le jour de la cession absorbée par la cession (`>=`), ligne de trace.
+- **V130** : immobilisation mise en service à partir de la cession exclue de l'exercice ; prédicat unique `CalculAmortissementsLmnp.Exclue`, partagé avec `Limitee` (index parallèles).
+- **Version** : 0.21.0 (`Directory.Build.props`, commentaires de `Coquille`, `MainViewModel`, `InformationsApplication`).
+- **Tests renforcés** : attendus littéraux au centime (2 235,62 ; 5 764,38 ; 4 978,08 ; 1 465,75) ; répartition : dernier bien plein (l'ajustement remonte au bien précédent) et tous concernés plafonnés (reliquat aux autres biens).
+  Aucun défaut révélé par ces tests de renfort.
+- Documents : `a-verifier-simulateur.md` (section J21 : statuts V113, V118, V120, V127, V128 ; nouveaux V129, V130), `CHANGELOG-FISCAL.md` (4 entrées).
+
+### Rouge puis vert
+- Core (rouge, 9 échecs, avant le code) : `Une_immobilisation_mise_en_service_a_partir_de_la_cession_est_exclue_de_l_exercice`, trois tests `La_trace_*` de la répartition, `V129_une_sortie_de_composant_le_jour_de_la_cession_est_absorbee_*`,
+  `Une_fin_de_location_apres_la_veille_*`, `Un_debut_de_location_le_jour_de_la_cession_ou_apres_est_refuse_*`, `Deux_jeux_d_exercice_*` ; puis vert : `Passed! Failed: 0, Passed: 1351, Total: 1351`.
+- Presentation : rouge par erreur de compilation (`MentionCessionHorsPerimetre` absente, CS1061), puis 1 échec (`La_version_est_0_20_0`) avant le passage en 0.21.0, puis vert : `Passed: 1758`.
+
+### Tests par projet (dotnet test ImpotSource.Linux.slnf -m:1)
+Architecture 127, Core 1351, Optimiseur 90, Regles 538, Presentation 1758 (3 864). Builds Linux et App : 0 avertissement. garde-donnees OK. Golden : aucun fichier touché.
+
+### Écarts
+- Test existant modifié : `ResultatLmnpCessionDotationTests.Une_immobilisation_mise_en_service_a_partir_de_la_cession_*` (renommé) : une immobilisation mise en service à partir de la cession n'a plus de ligne (V130) au lieu d'une ligne à 0 jour.
+- Le test de renfort « dernier bien plein » dépend de l'arrondi du decimal (écart de l'ordre de 10^-27) : il vérifie les invariants (somme exacte, parts <= dotation, bien précédent ajusté), pas une valeur littérale.
+
+### Points ouverts
+- V127 (dispense de dotation), V129, V130, clé de ventilation de V113, seuil de V118 pour un loueur non redevable : non sourcés ; à arbitrer par Broly. Contrôle visuel de la mention de cession sous Windows à faire.
+- Prochaine étape : validateur, reviewer, commit ; puis guide utilisateur LMNP (backlog), puis taxe foncière.
+
+### Correctifs de relecture (J21, 2026-12-01)
+- Bloquant : liaisons `MentionCessionHorsPerimetre` et `ACessionSaisie` ajoutées à `LiaisonsLmnpAttendues` (`ModulesAppTests`). Rouge montré en renommant temporairement la liaison dans le XAML (3 échecs d'architecture :
+  « Liaison absente de VueModuleLmnp.xaml : MentionCessionHorsPerimetre ») ; XAML restauré, vert.
+- Traces : libellé V130 sans répétition ; trace V129 pour toute sortie >= cession ; fin de location implicite ramenée à la veille tracée ; trace de répartition arrondie à 2 décimales (calcul inchangé), excédent redistribué
+  reçu indiqué, « plafonnée » seulement en cas de plafonnement ; lignes vides avant `[Fact]` ; précisions V123/V129 et V130 (frais incorporés) dans `a-verifier-simulateur.md`.
+- Rouge Core : 6 échecs avant le code (`Failed: 6, Passed: 1347, Total: 1353`) ; vert : `Passed: 1353`.
+- Effectifs : Architecture 127, Core 1353, Optimiseur 90, Regles 538, Presentation 1758 (3 866). Builds Linux (`--no-incremental`) et App : 0 avertissement ; garde-donnees OK.
+
+### J21 (D43, 0.21.0) : commité
+- Commits `dc7cd4c` (ajout (2) du 2026-12-01 à D43 : arbitrages de Broly sur les points J20 ; cadrage § 8.8) et `1993713` (code J21), poussés vers `archive/travail`.
+- Étape 0 : fiche **téléchargée par Claude Code** depuis bofip.impots.gouv.fr : BOI-BIC-AMT-10-30-30-10-20140908 (version en vigueur), hors dépôt (`~/bofip/BOI_BIC_AMT_10_30_30_10_20140908.html`), texte extrait par commande shell.
+- Validateur OK (deux passages, le second après les correctifs de relecture) : Architecture 127, Core 1353, Optimiseur 90, Regles 538, Presentation 1758 (3 866) ; build `--no-incremental` et App 0 avertissement ;
+  garde-donnees OK ; aucun golden modifié ni ajouté. Mutations détectées : refus du début de location à partir de la cession supprimé ou rendu non strict, refus fin < début supprimé, message V128 toujours vide
+  ou toujours rempli, `>=` de V129 remis à `>`, contrôle de doublon après le dictionnaire des cessions, liaison XAML du message V128 renommée.
+- Reviewer : première relecture, 1 bloquant (liaison XAML du message V128 non couverte par les liaisons obligatoires), corrigé ; seconde relecture sans bloquant. Non bloquants restants :
+  « plafonnée » affiché aussi quand la part égale exactement la dotation limitée sans plafonnement ; format des montants de la trace de répartition non fixé à deux décimales (« 7000 » ou « 7000.00 ») ;
+  commentaire XML de `FinRamenee` (« saisie » alors qu'elle couvre la fin implicite).
+- Cas V : **partiellement levés** : V113 (option globale et irrévocable, frais rattachés à l'immobilisation concernée, AMT-10-30-30-10 § 50 ; clé de ventilation non sourcée), V118 (loueur sans droit
+  à déduction : prix TTC, § 20, 60, 90 ; seuil de 500 € toujours HT seulement). **Mis à jour** : V120 (lettre validée, trace détaillée), V127 (option non proposée, reste ouvert), V128 (hors périmètre,
+  message à l'écran). **Ouverts** : V129 (sortie de composant à partir de la cession absorbée), V130 (mise en service à partir de la cession exclue de l'exercice).
+
+### Complément au backlog (Broly, 2026-12-01) : guide utilisateur LMNP pour débutant
+L'entrée « Guide utilisateur LMNP pour débutant » (section « J20 », ajout au backlog) reçoit un **second cas** :
+- un loueur qui avait un expert-comptable et passe à l'outil : quels documents récupérer chez le comptable (liasse 2033-A/B/C, tableau des immobilisations et amortissements, stock d'amortissements
+  différés, déficits reportables 5GA à 5GJ) et où les saisir dans le module, avec exemples chiffrés. Foyer fictif uniquement.
+
+### Ce que Broly doit vérifier sous Windows en 0.21.0 (liste complète, remplace celles de J19 et J20)
+1. Barre latérale : « Location meublée (LMNP) » affiche l'écran ; aller-retour avec l'IR sans perte de saisie ; en-tête du module : « ne conseille pas » seul, mention légale **une seule fois** (bandeau commun) ; pas de débordement à 1000 px.
+2. Onglet Biens : ajouter, renommer (titre du bloc), supprimer un bien et ses sous-listes ; plusieurs biens ; listes déroulantes (option des frais, titulaire) en français.
+3. Bien complet : dates, frais, loyers, valeur locative ; une immobilisation de chaque nature (Durée masquée pour un terrain) ; une charge de chaque nature ; un stock différé ; ajout et suppression du bon sous-élément.
+4. « Non loué sur tout l'exercice » : effet (cessation) et message ; cession en cours d'exercice.
+5. Erreurs de saisie (« 12,345 », « 31/02/2025 », entier négatif, texte) : message rouge sous le champ ; champ obligatoire vide : « saisie incomplète » avec contexte ; résultat masqué.
+6. Onglet Titulaires : case « recettes soumises aux cotisations », charges non afférentes ; effet sur la case d'affectation (5NA/5NY ou 5NM/5WE et équivalents).
+7. Reprise de l'année précédente : 10 cases 5GA à 5GJ avec année d'origine ; euros entiers, décimale refusée.
+8. Onglet Résultat : par bien et par titulaire (recettes, charges, dotation, limite 39 C, déduit, différé, imputé, fiscal, case et montant) ; « location cessée », « bien cédé ».
+9. Cumul admis négatif : `MessageRefus` rouge, aucun résultat, aucune fermeture.
+10. Onglets Cumul et 2033-C, Suivi des différés, Reprise pour l'année suivante, Trace : tableaux lisibles et alignés.
+11. Onglet Mentions : hors périmètre, faible valeur, alerte 23 000 € sans effet sur le calcul.
+12. Bouton « Reprendre dans le module IR » : grisé sans calcul à jour ; recopie directe si cases vides ou identiques ; sinon boîte Oui/Non « code (libellé) : ancienne → nouvelle » ; Non = rien ; Oui = un seul recalcul ; message effacé à la saisie suivante.
+13. Fichier : enregistrer, fermer, rouvrir (tout restitué) ; sans saisie LMNP, fichier lisible par 0.18 (contenu 1) ; fichier 0.18 : module vide sans avertissement ; champ LMNP invalide : fichier ouvert, champ en rouge ; forme invalide : refus, saisie inchangée ; fichier chiffré idem ; indicateur « modifié ».
+14. Accessibilité : clavier (Tab, flèches, Espace), lecteur d'écran (noms des champs et boutons), erreurs lisibles sans la couleur seule.
+15. Fin de location antérieure au début (01/07/2025 puis 30/06/2025) : refus explicite, aucun résultat ; fin = début accepté.
+16. Cession au 15/03/2025 : dotation arrêtée à la veille de la cession, aucune VNC en charge, stock « éteint » ; note sous les dates à jour.
+17. Deux biens d'un titulaire au-delà de la limite (ex. C16) : stocks 2 100 et 900 ; onglet Trace : détail bien par bien (loyer net, poids, part, plafonnement ou excédent redistribué).
+18. Titre de la fenêtre et « À propos » : **0.21.0**.
+19. Message de cession hors périmètre : absent sans cession ; affiché sous les dates dès qu'une date de cession est saisie (sans changer d'onglet) ; disparaît quand la date est effacée ; texte lisible, sans débordement.
+20. Début de location le jour de la cession ou après (ex. début 15/03/2025, cession 15/03/2025) : refus explicite dans le panneau de droite, aucun résultat ; début la veille accepté.
+21. Même bien saisi deux fois n'est pas possible à l'écran (rien à vérifier) ; sortie d'un composant saisie le jour de la cession : aucune VNC en charge (trace « traitée comme la cession ») ; immobilisation mise en service le jour de la cession : absente de la 2033-C, trace « exclue de l'exercice ».
+- Prochaine étape : test Windows de Broly sur cette liste, puis clôture sur demande ; ensuite le guide utilisateur LMNP (deux cas).
+
+## J22 — guide utilisateur LMNP et onglet Aide (2026-12-01)
+Jalon D44, version **0.22.0**. Non commité (à la charge du chef de projet) ; liste de vérification Windows non écrite ici.
+
+### Fait
+- **Jeux « construits, guide » G1, G2, G3** (Core.Tests) : `tests/ImpotSource.Core.Tests/Golden/Guide/lmnp-guide-G1.json`, `-G2.json`, `-G3.json` (`"FoyerFictif": true`, `"Nature": "construit, guide"`, source, calcul détaillé), au format des
+  `lmnp-res-*` ; lus par le lecteur existant, extrait en `GoldenResultatLmnpTests.Verifier` (refactor sans changement de comportement : les 21 cas déjà verts restent verts) ; théorie `GoldenGuideLmnpTests` (existence, fictif, source ;
+  reproduction par le moteur sans tolérance ; comparaison au second calcul du verificateur-fiscal, à sa précision de 6 ou 2 décimales). Le dossier `Golden/Guide` n'entre pas dans les contrôles d'effectif des `lmnp-res`.
+  G2 = exercice 2026 par transposition de test (le moteur Core ne dépend pas du millésime ici ; l'application ne calcule que 2025) ; aucune date de début de location.
+- **Test d'architecture des montants du guide** (`GuideLmnpTests`, Architecture.Tests) : 67 balises (58 clés) `<!-- Gn:cle -->` du guide comparées, dans les deux sens, au texte affiché par le ViewModel pour G1, G2, G3 construits champ par champ
+  (saisies textuelles). Contrôle de contrôle : montant faux, balise inconnue, clé absente, nombre incomplet.
+- **Guide embarqué** (Presentation, `Modules/Lmnp`) : `GuideLmnp.resx` (`ResXFileRef` vers `docs/guide/guide-lmnp.md`, aucun flux), `GuideLmnp` (ResourceManager, texte et blocs construits une fois), `AnalyseurAide` (titres 1 à 3,
+  paragraphes, listes « - » et « 1. » avec un niveau de retrait, tableaux, citations ; commentaires HTML, `**` et accents graves supprimés ; aucun bloc vide), types `BlocTitre`, `BlocParagraphe`, `BlocListe`/`ElementListeAide`,
+  `BlocTableau`/`LigneTableauAide`/`CelluleAide`, `BlocCitation` ; `ModuleLmnp.Aide`.
+- **Onglet « Aide »** (App, `VueModuleLmnp.xaml`), dernier onglet : `ScrollViewer` vertical, horizontal désactivé, focusable, nom d'automatisation ; un gabarit par type de bloc ; titres gras de taille décroissante avec
+  `AutomationProperties.HeadingLevel` ; tableaux en `UniformGrid Rows="1"` ; citation sur `FondPanneau` ; tout texte en retour à la ligne, largeur de lecture 860 ; aucun style global, aucun code-behind.
+- Version 0.22.0 (`Directory.Build.props`, test de version, commentaires).
+- Aucun paramètre ni règle fiscale modifié : **pas d'entrée dans CHANGELOG-FISCAL** (aucun golden existant modifié).
+
+### Rouge puis vert
+- Core (jeux guide absents) : `Failed!  - Failed:     6, Passed:    21, Skipped:     0, Total:    27` ; vert : `Passed!  - Failed:     0, Passed:     6` pour `GoldenGuideLmnp` (puis suite complète verte). Écarts des dernières décimales
+  du moteur (28 chiffres) ajustés dans les JSON après contrôle au second calcul à 6 décimales.
+- Presentation (types absents) : `error CS0246: The type or namespace name 'BlocAide' could not be found` ; vert : `Passed!  - Failed:     0, Passed:     6` pour `GuideLmnpTests`.
+- Architecture, montants du guide : guide altéré (`<!-- G1:limite -->2 430 €` devenu `2 431 €`) : `Failed ... Montants du guide différents du module : G1:limite : attendu « 2 430 € », trouvé « 2 431 € | | Dotation de l'anné »` ;
+  guide restauré (sha256 `5a8c9ec30530bf47ccd5eca5f320c074bf6a2b532e2229d40c97a05d78227825` avant et après ; altéré : `1faae4e668b339908f955a3abf865340cd6ac3f44a121f6175f51fe38c4d5af3`).
+  Architecture, onglet Aide (avant le XAML) : `Liaison absente de VueModuleLmnp.xaml : Aide` et `Expected: "Aide" Actual: "Mentions"` ; vert après le XAML.
+- Suite complète `dotnet test ImpotSource.Linux.slnf -m:1` : verte.
+
+### Tests par projet
+Architecture 130 (+3), Core 1359 (+6), Optimiseur 90, Regles 538, Presentation 1764 (+6) : **3 881** (3 866 en J21). Builds Linux et App (`-p:EnableWindowsTargeting=true`) : 0 avertissement ; garde-donnees OK.
+
+### Écarts et choix
+- Règle de comparaison des montants du guide : le caractère qui suit la valeur n'est ni un chiffre ni une virgule **suivie d'un chiffre** (le guide écrit « 2 920,83 €, ceux de 2025 » : une virgule de ponctuation est admise ; « 2 430 » ne valide pas « 2 430,5 »).
+- Les valeurs `frais-terrain` et `frais-construction` du guide sont lues dans la trace du module (aucun champ dédié du ViewModel).
+- Rendu WPF de l'onglet Aide non vérifiable sous Linux (build seul) : à contrôler sous Windows (défilement clavier, lecteur d'écran, 1 000 px, tableaux à colonnes égales).
+
+### Correctif du validateur
+- **Ressource du guide périmée en build incrémental** (D44). `GuideLmnp.resx` référence `docs/guide/guide-lmnp.md` par `ResXFileRef` ; `GenerateResource` ne suit pas ce fichier lié.
+  Rouge : guide de sha256 `5a8c9ec30530bf47ccd5eca5f320c074bf6a2b532e2229d40c97a05d78227825` additionné de `<!-- test-incremental -->`, `dotnet build ImpotSource.Linux.slnf -m:1` (incrémental, 0 erreur),
+  puis `Failed ... La_ressource_embarquee_est_identique_au_fichier_du_guide` : `Expected: ···"simple information.\n<!-- test-incremental"··· Actual: ···" de 23 000 € est une simple information.\n"`.
+  Correctif (`ImpotSource.Presentation.csproj`) : cible `InvaliderRessourceGuideLmnp` (`BeforeTargets="CoreResGen;GenerateResource"`, `Inputs` = le guide, `Outputs` = `obj/.../ImpotSource.Presentation.Modules.Lmnp.GuideLmnp.resources`)
+  qui supprime la ressource intermédiaire quand le guide est plus récent ; aucun fichier source touché.
+  Vert : guide altéré, build incrémental, test `Passed! - Failed: 0, Passed: 1` ; guide restauré (sha256 identique), build incrémental, test vert ; un second build sans modification ne régénère pas la ressource (horodatage inchangé).
+  Suite complète verte (3 881 tests, inchangé), build App 0 avertissement, `garde-donnees` OK.
+- CGI art. 1400 et 1415 absents des documents de sources : déjà corrigé par `docs/fiscal/lmnp-reel-cadrage.md` § 8.9.
+
+### Correctifs de relecture (J22, 2026-12-01)
+- **Guide** : 4 bloquants corrigés par Claude Code (libellés exacts de l'écran à l'étape 10 et dans les tableaux de calcul, phrase sur la clé de partage des frais, qualification des frais de prêt, définition du LMNP) ;
+  « Différés antérieurs imputés » en G2 et G3 ; V105 et V110 précisés dans `docs/fiscal/a-verifier-simulateur.md`. Seules ajoutées ici : des balises devant des montants déjà écrits.
+- **Point 1, balises** (Architecture `GuideLmnpTests`) : 6 clés nouvelles `G1:brut-agencements`, `G1:brut-mobilier`, `G1:differes-imputes`, `G1:reintegration` (remplace `G1:differe` sur cette ligne), `G1:deduction`, `G2:stock-debut`.
+  Le 896 € n'a pas d'équivalent à l'écran : non balisé. Les libellés des étapes 9 et 10 ne sont pas des montants : non balisés (le test compare des montants). Rouge : `Montants du guide différents du module : G1:brut-agencements : clé du test absente du guide ; G1:brut-mobilier ... ; G1:differes-imputes ... ; G1:reintegration ... ; G1:deduction ... ; G2:stock-debut : clé du test absente du guide` (`Failed: 1, Passed: 1`) ;
+  vert : `Passed! - Failed: 0, Passed: 2`. Guide : 75 balises, 64 clés (67 et 58 avant).
+- **Point 2, Presentation** `GuideLmnpTests` : huit formules de conseil interdites (« recommandation » reste admis) ; nouveau test `Chaque_tableau_du_guide_a_au_plus_quatre_colonnes_et_autant_de_cellules_sur_chaque_ligne` (en-tête compris).
+  Vert d'emblée (le guide est conforme) ; détection prouvée par mutation temporaire annulée (« ne conseille pas » ajouté à la liste, bornes de colonnes ramenées à 2) : `Failed: 2, Passed: 5` ; restauré : `Passed! - Failed: 0, Passed: 7`.
+- **Point 3, Core** `GoldenGuideLmnpTests` : clé JSON `SecondCalcul6Decimales` renommée `SecondCalcul` (jeux « construits, guide » non figés) ; le second calcul compare aussi `ResultatFiscalArrondi`, `Plafond`, `DifferesImputes`, `StockFin` (G1 : −300, 2 430, 0, 490,83 ;
+  G2 : 105, 4 380, 490,83, 0 ; G3 : 0, 5 750, 1 236,67, 763,33) ; les sept champs sont obligatoires. Rouge : `lmnp-guide-G1.json : champ du second calcul manquant : Plafond` (G1, G2, G3 ; `Failed: 3, Passed: 3`) ; vert : `Passed! - Failed: 0, Passed: 6`.
+- **Point 4** : commentaire de la cible `InvaliderRessourceGuideLmnp` complété (détection par les dates ; le test `La_ressource_embarquee_est_identique_au_fichier_du_guide` sert de filet).
+- **Effectifs** : Architecture 130, Core 1359, Optimiseur 90, Regles 538, Presentation 1765 (+1) : **3 882**. Build App `-p:EnableWindowsTargeting=true` : 0 avertissement ; `garde-donnees` OK.
+- **Écarts (limite relevée par le reviewer)** : dans l'onglet Aide, les textes ne sont pas sélectionnables (TextBlock) et les tableaux n'ont pas de sémantique de tableau pour le lecteur d'écran (cellules lues une à une).
+
+### J22 (D44, 0.22.0) : commité
+- Commits `52d3417` (D44, amendement SPEC § 2 « Aide », cadrage § 8.9, précisions V105 et V110) et `166d7b9` (guide, onglet Aide, tests, version 0.22.0), poussés vers `archive/travail`.
+- verificateur-fiscal : second calcul indépendant de G1, G2, G3 identique au centime au moteur ; sources du guide relues (corrections : AMT-10-30-20 § 70 seul, AMT-20-10 § 120, « aucun délai de report » au lieu de « sans limite de durée », CGI art. 1400 et 1415, seuil de 23 000 € à l'art. 155 IV 2, tolérance de 500 € limitée au renouvellement courant ; frais de prêt et assurance emprunteur rangés dans les charges du bien comme lecture de l'exemple).
+- Relecture « débutant » (sous-agent lisant le seul guide, faite avant le développement pour que les tests figent le texte final) : 27 remarques (6 bloquantes : découpage construction / agencements, cuisine rangée à deux endroits, frais à conserver en année 2, comptable ayant incorporé les frais, année 2 non saisissable, passage d'une année à l'autre) ; guide réécrit en conséquence (cases 5GA à 5GJ expliquées dès le début, mots définis, tableaux de saisie détaillés, centime d'arrondi expliqué, contrôle de bascule reformulé).
+- Validateur : premier passage KO (CGI art. 1400 et 1415 sans source au projet ; ressource non régénérée en build incrémental), corrigés ; deuxième et troisième passages OK : Architecture 130, Core 1359, Optimiseur 90, Regles 538, Presentation 1765 (**3 882**) ; builds Linux et App `--no-incremental` 0 avertissement ; garde-donnees OK ; aucun golden 2025 modifié.
+  **Montants du guide altérés volontairement** (G1 `limite`, G2 `resultat-fiscal`, G3 `stock-fin`, G1 `jours-loues`, G1 `brut-terrain`, G3 `amort-debut`) : `GuideLmnpTests` échoue chaque fois avec « attendu … trouvé … » ; guide restauré, sha256 identique.
+- Reviewer : première relecture, 4 bloquants dans le guide (libellés de l'écran à l'étape 10 et dans les tableaux de calcul, phrase non sourcée sur la clé de partage, qualification des frais de prêt, définition du LMNP), corrigés ; seconde relecture sans bloquant.
+- Non bloquants restants : phrase du lexique « le terme VNC apparaît à l'écran quand un bien est vendu » (la note qui le contient est affichée en permanence dans l'onglet Biens) ; libellés de la 2033-C du guide (« Terrains », « Constructions »…) non contrôlés par test ; détection des dates seulement pour la régénération de la ressource (filet : test de la ressource) ; textes de l'onglet Aide non sélectionnables, tableaux sans sémantique de tableau pour le lecteur d'écran.
+- **Backlog** : l'entrée « Guide utilisateur LMNP pour débutant » (ajout du J20 et complément du J21 : deux cas) est **faite** (J22).
+
+### Points à arbitrer par Broly (J22)
+1. **Année 2 de la partie A (2026)** : non saisissable dans l'application (exercice 2025 seulement, une date 2025 est refusée en 2026) ; calculée par le moteur et décrite comme telle. À trancher : millésime revenus 2026 du module (paramètres LMNP 2026, formulaires non publiés) et façon d'ouvrir un fichier 2025 pour l'exercice suivant (reprise automatique des stocks et des déficits ?).
+2. **Contrôle de bascule** (partie B) : refaire la dernière année du comptable (2024) est impossible en 0.22.0 ; le guide propose deux contrôles de substitution. À trancher : sélection de l'exercice dans le module, ou saisie facultative du cumul des amortissements repris du comptable (écart V105 de 18,55 € dans l'exemple).
+3. **Bien en indivision entre deux déclarants** : non pris en charge (un titulaire par bien) ; cité dans les limites du guide.
+4. **Accessibilité de l'onglet Aide** : texte non sélectionnable et tableaux lus cellule par cellule ; un document WPF (FlowDocument) lèverait les deux, au prix d'un code de construction dans App.
+
+### Ce que Broly doit vérifier sous Windows en 0.22.0
+Les 21 points de la liste 0.21.0 (point 18 : version **0.22.0**), plus :
+22. Onglet **Aide** du module Location meublée : dernier onglet ; le guide s'affiche (titres, paragraphes, listes à puces et numérotées, tableaux, citation de la mention légale en tête) ; aucun commentaire `<!-- … -->` ni astérisque visible.
+23. Défilement : molette, barre verticale, et au clavier (Tab jusqu'au guide, puis flèches, Page suivante / précédente, Début / Fin) ; aucune barre horizontale.
+24. Largeur : fenêtre à 1 000 px (panneau de droite de 320 px visible) : aucun texte coupé ni débordement ; tableaux de 3 et 4 colonnes (étapes 4 et 10) lisibles, colonnes alignées d'une ligne à l'autre, libellés longs repliés proprement.
+25. Lecteur d'écran (Narrateur ou NVDA) : nom « Guide d'utilisation du module Location meublée » annoncé ; titres annoncés avec leur niveau (navigation par titres) ; lecture des tableaux cellule par cellule acceptable.
+26. Le contenu de l'onglet est identique au fichier `docs/guide/guide-lmnp.md` de la version (aucun accès réseau : vérifier avec le réseau coupé).
+27. Titre de la fenêtre et « À propos » : **0.22.0**.
+
+## J23a — diagnostic des échecs Windows (0.22.0)
+Constat de départ : sous Windows, `dotnet test` (solution complète, clone de Broly) donne 14 échecs sur 3 882 ; sortie non disponible. Diagnostic du debugger du 2026-12-02, sans correctif dans `src/`.
+
+**Résultat : les 14 échecs ne sont pas reproduits sous Linux, et aucun test n'est identifié avec certitude.** Le compte obtenu est **0 sur 14** pour les causes prouvées applicables au clone de Broly. Les 2 échecs reproduits ci-dessous exigent un checkout CRLF, ce que `.gitattributes` empêche normalement.
+
+### Effectifs sous Linux (HEAD d27c57b)
+- Architecture 130, Core 1 359, Optimiseur 90, Regles 538, Presentation 1 765, soit **3 882**. C'est le même total que sous Windows : aucun test ne dépend de l'OS (ni `Skip`, ni condition `OperatingSystem`/`RuntimeInformation`, ni `Condition` d'OS dans les csproj).
+
+### Essais (chacun lancé séparément, `-m:1`, `dotnet build-server shutdown` entre les essais)
+| Essai | Résultat |
+|---|---|
+| Référence : `dotnet test ImpotSource.Linux.slnf` | 3 882 réussis, 0 échec |
+| (a1) clone `git -c core.autocrlf=true clone -b travail` | 0 fichier avec CR (.md 18, .resx 1, .json 415, .xaml 10, .cs 305) : `eol=lf` l'emporte ; 3 882 réussis, 0 échec |
+| (a2) même clone, tous les fichiers texte convertis en CRLF (sauf .sh, .githooks, binaires), bin/obj supprimés | **2 échecs** : `LicencesTiersTests.La_copie_de_la_licence_de_PdfPig_a_l_empreinte_attendue` et `AProposTests.Le_texte_MIT_est_celui_du_fichier_LICENSE` ; 3 880 réussis |
+| (b) `LANG=fr_FR.UTF-8 LC_ALL=fr_FR.UTF-8` (locale glibc absente ; .NET passe par ICU, sortie de VSTest en français) | 3 882 réussis, 0 échec |
+| (c) `TZ=Europe/Paris` | 3 882 réussis, 0 échec |
+| (d) fr-FR + `TZ=Pacific/Kiritimati` | 3 882 réussis, 0 échec |
+
+### Inventaire des dépendances à la plateforme (tests J16 à J22 et code appelé)
+- **Fins de ligne** : aucune occurrence de `Environment.NewLine`, `AppendLine`, `WriteLine` (hors outil pdf-fictif), `ReadAllLines`, `WriteIndented` ni `XmlWriter` dans `src/` ou `tests/`.
+  - `AnalyseurAide` normalise « \r\n » et « \r » ; `GuideLmnpTests` (Presentation) normalise les deux côtés ; `GuideLmnpTests` (Architecture) ne lit que le texte qui suit chaque balise sur la même ligne.
+  - Une seule chaîne multi-ligne dans `src/` : `InformationsApplication.TexteLicenceMit` (chaîne brute `"""`).
+  - `.gitattributes` (`* text=auto eol=lf`, présent depuis le premier commit 813a773) force LF même avec `core.autocrlf=true` : 803 fichiers `i/lf w/lf`, et les PDF sont `-text`.
+- **Chemins** : les tests de J16 à J22 n'utilisent que `Path.Combine` ou des chemins en mémoire (`/memoire/...` avec le double `StockageMemoire`). Hors `Enregistrement/Disque`, Presentation n'utilise pas `Path`. Les filtres obj/bin utilisent `Path.DirectorySeparatorChar`. `Directory.GetFiles` est trié en ordinal partout.
+  - La ressource du guide `GuideLmnp.resx` (`ResXFileRef` `../../../../docs/guide/guide-lmnp.md;…;utf-8`) se résout par rapport au .resx. Ce mécanisme est identique sous Windows, mais aucune CI Windows ne l'a encore construit : la dernière CI verte, 24b8041, est antérieure à J22.
+- **Culture** : formats construits explicitement (`Formats`, `ChampLmnp.Francais`), dates en `TryParseExact` invariant. Les tests qui changent de culture la restaurent. Aucun `Parse` ni `ToString` implicite relevé dans les tests.
+- **Fuseau, horloge** : aucun `DateTime.Now`, `UtcNow` ou `TimeZoneInfo` dans `src/` ni dans `tests/`.
+- **Encodage** : UTF-8 sans BOM, compilation en `CodePage` 65001.
+- **Ordre d'énumération, verrouillage, délais** : rien de nouveau depuis 24b8041. Aucun `Task.Delay`, `Timer` ou `Thread.Sleep` côté LMNP.
+
+### Causes trouvées et tests de capture (rouges, à corriger par dev)
+1. **Littéral brut multi-ligne dépendant des fins de ligne du source**. Prouvé par reproduction (a2), mais pas applicable au clone de Broly tant que `eol=lf` s'applique.
+   - Dans un checkout CRLF, `TexteLicenceMit` est compilé avec « \r\n ». `AProposTests.Le_texte_MIT_est_celui_du_fichier_LICENSE` ne normalise que `LICENSE`, et `APropos.TexteComplet` mélange alors « \n » et « \r\n ».
+   - Capture : `ImpotSource.Presentation.Tests.Plateforme.FinsDeLigneLicenceCaptureTests.Capture_J23a_le_texte_MIT_compile_depuis_un_source_CRLF_reste_egal_au_fichier_LICENSE` (`tests/ImpotSource.Presentation.Tests/Plateforme/FinsDeLigneLicenceCaptureTests.cs`). Rouge : « Strings differ (pos 11) », même message que dans le clone CRLF.
+   - Correctif suggéré : normaliser la constante (`ReplaceLineEndings("\n")` ou concaténation explicite), ou comparer après normalisation des deux côtés.
+2. **Empreinte SHA-256 calculée sur les octets bruts d'un fichier texte**. Prouvé par reproduction (a2), même réserve.
+   - `tools/licences-tiers/PdfPig-0.1.16-LICENSE.txt` est `text` : en CRLF, l'empreinte change (6b193bdf… dans le clone).
+   - Capture : `ImpotSource.Architecture.Tests.FinsDeLigneLicencesTiersCaptureTests.Capture_J23a_l_empreinte_de_la_licence_de_PdfPig_ne_depend_pas_des_fins_de_ligne_du_checkout` (`tests/ImpotSource.Architecture.Tests/FinsDeLigneLicencesTiersCaptureTests.cs`). Rouge : empreinte fb06ac27… au lieu de 4c510e16….
+   - Correctif suggéré : hacher après normalisation des fins de ligne, ou déclarer `tools/licences-tiers/* -text` dans `.gitattributes`.
+
+### Tests probablement en échec sous Windows
+Aucun n'est identifié de façon sûre. Les 2 tests ci-dessus n'échoueraient chez Broly que si son arbre de travail était en CRLF : `.gitattributes` absent du clone au moment de l'extraction, copie par archive ou outil qui convertit, ou éditeur qui réécrit les fins de ligne. C'est déduit, non prouvé, et cela ne fait que 2 sur 14.
+
+Pistes **non reproductibles sous Linux**, déduites du code et non vérifiées :
+- Différences entre le poste de Broly et la CI `windows-latest` (verte en 24b8041) : configuration Debug ou Release, culture avec surcharges utilisateur (formats explicites, peu probable), profil ou dossier temporaire sous un dépôt git (le constructeur de `DossierTemporaire` et `StockageLocal` refuseraient alors l'emplacement), fichiers en trop dans le clone (`artifacts/`, `.vs/`, `*_wpftmp.csproj` laissés par un build WPF interrompu, que parcourent `EncodageTests`, `VersionUniqueTests` et `LicencesTiersTests`), antivirus ou OneDrive sur les dossiers temporaires.
+- Code de J22 jamais passé par une CI Windows : génération de la ressource du guide par `ResXFileRef` sous MSBuild Windows. Si la ressource était absente ou périmée, 4 tests de `ImpotSource.Presentation.Tests.GuideLmnpTests` échoueraient (ressource identique, tableaux, mention dans les premiers blocs, aide construite une fois).
+- Seule une sortie de test Windows, par exemple celle de la prochaine CI de clôture, permettra de trancher. Aucun test de capture n'est possible pour ces pistes sans cette sortie.
+
+### Correctif (dev) — version 0.22.1
+Non commité (en attente du validateur et du reviewer).
+
+**Causes corrigées (indépendantes de la plateforme)**
+1. `InformationsApplication.TexteLicenceMit` : la chaîne brute `"""` (désormais `private const TexteLicenceMitBrut`) est normalisée par `NormaliserFinsDeLigne` (`ReplaceLineEndings("\n")`) ; `TexteLicenceMit` passe de `const` à `static readonly` (aucun usage en contexte constant). Texte inchangé sous LF.
+2. Empreinte de la licence de PdfPig : `LicencesTiersTests.EmpreinteNormalisee` hache le texte UTF-8 après normalisation en LF ; l'empreinte attendue (4c510e16…) est inchangée. Choix de la normalisation dans le test plutôt que de `-text` dans `.gitattributes` : elle protège quel que soit le checkout (archive, éditeur, `.gitattributes` absent), sans changer le régime des fins de ligne des fichiers. `tools/publier-exe.sh` retire déjà les CR (`tr -d '\r'`) et `tools/verif-licences.sh` n'utilise aucune empreinte : rien à changer.
+3. Revue des autres comparaisons fichier ↔ chaîne ou empreintes : golden JSON (analyse JSON, insensible aux fins de ligne), `guide-lmnp.md` / `GuideLmnp.resx` (normalisés par `AnalyseurAide` et `GuideLmnpTests`), xaml et sources (regex, lectures par ligne), PDF fictifs (binaires, `-text`). Aucune autre dépendance trouvée ; l'essai CRLF complet le confirme.
+
+**Fichiers** : `src/ImpotSource.Presentation/InformationsApplication.cs`, `tests/ImpotSource.Presentation.Tests/Plateforme/FinsDeLigneLicenceTests.cs` (ex-capture, 2 tests), `tests/ImpotSource.Architecture.Tests/FinsDeLigneLicencesTiersTests.cs` (ex-capture, 1 test), `tests/ImpotSource.Architecture.Tests/LicencesTiersTests.cs`, version 0.22.1 (`Directory.Build.props`, `CoquilleTests`, commentaires de `MainViewModel`, `Coquille`, `InformationsApplication`). Aucun golden ni paramètre fiscal touché.
+
+**Effectifs** : Architecture 131, Core 1 359, Optimiseur 90, Regles 538, Presentation 1 767, soit **3 885** (+3 : 1 Architecture, 2 Presentation), 0 échec. Build App : 0 avertissement. `garde-donnees.sh` OK.
+
+**Essais rejoués** (sur copie sans bin/obj, supprimée ensuite) : clone `git -c core.autocrlf=true clone` + arbre de travail superposé : 0 échec ; arbre converti en CRLF (tous fichiers texte sauf .sh, binaires) : 0 échec ; `LANG=fr_FR.UTF-8 LC_ALL=fr_FR.UTF-8` : 0 échec ; `TZ=Europe/Paris` : 0 échec. Remarque : un `sed 's/$/\r/'` ajoute un CR parasite au fichier de licence PdfPig, qui n'a pas de LF final ; la conversion a été refaite avec `perl -pi -e 's/\r?\n/\r\n/'`. Une copie sans `.git` fait échouer à tort 9 tests « refus sous le dépôt » ; copie initialisée avec `git init`.
+
+**Constat** : 0 des 14 échecs Windows n'est expliqué avec certitude. Les deux corrections ci-dessus ne couvrent que 2 échecs hypothétiques (checkout CRLF). Les pistes restantes (ressource du guide sous MSBuild Windows, fichiers parasites, configuration du poste) demandent la sortie Windows de 0.22.1 ou de la CI de clôture.
+- Retouche après validateur KO : commentaire XML de `TitreFenetre` (`MainViewModel.cs`) passé de 0.22.0 à 0.22.1 ; il ne reste que deux mentions historiques de 0.22.0 (commentaires des tests FinsDeLigne*). Build 0 avertissement, Presentation 1 768 verts à ce stade (1 767 après la suppression du test tautologique, voir l'amendement ci-dessous).
+- Amendement après reviewer : le test tautologique `Le_texte_MIT_normalise_depuis_un_source_CRLF_reste_egal_au_fichier_LICENSE` est supprimé ; `CoquilleTests.La_version_est_0_22_1` renommé. `FinsDeLigneLicenceTests` : 2 tests (helper, absence de CR). Effectifs : Presentation 1 767, total 3 885 (Architecture 131, Core 1 359, Optimiseur 90, Regles 538). Sous Linux, seuls le test de l'helper et le test d'empreinte PdfPig (entrée CRLF construite) prouvent le correctif ; la garde du câblage du texte MIT n'agit que sur un checkout CRLF (source compilé en CRLF).
+
+### J23a (0.22.1) : commité
+- Commit `61f7918` (correctif des fins de ligne, tests, diagnostic, version 0.22.1), poussé vers `archive/travail` ; validateur OK et reviewer sans bloquant (après deux retouches : version résiduelle dans un commentaire, test tautologique supprimé, effectifs de cette section).
+- Effectifs : Architecture 131, Core 1 359, Optimiseur 90, Regles 538, Presentation 1 767 : **3 885**. Build App 0 avertissement ; `garde-donnees` OK.
+- Bilan : 0 des 14 échecs Windows de 0.22.0 expliqué avec certitude ; les deux corrections ne couvrent que des échecs hypothétiques (checkout CRLF). Restent à trancher par une sortie de test Windows (CI de la prochaine clôture) : ressource du guide sous MSBuild Windows, fichiers parasites dans le clone, configuration du poste.
+
+### Ce que Broly doit vérifier sous Windows en 0.22.1
+1. `git pull` (branche `travail`).
+2. `tools\publier-exe.ps1`.
+3. Lancer l'exe : titre de la fenêtre et « À propos » en **0.22.1** ; dans « À propos », le texte de la licence MIT s'affiche normalement (paragraphes séparés, sans ligne vide en trop). Les points 1 à 26 de la liste 0.22.0 restent valables.
+Aucune autre commande (ni `dotnet test`).
+
+## J23b — recos en attente des J21 et J22 (0.22.2)
+Version **0.22.2**. Non commité (consigne : ni commit ni push) ; liste de vérification Windows non écrite ici. Aucun golden figé modifié (les jeux G1 à G3 non plus) ; aucun paramètre fiscal modifié.
+
+### Fait
+- **V130, refus à la saisie** (Presentation) : `ChampLmnp` gagne un contrôle de date (`Controle`) et un événement `Valide` levé après validation, avant le recalcul (aussi au chargement d'un fichier) ; `BienSaisie` revalide la mise en service de ses immobilisations quand la date de cession change
+  (ajout, modification, effacement) ; une immobilisation ajoutée après coup est contrôlée. Message sous le champ : « La mise en service doit être antérieure à la date de cession du bien (jj/mm/aaaa). » ; état « Saisie incomplète », résultat masqué ; la veille est acceptée.
+  Le filet `CalculAmortissementsLmnp.Exclue` du moteur est conservé. Statut V130 et entrée CHANGELOG-FISCAL.
+- **V129** : revérification consignée telle quelle (aucun code) ; entrée CHANGELOG-FISCAL.
+- **V131** : libellé « Valeur d'origine (ou valeur d'inscription à l'actif) » (`ImmobilisationSaisie.LibelleValeur`, contexte d'erreur, guide) ; cas V131 inscrit (section « Cas de D43 : jalon J23b » de `a-verifier-simulateur.md`) ; entrée CHANGELOG-FISCAL ; ligne dans « Limites de l'outil » du guide.
+- **V118** : phrase vérifiée dans la note du bloc Immobilisations (`BienSaisie.NoteImmobilisations`, liée dans `GabaritBien`, sous « Immobilisations du bien ») ; la mention du seuil de 500 € HT (`MentionFaibleValeur`, onglet Mentions) est inchangée ; statut V118 et entrée CHANGELOG-FISCAL.
+  Il n'existait pas de note dans le bloc Immobilisations (la seule note de l'onglet Biens est celle de la cession, qui contient « VNC ») : `NoteImmobilisations` est nouvelle et porte les deux phrases (V118 et V131).
+- **Cumul du comptable (contrôle)** : champ facultatif par bien « Cumul des amortissements du comptable au 31/12/N-1 » (`BienSaisie.CumulComptable`, onglet Biens, section « Contrôle du cumul des amortissements (facultatif) ») ; propriété `cumulComptable` du fichier, **omise quand le champ est vide** (fichier identique octet pour octet à 0.22.1, vérifié par test avec un JSON de 0.22.1 ; un fichier 0.22.1 s'ouvre) ;
+  valeur invalide dans un fichier : champ en rouge, saisie incomplète. Affichage : `ModuleLmnp.ControleCumulComptable` (record `ControleCumulAffiche`), tableau **« Contrôle du cumul repris du comptable »** sous la 2033-C (Bien | Amort. début (calculé) | Cumul du comptable | Écart (calculé − saisi) | Note), une ligne par bien ayant un cumul saisi.
+  Core : `AmortissementImmobilisation` expose la durée saisie (`DureeAnnees`, paramètre final facultatif) pour l'annuité pleine ; aucun calcul modifié.
+- **Guide** : piège 2 amendé (champ de contrôle, écart 18,55 € avec 24 823,33 € saisis, balise `G3:ecart-cumul`), ligne « 2033-C et tableau détaillé » du tableau des documents, « Trois contrôles » dans « Contrôler la bascule », limites (cumul, bien déjà possédé), libellé de la valeur dans le tableau de saisie de la partie A, **lexique VNC corrigé** (« dans la note de l'onglet Biens, sous les dates de cession, et dans la trace du calcul » ; vérifié : la note de cession de `GabaritBien` et la trace du calcul contiennent « VNC »). Point à arbitrer n° 2 de J22 : **traité**.
+- **Remarques non bloquantes J21 / J22** : voir « Remarques » ci-dessous.
+- Version 0.22.2 (`Directory.Build.props`, `CoquilleTests`, commentaires de `InformationsApplication`, `MainViewModel`, `Coquille`) ; il ne reste que les mentions historiques de 0.22.1 (commentaires de J23a).
+
+### Choix de présentation (sans effet de calcul, pas de Vxx)
+- **Écart par bien dans une colonne voisine d'« Amort. début » : écarté.** Les lignes de la 2033-C sont agrégées par nature (tous biens) ; une colonne « Écart » y serait fausse dès deux biens, et un écart par bien n'a pas de cellule dans la liasse. D'où le petit tableau séparé, une ligne par bien.
+- Cumul calculé d'un bien = somme des `CumulDebut` de ses immobilisations (ce qui alimente « Amort. début »). Écart = calculé − saisi, arrondi au centime (`MidpointRounding.AwayFromZero`) avant classement.
+- **Seuil de la note** : écart nul (arrondi au centime) : aucune note ; 0 < |écart| ≤ un mois d'annuités pleines du bien (somme base / durée des immobilisations amortissables, divisée par 12) : « Écart faible… (cas V105…) » ; au-delà : « Écart important… ». Choix d'affichage, sans effet de calcul ni règle fiscale. Exemple G3 : un mois = 376,11 € (4 513,33 / 12) ; écart de 376,11 faible, 376,12 important.
+- Phrase V131 de la note : la consigne disait « Bien que vous possédiez avant de le louer en meublé : … » ; rédigée « Si vous possédiez le bien avant de le louer en meublé : saisir la valeur réelle à la date d'inscription à l'actif, ventilée entre terrain et construction à cette date (BOI-BIC-AMT-10-30-30-10 § 480 à 500 ; cas V131), et non une valeur restante (VNC). » (« Bien que » est une concession, le sens voulu est conditionnel). Références et chiffres inchangés.
+
+### Remarques non bloquantes des reviewers J21 et J22
+- J21 a) **corrigée** : « plafonnée » n'est plus affiché quand la part proportionnelle égale exactement la dotation limitée sans rien recevoir (test : A et B de loyer net 1 000, dotations 1 500 et 3 500) ; une part qui atteint la dotation limitée en recevant un excédent ou un reliquat reste « plafonnée » (cas existants inchangés).
+- J21 b) **corrigée** : les montants de la trace de répartition ont toujours deux décimales (« 7000.00 »). Les attendus de 5 tests de `ResultatLmnpRepartitionTests` (non golden) ont été mis au nouveau format ; `lmnp-res-C18.json` ne contient aucun de ces textes (aucun golden touché).
+- J21 c) **corrigée** : le commentaire de `FinRamenee` couvre la fin saisie et la fin implicite.
+- J22 d) **corrigée** (lexique VNC).
+- J22 e) **corrigée** : `GuideLmnpTests.Les_libelles_des_lignes_de_la_2033_C_du_guide_sont_ceux_du_module` (Architecture) compare la première colonne des tableaux du guide dont l'en-tête est « Ligne » aux libellés de la 2033-C du module (G1), avec contrôle de contrôle (libellé inventé détecté).
+- J22 f) **backlog** : détection des dates seulement pour la régénération de la ressource du guide ; raison : le filet `La_ressource_embarquee_est_identique_au_fichier_du_guide` détecte toute ressource périmée, la régénération n'est donc qu'une commodité.
+- J22 g) **backlog** : onglet Aide non sélectionnable, tableaux lus cellule par cellule ; raison : point à arbitrer n° 4 de J22 (FlowDocument), en attente de Broly.
+
+### Rouge puis vert
+- **Presentation** (types absents, avant le code) : `error CS1061: 'BienSaisie' does not contain a definition for 'CumulComptable'` (+ `ControleCumulComptable`, `NoteImmobilisations`) ; code écrit ; un seul échec restant, `V118_et_V131_la_note_du_bloc_Immobilisations_porte_les_phrases_verifiees` (attendu de mon test « pas une valeur restante » aligné sur le texte « et non une valeur restante (VNC) ») ; vert : `Passed!  - Failed: 0, Passed: 1791, Total: 1791`.
+  Les tests V130 passent avec le code (la compilation rouge les couvrait ; le comportement d'avant est celui de J21 : exclusion silencieuse).
+- **Core, durée exposée** : `error CS1061: 'AmortissementImmobilisation' does not contain a definition for 'DureeAnnees'` ; vert : `Passed!  - Failed: 0, Passed: 47` (`AmortissementsLmnpTests`).
+- **Core, trace de la répartition** : `Failed!  - Failed: 6, Passed: 8, Total: 14` (`ResultatLmnpRepartitionTests` : 4 attendus au format deux décimales, plus 2 nouveaux tests a) et b)) ; vert : `Passed!  - Failed: 0, Passed: 1362` (Core complet).
+- **Architecture, liaisons et guide** : `Liaison absente de VueModuleLmnp.xaml : NoteImmobilisations` et `G3:ecart-cumul : clé du test absente du guide` (2 échecs) ; après XAML et guide : `Les_liaisons_*` (2 échecs : `ControleCumulAffiche` à déclarer dans la liste des types de `LiaisonsXamlTests`) puis `Passed!  - Failed: 0, Passed: 133`.
+- **Version** : `Expected: "0.22.2" Actual: "0.22.1"` puis vert.
+- Suite complète `dotnet test ImpotSource.Linux.slnf -m:1` : verte.
+
+### Tests par projet
+Architecture 133 (+2), Core 1 362 (+3), Optimiseur 90, Regles 538, Presentation 1 791 (+24) : **3 914** (3 885 en 0.22.1). Build App (`-p:EnableWindowsTargeting=true`) : 0 avertissement ; `garde-donnees.sh` OK.
+
+### Écarts et réserves
+- Le rendu WPF du champ de contrôle, de la note du bloc Immobilisations et du tableau de contrôle n'est pas vérifiable sous Linux (build seul) : à contrôler sous Windows (largeur des colonnes du tableau, note retournée à la ligne, message d'erreur sous la date de mise en service).
+- Le contrôle de cumul ne porte que sur les immobilisations de l'exercice (celles que le moteur exclut — mise en service après l'exercice ou refusée — n'y entrent pas), comme « Amort. début ».
+- Un cumul saisi pour un bien dont le calcul est refusé ou incomplet n'affiche rien (le contrôle suit l'état « Calcul à jour »).
+
+### J23b (0.22.2) : commité
+- Commit `97e94aa` (code, tests, guide, cas V, CHANGELOG-FISCAL, version 0.22.2), poussé vers `archive/travail`.
+- verificateur-fiscal (2026-12-02) : V129 non contredit (CGI ann. II art. 15 bis, ann. III art. 38 quinquies, art. 150 VB III ; BOI-BIC-CHAMP-40-20-20260819 § 57, 270 ; AMT-20-10 § 250) ;
+  V131 levé par analogie (BOI-BIC-AMT-10-30-30-10-20140908 § 480, 490, 500 ; CHAMP-40-20 § 56, 58 ; la référence « § 128 » de la demande était une ligne d'extraction : c'est le § 58) ;
+  V118 : « prix TTC si la TVA n'est pas récupérable » remplacé par une phrase plus exacte (TVA comprise sauf la part que l'on a le **droit** de déduire, § 60 remarque 2 et § 70).
+  Fiches téléchargées par Claude Code hors dépôt (`~/bofip`) : BOI-BIC-AMT-10-30-20170104, -10-30-30-20170104, -10-30-30-20-20160302 ; CHAMP-40-20 et AMT-20-10 rafraîchies (mêmes versions).
+  Non relues ce jour (PDF sans extraction texte) : BOI-BIC-CHG-20-30-10 et CHG-40-30 (lectures J19 et J21 reprises, seuil de 500 € inchangé).
+- Validateur OK (premier passage) : Architecture 133, Core 1 362, Optimiseur 90, Regles 538, Presentation 1 791 (**3 914**) ; builds Linux et App `--no-incremental` 0 avertissement ; garde-donnees OK ;
+  aucun golden modifié ; mutations détectées : refus V130 retiré, signe de l'écart inversé, montant `G3:ecart-cumul` du guide altéré, propriété du cumul écrite même vide.
+- Reviewer : aucun bloquant. Non bloquants restants (inscrits au backlog) :
+  1. un fichier 0.22.2 **avec** un cumul du comptable saisi est refusé par 0.22.1 et antérieures (propriété inconnue) ; sans saisie, octets identiques. Comportement accepté, désormais écrit ici ;
+  2. `Amortissements.Biens.First(...)` (`ModuleLmnp.Calcul.cs`, lignes 236 et 293) : `FirstOrDefault` plus robuste, aucun cas réel aujourd'hui ;
+  3. libellé « au 31/12/N-1 » gardé tel que demandé par Broly ; « 31/12/2024 » serait plus explicite (exercice fixé à 2025) : **à arbitrer** ;
+  4. en-têtes de 130 px du tableau de contrôle possiblement tronqués à 1 000 px : contrôle Windows (point 32 ci-dessous) ;
+  5. aucune entrée dans `docs/decisions.md` pour la bascule de V130 (option non retenue en J21, règle de l'écran en J23b) : consignée dans V130 et CHANGELOG-FISCAL ; à ajouter à D43 si Broly le souhaite.
+- Écart à la demande : l'écart du cumul n'est pas « à côté de la colonne Amort. début » de la 2033-C, dont les lignes sont agrégées par nature (faux dès deux biens) : tableau par bien « Contrôle du cumul repris du comptable » sous la 2033-C.
+  Phrase V131 de la note : « Si vous possédiez le bien avant de le louer en meublé : … et non une valeur restante (VNC). »
+
+### Ce que Broly doit vérifier sous Windows en 0.22.2
+1. `git pull` (branche `travail`).
+2. `tools\publier-exe.ps1`.
+3. Lancer l'exe. Aucune autre commande (ni `dotnet test`). Les points 1 à 26 de la liste 0.22.0 restent valables ; titre et « À propos » en **0.22.2** (point 27). Puis, dans le module Location meublée :
+28. Bien avec date de cession 15/03/2025 et une immobilisation mise en service le 15/03/2025 : message rouge sous « Date de mise en service », état « Saisie incomplète », aucun résultat. Mise en service 14/03/2025 : accepté.
+    Changer la date de cession au 16/03/2025 : l'erreur disparaît sans retoucher l'immobilisation ; effacer la cession : idem.
+29. Libellé du champ : « Valeur d'origine (ou valeur d'inscription à l'actif) », lisible sans coupure.
+30. Sous « Immobilisations du bien », la note affiche les deux phrases (TVA comprise sauf la part déductible ; bien possédé avant la location, cas V131), avec retour à la ligne.
+31. Bloc du bien : champ facultatif « Cumul des amortissements du comptable au 31/12/N-1 ». Vide : rien de nouveau dans l'onglet « Cumul des amortissements et 2033-C ».
+32. Exemple G3 du guide (partie B, Alix) saisi avec 24 823,33 dans ce champ : sous la 2033-C, tableau « Contrôle du cumul repris du comptable » : 24 841,88 / 24 823,33 / écart **18,55** et note « Écart faible … cas V105 ».
+    Saisir 20 000 : note « Écart important … ». Saisir 24 841,88 : écart 0, aucune note. En-têtes et notes lisibles à 1 000 px.
+33. Enregistrer avec ce champ, fermer, rouvrir : valeur restituée. Un fichier enregistré en 0.22.1 s'ouvre sans avertissement.
+34. Onglet Aide : lexique « VNC » (plus de « quand un bien est vendu ») ; partie B, piège 2 décrit le champ de contrôle.
+35. Onglet Trace, cas C16 (deux biens au-delà de la limite) : montants de la répartition à deux décimales ; « plafonnée » seulement en cas de plafonnement.
+
+## J23c — ergonomie de la saisie LMNP (0.23.0)
+Version **0.23.0**. Non commité (consigne : ni commit ni push). Spécification : D45 (`docs/decisions.md`, déjà écrite). **Aucun changement de calcul** : Core et Regles intouchés, aucun golden ni paramètre modifié, format de fichier inchangé (aucune nouvelle donnée : l'état replié des zones n'est pas enregistré). Aucune entrée CHANGELOG-FISCAL (aucun texte fiscal ne change).
+
+### Fait
+- **Aide par champ** : classe `AideChampsLmnp` (Presentation) ; un texte par champ (2 à 4 phrases : rôle, obligatoire ou facultatif, effet s'il est vide, où trouver le chiffre chez un comptable), sans affirmation fiscale nouvelle (reprise du code, des notes et du guide). `ChampLmnp.Aide` (jamais vide, refusé à la création sinon), `ChampLmnp.NomAide` (« Aide : libellé »). Listes et cases : constantes publiques de la même classe, liées en `x:Static` (`ListeOptionFrais`, `ListeTitulaire`, `ListeNatureImmobilisation`, `ListeNatureCharge`, `CaseSuperSimplifiee`, `CaseNonLoue`, `CaseCotisations`). Une charge de bien et une charge non afférente ont des aides différentes (`ChargeSaisie(nonAfferente)`).
+  Dans le XAML : chaque `TextBox`, `ComboBox`, `CheckBox` de saisie porte `ToolTip` et `AutomationProperties.HelpText` liés ; à côté du libellé, un `ToggleButton` « ? » (style `BoutonAide`, focusable, nom accessible « Aide : … », infobulle) dont l'état affiche ou masque l'aide en texte sous le champ (liaison `ElementName`, aucun état dans le ViewModel, aucun code-behind). Style d'infobulle global (largeur 440, retour à la ligne) dans `App.xaml` : sans lui, une infobulle texte reste sur une seule ligne.
+  Sens imposés respectés : option des frais (sans effet sans frais, celle du comptable, commune à tous les biens) ; frais d'acquisition (laisser vide pour un achat repris) ; **date d'acquisition facultative, comportement réel décrit** (option « en charges » et frais saisis seulement ; date vide ou dans l'exercice : frais déduits de l'exercice ; année antérieure : non déduits ; `CalculAmortissementsLmnp.cs` l. 125-126, vérifié) ; super simplifiée sans effet (V107) ; début et fin de location (01/01 et 31/12 par défaut ; vacance entre deux locataires comptée louée, V122) ; valeur d'origine brute et non nette (V131) ; mise en service d'origine et antérieure à la cession (V130) ; durée (tableau du comptable, 100 ÷ taux, à défaut valeur brute ÷ dotation annuelle, aucune valeur par défaut D43, sans objet pour un terrain) ; stock différé (état de suivi, art. 39 C).
+- **Fenêtre d'aide non modale** : `IFenetreAide` et `OuvertureAide` (Presentation, instance unique, testés avec un faux) ; `FenetreAide.xaml(.cs)` (App : `Show()`, redimensionnable, `Owner` = fenêtre principale donc se ferme avec elle, `ShowInTaskbar` faux, Échap = Fermer) ; contenu = les blocs `Aide` du module. Les cinq gabarits de blocs ont été déplacés dans `GabaritsAide.xaml` (fusionné dans `App.xaml`) : onglet et fenêtre ont exactement le même rendu. Deux boutons « Ouvrir l'aide dans une fenêtre » : en haut de l'onglet Aide et dans le panneau de droite (section « Aide », sous la reprise IR). Code-behind : un relais (`SurOuvrirAide`) vers `OuvertureAide.Ouvrir()` ; l'instance de `OuvertureAide` est statique (la vue est recréée à chaque changement de module).
+- **Onglets groupés** : `OngletsLmnp.Groupes` (Saisie, Résultats, Aide ; noms inchangés) et `EnTetesDansLOrdre()` ; repères de groupe « Saisie » et « Résultats » (`TabItem` `IsEnabled`, `IsTabStop`, `Focusable` faux) ; un style d'onglet par groupe (bleu, vert, ambre : fond et bordure, onglet sélectionné en gras avec barre épaisse) ; `SelectedIndex="1"` pour ouvrir sur « Biens ».
+- **Obligatoire / facultatif** : légende `OngletsLmnp.LegendeObligatoire` (« * obligatoire. Un champ marqué « (facultatif) » peut rester vide. ») en haut des trois onglets de saisie ; `ChampLmnp.LibelleAffiche` ; `Obligatoire` notifie désormais (l'étoile et le libellé de la durée suivent le passage terrain/construction : l'étoile restait figée avant) ; `DeficitSaisie.LibelleAffiche` pour les lignes 5GA à 5GJ. `Libelle` et les contextes d'erreur sont inchangés.
+- **Cas particuliers repliés** : `BienSaisie.CasParticuliersOuverts` (zone du bien : date de cession avec sa mention hors périmètre et sa note, valeur locative, « non loué sur tout l'exercice », date de sortie de chaque immobilisation, qui quitte la ligne principale de l'immobilisation) et `ModuleLmnp.CasParticuliersOuverts` (case super simplifiée, en haut de l'onglet Biens). Dépliées d'elles-mêmes à la saisie, à l'ajout d'une immobilisation avec sortie et au chargement d'un fichier ; jamais repliées automatiquement ; en-tête « Cas particuliers (n renseigné[s]) » ; le changement d'état ne signale aucune modification et n'est pas enregistré. Repliées au chargement d'un fichier sans cas particulier.
+- **Libellé du cumul** : « Cumul des amortissements du comptable au 31/12/2024 » pour 2025, année = exercice − 1 calculée à la création du bien (test avec un exercice 2026) ; guide et test mis à jour. Point 3 non bloquant de J23b : **traité**.
+- **Guide** : « Comment l'écran est organisé » complété (groupes d'onglets, bouton de la fenêtre d'aide, « ? » et infobulles, « (facultatif) », zones Cas particuliers) ; libellé du cumul ; mentions des champs déplacés dans les cas particuliers ; aucun montant balisé G1 à G3 touché (`Chaque_montant_balise_du_guide_est_celui_que_le_module_affiche` vert) ; ressource embarquée régénérée par le build (`ResXFileRef`), `La_ressource_embarquee_est_identique_au_fichier_du_guide` vert.
+- Version 0.23.0 (`Directory.Build.props`, `CoquilleTests`, commentaires de `InformationsApplication`, `MainViewModel`, `Coquille`).
+
+### Choix de présentation
+- Texte d'aide en bascule par `ToggleButton` + `ElementName` plutôt que par état dans le ViewModel : aucune donnée de vue dans Presentation, aucun code-behind ; le contrôle de liaisons (`LiaisonsXamlTests`) ignore désormais les liaisons `ElementName=` (elles visent une propriété WPF) et `ErgonomieLmnpAppTests` vérifie que chaque bouton d'aide est référencé exactement une fois.
+- Pinceaux de `GabaritsAide.xaml` en `DynamicResource` (un dictionnaire fusionné ne voit pas ceux de `App.xaml` au chargement).
+- Aucun repère pour le groupe « Aide » (un seul onglet, du même nom).
+- Aide réduite au minimum utile : 2 à 4 phrases, plafond de 700 caractères par texte contrôlé par test.
+
+### Rouge puis vert
+- **Presentation (types absents, avant le code)** : `error CS0246: The type or namespace name 'OuvertureAide' could not be found` et `'IFenetreAide' could not be found` (compilation rouge couvrant aussi `AideChampsLmnp`, `OngletsLmnp`, `LibelleAffiche`, `CasParticuliersOuverts`…). Code écrit ; reste 4 échecs : `CoquilleTests.La_version_est_0_22_2` (test mis à 0.23.0, version pas encore changée) et trois tests de texte d'aide (casse : « Facultative » en début de phrase) ; correction (version, comparaison insensible à la casse) puis vert : `Passed!  - Failed: 0, Passed: 1831, Total: 1831`.
+- **Architecture** (XAML non encore écrit) : `Failed!  - Failed: 12, Passed: 132, Total: 144` (les 11 tests de `ErgonomieLmnpAppTests` et `ModulesAppTests.L_onglet_Aide_est_le_dernier…`) ; après XAML, `GabaritsAide.xaml`, `FenetreAide` : un dernier échec de mon test (sous-chaîne de longueur fixe) corrigé, puis `Passed!  - Failed: 0, Passed: 145, Total: 145`.
+- Suite complète `dotnet test ImpotSource.Linux.slnf -m:1` : verte (voir effectifs). Build App `-p:EnableWindowsTargeting=true -m:1 --no-incremental` : 0 avertissement, 0 erreur ; `garde-donnees.sh` OK.
+
+### Tests par projet
+Architecture 145 (+12), Core 1 362, Optimiseur 90, Regles 538, Presentation 1 831 (+40) : **3 966** (3 914 en 0.22.2).
+
+### Écarts et réserves
+- **La date d'acquisition reste facultative** (demande respectée) : l'aide décrit le comportement réel (l. 125-126 de `CalculAmortissementsLmnp.cs`), sans le changer.
+- **Défaut trouvé en chemin (corrigé)** : `MentionCessionHorsPerimetre` et `ACessionSaisie` étaient liées dans le gabarit d'un bien, dont le `DataContext` est le bien, alors que ces propriétés n'existaient que sur le module : la mention de cession hors périmètre (V128) ne s'affichait donc pas dans le bloc du bien (le contrôle de liaisons, qui compare à l'union des types, ne le voyait pas). Le bien porte maintenant `ACessionSaisie` et `MentionCessionHorsPerimetre` (même texte que le module, `ModuleLmnp.TexteCessionHorsPerimetre` devenu interne) ; test dédié. À vérifier sous Windows (point 41).
+- Le rendu WPF (infobulles à 440 px, bouton « ? » 22 px, gabarit d'onglet personnalisé, repères de groupe, Expander, fenêtre d'aide, texte d'aide dans des colonnes de 230 px) n'est pas vérifiable sous Linux (build seul). Risques identifiés : onglets sur plusieurs rangées à 1 000 px (le `TabPanel` WPF fait remonter la rangée de l'onglet sélectionné, ce qui sépare les groupes), couleurs des états au survol et au focus clavier.
+- Les étoiles « * » (champs obligatoires) sont toujours rouges ; la mention « (facultatif) » double l'information sans couleur.
+- Hors périmètre (D45) : parcours « je repars du comptable » (J23d), compléments du guide (cas « bilan seul »).
+
+### Ce que Broly doit vérifier sous Windows en 0.23.0
+1. `git pull` (branche `travail`).
+2. `tools\publier-exe.ps1`.
+3. Lancer l'exe. Aucune autre commande (ni `dotnet test`). Les points 1 à 35 des listes précédentes restent valables, sauf : la date de sortie et la date de cession se trouvent désormais dans « Cas particuliers » (points correspondants), et le libellé du cumul n'a plus « N-1 » (point 31). Puis, dans le module Location meublée :
+36. **Fenêtre d'aide** : cliquer sur « Ouvrir l'aide dans une fenêtre » (en haut de l'onglet Aide, puis dans le panneau de droite) : une fenêtre s'ouvre, non modale (on peut saisir dans la fenêtre principale pendant qu'elle est ouverte), redimensionnable, placée devant la fenêtre principale. Un second clic sur l'un des deux boutons ne crée pas de seconde fenêtre : il ramène la première au premier plan (même minimisée). La fermer (croix, bouton Fermer, Échap) puis recliquer en ouvre une nouvelle. Fermer la fenêtre principale ferme l'aide. Même rendu que l'onglet Aide (titres, listes, tableaux, citations).
+37. **Infobulles** : survoler un champ (texte, liste, case) affiche son aide en infobulle, sur plusieurs lignes (largeur bornée), lisible en entier.
+38. **Boutons « ? »** : à côté de chaque libellé (champs, listes, cases, déficits 5GA à 5GJ) ; atteignables avec Tab ; Entrée ou Espace (ou clic) affiche l'aide en texte sous le champ, un second appui la masque. Lecteur d'écran : le bouton s'annonce « Aide : <libellé> » et le champ lit son aide.
+39. **Onglets groupés** : repères « Saisie » et « Résultats » (non cliquables, sautés par Tab), onglets de couleur différente par groupe (bleu, vert, ambre pour « Aide »), ordre inchangé, ouverture sur « Biens ». Regarder à 1 000 px de large si les onglets passent sur deux rangées et si les groupes restent lisibles.
+40. **Légende et (facultatif)** : « * obligatoire… » en haut des onglets Biens, Titulaires et Reprise de l'année précédente ; « (facultatif) » à la fin des libellés des champs facultatifs (dont les déficits) ; pour une immobilisation de nature « Terrain », la durée est masquée ; en repassant à « Construction », l'étoile de la durée réapparaît.
+41. **Cas particuliers** : dans un bien neuf, la zone « Cas particuliers » est repliée ; la déplier montre date de cession, valeur locative, « non loué sur tout l'exercice » et la date de sortie de chaque immobilisation (libellé de l'immobilisation puis champ) ; la ligne principale d'une immobilisation n'a plus de date de sortie. Saisir une date de cession puis replier à la main : l'en-tête indique « (1 renseigné) » et la zone ne se redéplie pas sans nouvelle saisie dans ses champs. La mention « Bien cédé : le résultat de cession… » s'affiche dans la zone dès qu'une date de cession valide est saisie.
+42. Ouvrir un fichier enregistré avec une cession, une valeur locative, « non loué » ou une sortie : la zone du bien concerné est dépliée, les autres sont repliées. Ouvrir un fichier sans aucun de ces cas : tout est replié.
+43. En haut de l'onglet Biens, la zone « Cas particuliers » du module contient « Comptabilité super simplifiée » : repliée par défaut, dépliée dès que la case est cochée ou lue d'un fichier. Enregistrer sans toucher à rien d'autre : le fichier est identique à celui de 0.22.2 (aucun réglage d'affichage enregistré).
+44. Libellé du champ de cumul : « Cumul des amortissements du comptable au 31/12/2024 » ; guide, partie B (piège 2) à jour.
+45. Titre de la fenêtre et « À propos » en **0.23.0**.
+
+### J23c (0.23.0) : commité
+- Commits `5469826` (D45, SPEC amendée § 2 et § 5, ligne V130 dans D43) et `87043f4` (code, tests, guide, version 0.23.0), poussés vers `archive/travail`.
+- Validateur OK (premier passage) : Architecture 145, Core 1 362, Optimiseur 90, Regles 538, Presentation 1 831 (**3 966**) ; builds Linux et App `--no-incremental` 0 avertissement ; garde-donnees OK ;
+  aucun fichier de Core, Regles, golden ni paramètre modifié ; montants balisés G1 à G3 du guide inchangés ; mutations détectées : aide vidée, « (facultatif) » retiré, onglets inversés dans le XAML,
+  seconde fenêtre d'aide créée, cas particuliers non dépliés, année du cumul écrite en dur (exercice 2026).
+- Reviewer : aucun bloquant. Non bloquants (backlog) :
+  1. 13 en-têtes d'onglets (dont 2 repères) : rangées multiples probables à 1 000 px, un repère peut se retrouver séparé de son groupe ; à trancher après le point 39 (raccourcir des intitulés affichés, ou panneau d'onglets à défilement) ;
+  2. `LiaisonsXamlTests` ignore les liaisons `ElementName=` : une faute de propriété n'y est plus détectée ; test possible exigeant que ces liaisons visent `IsChecked` ;
+  3. `VueModuleLmnp.xaml.cs` : la fenêtre d'aide garde le `DataContext` du module du premier clic (sans effet, guide identique) ; le mettre à jour quand la fenêtre est déjà ouverte ;
+  4. aide « Frais d'acquisition » : ajouter que l'option « incorporés » exige un terrain ou une construction de valeur non nulle (refus de `Ventiler`, message déjà affiché par le moteur) ;
+  5. formules « Prenez celui de votre comptable » / « Voyez avec votre comptable » (`AideChampsLmnp`) : acceptables, « Voyez avec… » pourrait être retirée pour une aide strictement descriptive ;
+  6. style de `ToolTip` global dans `App.xaml` (texte seul) : à restreindre à un style nommé si une infobulle riche apparaît.
+
+### Prochaine étape (après J23c)
+Vérification de Broly sous Windows (points 36 à 45) ; puis J23d (parcours « je repars du comptable », compléments du guide) selon D45.
+
+## J23d — reprise du bilan du comptable (0.24.0)
+Version **0.24.0**. Non commité (consigne : ni commit ni push). Spécification : D46 (`docs/decisions.md`, déjà écrite) et SPEC § 2. **Aucun changement de règle fiscale** : aucun golden figé ni paramètre modifié (`tests/**/Golden/2025` intouchés, G1 à G3 inchangés), format de fichier inchangé (rien de la zone « Je n'ai pas la durée » n'est enregistré).
+
+### Fait
+- **Point 2 (correctif, capture du debugger)** : `AideChampsLmnp.DateAcquisition` décrit le comportement réel (facultative ; ne sert qu'avec l'option « en charges » et des frais saisis ; date dans l'exercice : frais déduits ; année antérieure : non déduits ; date vide : calcul refusé jusqu'à sa saisie ; sinon sans effet). Aides `FraisAcquisition` et `ListeOptionFrais` complétées (cohérence). `CalculAmortissementsLmnp.Bien` : `FraisPassesEnCharge` = frais seulement si option Charge et (date vide ou année de l'exercice), `if` de la trace réduit à `charge > 0m`. Entrée CHANGELOG-FISCAL ; V110 conservée.
+- **Durée déduite** : `DeductionDuree` et `CalculDureeDeduite` (Presentation, `decimal`, aucun calcul dans Core) ; `ImmobilisationSaisie.DeductionDuree`. Trois champs `ChampLmnp` facultatifs hors de la liste des champs de l'immobilisation (donc jamais validés pour le calcul, jamais enregistrés, aucun signal de modification) : dotation d'une année pleine, cumul de la première année pleine, cumul de l'année suivante ; une seule méthode à la fois (les deux ensemble : refus). Durée exacte à deux décimales, entier le plus proche (`MidpointRounding.AwayFromZero`), message « composants » pour une durée non entière (cite le champ de cumul du comptable) ; refus motivés (valeur absente ou nulle, dotation nulle, cumuls décroissants ou égaux, montant invalide, durée hors de 1 à 9999). `Utiliser()` : seul moyen de remplir la durée. Zone absente et inactive pour un terrain. Aides `DureeDotationAnneePleine`, `DureeCumulPremiereAnnee`, `DureeCumulAnneeSuivante` ; aide du champ Durée renvoyant à « Je n'ai pas la durée ».
+- **XAML** : `Expander` « Je n'ai pas la durée » dans le gabarit de l'immobilisation (`DeductionDuree.Ouverte`, TwoWay, état non enregistré), champs par le gabarit `GabaritChamp` (libellé « (facultatif) », bouton « ? », aide), consignes, message, bouton « Utiliser cette durée » (`SurUtiliserDuree` dans le code-behind, qui appelle `Utiliser()`).
+- **Guide** : partie B, section « Mon document ne montre que Terrains et Constructions » (exemple fictif Sacha, jeu G4 : `Golden/Guide/lmnp-guide-G4.json`, balises `G4:*`, contrôle par `GuideLmnpTests`) ; « Comment l'écran est organisé » complété (zone « Je n'ai pas la durée » ; la légende « * obligatoire » y figurait déjà) ; phrases de l'étape 4 sur les durées et le terrain alignées.
+- Version 0.24.0 (`Directory.Build.props`, `CoquilleTests`, commentaires de `InformationsApplication`, `MainViewModel`, `Coquille`).
+
+### Rouge puis vert
+- **Point 2** : Core `Failed!  - Failed: 2, Passed: 1, Total: 3` (`AmortissementsLmnpFraisChargeDateTests`, années 2024 et 2026 : attendu 0, obtenu 4000) ; Presentation `Failed: 1, Passed: 3, Total: 4` (aide de la date d'acquisition) ; après correctif : verts.
+- **Zone durée** : Presentation, compilation rouge (`error CS1061: 'ImmobilisationSaisie' does not contain a definition for 'DeductionDuree'`), puis `Passed!  - Failed: 0, Passed: 161` (filtre `ModuleLmnp`). Architecture : XAML et code-behind mis de côté, `Failed: 2, Passed: 144, Total: 146` (`Les_zones_Cas_particuliers…` : désormais 3 Expander dont 2 « Cas particuliers » ; `La_zone_Je_n_ai_pas_la_duree…`), puis vert.
+- **G4** : `Failed: 1, Passed: 7` (cumul pratiqué attendu 5404,93, obtenu 5404,9315068493150684931506849 ; puis L350/L352 : la déduction est 0 et le bénéfice 3 240), corrigé dans le jeu (valeurs exactes du moteur ; second calcul à 2 décimales inchangé), puis `Passed: 8`.
+- Suite complète `dotnet test ImpotSource.Linux.slnf -m:1` verte ; build App `-p:EnableWindowsTargeting=true -m:1 --no-incremental` : 0 avertissement, 0 erreur ; `garde-donnees.sh` OK.
+
+### Tests par projet
+Architecture 146 (+1), Core 1 367 (+5), Optimiseur 90, Regles 538, Presentation 1 854 (+23) : **3 995** (3 966 en 0.23.0).
+
+### Écarts et réserves
+- **Expander plutôt que ToggleButton** pour la zone (le contrôle d'ergonomie impose que tout `ToggleButton` soit un bouton « ? ») ; `ErgonomieLmnpAppTests` étendu (3 Expander : 2 « Cas particuliers », 1 durée) sans affaiblir les contrôles des deux premiers.
+- **Pas d'`ICommand`** (interdit dans Presentation) : le bouton « Utiliser cette durée » passe par un gestionnaire de code-behind d'App qui appelle `DeductionDuree.Utiliser()` ; la logique est testée dans Presentation.
+- Une durée dont la valeur affichée est entière à deux décimales près (49,996 affichée « 50 ») est traitée comme entière (pas de message « composants »).
+- G4 : `SecondCalcul` du verificateur-fiscal (2026-12-02) reproduit ; le test de source de `Golden/Guide` exige pour G4 D46, V110, V131 et 2026-12-02 (G1 à G3 : liste inchangée).
+- Le rendu WPF de la zone (Expander dans une ligne d'immobilisation en `WrapPanel`, champs de 230 px, message long) n'est pas vérifiable sous Linux (build seul).
+
+### Ce que Broly doit vérifier sous Windows en 0.24.0
+1. `git pull` (branche `travail`).
+2. `tools\publier-exe.ps1`.
+3. Lancer l'exe. Aucune autre commande (ni `dotnet test`). Les points 1 à 45 des listes précédentes restent valables. Puis, dans le module Location meublée, onglet Biens :
+46. Sous une immobilisation de nature « Construction » (valeur 100 000), la zone repliée « Je n'ai pas la durée » : la déplier ; consignes toujours visibles (première année presque toujours partielle, une seule immobilisation, seconde année pleine et non la dernière du plan, cumuls pratiqués) ; trois champs facultatifs avec « ? ».
+47. Dotation d'une année pleine `2 000` : « Durée proposée : 50 ans » ; bouton « Utiliser cette durée » actif. Le champ Durée n'a pas changé tant qu'on n'a pas cliqué ; après le clic : Durée = 50 et le résultat est recalculé.
+48. Vider la dotation ; cumuls `3 000` puis `5 000` : même proposition, 50.
+49. Dotation `2 380` : « Durée exacte : 42,02 ans, non entière », entier proposé 42, avertissement sur les composants, renvoi au champ « Cumul des amortissements du comptable au 31/12/2024 » et au plan d'amortissement.
+50. Refus : dotation `0` ; cumuls `5 000` puis `3 000` (décroissants) ; cumuls égaux ; dotation et cumuls ensemble ; un seul cumul ; valeur d'origine vide : message « Refusé : … », bouton inactif.
+51. Passer la nature à « Terrain » : la zone disparaît (et la durée) ; revenir à « Construction » : elle réapparaît. Enregistrer, fermer, rouvrir : rien de la zone n'est conservé, fichier identique à celui de 0.23.0.
+52. Aide « ? » de « Date d'acquisition » : facultative, ne sert qu'avec l'option « en charges » et des frais, date vide = calcul refusé. Option « déduits en charges » + frais saisis + date vide : « Calcul refusé » avec message demandant la date d'acquisition.
+53. Aide du champ « Durée » : renvoie à « Je n'ai pas la durée ».
+54. Onglet Aide : nouvelle section « Mon document ne montre que Terrains et Constructions » (fin de la partie B). Saisir l'exemple G4 (Studio rue des Acacias, option en charges, terrain 18 000 et constructions 72 000 au 01/04/2022, durée 50 via la zone avec 2 520 puis 3 960, loyers 7 200, charges 900 / 700 / 800 / 120, cumul du comptable 3 960) : résultat fiscal **3 240** en case **5NA**, dotation 1 440, limite 4 680, écart de contrôle **4,93** (faible).
+55. Titre de la fenêtre et « À propos » en **0.24.0**.
+
+### J23d (0.24.0) : commité
+- Commits `4ff77d0` (D46, SPEC amendée § 2) et `dff5711` (code, tests, guide, jeu G4, CHANGELOG-FISCAL, version 0.24.0), poussés vers `archive/travail`.
+- Point 2 (debugger, 2026-12-02) : à l'écran s'applique `CalculResultatLmnp.FraisImputables` ; option « en charges » + frais saisis + date vide : **calcul refusé** (message demandant la date). L'aide de J23c (« date vide : frais déduits ») était fausse : corrigée.
+  `CalculAmortissementsLmnp` exposait dans l'API du Core (`FraisPassesEnCharge`, jamais affiché) les frais d'une acquisition d'une autre année : aligné. Aucun golden touché ; V110 inchangée ; date toujours facultative.
+- verificateur-fiscal (2026-12-02) : second calcul indépendant de G4 identique ; aucune règle fiscale nouvelle dans la section du guide. Réserves : BOI-BIC-AMT-10-30-20-20130923 § 70 et BOI-BIC-AMT-10-40-20170104 § 1 non relus ce jour (références reprises du guide) ;
+  méthode des deux cumuls : seconde année pleine et non dernière du plan, cumuls des amortissements pratiqués (lecture non sourcée, écrite comme mise en garde dans la zone et le guide).
+- Validateur OK : Architecture 146, Core 1 367, Optimiseur 90, Regles 538, Presentation 1 854 (**3 995**) ; builds Linux et App `--no-incremental` 0 avertissement ; garde-donnees OK ; aucun golden ni paramètre modifié ;
+  mutations détectées (faites par l'orchestrateur, le validateur n'éditant rien) : frais exposés sans condition de date, ancienne phrase de l'aide, entier tronqué au lieu d'arrondi, montant `G4:ecart-cumul` altéré. Mutation « zone enregistrée dans le fichier » non faite (couverte par le test octet pour octet).
+- Reviewer : aucun bloquant. Non bloquants (backlog) :
+  1. `MainViewModel.cs` l. 112 : seconde moitié du commentaire encore en « 0.23.0 » (commentaire seulement ; le titre affiché vient de `InformationsApplication`) ;
+  2. `DeductionDuree.cs` l. 201-205 : zone vide et valeur d'origine absente : l'invitation « Saisissez la dotation… » passe avant « saisissez d'abord la valeur d'origine » ;
+  3. `DeductionDuree.cs` l. 64-71 : l'entier se décide sur la valeur arrondie à deux décimales (49,996 affiché « 50 », traité comme entier, sans message « composants ») ;
+  4. `ElementsSaisie.cs` l. 289 : libellé du cumul copié à l'ajout de l'immobilisation (sans effet tant que l'exercice est unique) ;
+  5. guide l. 460 : « Choisissez quand même l'option du comptable » : consigne d'usage, à reformuler si le ton « sans conseil » est appliqué strictement.
+
+### Prochaine étape (après J23d)
+Vérification de Broly sous Windows (points 46 à 55) ; arbitrage des non bloquants ci-dessus.

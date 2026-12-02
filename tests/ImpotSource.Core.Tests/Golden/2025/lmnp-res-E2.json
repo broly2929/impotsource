@@ -1,0 +1,165 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "E2",
+  "Nature": "exemple officiel transposé",
+  "Source": "exemple officiel transposé, BOI-BIC-AMT-20-40-10-30-20120912 § 70 et § 190 (quote-part de 10 % non reprise : titulaire unique) ; CGI art. 39 C II, 3 ; vérifié le 2026-11-30 (verificateur-fiscal)",
+  "Calcul": "Immobilisation de 100 000 sur 7 ans mise en service le 2018-01-01 : plan terminé au 31/12/2024, dotation 2025 nulle ; cumul 100 000. Loyers 6 000 ; charges 3 000 (ligne 242) : limite 3 000. Stock repris {2018 : 32 250 ; 2019 : 20 759 ; 2020 : 13 013 ; 2021 : 7 814 ; 2022 : 5 024 ; 2023 : 4 824 ; 2024 : 2 116} = 85 800. Aucune dotation : reste de la limite 3 000 imputé sur l'origine 2018 (29 250 restants). Résultat comptable = 6 000 − 3 000 = 3 000 ; déduction (ligne 350) 3 000 ; fiscal 0. Stock de fin 82 800 ; cumul admis = 100 000 − 82 800 = 17 200.",
+  "Exercice": 2025,
+  "OptionFraisAcquisition": "Incorporation",
+  "ComptabiliteSuperSimplifiee": false,
+  "Biens": [
+    {
+      "Identifiant": "A",
+      "Libelle": "Bien fictif A",
+      "Titulaire": "Declarant1",
+      "FraisAcquisition": 0,
+      "DateAcquisition": null,
+      "Immobilisations": [
+        {
+          "Libelle": "Mobilier",
+          "Nature": "Mobilier",
+          "ValeurOrigine": 100000,
+          "DureeAnnees": 7,
+          "MiseEnService": "2018-01-01",
+          "Sortie": null
+        }
+      ]
+    }
+  ],
+  "Exercices": [
+    {
+      "Bien": "A",
+      "Loyers": 6000,
+      "ValeurLocativeOccupationPrivee": 0,
+      "Charges": [
+        {
+          "Libelle": "AutresChargesExternes",
+          "Nature": "AutresChargesExternes",
+          "Montant": 3000
+        }
+      ],
+      "DifferesAnterieurs": [
+        {
+          "Annee": 2018,
+          "Montant": 32250
+        },
+        {
+          "Annee": 2019,
+          "Montant": 20759
+        },
+        {
+          "Annee": 2020,
+          "Montant": 13013
+        },
+        {
+          "Annee": 2021,
+          "Montant": 7814
+        },
+        {
+          "Annee": 2022,
+          "Montant": 5024
+        },
+        {
+          "Annee": 2023,
+          "Montant": 4824
+        },
+        {
+          "Annee": 2024,
+          "Montant": 2116
+        }
+      ]
+    }
+  ],
+  "Attendu": {
+    "Biens": [
+      {
+        "Identifiant": "A",
+        "Recettes": 6000,
+        "AutresCharges": 3000,
+        "Dotation": 0,
+        "Plafond": 3000,
+        "DotationDeduite": 0,
+        "DiffereExercice": 0,
+        "DifferesImputes": [
+          {
+            "Annee": 2018,
+            "Montant": 3000
+          }
+        ],
+        "StockFin": [
+          {
+            "Annee": 2018,
+            "Montant": 29250
+          },
+          {
+            "Annee": 2019,
+            "Montant": 20759
+          },
+          {
+            "Annee": 2020,
+            "Montant": 13013
+          },
+          {
+            "Annee": 2021,
+            "Montant": 7814
+          },
+          {
+            "Annee": 2022,
+            "Montant": 5024
+          },
+          {
+            "Annee": 2023,
+            "Montant": 4824
+          },
+          {
+            "Annee": 2024,
+            "Montant": 2116
+          }
+        ],
+        "ResultatComptable": 3000,
+        "ResultatFiscal": 0,
+        "Reintegration": 0,
+        "Deduction": 3000,
+        "CumulPratique": 100000,
+        "CumulAdmis": 17200
+      }
+    ],
+    "Liasses": [
+      {
+        "Titulaire": "Declarant1",
+        "Exactes": {
+          "L218": 6000,
+          "L242": 3000,
+          "L244": 0,
+          "L294": 0,
+          "FraisAcquisitionEnCharge": 0,
+          "VncSorties": 0,
+          "L254": 0,
+          "L310": 3000,
+          "L318": 0,
+          "L350": 3000,
+          "L352": 0,
+          "L354": 0,
+          "ResultatFiscal": 0
+        },
+        "Arrondies": {
+          "L218": 6000,
+          "L242": 3000,
+          "L244": 0,
+          "L294": 0,
+          "FraisAcquisitionEnCharge": 0,
+          "VncSorties": 0,
+          "L254": 0,
+          "L310": 3000,
+          "L318": 0,
+          "L350": 3000,
+          "L352": 0,
+          "L354": 0,
+          "ResultatFiscal": 0
+        },
+        "ResultatFiscalArrondiSurExact": 0
+      }
+    ]
+  }
+}

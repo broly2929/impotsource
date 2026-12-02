@@ -1,0 +1,175 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "G1",
+  "Nature": "construit, guide",
+  "Source": "Jeu construit pour le guide docs/guide/guide-lmnp.md (D44, J22), foyer fictif ; CGI art. 39 C II, BOI-BIC-AMT-20-40-10-20-20170301 § 50, 60 et 100, BOI-BIC-AMT-20-40-10-30-20120912 § 1 et 10, BOI-BIC-AMT-20-10-20120912 § 240, BOI-BIC-AMT-10-30-30-10-20140908 § 50 ; V105 (jours exacts de la première année), V113 (partage des frais incorporés au prorata des valeurs), V119 (arrondi de chaque ligne de la liasse) ; second calcul indépendant du verificateur-fiscal du 2026-12-01, identique au centime. Ce n'est pas un golden officiel.",
+  "Calcul": "Guide, partie A, année 1 (exercice 2025). Studio acquis le 2025-02-03, frais d'acquisition 9 000 incorporés, loué du 2025-03-01 (306 jours sur 365). Frais partagés au prorata des valeurs (V113) : terrain 1 800, construction 7 200 ; bruts 19 800 / 79 200 / 30 000 / 4 000. Dotations : construction 79 200 / 50 × 306/365 = 1 327,956164 ; agencements 30 000 / 20 × 306/365 = 1 257,534247 ; mobilier 4 000 / 10 × 306/365 = 335,342466 ; total 2 920,832877 (V105 : jours exacts). Recettes 6 000 ; charges du bien 1 100 + 1 400 + 150 + 800 + 120 = 3 570 ; plafond (art. 39 C II) 6 000 − 3 570 = 2 430 ; dotation déduite 2 430 ; différé 490,832877. Titulaire : comptabilité 300 hors limite ; résultat comptable 6 000 − 3 870 − 2 920,832877 = −790,832877 ; fiscal −790,832877 + 490,832877 = −300 (cases : 5NY 300). Liasse arrondie ligne à ligne (V119) : 254 = 2 921, 310 = −791, 318 = 491, résultat −300. Cumul pratiqué 2 920,83, admis 2 430, stock {2025 : 490,83}.",
+  "Exercice": 2025,
+  "OptionFraisAcquisition": "Incorporation",
+  "ComptabiliteSuperSimplifiee": false,
+  "Biens": [
+    {
+      "Identifiant": "A",
+      "Libelle": "Studio rue des Lilas",
+      "Titulaire": "Declarant1",
+      "FraisAcquisition": 9000,
+      "DateAcquisition": "2025-02-03",
+      "Immobilisations": [
+        {
+          "Libelle": "Terrain",
+          "Nature": "Terrain",
+          "ValeurOrigine": 18000,
+          "DureeAnnees": null,
+          "MiseEnService": "2025-03-01",
+          "Sortie": null
+        },
+        {
+          "Libelle": "Gros œuvre",
+          "Nature": "Construction",
+          "ValeurOrigine": 72000,
+          "DureeAnnees": 50,
+          "MiseEnService": "2025-03-01",
+          "Sortie": null
+        },
+        {
+          "Libelle": "Agencements et équipements",
+          "Nature": "AgencementsTravaux",
+          "ValeurOrigine": 30000,
+          "DureeAnnees": 20,
+          "MiseEnService": "2025-03-01",
+          "Sortie": null
+        },
+        {
+          "Libelle": "Mobilier",
+          "Nature": "Mobilier",
+          "ValeurOrigine": 4000,
+          "DureeAnnees": 10,
+          "MiseEnService": "2025-03-01",
+          "Sortie": null
+        }
+      ]
+    }
+  ],
+  "Exercices": [
+    {
+      "Bien": "A",
+      "Loyers": 6000,
+      "ValeurLocativeOccupationPrivee": 0,
+      "Charges": [
+        {
+          "Libelle": "Intérêts d'emprunt",
+          "Nature": "ChargesFinancieres",
+          "Montant": 1100
+        },
+        {
+          "Libelle": "Frais de dossier et de garantie du prêt",
+          "Nature": "ChargesFinancieres",
+          "Montant": 1400
+        },
+        {
+          "Libelle": "Assurance emprunteur",
+          "Nature": "AutresChargesExternes",
+          "Montant": 150
+        },
+        {
+          "Libelle": "Charges de copropriété",
+          "Nature": "AutresChargesExternes",
+          "Montant": 800
+        },
+        {
+          "Libelle": "Assurance propriétaire non occupant",
+          "Nature": "AutresChargesExternes",
+          "Montant": 120
+        }
+      ],
+      "DifferesAnterieurs": [],
+      "DebutLocation": "2025-03-01"
+    }
+  ],
+  "Titulaires": [
+    {
+      "Titulaire": "Declarant1",
+      "ChargesNonAfferentes": [
+        {
+          "Libelle": "Comptabilité",
+          "Nature": "AutresChargesExternes",
+          "Montant": 300
+        }
+      ],
+      "RecettesCotisationsSociales": false
+    }
+  ],
+  "SecondCalcul": {
+    "Dotation": 2920.832877,
+    "Plafond": 2430,
+    "DifferesImputes": 0,
+    "StockFin": 490.83,
+    "ResultatFiscalArrondi": -300,
+    "DiffereExercice": 490.832877,
+    "CumulPratique": 2920.83,
+    "CumulAdmis": 2430
+  },
+  "Attendu": {
+    "Biens": [
+      {
+        "Identifiant": "A",
+        "Recettes": 6000,
+        "AutresCharges": 3570,
+        "Dotation": 2920.8328767123287671232876712,
+        "Plafond": 2430,
+        "DotationDeduite": 2430,
+        "DiffereExercice": 490.8328767123287671232876712,
+        "DifferesImputes": [],
+        "StockFin": [
+          {
+            "Annee": 2025,
+            "Montant": 490.8328767123287671232876712
+          }
+        ],
+        "ResultatComptable": -490.8328767123287671232876712,
+        "ResultatFiscal": 0,
+        "Reintegration": 490.8328767123287671232876712,
+        "Deduction": 0,
+        "CumulPratique": 2920.8328767123287671232876712,
+        "CumulAdmis": 2430
+      }
+    ],
+    "Liasses": [
+      {
+        "Titulaire": "Declarant1",
+        "Exactes": {
+          "L218": 6000,
+          "L242": 1370,
+          "L244": 0,
+          "L294": 2500,
+          "FraisAcquisitionEnCharge": 0,
+          "VncSorties": 0,
+          "L254": 2920.8328767123287671232876712,
+          "L310": -790.8328767123287671232876712,
+          "L318": 490.8328767123287671232876712,
+          "L350": 0,
+          "L352": 0,
+          "L354": 300,
+          "ResultatFiscal": -300
+        },
+        "Arrondies": {
+          "L218": 6000,
+          "L242": 1370,
+          "L244": 0,
+          "L294": 2500,
+          "FraisAcquisitionEnCharge": 0,
+          "VncSorties": 0,
+          "L254": 2921,
+          "L310": -791,
+          "L318": 491,
+          "L350": 0,
+          "L352": 0,
+          "L354": 300,
+          "ResultatFiscal": -300
+        },
+        "ResultatFiscalArrondiSurExact": -300
+      }
+    ]
+  }
+}

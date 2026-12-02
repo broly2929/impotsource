@@ -164,7 +164,7 @@ public static class FabriqueParametres
     private static readonly string[] ClesLmnp =
     {
         "seuilMicroBic", "seuilMicroTourismeNonClasse", "tauxAbattementMicroBic50", "tauxAbattementMicroBic30", "minimumAbattementMicroBic", "seuilLmp",
-        "dureeReportDeficits",
+        "dureeReportDeficits", "seuilCotisationsSocialesLoueursMeubles",
     };
 
     private static readonly string[] ClesRfr = { "coefficientReintegrationAbattements" };
@@ -348,7 +348,7 @@ public static class FabriqueParametres
         try
         {
             return new ParametresLmnp(
-                millesime, lire(ClesLmnp[0]), lire(ClesLmnp[1]), lire(ClesLmnp[2]), lire(ClesLmnp[3]), lire(ClesLmnp[4]), lire(ClesLmnp[5]), lire(ClesLmnp[6]));
+                millesime, lire(ClesLmnp[0]), lire(ClesLmnp[1]), lire(ClesLmnp[2]), lire(ClesLmnp[3]), lire(ClesLmnp[4]), lire(ClesLmnp[5]), lire(ClesLmnp[6]), lire(ClesLmnp[7]));
         }
         catch (ArgumentException ex)
         {

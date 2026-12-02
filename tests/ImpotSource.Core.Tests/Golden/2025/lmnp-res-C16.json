@@ -1,0 +1,159 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "C16",
+  "Nature": "construit",
+  "Source": "cas construit, CGI art. 39 C II, 2 et 3, CGI art. 39 B, 2033-NOT-SD 2026 p. 6 et 8 ; BOI-BIC-AMT-20-40-10-20-20170301 § 1, § 70, § 100, al. 2 ; BOI-BIC-AMT-20-40-10-30-20120912 § 130 à 150 ; V108, V110, V111, V112, V120, V121, V122, V123 ; vérifié le 2026-12-01",
+  "Calcul": "Successeur de C14 (entrées identiques ; C14, figé, reste présent). Dotation de l'exercice : construction de 20 × D sur 20 ans mise en service le 2020-01-01, 365 jours sur 365 en 2025, donc dotation = D ; cumul au 31/12/2025 = 6 × D. Répartition de la fraction exclue au prorata des loyers nets (-20 § 100, al. 2 ; V120). Bien A : D = 8 000 (cumul 48 000), loyers 10 000, charges 3 000, loyer net 7 000. Bien B : D = 5 000 (cumul 30 000), loyers 4 000, charges 1 000, loyer net 3 000. Limite = 10 000, dotations 13 000, fraction exclue 3 000, les deux biens sont concernés (dotation > loyer net) : A 3 000 × 7 000 / 10 000 = 2 100, B 3 000 × 3 000 / 10 000 = 900. A : déduit 5 900, fiscal 10 000 − 3 000 − 5 900 = 1 100 ; B : déduit 4 100, fiscal 4 000 − 1 000 − 4 100 = −1 100 ; titulaire 0. Lecture alternative (prorata des excédents, lecture de J19, golden C14) : A 1 000, B 2 000 ; titulaire 0 dans les deux cas.",
+  "Exercice": 2025,
+  "OptionFraisAcquisition": "Incorporation",
+  "ComptabiliteSuperSimplifiee": false,
+  "Biens": [
+    {
+      "Identifiant": "A",
+      "Libelle": "Bien fictif A",
+      "Titulaire": "Declarant1",
+      "FraisAcquisition": 0,
+      "DateAcquisition": null,
+      "Immobilisations": [
+        {
+          "Libelle": "Construction",
+          "Nature": "Construction",
+          "ValeurOrigine": 160000,
+          "DureeAnnees": 20,
+          "MiseEnService": "2020-01-01",
+          "Sortie": null
+        }
+      ]
+    },
+    {
+      "Identifiant": "B",
+      "Libelle": "Bien fictif B",
+      "Titulaire": "Declarant1",
+      "FraisAcquisition": 0,
+      "DateAcquisition": null,
+      "Immobilisations": [
+        {
+          "Libelle": "Construction",
+          "Nature": "Construction",
+          "ValeurOrigine": 100000,
+          "DureeAnnees": 20,
+          "MiseEnService": "2020-01-01",
+          "Sortie": null
+        }
+      ]
+    }
+  ],
+  "Exercices": [
+    {
+      "Bien": "A",
+      "Loyers": 10000,
+      "ValeurLocativeOccupationPrivee": 0,
+      "Charges": [
+        {
+          "Libelle": "AutresChargesExternes",
+          "Nature": "AutresChargesExternes",
+          "Montant": 3000
+        }
+      ],
+      "DifferesAnterieurs": []
+    },
+    {
+      "Bien": "B",
+      "Loyers": 4000,
+      "ValeurLocativeOccupationPrivee": 0,
+      "Charges": [
+        {
+          "Libelle": "AutresChargesExternes",
+          "Nature": "AutresChargesExternes",
+          "Montant": 1000
+        }
+      ],
+      "DifferesAnterieurs": []
+    }
+  ],
+  "Attendu": {
+    "Biens": [
+      {
+        "Identifiant": "A",
+        "Recettes": 10000,
+        "AutresCharges": 3000,
+        "Dotation": 8000,
+        "Plafond": 7000,
+        "DotationDeduite": 5900,
+        "DiffereExercice": 2100,
+        "DifferesImputes": [],
+        "StockFin": [
+          {
+            "Annee": 2025,
+            "Montant": 2100
+          }
+        ],
+        "ResultatComptable": -1000,
+        "ResultatFiscal": 1100,
+        "Reintegration": 2100,
+        "Deduction": 0,
+        "CumulPratique": 48000,
+        "CumulAdmis": 45900
+      },
+      {
+        "Identifiant": "B",
+        "Recettes": 4000,
+        "AutresCharges": 1000,
+        "Dotation": 5000,
+        "Plafond": 3000,
+        "DotationDeduite": 4100,
+        "DiffereExercice": 900,
+        "DifferesImputes": [],
+        "StockFin": [
+          {
+            "Annee": 2025,
+            "Montant": 900
+          }
+        ],
+        "ResultatComptable": -2000,
+        "ResultatFiscal": -1100,
+        "Reintegration": 900,
+        "Deduction": 0,
+        "CumulPratique": 30000,
+        "CumulAdmis": 29100
+      }
+    ],
+    "Liasses": [
+      {
+        "Titulaire": "Declarant1",
+        "Exactes": {
+          "L218": 14000,
+          "L242": 4000,
+          "L244": 0,
+          "L294": 0,
+          "FraisAcquisitionEnCharge": 0,
+          "VncSorties": 0,
+          "L254": 13000,
+          "L310": -3000,
+          "L318": 3000,
+          "L350": 0,
+          "L352": 0,
+          "L354": 0,
+          "ResultatFiscal": 0
+        },
+        "Arrondies": {
+          "L218": 14000,
+          "L242": 4000,
+          "L244": 0,
+          "L294": 0,
+          "FraisAcquisitionEnCharge": 0,
+          "VncSorties": 0,
+          "L254": 13000,
+          "L310": -3000,
+          "L318": 3000,
+          "L350": 0,
+          "L352": 0,
+          "L354": 0,
+          "ResultatFiscal": 0
+        },
+        "ResultatFiscalArrondiSurExact": 0
+      }
+    ]
+  }
+}

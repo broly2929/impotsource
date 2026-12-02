@@ -313,4 +313,112 @@ public static class CodesTrace
 
     /// <summary>Nombre de parts de chaque conjoint (moitié des parts du foyer).</summary>
     public const string PartsMoitieTotal = "parts.moitie.total";
+
+    /// <summary>LMNP au réel : frais d'acquisition ventilés sur une immobilisation (V113).</summary>
+    public const string LmnpAmortFrais = "lmnp-amort.frais";
+
+    /// <summary>LMNP au réel : base amortissable d'une immobilisation.</summary>
+    public const string LmnpAmortBase = "lmnp-amort.base";
+
+    /// <summary>LMNP au réel : jours de l'exercice amortis (V104, V105).</summary>
+    public const string LmnpAmortJours = "lmnp-amort.jours";
+
+    /// <summary>LMNP au réel : dotation de l'exercice (V105).</summary>
+    public const string LmnpAmortDotation = "lmnp-amort.dotation";
+
+    /// <summary>LMNP au réel : valeur nette comptable de fin d'exercice ou de sortie.</summary>
+    public const string LmnpAmortVnc = "lmnp-amort.vnc";
+
+    /// <summary>LMNP au réel : frais d'acquisition passés en charge.</summary>
+    public const string LmnpAmortFraisCharge = "lmnp-amort.frais-charge";
+
+    /// <summary>LMNP au réel : totaux 2033-C des terrains (brut de fin, dotations, amortissements de fin).</summary>
+    public const string LmnpAmortTotalTerrains = "lmnp-amort.total-terrains";
+
+    /// <summary>LMNP au réel : totaux 2033-C des constructions.</summary>
+    public const string LmnpAmortTotalConstructions = "lmnp-amort.total-constructions";
+
+    /// <summary>LMNP au réel : totaux 2033-C des agencements et travaux.</summary>
+    public const string LmnpAmortTotalAgencements = "lmnp-amort.total-agencements";
+
+    /// <summary>LMNP au réel : totaux 2033-C du mobilier (autres immobilisations corporelles).</summary>
+    public const string LmnpAmortTotalMobilier = "lmnp-amort.total-mobilier";
+
+    /// <summary>LMNP au réel : total général 2033-C.</summary>
+    public const string LmnpAmortTotal = "lmnp-amort.total";
+
+    /// <summary>LMNP au réel : immobilisation exclue de l'exercice (mise en service postérieure ou sortie antérieure).</summary>
+    public const string LmnpAmortExclue = "lmnp-amort.exclue";
+
+    /// <summary>LMNP au réel, compte de résultat : recettes d'un bien (loyers et valeur locative, V117).</summary>
+    public const string LmnpResRecettes = "lmnp-res.recettes";
+
+    /// <summary>LMNP au réel, compte de résultat : autres charges d'un bien (art. 39 C II, 2 ; V110).</summary>
+    public const string LmnpResCharges = "lmnp-res.charges";
+
+    /// <summary>LMNP au réel, compte de résultat : frais d'acquisition passés en charge de l'exercice (V110).</summary>
+    public const string LmnpResFraisAcquisition = "lmnp-res.frais-acquisition";
+
+    /// <summary>LMNP au réel, compte de résultat : VNC des immobilisations sorties, passée en charges.</summary>
+    public const string LmnpResVncSorties = "lmnp-res.vnc-sorties";
+
+    /// <summary>LMNP au réel, compte de résultat : dotation comptabilisée d'un bien.</summary>
+    public const string LmnpResDotation = "lmnp-res.dotation";
+
+    /// <summary>LMNP au réel, compte de résultat : plafond de déduction de l'amortissement (art. 39 C II, 2 ; V109).</summary>
+    public const string LmnpResPlafond = "lmnp-res.plafond";
+
+    /// <summary>LMNP au réel, compte de résultat : dotation déduite et différé de l'exercice (V108).</summary>
+    public const string LmnpResDotationDeduite = "lmnp-res.dotation-deduite";
+
+    /// <summary>LMNP au réel, compte de résultat : différés antérieurs imputés (art. 39 C II, 3 ; V108).</summary>
+    public const string LmnpResDifferes = "lmnp-res.differes";
+
+    /// <summary>LMNP au réel, compte de résultat : stock différé de fin d'exercice.</summary>
+    public const string LmnpResStockFin = "lmnp-res.stock-fin";
+
+    /// <summary>LMNP au réel, compte de résultat : résultats comptable et fiscal d'un bien, réintégration et déduction (V112).</summary>
+    public const string LmnpResResultat = "lmnp-res.resultat";
+
+    /// <summary>LMNP au réel, compte de résultat : cumul des amortissements pratiqués et admis en déduction (affichage).</summary>
+    public const string LmnpResCumul = "lmnp-res.cumul";
+
+    /// <summary>LMNP au réel, compte de résultat : ligne exacte de la 2033-B d'un titulaire.</summary>
+    public const string LmnpResLiasse = "lmnp-res.liasse";
+
+    /// <summary>LMNP au réel, compte de résultat : ligne arrondie de la 2033-B d'un titulaire (V119).</summary>
+    public const string LmnpResArrondi = "lmnp-res.arrondi";
+
+    /// <summary>LMNP au réel, compte de résultat : comptabilité super-simplifiée (V107), sans effet de calcul.</summary>
+    public const string LmnpResSuperSimplifiee = "lmnp-res.super-simplifiee";
+
+    /// <summary>LMNP au réel : limite de l'art. 39 C II appréciée globalement pour un titulaire (BOI-BIC-AMT-20-40-10-20 § 100 ; V109).</summary>
+    public const string LmnpResLimiteTitulaire = "lmnp-res.limite-titulaire";
+
+    /// <summary>LMNP au réel : répartition de la fraction exclue entre les biens du titulaire (V120).</summary>
+    public const string LmnpResRepartitionExclue = "lmnp-res.repartition-exclue";
+
+    /// <summary>LMNP au réel : charges de l'activité non afférentes aux biens, hors limite (BOI-BIC-AMT-20-40-10-20 § 70).</summary>
+    public const string LmnpResChargesNonAfferentes = "lmnp-res.charges-non-afferentes";
+
+    /// <summary>LMNP au réel : suivi des différés d'un bien par année d'origine (BOI-BIC-AMT-20-40-10-40 § 1).</summary>
+    public const string LmnpResSuivi = "lmnp-res.suivi";
+
+    /// <summary>LMNP au réel : période de location d'un bien, fraction de dotation soumise à la limite (BOI-BIC-AMT-20-40-10-20 § 1, al. 2 ; V122).</summary>
+    public const string LmnpResPeriodeLocation = "lmnp-res.periode-location";
+
+    /// <summary>LMNP au réel : cessation de la location, stock des biens non loués imputé sur le bénéfice restant (BOI-BIC-AMT-20-40-10-30 § 130 à 150 ; V111).</summary>
+    public const string LmnpResCessationLocation = "lmnp-res.cessation-location";
+
+    /// <summary>LMNP au réel : cession d'un bien, stock différé éteint, plus-value hors périmètre (V111, V123).</summary>
+    public const string LmnpResCession = "lmnp-res.cession";
+
+    /// <summary>LMNP au réel : affectation du résultat d'un titulaire aux cases de la 2042 C PRO selon le choix saisi (5NA / 5NM / 5NY / 5WE et équivalents ; V124).</summary>
+    public const string LmnpResAffectation = "lmnp-res.affectation";
+
+    /// <summary>LMNP au réel : alerte d'information, recettes d'un titulaire au-delà de 23 000 € (CSS art. L. 611-1, 6° ; V125), sans effet de calcul.</summary>
+    public const string LmnpResAlerteCotisations = "lmnp-res.alerte-cotisations";
+
+    /// <summary>LMNP au réel : reprise de l'exercice suivant (stocks différés par bien, déficits antérieurs du foyer).</summary>
+    public const string LmnpResReprise = "lmnp-res.reprise";
 }

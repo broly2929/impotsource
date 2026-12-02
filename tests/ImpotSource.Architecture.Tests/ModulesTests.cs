@@ -53,6 +53,44 @@ public class ModulesTests
         Assert.Contains("Coquille", noms);
         Assert.Contains("IModule", noms);
         Assert.Contains("EtatModule", noms);
+        Assert.Contains("ISectionEnregistrable", noms);
+        Assert.Contains("ReprisePourIr", noms);
+        Assert.Contains("ChangementCaseIr", noms);
+    }
+
+    [Theory]
+    [InlineData("ISectionEnregistrable")]
+    [InlineData("ReprisePourIr")]
+    [InlineData("CaseIr")]
+    [InlineData("ChangementCaseIr")]
+    [InlineData("ResultatRepriseIr")]
+    public void Les_contrats_neutres_entre_modules_et_coquille_ne_dependent_ni_des_modules_ni_de_l_enregistrement_ni_de_l_IR(string contrat)
+    {
+        // Le module LMNP et le fichier ne se connaissent que par ces contrats, branchés par la coquille (D40, J19).
+        var interdits = new[]
+        {
+            $"{Racine}.Ir", $"{Racine}.Lmnp", $"{Racine}.TaxeFonciere", "ImpotSource.Presentation.MainViewModel", "ImpotSource.Presentation.FormulaireSaisie",
+            "ImpotSource.Presentation.ChampSaisie", "ImpotSource.Presentation.Enregistrement", "ImpotSource.Presentation.Import", "System.Windows",
+        };
+        var types = Types.InAssembly(Assemblies.Presentation).That().ResideInNamespace(Racine).And().HaveName(contrat);
+        Assert.NotEmpty(types.GetTypes());
+        foreach (var interdit in interdits)
+        {
+            var resultat = Types.InAssembly(Assemblies.Presentation).That().ResideInNamespace(Racine).And().HaveName(contrat).ShouldNot().HaveDependencyOn(interdit).GetResult();
+            AssertRespectee(resultat, $"{contrat} ne doit pas dépendre de {interdit} (D40)");
+        }
+    }
+
+    [Fact]
+    public void Le_module_LMNP_est_disponible_et_porte_la_saisie_le_calcul_et_la_section_du_fichier()
+    {
+        var types = TypesDe($"{Racine}.Lmnp").Select(t => t.Name).ToList();
+        Assert.Contains("ModuleLmnp", types);
+        Assert.Contains("BienSaisie", types);
+        Assert.Contains("ChampLmnp", types);
+        var module = TypesDe($"{Racine}.Lmnp").Single(t => t.Name == "ModuleLmnp");
+        Assert.Contains(module.GetInterfaces(), i => i.Name == "ISectionEnregistrable");
+        Assert.Contains(module.GetInterfaces(), i => i.Name == "IModule");
     }
 
     [Theory]
@@ -70,7 +108,7 @@ public class ModulesTests
     [Theory]
     [InlineData("Lmnp")]
     [InlineData("TaxeFonciere")]
-    public void Un_module_a_venir_ne_depend_ni_de_l_IR_ni_de_la_saisie_ni_de_l_enregistrement_ni_de_l_import(string module)
+    public void Un_module_ne_depend_ni_de_l_IR_ni_de_la_saisie_ni_de_l_enregistrement_ni_de_l_import(string module)
     {
         var interdits = new[]
         {

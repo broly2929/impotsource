@@ -45,6 +45,21 @@ public class LmnpParametresTests
     }
 
     [Fact]
+    public void Le_seuil_des_cotisations_sociales_des_loueurs_en_meuble_est_distinct_du_seuil_LMP_et_source()
+    {
+        var p = FabriqueParametres.Lmnp(2025);
+        var v = p.SeuilCotisationsSociales;
+        Assert.Equal(23_000m, v.Valeur);
+        Assert.Equal(Mill, v.Source.Millesime);
+        Assert.Equal("2026-11-30", v.Source.DateVerification);
+        Assert.Contains("CSS art. L. 611-1, 6°", v.Source.Reference, StringComparison.Ordinal);
+        Assert.Contains("LEGIARTI000042683852", v.Source.Reference, StringComparison.Ordinal);
+        Assert.Contains("2025-12-31", v.Source.Reference, StringComparison.Ordinal);
+        Assert.NotSame(p.SeuilLmp, v);
+        Assert.StartsWith("CSS art. L. 611-1, 6°", v.Source.Reference, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Les_parametres_de_categories_et_du_foyer_portent_les_parametres_LMNP()
     {
         Assert.NotNull(FabriqueParametres.Categories(2025).Lmnp);
@@ -67,13 +82,24 @@ public class LmnpParametresTests
         foreach (var (cle, valeur) in new[]
         {
             ("seuilMicroBic", "77700"), ("seuilMicroTourismeNonClasse", "15000"), ("tauxAbattementMicroBic50", "0.50"),
-            ("tauxAbattementMicroBic30", "0.30"), ("minimumAbattementMicroBic", "305"), ("seuilLmp", "23000"), ("dureeReportDeficits", "10"),
+            ("tauxAbattementMicroBic30", "0.30"), ("minimumAbattementMicroBic", "305"), ("seuilLmp", "23000"), ("dureeReportDeficits", "10"), ("seuilCotisationsSocialesLoueursMeubles", "23000"),
         })
         {
             o[cle] = JsonNode.Parse($$"""{ "valeur": {{valeur}}, "millesime": "{{Mill}}", "reference": "CGI", "dateVerification": "2026-11-29" }""");
         }
 
         return o;
+    }
+
+    [Fact]
+    public void Le_seuil_des_cotisations_sociales_absent_ou_nul_est_rejete()
+    {
+        var sans = Valide();
+        sans.Remove("seuilCotisationsSocialesLoueursMeubles");
+        Assert.Contains("seuilCotisationsSocialesLoueursMeubles", Assert.Throws<InvalidDataException>(() => FabriqueParametres.ChargerLmnp(sans.ToJsonString(), 2025)).Message, StringComparison.Ordinal);
+        var nul = Valide();
+        nul["seuilCotisationsSocialesLoueursMeubles"]!["valeur"] = 0;
+        Assert.Throws<InvalidDataException>(() => FabriqueParametres.ChargerLmnp(nul.ToJsonString(), 2025));
     }
 
     [Fact]

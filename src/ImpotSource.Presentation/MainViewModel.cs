@@ -7,6 +7,7 @@ using ImpotSource.Core;
 using ImpotSource.Optimiseur;
 using ImpotSource.Presentation.Enregistrement;
 using ImpotSource.Presentation.Import.Empreinte;
+using ImpotSource.Presentation.Modules;
 using ImpotSource.Regles;
 
 namespace ImpotSource.Presentation;
@@ -39,6 +40,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private readonly string _titreBase;
     private string _titreFenetre;
     private DocumentFoyer? _document;
+    private readonly List<ISectionEnregistrable> _sections = [];
     private string _messageVariantes = string.Empty;
     private EtatCalcul _etat;
     private string _messageEtat = string.Empty;
@@ -107,7 +109,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public APropos APropos { get; }
 
     /// <summary>
-    /// Titre de la fenêtre : « ImpotSource 0.15.0 — Revenus 2025 — imposition 2026 » (version : D30) ; avec un document attaché (<see cref="AttacherDocument"/>) : « foyer.impotsource* — ImpotSource 0.15.0 — … »
+    /// Titre de la fenêtre : « ImpotSource 0.24.0 — Revenus 2025 — imposition 2026 » (version : D30) ; avec un document attaché (<see cref="AttacherDocument"/>) : « foyer.impotsource* — ImpotSource 0.23.0 — … »
     /// (nom du fichier ou « Sans titre », suffixé d'un astérisque si la saisie est modifiée).
     /// </summary>
     public string TitreFenetre => _titreFenetre;
@@ -130,6 +132,32 @@ public sealed class MainViewModel : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Document)));
         return _document;
     }
+
+    /// <summary>Sections de fichier fournies par les autres modules (D40, J19), dans l'ordre d'enregistrement.</summary>
+    internal IReadOnlyList<ISectionEnregistrable> SectionsFichier => _sections;
+
+    /// <summary>Enregistre la section d'un module dans le fichier du foyer (contenu 2 si elle n'est pas vide) ; avant <see cref="AttacherDocument"/>, clé unique.</summary>
+    internal void EnregistrerSection(ISectionEnregistrable section)
+    {
+        ArgumentNullException.ThrowIfNull(section);
+        if (_document is not null)
+        {
+            throw new InvalidOperationException("Les sections doivent être enregistrées avant l'attache du document.");
+        }
+
+        if (_sections.Any(s => string.Equals(s.CleSection, section.CleSection, StringComparison.Ordinal)))
+        {
+            throw new ArgumentException("Une section de même clé est déjà enregistrée.", nameof(section));
+        }
+
+        _sections.Add(section);
+    }
+
+    /// <summary>Année des revenus du formulaire.</summary>
+    internal int AnneeRevenus => Formulaire.AnneeRevenus;
+
+    /// <summary>Paramètres de la location meublée du millésime (ceux injectés, sinon ceux du millésime).</summary>
+    internal ParametresLmnp ParametresLmnp => _parametres.Categories.Lmnp ?? FabriqueParametres.Lmnp(Formulaire.AnneeRevenus);
 
     internal void DefinirTitreDocument(string nom, bool modifie)
     {

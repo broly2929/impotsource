@@ -235,6 +235,18 @@ internal sealed class DialoguesScriptes : IDialogues
 
     public bool ConfirmerAbandonModifications() => Prendre("confirmer", Confirmations);
 
+    /// <summary>Réponses à la confirmation de la reprise dans le module IR (J19) : vrai = « Oui ».</summary>
+    public Queue<bool> ConfirmationsReprise { get; } = new();
+
+    /// <summary>Appelée avec la liste des changements présentés (J19).</summary>
+    public Action<IReadOnlyList<ImpotSource.Presentation.Modules.ChangementCaseIr>>? ActionRepriseDansIr { get; set; }
+
+    public bool ConfirmerRepriseDansIr(IReadOnlyList<ImpotSource.Presentation.Modules.ChangementCaseIr> changements)
+    {
+        ActionRepriseDansIr?.Invoke(changements);
+        return Prendre("repriseIr", ConfirmationsReprise);
+    }
+
     public void AfficherErreur(string message)
     {
         Journal.Add("erreur");

@@ -10,7 +10,7 @@ public sealed record ParametresLmnp
 {
     public ParametresLmnp(
         int anneeRevenus, ParametreFiscal seuilMicroRecettes, ParametreFiscal seuilMicroTourismeNonClasse, ParametreFiscal tauxAbattement50,
-        ParametreFiscal tauxAbattement30, ParametreFiscal minimumAbattement, ParametreFiscal seuilLmp, ParametreFiscal dureeReportAnnees)
+        ParametreFiscal tauxAbattement30, ParametreFiscal minimumAbattement, ParametreFiscal seuilLmp, ParametreFiscal dureeReportAnnees, ParametreFiscal seuilCotisationsSociales)
     {
         if (anneeRevenus < 1)
         {
@@ -25,6 +25,7 @@ public sealed record ParametresLmnp
         MinimumAbattement = ValidationParametres.StrictementPositif(minimumAbattement, nameof(minimumAbattement));
         SeuilLmp = ValidationParametres.StrictementPositif(seuilLmp, nameof(seuilLmp));
         DureeReportAnnees = ValidationParametres.StrictementPositif(dureeReportAnnees, nameof(dureeReportAnnees));
+        SeuilCotisationsSociales = ValidationParametres.StrictementPositif(seuilCotisationsSociales, nameof(seuilCotisationsSociales));
         if (DureeReportAnnees.Valeur != decimal.Truncate(DureeReportAnnees.Valeur))
         {
             throw new ArgumentOutOfRangeException(nameof(dureeReportAnnees), dureeReportAnnees.Valeur, "La durée du report est un nombre entier d'années.");
@@ -51,6 +52,12 @@ public sealed record ParametresLmnp
 
     /// <summary>Seuil de recettes du loueur en meublé professionnel : 23 000 € ; alerte seulement.</summary>
     public ParametreFiscal SeuilLmp { get; }
+
+    /// <summary>
+    /// Seuil de recettes de l'affiliation des loueurs en meublé aux cotisations sociales des non-salariés : 23 000 € (CSS art. L. 611-1, 6°), distinct de <see cref="SeuilLmp"/> (CGI art. 155 IV 2) bien que de
+    /// même montant ; alerte d'information seulement (J19, V125).
+    /// </summary>
+    public ParametreFiscal SeuilCotisationsSociales { get; }
 
     /// <summary>Durée du report des déficits : 10 ans.</summary>
     public ParametreFiscal DureeReportAnnees { get; }

@@ -4,28 +4,44 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using ImpotSource.Presentation.Modules;
 
 namespace ImpotSource.Presentation.Enregistrement;
 
 /// <summary>
 /// Contenu en clair d'un fichier (D28) : JSON UTF-8 <c>{"contenu":1,"millesime":2025,"champs":{"&lt;code&gt;":"&lt;texte saisi&gt;"}}</c> des champs dont le texte diffère
 /// de la valeur initiale. La saisie est enregistrée, non un résultat : le résultat est recalculé par le moteur. Aucune date ni information machine.
+/// Sections de modules (J19, D40, SPEC § 7) : le <b>contenu 2</b> ajoute à la racine une propriété par section non vide (« locationMeublee »). Règle d'écriture : contenu 1 si toutes les sections
+/// sont vides (fichier toujours lisible par 0.15 à 0.18), contenu 2 sinon. Règle de lecture : contenus 1 et 2 ; toute autre version, toute section inconnue ou répétée, une section dans un
+/// contenu 1, un contenu 2 sans section, ou une section de forme invalide est refusé (un texte de champ de section invalide est rechargé tel quel et signalé à l'écran par le champ).
 /// </summary>
 public static class ContenuFoyer
 {
-    /// <summary>Version du contenu écrite et seule lue.</summary>
+    /// <summary>Version du contenu sans section (écrite quand toutes les sections sont vides).</summary>
     public const int VersionContenu = 1;
+
+    /// <summary>Version du contenu avec section de module (J19).</summary>
+    public const int VersionContenuAvecSections = 2;
 
     private static readonly UTF8Encoding Strict = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
     private static IEnumerable<ChampSaisie> Tous(FormulaireSaisie formulaire) => formulaire.Champs.Concat(formulaire.ChampsVariantes);
 
-    /// <summary>Sérialise les champs modifiés (ordre ordinal des codes, texte brut).</summary>
+    /// <summary>Contenu lu : textes des champs de l'IR et sections de modules (copies indépendantes du document JSON lu).</summary>
+    public sealed record ContenuLu(IReadOnlyDictionary<string, string> Champs, IReadOnlyDictionary<string, JsonElement> Sections);
+
+    /// <summary>Sérialise les champs modifiés (ordre ordinal des codes, texte brut), en contenu 1.</summary>
     /// <exception cref="EnregistrementException">Texte non représentable en JSON (substitut Unicode isolé).</exception>
-    public static byte[] Serialiser(FormulaireSaisie formulaire)
+    public static byte[] Serialiser(FormulaireSaisie formulaire) => Serialiser(formulaire, []);
+
+    /// <summary>Sérialise les champs modifiés et les sections non vides : contenu 1 si toutes les sections sont vides (octets identiques à 0.18), contenu 2 sinon.</summary>
+    /// <exception cref="EnregistrementException">Texte non représentable en JSON (substitut Unicode isolé).</exception>
+    public static byte[] Serialiser(FormulaireSaisie formulaire, IReadOnlyList<ISectionEnregistrable> sections)
     {
         ArgumentNullException.ThrowIfNull(formulaire);
+        ArgumentNullException.ThrowIfNull(sections);
         var champs = new SortedDictionary<string, string>(StringComparer.Ordinal);
         foreach (var champ in Tous(formulaire).Where(c => !string.Equals(c.Texte, c.TexteInitial, StringComparison.Ordinal)))
         {
@@ -42,16 +58,90 @@ public static class ContenuFoyer
             champs.Add(champ.Code, champ.Texte);
         }
 
-        return JsonSerializer.SerializeToUtf8Bytes(new Document { Contenu = VersionContenu, Millesime = formulaire.AnneeRevenus, Champs = champs });
+        var ecrites = sections.Where(s => !s.EstVide).Select(s => (s.CleSection, Noeud: s.EcrireSection())).Where(x => x.Noeud is not null).ToList();
+        foreach (var (cle, noeud) in ecrites)
+        {
+            VerifierTextes(noeud!, cle);
+        }
+
+        if (ecrites.Count == 0)
+        {
+            return JsonSerializer.SerializeToUtf8Bytes(new Document { Contenu = VersionContenu, Millesime = formulaire.AnneeRevenus, Champs = champs });
+        }
+
+        var racine = new JsonObject
+        {
+            ["contenu"] = VersionContenuAvecSections,
+            ["millesime"] = formulaire.AnneeRevenus,
+            ["champs"] = new JsonObject(champs.Select(c => KeyValuePair.Create<string, JsonNode?>(c.Key, JsonValue.Create(c.Value)))),
+        };
+        foreach (var (cle, noeud) in ecrites)
+        {
+            racine[cle] = noeud;
+        }
+
+        return JsonSerializer.SerializeToUtf8Bytes(racine);
     }
 
-    /// <summary>Lit et valide le contenu, sans toucher au formulaire : version de contenu 1, millésime du formulaire, codes connus, valeurs textuelles.</summary>
+    /// <summary>Contrôle strict des textes d'une section à l'écriture : un substitut Unicode isolé serait remplacé en silence par U+FFFD par le sérialiseur.</summary>
+    private static void VerifierTextes(JsonNode noeud, string cle)
+    {
+        switch (noeud)
+        {
+            case JsonObject objet:
+                foreach (var (nom, valeur) in objet)
+                {
+                    ControlerTexte(nom, cle);
+                    if (valeur is not null)
+                    {
+                        VerifierTextes(valeur, cle);
+                    }
+                }
+
+                break;
+            case JsonArray tableau:
+                foreach (var valeur in tableau)
+                {
+                    if (valeur is not null)
+                    {
+                        VerifierTextes(valeur, cle);
+                    }
+                }
+
+                break;
+            case JsonValue valeur when valeur.TryGetValue<string>(out var texte):
+                ControlerTexte(texte, cle);
+                break;
+        }
+    }
+
+    private static void ControlerTexte(string texte, string cle)
+    {
+        try
+        {
+            _ = Strict.GetByteCount(texte);
+        }
+        catch (EncoderFallbackException)
+        {
+            throw EnregistrementException.ContenuInvalide($"la section « {cle} » contient un caractère non enregistrable (substitut Unicode isolé).");
+        }
+    }
+
+    /// <summary>Lit et valide un contenu sans section (version 1 seule : toute section est inconnue), sans toucher au formulaire.</summary>
     /// <returns>Texte par code de champ ; les champs absents reprennent leur valeur initiale.</returns>
     /// <exception cref="EnregistrementException">Contenu invalide.</exception>
-    public static IReadOnlyDictionary<string, string> Lire(byte[] contenu, FormulaireSaisie formulaire)
+    public static IReadOnlyDictionary<string, string> Lire(byte[] contenu, FormulaireSaisie formulaire) => LireContenu(contenu, formulaire, []).Champs;
+
+    /// <summary>
+    /// Lit et valide le contenu, sans toucher au formulaire ni aux modules : version 1 ou 2, millésime du formulaire, codes connus, valeurs textuelles, sections connues, uniques et
+    /// de forme valide (<see cref="ISectionEnregistrable.VerifierSection"/>).
+    /// </summary>
+    /// <exception cref="EnregistrementException">Contenu invalide.</exception>
+    public static ContenuLu LireContenu(byte[] contenu, FormulaireSaisie formulaire, IReadOnlyList<ISectionEnregistrable> sections)
     {
         ArgumentNullException.ThrowIfNull(contenu);
         ArgumentNullException.ThrowIfNull(formulaire);
+        ArgumentNullException.ThrowIfNull(sections);
         var connus = Tous(formulaire).Select(c => c.Code).ToHashSet(StringComparer.Ordinal);
         try
         {
@@ -66,6 +156,7 @@ public static class ContenuFoyer
             JsonElement? millesimeBrut = null;
             JsonElement? champsBruts = null;
             string? anomalie = null;
+            var autres = new List<JsonProperty>();
             foreach (var p in racine.EnumerateObject())
             {
                 switch (p.Name)
@@ -79,8 +170,11 @@ public static class ContenuFoyer
                     case "champs" when champsBruts is null:
                         champsBruts = p.Value;
                         break;
-                    default:
+                    case "contenu" or "millesime" or "champs":
                         anomalie ??= $"propriété inconnue ou répétée « {p.Name} ».";
+                        break;
+                    default:
+                        autres.Add(p);
                         break;
                 }
             }
@@ -92,9 +186,10 @@ public static class ContenuFoyer
 
             // Version de contenu et millésime d'abord : un fichier d'une autre version ou d'un autre millésime est signalé comme tel, avant toute remarque sur son contenu.
             var version = Entier(contenuBrut.Value, "contenu");
-            if (version != VersionContenu)
+            if (version is not (VersionContenu or VersionContenuAvecSections))
             {
-                throw EnregistrementException.ContenuInvalide(string.Create(CultureInfo.InvariantCulture, $"version de contenu {version} non prise en charge (version {VersionContenu} attendue)."));
+                throw EnregistrementException.ContenuInvalide(
+                    string.Create(CultureInfo.InvariantCulture, $"version de contenu {version} non prise en charge (versions {VersionContenu} et {VersionContenuAvecSections} attendues)."));
             }
 
             var millesime = Entier(millesimeBrut.Value, "millesime");
@@ -103,13 +198,19 @@ public static class ContenuFoyer
                 throw EnregistrementException.ContenuInvalide(string.Create(CultureInfo.InvariantCulture, $"millésime {millesime} différent de celui du simulateur ({formulaire.AnneeRevenus})."));
             }
 
+            if (version == VersionContenu && autres.Count > 0)
+            {
+                anomalie ??= $"propriété inconnue ou répétée « {autres[0].Name} » (une section exige la version {VersionContenuAvecSections}).";
+            }
+
             if (anomalie is not null)
             {
                 throw EnregistrementException.ContenuInvalide(anomalie);
             }
 
             var champs = LireChamps(champsBruts.Value, connus);
-            return champs;
+            var lues = version == VersionContenu ? new Dictionary<string, JsonElement>(StringComparer.Ordinal) : LireSections(autres, sections);
+            return new ContenuLu(champs, lues);
         }
         catch (JsonException e)
         {
@@ -119,6 +220,40 @@ public static class ContenuFoyer
         {
             throw EnregistrementException.ContenuInvalide("JSON invalide (" + e.Message + ")");
         }
+    }
+
+    /// <summary>Sections d'un contenu 2 : chacune connue d'un module, unique et valide ; au moins une (sinon le contenu aurait été écrit en version 1).</summary>
+    private static Dictionary<string, JsonElement> LireSections(List<JsonProperty> proprietes, IReadOnlyList<ISectionEnregistrable> sections)
+    {
+        var lues = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+        foreach (var p in proprietes)
+        {
+            var section = sections.FirstOrDefault(s => string.Equals(s.CleSection, p.Name, StringComparison.Ordinal))
+                ?? throw EnregistrementException.ContenuInvalide($"section inconnue « {p.Name} ».");
+            if (lues.ContainsKey(p.Name))
+            {
+                throw EnregistrementException.ContenuInvalide($"section « {p.Name} » répétée.");
+            }
+
+            if (p.Value.ValueKind != JsonValueKind.Object)
+            {
+                throw EnregistrementException.ContenuInvalide($"la section « {p.Name} » doit être un objet.");
+            }
+
+            if (section.VerifierSection(p.Value) is { } message)
+            {
+                throw EnregistrementException.ContenuInvalide($"section « {p.Name} » : {message}");
+            }
+
+            lues.Add(p.Name, p.Value.Clone());
+        }
+
+        if (lues.Count == 0)
+        {
+            throw EnregistrementException.ContenuInvalide($"le contenu de version {VersionContenuAvecSections} doit comporter au moins une section.");
+        }
+
+        return lues;
     }
 
     private static int Entier(JsonElement valeur, string nom) =>

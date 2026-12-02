@@ -1,0 +1,23 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "C1",
+  "Nature": "construit",
+  "Source": "cas construit, double calcul du verificateur-fiscal le 2026-11-30, CGI ann. III art. 38 quinquies, BOI-BIC-AMT-10-30-20-20130923 § 20, BOI-BIC-CHAMP-40-20-20260819 § 57, 58 ; V104, V105, V113",
+  "Calcul": "Terrain 50 000 (jamais amorti) ; structure 200 000 sur 40 ans, mise en service le 2025-10-20. Jours de 2025 : du 20 octobre au 31 décembre inclus = 12 (octobre) + 30 + 31 = 73. Dotation structure = 200 000 × 73 / (40 × 365) = 14 600 000 / 14 600 = 1 000. VNC structure = 200 000 − 1 000 = 199 000. Aucun frais.",
+  "Exercice": 2025,
+  "OptionFraisAcquisition": "Incorporation",
+  "Biens": [
+    { "Identifiant": "A", "Libelle": "Bien fictif C1", "Titulaire": "Declarant1", "FraisAcquisition": 0,
+      "Immobilisations": [
+        { "Libelle": "Terrain", "Nature": "Terrain", "ValeurOrigine": 50000, "DureeAnnees": null, "MiseEnService": "2025-10-20", "Sortie": null },
+        { "Libelle": "Structure", "Nature": "Construction", "ValeurOrigine": 200000, "DureeAnnees": 40, "MiseEnService": "2025-10-20", "Sortie": null }
+      ] }
+  ],
+  "Attendu": {
+    "Immobilisations": [
+      { "Base": 50000, "Jours": 0, "CumulDebut": 0, "Dotation": 0, "CumulFin": 0, "Vnc": 50000 },
+      { "Base": 200000, "Jours": 73, "CumulDebut": 0, "Dotation": 1000, "CumulFin": 1000, "Vnc": 199000 }
+    ]
+  }
+}

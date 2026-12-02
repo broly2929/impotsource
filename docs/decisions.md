@@ -1139,3 +1139,132 @@ précise D28 (contenu du fichier) pour les modules futurs. **Aucune règle fisca
   - **Optimiseur** : aucun levier ajouté ; **défaut corrigé** : `EffetsMarginaux.Reconstruire` recréait le foyer sans ses cases LMNP, faussant l'effet marginal d'un foyer LMNP ; elles sont maintenant conservées
     (test `LocationMeubleeOptimiseurTests`).
   - **Version** : `0.15.0` ; fichier `.impotsource` : `"contenu":1` inchangé, un fichier 0.14.0 se rouvre.
+
+## D43 — Cadrage de l'étape 2 de D41 (option B) : résultat LMNP au réel dans le module « Location meublée » — 2026-11-30
+**Statut** : **validée** le 2026-11-30 par Broly (« OK reco » ; arbitrages en fin de décision ; initialement proposée). Note de cadrage : `docs/fiscal/lmnp-reel-cadrage.md` (jalon J16, phase de cadrage ; aucun code). Ne modifie ni D41 ni D42.
+- **Objet** : calculer à partir des totaux annuels (recettes, charges par nature, immobilisations par composant, intérêts de l'année, reports) le résultat 5NA / 5NY (ou 5NM / 5WE),
+  le stock d'amortissements différés (CGI art. 39 C II) et les déficits reportables (art. 156 I 1° ter, 5GA à 5GJ), repris par le module IR (contrat neutre, D40).
+- **Sources** (verificateur-fiscal, 2026-11-30) : CGI art. 38, 39, 39 B, 39 C II, 150 VB III (LF 2025 art. 84, cessions à compter du 2025-02-15), 156 I 1° ter, 302 septies A ter A ;
+  ann. II art. 15 bis ; ann. III art. 38 quinquies ; 2033-SD, 2033-NOT-SD et 2031-SD 2026. **BOFiP inaccessible (403)** : aucun cas chiffré officiel ; règles non sourcées proposées en V100 à V116
+  (inscrites dans `a-verifier-simulateur.md` seulement au moment où elles seront codées).
+- **Constat** : la réduction d'impôt pour frais de comptabilité et d'adhésion à un OGA (CGI art. 199 quater B) est **abrogée** pour les revenus 2025 (LF 2025 art. 11, 4°) : rien à coder.
+  La réintégration des amortissements dans la plus-value (LF 2025 art. 84) ne touche pas le calcul annuel (cession hors périmètre).
+- **Proposition** : découpage D1 en trois jalons (J17 immobilisations et amortissements ; J18 compte de résultat et art. 39 C II ; J19 reports pluriannuels, fichier, lien IR et écran) ;
+  durées, quote-part du terrain et dates **saisies sans valeur par défaut** ; golden en « cas construits » (double calcul, source article + Vxx) complétés par la chaîne résultat → IR au simulateur.
+- **À trancher par Broly** : questions Q1 à Q8 du § 7 de la note.
+- **Arbitrages de Broly (2026-11-30, « OK reco » : recommandations de la note retenues)** :
+  1. **Découpage D1 (Q1)** : J17 immobilisations et amortissements ; J18 compte de résultat, art. 39 C II et cumul des amortissements affiché ; J19 reports pluriannuels, fichier, lien avec le module IR et écran.
+  2. **Durées d'amortissement et quote-part du terrain (Q2, a)** : tout est **saisi par l'utilisateur, aucune valeur par défaut** (ni durée, ni quote-part, ni date).
+  3. **Accès au BOFiP (Q3, a)** : fiches BOFiP téléchargées par Broly en PDF, **hors dépôt** (`~/bofip`), lues par le verificateur-fiscal ; seules les références (n° BOI, §, date de publication) entrent dans le dépôt, jamais le contenu des fiches.
+  4. **Plusieurs biens dès J17 (Q4, a)** : plusieurs biens par déclarant ; limite de l'art. 39 C II par bien (V109, à coder en J18).
+  5. **Lien avec le module IR (Q5, c)** : bouton « reprendre dans le module IR » (J19).
+  6. **Recettes (Q6, a)** : total annuel et case « comptabilité super-simplifiée » (V107).
+  7. **Golden construits (Q7)** : acceptés, marqués « construit » (source : article + Vxx, double calcul indépendant), **remplacés dès qu'un exemple BOFiP existe**.
+  8. **Cumul des amortissements admis en déduction (Q8)** : affiché dès J18 (information, sans calcul de plus-value).
+- **Ajout du 2026-11-30 — arbitrages de Broly sur les points ouverts du J17 (« OK reco »)** :
+  1. **Fiches BOFiP** : BOI-BIC-AMT-20-10 et BOI-BIC-AMT-20-40-10 téléchargées par Broly (hors dépôt, `~/bofip`), pour V104, V105 et l'art. 39 C (V108, V110, V111).
+  2. **Occupation privée du bien par le loueur** (BOI-BIC-CHAMP-40-20 § 59) : champ **facultatif** « valeur locative de la période occupée », ajouté aux recettes du bien ; nouveau cas **V117**.
+  3. **Art. 199 sexvicies et art. 39 G** : **hors périmètre**, avec un message clair à l'écran (texte dans la couche présentation en J18, écran en J19).
+  4. **Biens de faible valeur** : seuil affiché **à titre d'information seulement**, sans classement automatique (V103) ; HT ou TTC pour un loueur non redevable de la TVA : **à sourcer**
+     (nouveau cas **V118**), aucune hypothèse codée.
+  5. **Remarques non bloquantes du reviewer sur J17** : traitées en J18 (bornes de sortie, plafond de la durée saisie, trace des totaux 2033-C, exercice de déduction des frais d'acquisition passés en charge).
+- **Ajout du 2026-11-30 — arbitrages de Broly sur les points ouverts du J18 (« OK reco »)** :
+  1. **Fiches BOFiP** : sous-fiches BOI-BIC-AMT-20-40-10-10, -20, -30 et -40 (art. 39 C) et fiche du prix de revient et de la TVA non récupérable téléchargées par Broly (hors dépôt, `~/bofip`),
+     pour V105, V107, V108, V110, V111, V112, V117, V118 et V119 (lecture en J19 ; seules les références entrent dans le dépôt).
+  2. **Cumul admis négatif** (stock différé saisi en reprise supérieur au cumul des amortissements pratiqués) : **saisie refusée avec un message explicite**, pas de plancher silencieux.
+  3. **Composant sorti** : la baisse du cumul des amortissements affiché d'une année sur l'autre (composant compté l'année de sa sortie puis retiré) est acceptée comme **simple affichage**,
+     avec une note dans la trace ; pas de cas V.
+  4. **Cases 5NM / 5WE** (recettes soumises aux cotisations sociales) : **incluses en J19** (affectation du résultat selon le choix saisi).
+  5. **Remarques non bloquantes du reviewer sur J18** : traitées en J19.
+- **Ajout du 2026-11-30 (J19) — correction de lectures J18 par les sous-fiches de l'art. 39 C** (millésime LMNP au réel non publié ; golden J18 non modifiés, marqués remplacés) :
+  limite de l'art. 39 C II appréciée **globalement par titulaire** (BOI-BIC-AMT-20-40-10-20-20170301 § 100 ; remplace la lecture « par bien » de V109, golden `lmnp-res-C5` remplacé) ;
+  valeur locative de l'occupation privée **exclue du loyer acquis** (§ 50 ; V117, golden `lmnp-res-C6` remplacé) ; charges de l'activité non afférentes aux biens hors limite (§ 70) ;
+  fraction de dotation hors période de location hors limite (§ 1, al. 2) ; cessation de la location (BOI-BIC-AMT-20-40-10-30-20120912 § 130 à 150). Détail : `lmnp-reel-cadrage.md` § 8.6 ; trace dans `CHANGELOG-FISCAL.md`.
+- **Ajout du 2026-12-01 — arbitrages de Broly sur les points ouverts du J19 (« OK reco »)** (jalon J20, version 0.20.0) :
+  1. **V120** : la fraction de dotation exclue par la limite globale de l'art. 39 C II est répartie entre les biens concernés **au prorata de leur loyer net** (excédent du loyer acquis sur les autres
+     charges afférentes au bien), lettre de BOI-BIC-AMT-20-40-10-20-20170301 § 100, al. 2, et non plus au prorata des excédents de dotation (lecture J19). Cas limites non sourcés (poids nul, part plafonnée
+     à la dotation du bien, reliquat) : lecture inscrite en V120. Golden `lmnp-res-C14` remplacé par `C16` ; nouveau golden `C18` (part plafonnée).
+  2. **V123 — cession** : la dotation de l'exercice de cession est calculée **prorata temporis jusqu'à la date de cession** (BOI-BIC-AMT-20-10-20120912 § 250, al. 1) ; convention de décompte de V105
+     (jour de cession non compté : lecture non sourcée) ; la VNC à la date de cession n'est pas une charge du résultat (immeuble d'habitation : plus-value des particuliers, BOI-BIC-CHAMP-40-20-20260819 § 270) ;
+     le stock différé du bien cédé **reste éteint**. Golden `lmnp-res-C15` remplacé par `C17`. Non modélisés, inscrits en cas V : dispense de dotation l'exercice de cession (AMT-20-10 § 250, al. 2 ; V127) ;
+     résultat de cession des meubles et autres éléments de l'actif dans le BIC (CHAMP-40-20 § 280 ; V128).
+  3. **Cessation de la location** : lecture codée conservée (imputation dans la limite 39 C d'abord, puis stock des biens non loués sur le bénéfice restant, sans créer de déficit) ; tracée en V111.
+  4. **Période de location** : une seule période par bien, vacance intercalaire comptée comme location : conservé ; tracé en V122.
+  5. **Part du loyer afférente au terrain** (-20 § 50, al. 3) : non modélisée ; cas V126 (déjà ouvert en J19) mis à jour.
+  6. **5NM / 5WE** : choix saisi par titulaire, alerte simple au-delà de 23 000 € : **validé** (V124, V125).
+  7. **Mention légale** : le doublon de l'en-tête du module Location meublée est retiré ; l'en-tête commun de la fenêtre la porte seul.
+  8. **Fiche BOI-BIC-AMT-10-30-10-20170104** téléchargée par Broly (hors dépôt) et lue : elle ne traite ni de la TVA non récupérable ni du seuil de 500 € ; V118 inchangé (cadrage § 8.7).
+  9. **Fin de location antérieure au début** : saisie **refusée** avec un message explicite.
+  10. **Format de fichier** : un fichier en contenu 2 (avec données LMNP) illisible par 0.18 est accepté ; sans données LMNP, le fichier reste en contenu 1 (octets identiques à 0.18).
+- **Ajout du 2026-12-01 (2) — arbitrages de Broly sur les points ouverts du J20 (« OK reco »)** (jalon J21, version 0.21.0) :
+  1. **V127** (dispense de dotation l'exercice de cession, BOI-BIC-AMT-20-10-20120912 § 250, al. 2) : **option non proposée** ; le prorata jusqu'à la date de cession reste la règle codée ; le cas V reste ouvert.
+  2. **V128** (cession de meubles et autres éléments de l'actif : résultat dans le BIC, BOI-BIC-CHAMP-40-20-20260819 § 280) : **hors périmètre**, avec un message clair à l'écran dès qu'un bien est cédé.
+  3. **Répartition du § 100** (BOI-BIC-AMT-20-40-10-20-20170301 § 100, al. 2 ; golden `lmnp-res-C18`) : **validée telle quelle** (lettre du BOFiP) ; la trace explique la répartition bien par bien.
+  4. **Remarques non bloquantes du reviewer sur J20** : traitées en J21 (message d'exercice en double en français, début de location à partir de la cession refusé, sortie de composant le jour de la
+     cession, 2033-C d'une immobilisation mise en service à partir de la cession, commentaire de version, tests à ajouter ou renforcer).
+  5. **Fiches BOFiP** : désormais **téléchargées par Claude Code** depuis bofip.impots.gouv.fr (source officielle uniquement), conservées hors dépôt (`~/bofip`, nom = n° BOI et date de publication) ;
+     remplace sur ce point l'arbitrage 3 (Q3, a) et les ajouts des 2026-11-30 (fiches téléchargées par Broly). Seules les références entrent dans le dépôt.
+- **Ajout du 2026-12-02 — V130 devient la règle de l'écran** (jalon J23b, version 0.22.2 ; consigné ici en J23c à la demande de Broly) : une immobilisation mise en service **le jour de la cession
+  du bien ou après** est **refusée à la saisie** (message sous « Date de mise en service », état « Saisie incomplète ») ; la veille est admise. L'« option non retenue » de J21 (exclusion silencieuse) est
+  abandonnée côté écran ; l'exclusion du moteur (`CalculAmortissementsLmnp.Exclue`) reste un filet. Détail : V130 (`a-verifier-simulateur.md`) et `CHANGELOG-FISCAL.md`.
+
+## D44 — Guide utilisateur du module Location meublée et onglet « Aide » (jalon J22) — 2026-12-01
+**Statut** : adoptée le 2026-12-01 sur demande de Broly (backlog J20 et J21 : guide LMNP pour débutant, deux cas). Amende SPEC § 2 (« Modules ») sans modifier D40 ni D43.
+- **Objet** : un guide en français pour un particulier qui n'a jamais tenu de comptabilité de location meublée, consultable dans l'application : `docs/guide/guide-lmnp.md` (source unique).
+  Partie A « Je démarre » (couple fictif, achat d'un studio, année 1 = 2025 et année 2 = 2026) ; partie B « J'avais un expert-comptable » (loueur fictif, bascule sur l'exercice 2025) ;
+  lexique et limites de l'outil (cas hors périmètre et cas V ouverts, en mots simples).
+- **Ton et contenu** : mention légale du § 1 et « ImpotSource simule, il ne conseille pas » en tête ; aucune formule de conseil ; toute durée d'amortissement, quote-part de terrain ou option
+  choisie par un exemple est présentée comme **un choix de l'exemple**, avec la source qui laisse ce choix à l'utilisateur (BOFiP, §) ; aucune valeur par défaut présentée comme une règle (D43, arbitrage 2).
+- **Onglet « Aide » du module Location meublée** : affiche le guide en lecture seule (titres, paragraphes, listes, tableaux), défilement vertical, accessible au clavier et au lecteur d'écran,
+  sans débordement horizontal à 1 000 px de large. Le guide est **embarqué** dans l'application (ressource de `ImpotSource.Presentation`, fichier `.resx` qui référence `docs/guide/guide-lmnp.md`) :
+  aucun accès réseau, aucune lecture de fichier à l'exécution (interdits de D27 inchangés : pas de `System.IO` dans Presentation hors `StockageLocal`, ni dans App).
+- **Exemples chiffrés vérifiés** : chaque exemple (G1 : partie A année 1 ; G2 : partie A année 2 ; G3 : partie B) est un jeu de test sur foyer fictif, **construit, guide** (ce ne sont pas des golden
+  officiels), avec un second calcul indépendant du verificateur-fiscal ; un test d'architecture compare chaque montant balisé du guide (`<!-- G1:cle -->montant`) au résultat affiché par le module.
+- **Limite connue** : le module calcule l'exercice 2025 seulement (millésime pivot, D1). L'année 2 de la partie A (2026) est calculée par le moteur et décrite dans le guide, mais n'est saisissable
+  dans l'application qu'avec le millésime revenus 2026 (non encore disponible) ; le guide le dit.
+- **Version** : `0.22.0`.
+
+## D45 — Ergonomie de la saisie du module Location meublée : aide par champ, fenêtre d'aide, onglets groupés, champs facultatifs, cas particuliers repliés (jalon J23c) — 2026-12-02
+**Statut** : adoptée le 2026-12-02 sur demande de Broly (retour d'usage sous Windows en 0.22.0, en repartant du bilan d'un comptable : trop de champs, aide inutilisable pendant la saisie, onglets de saisie
+et de résultat mélangés, obligatoire et facultatif peu clairs, option, frais d'acquisition, fin de location, durée et stock différé difficiles à remplir). Amende SPEC § 2 (« Modules ») et § 5 ;
+ne modifie ni D40, ni D43, ni D44. **Aucun changement de calcul**, aucun golden ni paramètre modifié, format de fichier inchangé.
+- **Aide par champ** : chaque champ de saisie du module (texte, liste, case à cocher) porte une aide courte : infobulle et bouton « ? » focusable, dont le nom accessible annonce le champ ; l'aide est aussi
+  exposée au lecteur d'écran (texte d'aide du champ). Elle dit à quoi sert le champ, s'il est obligatoire ou facultatif, son effet s'il reste vide et où trouver le chiffre dans les documents d'un comptable.
+  Textes **centralisés dans `ImpotSource.Presentation`** (aucun texte d'aide en dur dans le XAML) ; un test vérifie qu'aucun champ n'a d'aide vide. Les textes décrivent le comportement **du code actuel**
+  (exemple : la date d'acquisition reste facultative ; avec l'option « en charges » et des frais saisis, date vide ou dans l'exercice : frais déduits de l'exercice ; date d'une année antérieure : non déduits).
+- **Fenêtre d'aide** : le guide de D44 s'ouvre aussi dans une fenêtre **non modale et redimensionnable**, utilisable à côté de la fenêtre principale pendant la saisie ; même contenu que l'onglet « Aide »
+  (mêmes blocs, mêmes gabarits) ; bouton « Ouvrir l'aide dans une fenêtre » dans l'onglet « Aide » et dans le panneau de droite ; **une seule fenêtre à la fois** (un second clic la ramène au premier plan).
+  Aucun accès réseau ni lecture de fichier (interdits de D27 et D44 inchangés).
+- **Onglets groupés** : ordre inchangé, groupes rendus visibles (repère de groupe et style distinct) : **Saisie** (Biens, Titulaires, Reprise de l'année précédente), **Résultats** (Résultat, Cumul des
+  amortissements et 2033-C, Suivi des différés, Reprise pour l'année suivante, Trace, Mentions), puis **Aide**. Noms d'onglets inchangés (ceux que cite le guide). Ordre et groupes décrits dans
+  Presentation et contrôlés par test contre le XAML.
+- **Obligatoire / facultatif** : légende « * obligatoire » en haut de chaque onglet de saisie ; « (facultatif) » à la fin du libellé affiché de chaque champ texte facultatif (y compris quand l'obligation
+  change, durée d'un terrain par exemple). Listes déroulantes et cases à cocher : toujours renseignées, sans mention.
+- **Cas particuliers repliés** : dans chaque bien, une zone repliable « Cas particuliers » regroupe la date de cession, la case « non loué sur tout l'exercice », la valeur locative de l'occupation privée et
+  la date de sortie de chaque immobilisation ; en haut de l'onglet « Biens », une zone repliable de même nom porte la case « comptabilité super simplifiée ». Repliées par défaut ; **dépliées d'elles-mêmes
+  dès qu'une valeur y est saisie ou chargée d'un fichier** ; l'utilisateur peut les replier, l'en-tête signale alors les valeurs présentes.
+- **Cumul du comptable** (point 3 non bloquant de J23b, accepté par Broly) : libellé « Cumul des amortissements du comptable au 31/12/<exercice − 1> » (« au 31/12/2024 » pour l'exercice 2025), année
+  calculée à partir de l'exercice du module, jamais écrite en dur.
+- **V130** (point 5 non bloquant de J23b, accepté par Broly) : ligne ajoutée à D43 (« Ajout du 2026-12-02 »).
+- **Hors périmètre (J23d)** : parcours « je repars du comptable » avec saisie du taux ou de la dotation annuelle à la place de la durée ; compléments du guide (cas « bilan seul »).
+- **Version** : `0.23.0`.
+
+## D46 — Parcours « je repars du bilan du comptable » : durée déduite d'une dotation, cohérence frais / date d'acquisition, guide « bilan seul » (jalon J23d) — 2026-12-02
+**Statut** : adoptée le 2026-12-02 sur demande de Broly (retour d'usage en 0.23.0 : les documents du comptable ne donnent ni durée ni taux ; le bilan de la première année ne montre que Terrains (brut),
+Constructions (brut) et une ligne « amortissement constructions » (cumul), sans mobilier ni tableau des immobilisations). Amende SPEC § 2 (« Modules ») ; ne modifie ni D40, ni D43, ni D44, ni D45.
+**Aucune règle fiscale nouvelle**, aucun golden ni paramètre modifié, format de fichier inchangé ; la durée reste un entier d'années ; la date d'acquisition reste facultative.
+- **Durée déduite (aide à la saisie, sans effet de calcul)** : dans chaque immobilisation amortissable, un lien « Je n'ai pas la durée » ouvre une zone à deux façons de faire :
+  (a) « Dotation d'une année pleine » (€), lue au compte de résultat d'une année entière de location (ligne des dotations aux amortissements) quand une seule immobilisation est amortie ;
+  (b) « Cumul des amortissements à la fin de deux années pleines successives » (deux montants), dotation = différence des deux. Durée proposée = valeur d'origine ÷ dotation (annuité linéaire =
+  prix de revient ÷ durée, BOI-BIC-AMT-20-10-20120912 § 190, déjà cité par V105). Messages : la première année est presque toujours partielle (prorata, § 240) et son cumul ne donne pas la dotation ;
+  durée non entière : valeur exacte affichée, entier le plus proche proposé, avertissement (ligne probablement découpée par le comptable en plusieurs composants ; une seule durée ne reproduira pas
+  exactement ses chiffres ; écart lisible dans le contrôle du cumul de J23b ; document à demander : tableau des immobilisations et des amortissements). Dotation nulle ou négative, cumuls non croissants : refus avec message.
+  La durée n'est remplie qu'au clic sur « Utiliser cette durée » ; les montants de la zone ne sont **pas enregistrés** dans le fichier.
+- **Cohérence frais d'acquisition / date (point 2, constat du debugger du 2026-12-02)** : à l'écran s'applique `CalculResultatLmnp.FraisImputables` (lecture V110) : option « en charges » et frais
+  saisis : date dans l'exercice, frais déduits ; date d'une autre année, non déduits ; **date vide, calcul refusé** avec un message demandant la date. L'aide du champ de J23c (« date vide : frais
+  déduits ») était fausse : **corrigée**. `CalculAmortissementsLmnp` exposait dans l'API du Core (`FraisPassesEnCharge`, non affiché) les frais d'une acquisition d'une autre année : **aligné** sur la
+  condition de sa trace (aucun golden concerné). La date reste un champ facultatif (sans étoile) ; aucune règle nouvelle.
+- **Guide, partie B** : section « Mon document ne montre que Terrains et Constructions » (valeur brute et non nette, ligne d'amortissement = cumul pour le contrôle, mise en service d'origine, frais
+  vides pour un achat antérieur, durée retrouvée par dotation d'une année pleine ou deux cumuls, document à demander, contrôle du cumul, stock différé et déficits à demander au comptable :
+  l'application ne les reconstitue pas). Exemple fictif chiffré, jeu « construit, guide » **G4** contrôlé par test comme G1 à G3, second calcul indépendant du verificateur-fiscal.
+- **Version** : `0.24.0`.

@@ -192,21 +192,25 @@ public static class CalculLmnp
             g.Recettes, 0m, g.Net, taux.Source.Reference + " ; " + Montants.ReferenceArrondi("L22")));
     }
 
-    private sealed record Imputation(decimal Imputes, IReadOnlyList<ReportLmnp> Restants, decimal Perdu);
+    internal sealed record Imputation(decimal Imputes, IReadOnlyList<ReportLmnp> Restants, decimal Perdu);
 
     /// <summary>
     /// R5 : imputation du plus ancien au plus récent (ordre non fixé par le texte : V97) ; le solde de la plus ancienne année est perdu après dix ans ;
     /// le déficit de l'année s'ajoute aux reports restants.
     /// </summary>
     private static Imputation Reports(DeficitsAnterieursLmnp deficits, decimal resultatAvantReports, ParametresLmnp p)
+        => Reports(deficits, resultatAvantReports, p.AnneeRevenus, p.DureeReportAnnees.Valeur);
+
+    /// <summary>Règle R5 pour une année de revenus donnée ; réutilisée par la reprise d'un exercice sur le suivant (J19) pour ne pas dupliquer l'imputation.</summary>
+    internal static Imputation Reports(DeficitsAnterieursLmnp deficits, decimal resultatAvantReports, int anneeRevenus, decimal dureeReportAnnees)
     {
         var montants = deficits.ParAnnee.ToArray();
-        if (p.DureeReportAnnees.Valeur != montants.Length)
+        if (dureeReportAnnees != montants.Length)
         {
-            throw new ArgumentException("La durée du report des déficits ne correspond pas aux cases 5GA à 5GJ.", nameof(p));
+            throw new ArgumentException("La durée du report des déficits ne correspond pas aux cases 5GA à 5GJ.", nameof(dureeReportAnnees));
         }
 
-        var anneeInitiale = p.AnneeRevenus - montants.Length;
+        var anneeInitiale = anneeRevenus - montants.Length;
         var aImputer = resultatAvantReports > 0m ? Math.Min(montants.Sum(), resultatAvantReports) : 0m;
         var reste = aImputer;
         var restants = new List<ReportLmnp>();
@@ -226,7 +230,7 @@ public static class CalculLmnp
             }
         }
 
-        restants.Add(new ReportLmnp(p.AnneeRevenus, resultatAvantReports < 0m ? -resultatAvantReports : 0m));
+        restants.Add(new ReportLmnp(anneeRevenus, resultatAvantReports < 0m ? -resultatAvantReports : 0m));
         return new Imputation(aImputer, restants, perdu);
     }
 

@@ -1,0 +1,107 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "E3",
+  "Nature": "exemple officiel transposé",
+  "Source": "exemple officiel transposé, BOI-BIC-AMT-20-40-10-20-20170301 § 90 (étape de l'art. 39 C seule ; art. 39-4 non modélisé) ; CGI art. 39 C II, 2 ; vérifié le 2026-11-30 (verificateur-fiscal)",
+  "Calcul": "Immobilisation de 15 250 sur 5 ans mise en service le 2025-01-01 : dotation 15 250 × 365 / (5 × 365) = 3 050. Loyers 2 500 ; charges financières 1 000 (ligne 294) : limite 1 500. Dotation déduite 1 500, différé 1 550. Résultat comptable = 2 500 − 1 000 − 3 050 = −1 550 ; réintégration 1 550 ; fiscal = 2 500 − 1 000 − 1 500 = 0. Cumul 3 050 ; admis 1 500.",
+  "Exercice": 2025,
+  "OptionFraisAcquisition": "Incorporation",
+  "ComptabiliteSuperSimplifiee": false,
+  "Biens": [
+    {
+      "Identifiant": "A",
+      "Libelle": "Bien fictif A",
+      "Titulaire": "Declarant1",
+      "FraisAcquisition": 0,
+      "DateAcquisition": null,
+      "Immobilisations": [
+        {
+          "Libelle": "Mobilier",
+          "Nature": "Mobilier",
+          "ValeurOrigine": 15250,
+          "DureeAnnees": 5,
+          "MiseEnService": "2025-01-01",
+          "Sortie": null
+        }
+      ]
+    }
+  ],
+  "Exercices": [
+    {
+      "Bien": "A",
+      "Loyers": 2500,
+      "ValeurLocativeOccupationPrivee": 0,
+      "Charges": [
+        {
+          "Libelle": "ChargesFinancieres",
+          "Nature": "ChargesFinancieres",
+          "Montant": 1000
+        }
+      ],
+      "DifferesAnterieurs": []
+    }
+  ],
+  "Attendu": {
+    "Biens": [
+      {
+        "Identifiant": "A",
+        "Recettes": 2500,
+        "AutresCharges": 1000,
+        "Dotation": 3050,
+        "Plafond": 1500,
+        "DotationDeduite": 1500,
+        "DiffereExercice": 1550,
+        "DifferesImputes": [],
+        "StockFin": [
+          {
+            "Annee": 2025,
+            "Montant": 1550
+          }
+        ],
+        "ResultatComptable": -1550,
+        "ResultatFiscal": 0,
+        "Reintegration": 1550,
+        "Deduction": 0,
+        "CumulPratique": 3050,
+        "CumulAdmis": 1500
+      }
+    ],
+    "Liasses": [
+      {
+        "Titulaire": "Declarant1",
+        "Exactes": {
+          "L218": 2500,
+          "L242": 0,
+          "L244": 0,
+          "L294": 1000,
+          "FraisAcquisitionEnCharge": 0,
+          "VncSorties": 0,
+          "L254": 3050,
+          "L310": -1550,
+          "L318": 1550,
+          "L350": 0,
+          "L352": 0,
+          "L354": 0,
+          "ResultatFiscal": 0
+        },
+        "Arrondies": {
+          "L218": 2500,
+          "L242": 0,
+          "L244": 0,
+          "L294": 1000,
+          "FraisAcquisitionEnCharge": 0,
+          "VncSorties": 0,
+          "L254": 3050,
+          "L310": -1550,
+          "L318": 1550,
+          "L350": 0,
+          "L352": 0,
+          "L354": 0,
+          "ResultatFiscal": 0
+        },
+        "ResultatFiscalArrondiSurExact": 0
+      }
+    ]
+  }
+}

@@ -69,6 +69,7 @@ public class ContenuFoyerTests
     [InlineData("{\"contenu\":1,\"champs\":{}}")]
     [InlineData("{\"contenu\":1,\"millesime\":2025}")]
     [InlineData("{\"contenu\":2,\"millesime\":2025,\"champs\":{}}")]
+    [InlineData("{\"contenu\":3,\"millesime\":2025,\"champs\":{}}")]
     [InlineData("{\"contenu\":0,\"millesime\":2025,\"champs\":{}}")]
     [InlineData("{\"contenu\":\"1\",\"millesime\":2025,\"champs\":{}}")]
     [InlineData("{\"contenu\":1.5,\"millesime\":2025,\"champs\":{}}")]
@@ -106,8 +107,8 @@ public class ContenuFoyerTests
     }
 
     [Theory]
-    [InlineData("{\"contenu\":2,\"millesime\":2025,\"champs\":{\"9ZZ\":\"1\"},\"extra\":1}", "version de contenu")]
-    [InlineData("{\"extra\":1,\"champs\":{\"9ZZ\":\"1\"},\"contenu\":2,\"millesime\":2025}", "version de contenu")]
+    [InlineData("{\"contenu\":3,\"millesime\":2025,\"champs\":{\"9ZZ\":\"1\"},\"extra\":1}", "version de contenu")]
+    [InlineData("{\"extra\":1,\"champs\":{\"9ZZ\":\"1\"},\"contenu\":3,\"millesime\":2025}", "version de contenu")]
     [InlineData("{\"contenu\":1,\"millesime\":2024,\"champs\":{\"9ZZ\":\"1\"},\"extra\":1}", "millésime")]
     public void Version_et_millesime_sont_controles_avant_les_proprietes_et_champs_inconnus(string json, string attendu)
     {

@@ -1,0 +1,107 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "C1",
+  "Nature": "construit",
+  "Source": "cas construit, CGI art. 39 C II, 2 et 3 (loyer acquis diminué des autres charges afférentes aux biens, report sans terme), CGI art. 39 B, 2033-NOT-SD 2026 p. 6 et 8 ; V108 (ordre d'imputation), V109 (limite par bien), V110 (autres charges), V112 (lignes 318 et 350)",
+  "Calcul": "Dotation de l'exercice : construction de 20 × D sur 20 ans mise en service le 2020-01-01, 365 jours sur 365 en 2025, donc dotation = (20 × D) × 365 / (20 × 365) = D ; cumul au 31/12/2025 = 6 × D (2020 à 2025). D = 5 000 ; cumul 30 000. Recettes R = 12 000. Charges : entretien 1 800 (ligne 242) + taxe foncière 1 200 (ligne 244) = C 3 000. Plafond P = max(0 ; 12 000 − 3 000) = 9 000. Déduit d = min(5 000 ; 9 000) = 5 000 ; différé 0. Résultat comptable = 12 000 − 3 000 − 5 000 = 4 000 ; réintégration 0 ; déduction 0 ; résultat fiscal 4 000. Cumul admis = 30 000 − 0 = 30 000. Liasse : 218 12 000, 242 1 800, 244 1 200, 254 5 000, 310 4 000, 352 4 000, 354 0 (valeurs entières : arrondi sans effet).",
+  "Exercice": 2025,
+  "OptionFraisAcquisition": "Incorporation",
+  "ComptabiliteSuperSimplifiee": false,
+  "Biens": [
+    {
+      "Identifiant": "A",
+      "Libelle": "Bien fictif A",
+      "Titulaire": "Declarant1",
+      "FraisAcquisition": 0,
+      "DateAcquisition": null,
+      "Immobilisations": [
+        {
+          "Libelle": "Construction",
+          "Nature": "Construction",
+          "ValeurOrigine": 100000,
+          "DureeAnnees": 20,
+          "MiseEnService": "2020-01-01",
+          "Sortie": null
+        }
+      ]
+    }
+  ],
+  "Exercices": [
+    {
+      "Bien": "A",
+      "Loyers": 12000,
+      "ValeurLocativeOccupationPrivee": 0,
+      "Charges": [
+        {
+          "Libelle": "AutresChargesExternes",
+          "Nature": "AutresChargesExternes",
+          "Montant": 1800
+        },
+        {
+          "Libelle": "ImpotsTaxes",
+          "Nature": "ImpotsTaxes",
+          "Montant": 1200
+        }
+      ],
+      "DifferesAnterieurs": []
+    }
+  ],
+  "Attendu": {
+    "Biens": [
+      {
+        "Identifiant": "A",
+        "Recettes": 12000,
+        "AutresCharges": 3000,
+        "Dotation": 5000,
+        "Plafond": 9000,
+        "DotationDeduite": 5000,
+        "DiffereExercice": 0,
+        "DifferesImputes": [],
+        "StockFin": [],
+        "ResultatComptable": 4000,
+        "ResultatFiscal": 4000,
+        "Reintegration": 0,
+        "Deduction": 0,
+        "CumulPratique": 30000,
+        "CumulAdmis": 30000
+      }
+    ],
+    "Liasses": [
+      {
+        "Titulaire": "Declarant1",
+        "Exactes": {
+          "L218": 12000,
+          "L242": 1800,
+          "L244": 1200,
+          "L294": 0,
+          "FraisAcquisitionEnCharge": 0,
+          "VncSorties": 0,
+          "L254": 5000,
+          "L310": 4000,
+          "L318": 0,
+          "L350": 0,
+          "L352": 4000,
+          "L354": 0,
+          "ResultatFiscal": 4000
+        },
+        "Arrondies": {
+          "L218": 12000,
+          "L242": 1800,
+          "L244": 1200,
+          "L294": 0,
+          "FraisAcquisitionEnCharge": 0,
+          "VncSorties": 0,
+          "L254": 5000,
+          "L310": 4000,
+          "L318": 0,
+          "L350": 0,
+          "L352": 4000,
+          "L354": 0,
+          "ResultatFiscal": 4000
+        },
+        "ResultatFiscalArrondiSurExact": 4000
+      }
+    ]
+  }
+}

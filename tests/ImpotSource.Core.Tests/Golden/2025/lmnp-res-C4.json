@@ -1,0 +1,125 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "C4",
+  "Nature": "construit",
+  "Source": "cas construit, CGI art. 39 C II, 2 et 3 (loyer acquis diminué des autres charges afférentes aux biens, report sans terme), CGI art. 39 B, 2033-NOT-SD 2026 p. 6 et 8 ; V108 (ordre d'imputation), V109, V110, V112 (ligne 350)",
+  "Calcul": "Dotation de l'exercice : construction de 20 × D sur 20 ans mise en service le 2020-01-01, 365 jours sur 365 en 2025, donc dotation = (20 × D) × 365 / (20 × 365) = D ; cumul au 31/12/2025 = 6 × D (2020 à 2025). D = 5 000 ; cumul 30 000. Stock différé au début : {2023 : 1 000 ; 2024 : 3 000}. R = 10 000 ; charges : entretien 2 000 (242). P = 10 000 − 2 000 = 8 000. Dotation de l'exercice d'abord (V108) : d = min(5 000 ; 8 000) = 5 000 ; reste = 8 000 − 5 000 = 3 000. Différés du plus ancien au plus récent : 2023 : min(1 000 ; 3 000) = 1 000, reste 2 000 ; 2024 : min(3 000 ; 2 000) = 2 000, reste 0, restant 3 000 − 2 000 = 1 000. Comptable = 10 000 − 2 000 − 5 000 = 3 000 ; réintégration 0 ; déduction (350) = 3 000 ; fiscal = 10 000 − 2 000 − 5 000 − 3 000 = 0. Stock de fin {2024 : 1 000}. Cumul admis = 30 000 − 1 000 = 29 000. Lecture alternative de V108 (différés d'abord) : imputés 1 000 + 3 000 = 4 000, reste 4 000, dotation déduite 4 000, différé de l'exercice 1 000 ; même résultat fiscal 0, mais stock de fin {2025 : 1 000} au lieu de {2024 : 1 000}.",
+  "Exercice": 2025,
+  "OptionFraisAcquisition": "Incorporation",
+  "ComptabiliteSuperSimplifiee": false,
+  "Biens": [
+    {
+      "Identifiant": "A",
+      "Libelle": "Bien fictif A",
+      "Titulaire": "Declarant1",
+      "FraisAcquisition": 0,
+      "DateAcquisition": null,
+      "Immobilisations": [
+        {
+          "Libelle": "Construction",
+          "Nature": "Construction",
+          "ValeurOrigine": 100000,
+          "DureeAnnees": 20,
+          "MiseEnService": "2020-01-01",
+          "Sortie": null
+        }
+      ]
+    }
+  ],
+  "Exercices": [
+    {
+      "Bien": "A",
+      "Loyers": 10000,
+      "ValeurLocativeOccupationPrivee": 0,
+      "Charges": [
+        {
+          "Libelle": "AutresChargesExternes",
+          "Nature": "AutresChargesExternes",
+          "Montant": 2000
+        }
+      ],
+      "DifferesAnterieurs": [
+        {
+          "Annee": 2023,
+          "Montant": 1000
+        },
+        {
+          "Annee": 2024,
+          "Montant": 3000
+        }
+      ]
+    }
+  ],
+  "Attendu": {
+    "Biens": [
+      {
+        "Identifiant": "A",
+        "Recettes": 10000,
+        "AutresCharges": 2000,
+        "Dotation": 5000,
+        "Plafond": 8000,
+        "DotationDeduite": 5000,
+        "DiffereExercice": 0,
+        "DifferesImputes": [
+          {
+            "Annee": 2023,
+            "Montant": 1000
+          },
+          {
+            "Annee": 2024,
+            "Montant": 2000
+          }
+        ],
+        "StockFin": [
+          {
+            "Annee": 2024,
+            "Montant": 1000
+          }
+        ],
+        "ResultatComptable": 3000,
+        "ResultatFiscal": 0,
+        "Reintegration": 0,
+        "Deduction": 3000,
+        "CumulPratique": 30000,
+        "CumulAdmis": 29000
+      }
+    ],
+    "Liasses": [
+      {
+        "Titulaire": "Declarant1",
+        "Exactes": {
+          "L218": 10000,
+          "L242": 2000,
+          "L244": 0,
+          "L294": 0,
+          "FraisAcquisitionEnCharge": 0,
+          "VncSorties": 0,
+          "L254": 5000,
+          "L310": 3000,
+          "L318": 0,
+          "L350": 3000,
+          "L352": 0,
+          "L354": 0,
+          "ResultatFiscal": 0
+        },
+        "Arrondies": {
+          "L218": 10000,
+          "L242": 2000,
+          "L244": 0,
+          "L294": 0,
+          "FraisAcquisitionEnCharge": 0,
+          "VncSorties": 0,
+          "L254": 5000,
+          "L310": 3000,
+          "L318": 0,
+          "L350": 3000,
+          "L352": 0,
+          "L354": 0,
+          "ResultatFiscal": 0
+        },
+        "ResultatFiscalArrondiSurExact": 0
+      }
+    ]
+  }
+}

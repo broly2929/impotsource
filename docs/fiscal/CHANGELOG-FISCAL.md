@@ -19,6 +19,190 @@ BOFiP-Impôts, brochure pratique IR, simulateur officiel impots.gouv.fr.
 
 ## Entrées
 
+### 2026-11-30 — J19 (passe A) — Art. 39 C II, 2 : limite appréciée globalement par titulaire (correction de V109, J18)
+- Valeur : plafond = max(0 ; somme des loyers acquis − somme des autres charges afférentes) de tous les biens loués du titulaire ; si les dotations soumises à la limite dépassent le plafond, la fraction exclue (= différé de l'exercice) est répartie entre les biens dont l'amortissement excède le loyer net (V120) ; plafond affiché par bien = loyer net du bien ; résultats des biens d'un titulaire compensés. **Corrige la lecture « par bien » de J18** : le golden figé lmnp-res-C5 (titulaire 4 000) est faux, titulaire 2 000 ; C5 n'est pas modifié, il est marqué remplacé par lmnp-res-C9
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 39 C II, 2 ; BOI-BIC-AMT-20-40-10-20-20170301 § 100 (limite globale), § 50, § 60 ; V109 (levé), V120 (non sourcé) ; docs/decisions.md D43 (ajout J19)
+- Vérifié le : 2026-11-30 par verificateur-fiscal (sous-fiches BOFiP de l'art. 39 C lues hors dépôt, § 8.6 de docs/fiscal/lmnp-reel-cadrage.md)
+- Test : ResultatLmnpLimiteGlobaleTests (La_fraction_exclue_est_repartie…, Un_bien_dont_les_charges_depassent…, Sans_excedent…, La_reference_du_plafond…) ; GoldenResultatLmnpTests (Remplaces : C5 → C9) ; golden lmnp-res-C9, C14, E1, E3
+- Nature : correction (docs/decisions.md D43, ajout du 2026-11-30 J19 ; golden C5 remplacé, non modifié)
+
+### 2026-11-30 — J19 (passe A) — Valeur locative de l'occupation privée : exclue du loyer acquis de la limite (correction de V117, J18)
+- Valeur : la valeur locative reste dans les recettes (2033-B ligne 218) mais n'entre pas dans le loyer acquis du plafond 39 C II ; C6 (loyers 6 000, valeur locative 1 000, entretien 2 000, dotation 6 000) : plafond 4 000, différé 2 000, fiscal 1 000 (J18 : 0). **Corrige J18** : le golden figé lmnp-res-C6 est faux ; il n'est pas modifié, il est marqué remplacé par lmnp-res-C10
+- Millésime : revenus 2025 / imposition 2026
+- Référence : BOI-BIC-AMT-20-40-10-20-20170301 § 50 (loyer acquis), § 1 al. 2 ; BOI-BIC-CHAMP-40-20-20260819 § 59 ; V117 (levé)
+- Vérifié le : 2026-11-30 par verificateur-fiscal (sous-fiches BOFiP de l'art. 39 C lues hors dépôt, § 8.6 de docs/fiscal/lmnp-reel-cadrage.md)
+- Test : ResultatLmnpLimiteGlobaleTests.La_valeur_locative_de_l_occupation_privee… ; ResultatLmnpTests.La_valeur_locative_est_ajoutee_aux_recettes_mais_pas… ; GoldenResultatLmnpTests (Remplaces : C6 → C10) ; golden lmnp-res-C10
+- Nature : correction (docs/decisions.md D43, ajout du 2026-11-30 J19 ; golden C6 remplacé, non modifié)
+
+### 2026-11-30 — J19 (passe A) — Art. 39 C II, 3 : différés antérieurs dans le reste de la limite globale, ordre entre origines et entre biens (V108 levé, V121)
+- Valeur : différés antérieurs de tous les biens loués du titulaire imputés dans le reste de la limite globale (plafond − dotations), après la dotation de l'exercice (en sus de l'annuité), du plus ancien au plus récent, à origine égale dans l'ordre de saisie des biens ; suivi par bien et par année d'origine conservé (stock de début, différé de l'année, imputé, éteint, stock de fin)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 39 C II, 3 ; BOI-BIC-AMT-20-40-10-30-20120912 § 10, 40 (en sus de l'annuité, dans la limite) ; BOI-BIC-AMT-20-40-10-40-20130826 § 1 (suivi par bien) ; V108 (levé), V121 (ordre non sourcé), V112
+- Vérifié le : 2026-11-30 par verificateur-fiscal (sous-fiches BOFiP de l'art. 39 C lues hors dépôt, § 8.6 de docs/fiscal/lmnp-reel-cadrage.md)
+- Test : ResultatLmnpLimiteGlobaleTests (Les_differes_anterieurs_sont_imputes…, A_origine_egale…, Le_suivi_par_bien…) ; golden lmnp-res-C4, E1, E2
+- Nature : ajout
+
+### 2026-11-30 — J19 (passe A) — Charges de l'activité non afférentes aux biens : déductibles hors limite
+- Valeur : catégorie de charges au niveau du titulaire (comptabilité, honoraires juridiques, domiciliation, CFE) : déduites du résultat, exclues du plafond ; ligne de la 2033-B selon la nature de la charge (242 pour la comptabilité, les honoraires et la domiciliation : lecture tracée) ; exemple de la fiche : loyers 12 000, charges 3 000 dont 600 non afférentes, dotation 10 000 : plafond 9 600, différé 400, résultat −600
+- Millésime : revenus 2025 / imposition 2026
+- Référence : BOI-BIC-AMT-20-40-10-20-20170301 § 70 ; 2033-NOT-SD 2026 p. 8 ; V110 (partiellement levé)
+- Vérifié le : 2026-11-30 par verificateur-fiscal (sous-fiches BOFiP de l'art. 39 C lues hors dépôt, § 8.6 de docs/fiscal/lmnp-reel-cadrage.md)
+- Test : ResultatLmnpLimiteGlobaleTests (Les_charges_non_afferentes…) ; golden lmnp-res-C13
+- Nature : ajout
+
+### 2026-11-30 — J19 (passe A) — Location sur une partie de l'année : fraction de la dotation limitée (V122)
+- Valeur : dates facultatives de début et de fin de location (une seule période par bien ; absentes : loué tout l'exercice) ; fraction limitée = dotation × jours loués / jours de l'année (fin incluse), sans arrondi ; le reste de la dotation est déduit sans limite ; exemple de la fiche (184 jours, loyers 3 000, charges 2 000) : fraction limitée 2 520,55, différé 1 520,55, résultat −2 479,45
+- Millésime : revenus 2025 / imposition 2026
+- Référence : BOI-BIC-AMT-20-40-10-20-20170301 § 1, al. 2 ; V122 (période unique et prorata en jours : non sourcés)
+- Vérifié le : 2026-11-30 par verificateur-fiscal (sous-fiches BOFiP de l'art. 39 C lues hors dépôt, § 8.6 de docs/fiscal/lmnp-reel-cadrage.md)
+- Test : ResultatLmnpPeriodeCessationTests (Seule_la_fraction…, Un_bien_loue_73_jours…, La_fin_seule…) ; golden lmnp-res-C11
+- Nature : ajout
+
+### 2026-11-30 — J19 (passe A) — Cessation de la location : stock imputé sur le bénéfice restant, sans déficit (V111)
+- Valeur : bien sans aucun jour de location sur l'exercice entier : hors limite (dotation déduite sans limite), stock non imputable dans la limite 39 C ; après la limite 39 C, stocks des biens en cessation imputés sur le bénéfice restant du titulaire sans créer de déficit, du plus ancien au plus récent ; imputations en ligne 350 ; exemple officiel transposé E4 : 30 000 imputés, stock A {2021 : 2 250 ; 2022 : 20 759 ; 2023 : 13 013}
+- Millésime : revenus 2025 / imposition 2026
+- Référence : BOI-BIC-AMT-20-40-10-30-20120912 § 130 à 150, § 200 ; V111 (cessation levée, ordre d'imputation non sourcé)
+- Vérifié le : 2026-11-30 par verificateur-fiscal (sous-fiches BOFiP de l'art. 39 C lues hors dépôt, § 8.6 de docs/fiscal/lmnp-reel-cadrage.md)
+- Test : ResultatLmnpPeriodeCessationTests (Le_stock_d_un_bien_en_cessation…, L_imputation_de_la_cessation…, La_limite_39_C_passe_avant…) ; golden lmnp-res-E4, C12
+- Nature : ajout
+
+### 2026-11-30 — J19 (passe A) — Cession du bien : stock différé éteint, plus-value hors périmètre (V123)
+- Valeur : date de cession facultative par bien (dans l'exercice) : stock différé du bien (reports de l'année compris) éteint, affiché, non déductible, non imputé sur les autres biens ; cumul admis = cumul pratiqué − stock éteint ; plus-value hors périmètre (message de trace) ; bien cédé non repris à l'exercice suivant
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 150 VB III ; BOI-BIC-CHAMP-40-20-20260819 § 270 ; BOI-BIC-AMT-20-40-10-30-20120912 § 160 (par analogie) ; V123 (non sourcé pour le LMNP)
+- Vérifié le : 2026-11-30 par verificateur-fiscal (sous-fiches BOFiP de l'art. 39 C lues hors dépôt, § 8.6 de docs/fiscal/lmnp-reel-cadrage.md)
+- Test : ResultatLmnpPeriodeCessationTests (Le_stock_differe_d_un_bien_cede…, Le_differe_de_l_annee_du_bien_cede…) ; ResultatLmnpRepriseTests.Un_bien_cede_n_est_pas_repris ; golden lmnp-res-C15
+- Nature : ajout
+
+### 2026-11-30 — J19 (passe A) — Affectation du résultat par titulaire : 5NA / 5NM / 5NY / 5WE et équivalents ; alerte au-delà de 23 000 € (V124, V125)
+- Valeur : choix SAISI par titulaire « recettes soumises aux cotisations sociales » : bénéfice en 5NM / 5OM / 5PM ou déficit en 5WE / 5XE / 5YE, sinon 5NA / 5OA / 5PA ou 5NY / 5OY / 5PY (montant de la liasse arrondie) ; information sans effet de calcul si les recettes du titulaire dépassent 23 000 € (seuil lu dans ParametresLmnp.SeuilLmp), libellé neutre
+- Millésime : revenus 2025 / imposition 2026
+- Référence : 2042 C PRO ; CSS art. L. 611-1, 6° (LEGIARTI000042683852, en vigueur au 2025-12-31) ; brochure IR 2026 p. 173-174 ; V124, V125 (non sourcés comme critères automatiques)
+- Vérifié le : 2026-11-30 par verificateur-fiscal (CSS L. 611-1 et brochure IR 2026)
+- Test : ResultatLmnpAffectationTests
+- Nature : ajout
+
+### 2026-11-30 — J19 (passe A) — Reprise d'un exercice sur le suivant : stocks par bien et déficits du foyer
+- Valeur : fonction pure RepriseExerciceSuivant : stock de fin de chaque bien non cédé par année d'origine ; déficits antérieurs LMNP du foyer (5GA à 5GJ) décalés d'un an, déficit de l'année ajouté, déficits imputés sur le bénéfice réel du foyer (somme des liasses arrondies) du plus ancien au plus récent, solde de dix ans perdu ; imputation de J15 réutilisée (CalculLmnp.Reports)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : BOI-BIC-AMT-20-40-10-40-20130826 § 1 ; CGI art. 156 I 1° ter ; D42 R5, V97
+- Vérifié le : 2026-11-30 (règle de J15 inchangée ; sous-fiches BOFiP de l'art. 39 C)
+- Test : ResultatLmnpRepriseTests (dont Aller_retour_2025_vers_2026…)
+- Nature : ajout
+
+### 2026-11-30 — J19 (passe A) — Cumul des amortissements admis : refus d'un stock repris supérieur au cumul pratiqué ; note du composant sorti
+- Valeur : stock différé repris d'un bien supérieur au cumul des amortissements pratiqués au début de l'exercice : saisie refusée avec un message explicite (pas de plancher) ; un composant sorti donne une note de trace expliquant la baisse du cumul affiché d'une année sur l'autre (simple affichage, pas de cas V) ; trace des frais d'acquisition passés en charge émise seulement l'exercice d'acquisition
+- Millésime : revenus 2025 / imposition 2026
+- Référence : LF 2025 art. 84 ; CGI art. 150 VB III (affichage) ; docs/decisions.md D43 (ajout du 2026-11-30, points 2 et 3)
+- Vérifié le : 2026-11-30 (arbitrage de Broly, D43)
+- Test : ResultatLmnpLimiteGlobaleTests (Un_stock_differe_repris_superieur…, Un_composant_sorti…, La_trace_des_frais…)
+- Nature : ajout
+
+### 2026-11-30 — J19 (passe A) — Exemples officiels transposés de l'art. 39 C (golden E1 à E4, exercice 2025)
+- Valeur : E1 (-30 § 200 : plafond 40 000, différé 45 000, stock 90 000, cumul admis 80 000), E2 (-30 § 70 et § 190 : 3 000 imputés sur l'origine 2018, stock 82 800, cumul admis 17 200), E3 (-20 § 90 : déduit 1 500, différé 1 550), E4 (-30 § 150 : cessation, 30 000 imputés) ; arithmétique de l'art. 39 C II seule (contexte société de personnes ou location transposé en titulaire unique) ; E4 omet un différé intermédiaire dans la fiche : stock d'entrée repris tel quel
+- Millésime : revenus 2025 / imposition 2026
+- Référence : BOI-BIC-AMT-20-40-10-30-20120912 § 70, 150, 190, 200 ; BOI-BIC-AMT-20-40-10-20-20170301 § 90
+- Vérifié le : 2026-11-30 par verificateur-fiscal (sous-fiches BOFiP de l'art. 39 C lues hors dépôt, § 8.6 de docs/fiscal/lmnp-reel-cadrage.md)
+- Test : GoldenResultatLmnpTests.Le_moteur_reproduit_le_golden ; golden lmnp-res-E1 à E4 (E1 à E3 verts d'emblée ; E4 : cessation)
+- Nature : ajout
+
+### 2026-11-30 — J18 (passe 2) — Compte de résultat LMNP au réel : recettes, charges par nature, résultats comptable et fiscal
+- Valeur : recettes R = loyers + valeur locative ; autres charges C = charges saisies (242 externes, 244 impôts, 294 financières) + frais d'acquisition en charge + VNC des sorties ; résultat comptable = R − C − dotation ; résultat fiscal = R − C − dotation déduite − différés imputés ; totaux annuels saisis, aucun arrondi par bien (decimal exact) ; comptabilité super-simplifiée recopiée et tracée sans effet de calcul (V107)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 38, 39 ; 2033-NOT-SD 2026 p. 8 ; CGI art. 302 septies A ter A (V107)
+- Vérifié le : 2026-11-30 par verificateur-fiscal (2033-NOT-SD 2026) ; V107 non sourcé
+- Test : ResultatLmnpTests (Sans_limite…, La_comptabilite_super_simplifiee…, L_invariant…) ; golden lmnp-res-C1 à C8 (construits)
+- Nature : ajout
+
+### 2026-11-30 — J18 (passe 2) — Art. 39 C II, 2 : plafond de déduction de l'amortissement, par bien
+- Valeur : plafond P = max(0 ; loyer acquis − autres charges) apprécié **par bien** (logement et meubles) ; dotation déduite = min(dotation comptabilisée, P) ; fraction non déduite = différé de l'exercice, réintégrée ; un déficit des charges ne déduit aucun amortissement ; la dotation comptabilisée n'est jamais réduite (art. 39 B)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 39 C II, 2 ; CGI art. 39 B ; BOI-BIC-CHAMP-40-20-20260819 § 57 (par bien) ; V109 (partiellement levé), V110 (non sourcé)
+- Vérifié le : 2026-11-30 par verificateur-fiscal (fiches BOFiP hors dépôt, § 8.5 de docs/fiscal/lmnp-reel-cadrage.md) ; lecture non sourcée inscrite en V109, V110
+- Test : ResultatLmnpTests (La_limite_39_C…, Un_deficit_des_charges…, Les_biens_d_un_titulaire_se_compensent…) ; golden lmnp-res-C1, C2, C3, C5
+- Nature : ajout
+
+### 2026-11-30 — J18 (passe 2) — Art. 39 C II, 3 : report des amortissements différés et ordre d'imputation (V108)
+- Valeur : stock différé par année d'origine, sans terme ; imputé dans le reste du plafond **après** la dotation de l'exercice, du plus ancien au plus récent ; stock de fin = restes par origine + différé de l'exercice ; montants exacts ; cessation de la location et cession hors J18 (V111)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 39 C II, 3 (déduits des exercices suivants dans les mêmes limites, sans terme) ; V108 non sourcé ; V111 non sourcé (hors J18)
+- Vérifié le : 2026-11-30 par verificateur-fiscal (fiches BOFiP hors dépôt, § 8.5 de docs/fiscal/lmnp-reel-cadrage.md) ; lecture non sourcée inscrite en V108
+- Test : ResultatLmnpTests (Les_differes_anterieurs_sont_imputes…, Un_differe_anterieur_n_est_pas_impute…) ; golden lmnp-res-C4
+- Nature : ajout
+
+### 2026-11-30 — J18 (passe 2) — Frais d'acquisition passés en charge : exercice de déduction (V110)
+- Valeur : option Charge : frais déduits l'exercice de l'acquisition (date d'acquisition obligatoire si frais > 0), nuls les autres exercices ; inclus dans les autres charges du plafond 39 C II ; option Incorporation : aucune charge
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI ann. III art. 38 quinquies 1 a (option irrévocable) ; CGI art. 39 C II, 2 ; V110 non sourcé
+- Vérifié le : 2026-11-30 par verificateur-fiscal (fiches BOFiP hors dépôt, § 8.5 de docs/fiscal/lmnp-reel-cadrage.md) ; lecture non sourcée inscrite en V110
+- Test : ResultatLmnpTests (Les_frais_d_acquisition_en_charge_sont_deduits…, Les_frais_en_charge_nuls…) ; golden lmnp-res-C8
+- Nature : ajout
+
+### 2026-11-30 — J18 (passe 2) — VNC des immobilisations sorties : charge de l'exercice
+- Valeur : la VNC de sortie d'un composant remplacé (J17) est ajoutée aux autres charges de l'exercice de la sortie ; incluse dans le plafond 39 C II (V110)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI ann. II art. 15 bis ; CGI art. 39 C II, 2 ; V110 non sourcé
+- Vérifié le : 2026-11-30 par verificateur-fiscal (fiches BOFiP hors dépôt, § 8.5 de docs/fiscal/lmnp-reel-cadrage.md) ; lecture non sourcée inscrite en V110
+- Test : ResultatLmnpTests.La_vnc_des_sorties_est_une_charge_de_l_exercice
+- Nature : ajout
+
+### 2026-11-30 — J18 (passe 2) — Valeur locative de l'occupation privée (V117)
+- Valeur : champ facultatif (≥ 0, défaut 0) ajouté aux recettes du bien, et au loyer acquis du plafond 39 C II (lecture retenue)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : BOI-BIC-CHAMP-40-20-20260819 § 59, al. 1 et 2 ; CGI art. 38 ; V117 (levé pour les recettes, non sourcé pour le loyer acquis)
+- Vérifié le : 2026-11-30 par verificateur-fiscal (CHAMP-40-20) ; V117
+- Test : ResultatLmnpTests.La_valeur_locative_est_ajoutee_aux_recettes_et_au_plafond ; golden lmnp-res-C6
+- Nature : ajout
+
+### 2026-11-30 — J18 (passe 2) — Lignes 318 (réintégration) et 350 (déduction) de la 2033-B (V112)
+- Valeur : réintégration = dotation comptabilisée − dotation déduite (ligne 318) ; déduction = différés imputés (ligne 350) ; invariant fiscal = comptable + 318 − 350 ; liasse par titulaire (déclarant 1, déclarant 2, personnes à charge) : lignes 218, 242, 244, 294, frais, VNC, 254, 310, 318, 350, 352 (bénéfice) et 354 (déficit)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : 2033-NOT-SD 2026 p. 8 ; V112 non sourcé (intitulés des lignes 318 et 350)
+- Vérifié le : 2026-11-30 par verificateur-fiscal (fiches BOFiP hors dépôt, § 8.5 de docs/fiscal/lmnp-reel-cadrage.md) ; lecture non sourcée inscrite en V112
+- Test : ResultatLmnpTests (L_invariant…, Une_liasse_par_titulaire…) ; golden lmnp-res-C1 à C8 (construits)
+- Nature : ajout
+
+### 2026-11-30 — J18 (passe 2) — Arrondi à l'euro des lignes de la liasse du titulaire (V119)
+- Valeur : chaque ligne de la liasse arrondie à l'euro le plus proche (0,50 compté pour 1 : `MidpointRounding.AwayFromZero` sur la valeur absolue) ; résultat comptable et fiscal déclarés recalculés à partir des lignes arrondies ; arrondi du résultat exact exposé en alternative ; stocks différés exacts
+- Millésime : revenus 2025 / imposition 2026
+- Référence : 2033-NOT-SD 2026 p. 6 (arrondi) ; V119 non sourcé (calcul des totaux)
+- Vérifié le : 2026-11-30 par verificateur-fiscal (fiches BOFiP hors dépôt, § 8.5 de docs/fiscal/lmnp-reel-cadrage.md) ; lecture non sourcée inscrite en V119
+- Test : ResultatLmnpTests (L_arrondi_a_l_euro…, Le_resultat_declare_est_recalcule…) ; golden lmnp-res-C7
+- Nature : ajout
+
+### 2026-11-30 — J18 (passe 2) — Cumul des amortissements pratiqués et admis en déduction (affichage)
+- Valeur : cumul pratiqué = somme des cumuls de fin des immobilisations du bien ; cumul admis en déduction = cumul pratiqué − stock différé de fin ; exposés exacts et arrondis pour l'affichage ; aucun calcul de plus-value
+- Millésime : revenus 2025 / imposition 2026
+- Référence : LF 2025 art. 84 ; CGI art. 150 VB III ; D43 arbitrage 8
+- Vérifié le : 2026-11-30 par verificateur-fiscal (D43)
+- Test : ResultatLmnpTests (Le_cumul_admis…, Le_stock_differe_reste_exact…) ; golden lmnp-res-C1 à C8 (construits)
+- Nature : ajout
+
+### 2026-11-30 — J18 (passe 2) — Présentation : mentions hors périmètre et biens de faible valeur (texte seul)
+- Valeur : mention : réduction d'impôt de l'article 199 sexvicies du CGI et régime de l'article 39 G du CGI non pris en charge ; mention d'information : tolérance facultative pour les biens de valeur unitaire ≤ 500 € hors taxes, aucun classement automatique, HT ou TTC d'un loueur non redevable de la TVA non traité (V118) ; module toujours « à venir », aucun écran avant J19
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI art. 199 sexvicies ; CGI art. 39 G ; BOI-BIC-CHG-20-30-10-20170301 § 20, 30, 40 ; V103, V118 non sourcé
+- Vérifié le : 2026-11-30 par verificateur-fiscal (fiche CHG-20-30-10) ; V118
+- Test : ModuleLmnpMentionsTests (Presentation.Tests)
+- Nature : ajout
+
+### 2026-11-30 — J18 (passe 1) — Robustesse : durée d'amortissement et fin du plan
+- Valeur : la fin du plan (mise en service + durée) ne peut pas dépasser l'an 9999 ; refus avec message à la construction de l'immobilisation. Validation **technique** (limite du calendrier `DateOnly`), aucune durée maximale fiscale. Ajouts sans effet fiscal : date d'acquisition facultative du bien (`BienMeuble.DateAcquisition`, pour J18 passe 2) ; trace des totaux 2033-C par nature, du total et des immobilisations exclues de l'exercice (`lmnp-amort.total-*`, `lmnp-amort.exclue`)
+- Millésime : sans objet (aucun paramètre fiscal)
+- Référence : sans objet (technique) ; totaux : 2033-NOT-SD (tableau des immobilisations et amortissements)
+- Vérifié le : 2026-11-30 (sans objet fiscal)
+- Test : AmortissementsLmnpTests (Une_duree_dont_la_fin_du_plan_depasse_l_an_9999…, bornes de sortie, durée d'un an, La_trace_porte_les_totaux_2033_C…, La_trace_signale_chaque_immobilisation_exclue…) ; golden J17 inchangés
+- Nature : ajout (robustesse, sans changement de calcul)
+
+### 2026-11-30 — J18 (passe 1) — V104 levé en principe, V105 partiellement levé : changement de référence
+- Valeur : calcul inchangé (départ à la mise en service, prorata en jours exacts, dernière année résiduelle) ; seules les références de la trace changent
+- Millésime : revenus 2025 / imposition 2026
+- Référence : BOI-BIC-AMT-20-10-20120912 § 110, 120, 140, 160 (V104), § 190, 210, 240, 250 (V105) ; dénominateur, dernière année, jour de sortie et arrondi non écrits (lecture J17 maintenue, aucune contradiction)
+- Vérifié le : 2026-11-30 par verificateur-fiscal — lecture de la fiche BOFiP (hors dépôt), voir § 8.5 de docs/fiscal/lmnp-reel-cadrage.md
+- Test : AmortissementsLmnpTests.La_trace_porte_libelle_montant_et_reference_pour_chaque_calcul ; golden lmnp-amort-* inchangés
+- Nature : correction de référence, sans changement de valeur
+
 ### 2026-11-28 — Clôture (D25) — seuil de 61 € des prélèvements sociaux : correctif de référence
 - Valeur : 61 € (inchangée) ; règle D6 inchangée
 - Millésime : revenus 2025 / imposition 2026
@@ -1447,3 +1631,205 @@ BOFiP-Impôts, brochure pratique IR, simulateur officiel impots.gouv.fr.
 - Vérifié le : 2026-11-29 — URL officielle : https://www.legifrance.gouv.fr/ (texte cité)
 - Test : ImpotSource.Presentation.Tests/Import/AnalyseDeclarationTests.Les_cases_au_sens_changeant_sont_ignorees_pour_l_annee_precedente_seulement (5GA à 5GJ)
 - Nature : ajout (règle d'import ; millésime non publié ; D42)
+
+### 2026-11-30 — J17 (étape 2) — Vérification BOFiP des cas V100 à V116 (aucun paramètre modifié)
+- Valeur : aucune valeur nouvelle ; statuts : V100 levé (principe : terrain non amortissable, ventilation par le loueur, aucune quote-part forfaitaire) ; V101, V102, V103, V106, V109, V115, V116 partiellement levés ; V104, V105, V107, V108, V110 à V114 toujours non sourcés ; détail : docs/fiscal/lmnp-reel-cadrage.md § 8
+- Millésime : revenus 2025 / imposition 2026
+- Référence : BOFiP BOI-BIC-CHAMP-40-20-20260819 § 56 à 59, 240, 250 ; BOI-BAREME-000044-20260819 § 60 ; BOI-BIC-AMT-10-30-20-20130923 § 20, 30, 70, 80 ; BOI-BIC-AMT-10-40-20170104 § 1 ; BOI-BIC-AMT-20-20-20-30-20120912 § 1, 10, 60 ; BOI-BIC-CHG-20-30-10-20170301 § 1, 20, 30, 40 ; BOI-BIC-DEF-20-20-20120912 § 110, 120 (fiches lues hors dépôt)
+- Vérifié le : 2026-11-30 — fiches BOFiP exportées le 2026-11-30 (version en vigueur), conservées hors dépôt
+- Test : sans objet (vérification) ; les règles codées en J17 ont leurs propres entrées
+- Nature : vérification (D43) ; correction de la note de cadrage § 3 : seuil de dispense de bilan du LMNP = 61 000 € seulement (V115)
+
+### 2026-11-30 — J17 — Règle V101 — durées d'amortissement saisies
+- Valeur : durée en années entières ≥ 1, obligatoire sauf terrain, saisie sans valeur par défaut (D43, arbitrage 2)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : BOFiP BOI-BIC-AMT-10-40-20170104 § 1 (durée réelle d'utilisation, aucun chiffre) ; D43
+- Vérifié le : 2026-11-30 — fiches BOFiP lues hors dépôt ; cas docs/fiscal/a-verifier-simulateur.md
+- Test : AmortissementsLmnpTests.Une_duree_manquante_ou_inferieure_a_1_est_refusee_hors_terrain, Une_duree_sur_un_terrain_est_refusee
+- Nature : ajout (règle de saisie ; non publié ; partiellement levé)
+
+### 2026-11-30 — J17 — Règle V102 — composants libres, bien = logement et meubles, sortie d'un composant
+- Valeur : immobilisations saisies librement par bien (Terrain, Construction, AgencementsTravaux, Mobilier) ; mobilier rattaché à un bien ; sortie datée, VNC de sortie exposée
+- Millésime : revenus 2025 / imposition 2026
+- Référence : BOFiP BOI-BIC-AMT-10-30-20-20130923 § 70, 80 ; BOI-BIC-CHAMP-40-20-20260819 § 56, 57 ; CGI ann. II art. 15 bis
+- Vérifié le : 2026-11-30 — fiches BOFiP lues hors dépôt ; cas docs/fiscal/a-verifier-simulateur.md
+- Test : AmortissementsLmnpTests.C5_sortie_en_cours_d_annee_et_remplacement_de_composant ; golden lmnp-amort-C5
+- Nature : ajout (modèle ; non publié ; partiellement levé)
+
+### 2026-11-30 — J17 — Règle V103 — faible valeur : non modélisée
+- Valeur : aucun seuil automatique de 500 € HT ; l'utilisateur classe chaque bien en immobilisation ou en charge
+- Millésime : revenus 2025 / imposition 2026
+- Référence : BOFiP BOI-BIC-CHG-20-30-10-20170301 § 1, 20, 30, 40 (tolérance facultative)
+- Vérifié le : 2026-11-30 — fiches BOFiP lues hors dépôt ; cas docs/fiscal/a-verifier-simulateur.md
+- Test : sans objet (absence de règle) ; aucun test ne suppose de bascule automatique
+- Nature : ajout (décision de non-modélisation ; partiellement levé)
+
+### 2026-11-30 — J17 — Règle V104 — point de départ et fin du plan
+- Valeur : départ = date de mise en service saisie ; fin du plan = mise en service + durée (DateOnly.AddYears : 29 février devient 28 février) ; mise en service après le 31/12/N ou sortie avant le 1/1/N : exclue de l'exercice
+- Millésime : revenus 2025 / imposition 2026
+- Référence : non sourcé par le BOFiP (fiche à lire : BOI-BIC-AMT-20-10) ; CGI ann. II art. 15 bis pour la sortie
+- Vérifié le : 2026-11-30 — fiches BOFiP lues hors dépôt ; cas docs/fiscal/a-verifier-simulateur.md
+- Test : AmortissementsLmnpTests.O1_160000_sur_4_ans_depuis_le_1er_janvier_donne_40000_et_la_derniere_annee_est_2028, Le_29_fevrier_de_mise_en_service_donne_une_fin_de_plan_au_28_fevrier, Une_mise_en_service_apres_l_exercice_ou_une_sortie_avant_l_exercice_exclut_l_immobilisation ; golden lmnp-amort-O1, C3
+- Nature : ajout (règle construite, non sourcée)
+
+### 2026-11-30 — J17 — Règle V105 — prorata en jours et dernière année résiduelle (sans arrondi)
+- Valeur : dotation = base × jours / (durée × jours de l'année) en une division ; jour de mise en service compté, jour de sortie non compté ; année du jour précédant la fin du plan = base − cumul antérieur ; aucun arrondi (arrondi à l'euro de la 2033-NOT-SD p. 6 en J18)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : BOFiP BOI-BIC-AMT-10-30-20-20130923 § 20, 30 (année pleine, exemple officiel O1) ; BOI-BIC-CHAMP-40-20-20260819 § 340 (O2) ; prorata non sourcé
+- Vérifié le : 2026-11-30 — fiches BOFiP lues hors dépôt ; cas docs/fiscal/a-verifier-simulateur.md
+- Test : AmortissementsLmnpTests.C1_*, C3_*, C5_*, Quotient_non_decimal_fini_*, Invariants_* ; golden lmnp-amort-O1, O2, C1, C3, C5
+- Nature : ajout (année pleine : exemples officiels ; prorata : règle construite)
+
+### 2026-11-30 — J17 — Règle V106 — amortissement linéaire seul
+- Valeur : linéaire uniquement ; aucun dégressif
+- Millésime : revenus 2025 / imposition 2026
+- Référence : BOFiP BOI-BIC-AMT-20-20-20-30-20120912 § 1, 10, 60 (non infirmé)
+- Vérifié le : 2026-11-30 — fiches BOFiP lues hors dépôt ; cas docs/fiscal/a-verifier-simulateur.md
+- Test : AmortissementsLmnpTests.O2_construction_350000_sur_50_ans_donne_7000 ; golden lmnp-amort-O2
+- Nature : ajout (règle construite ; partiellement levé)
+
+### 2026-11-30 — J17 — Règle V113 — frais d'acquisition : option globale et ventilation terrain / construction
+- Valeur : option globale irrévocable (charge ou incorporation) ; incorporés : répartis entre Terrain et Construction au prorata des valeurs d'origine, reste au dernier élément ; mobilier et travaux exclus ; refus s'il n'y a ni terrain ni construction ; en charge : montant exposé pour J18 ; base = valeur + frais, sans valeur résiduelle
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI ann. III art. 38 quinquies, 1, a (option, irrévocable) ; BOFiP BOI-BIC-AMT-10-30-20-20130923 § 20 (base) ; ventilation non sourcée
+- Vérifié le : 2026-11-30 — fiches BOFiP lues hors dépôt ; cas docs/fiscal/a-verifier-simulateur.md
+- Test : AmortissementsLmnpTests.C2_*, Frais_en_charge_*, La_ventilation_laisse_le_reste_*, Des_frais_incorpores_sans_terrain_*; golden lmnp-amort-C2
+- Nature : ajout (règle construite, non sourcée pour la ventilation)
+
+### 2026-11-30 — J17 — Tableau 2033-C des immobilisations et amortissements par nature (calcul J17)
+- Valeur : brut début, augmentations, diminutions, brut fin ; amortissements début, dotations, diminutions, fin ; par nature (terrains, constructions, agencements, autres immobilisations corporelles) et total, par bien et pour l'ensemble ; aucun arrondi
+- Millésime : revenus 2025 / imposition 2026
+- Référence : 2033-SD et 2033-NOT-SD 2026 (cadre des immobilisations et amortissements) ; D43
+- Vérifié le : 2026-11-30 — fiches BOFiP lues hors dépôt ; cas docs/fiscal/a-verifier-simulateur.md
+- Test : AmortissementsLmnpTests.C4_totaux_2033_C_par_nature_de_deux_biens, Un_bien_ou_deux_biens_sans_frais_donnent_les_memes_totaux ; golden lmnp-amort-C4
+- Nature : ajout (présentation ; règle construite)
+
+### 2026-11-30 — J19 passe B — Paramètre `seuilCotisationsSocialesLoueursMeubles` (23 000 €)
+- Valeur : 23 000 € de recettes : seuil d'information de l'affiliation des loueurs en meublé aux cotisations sociales des non-salariés ; paramètre distinct de `seuilLmp` (même montant, autre texte) ; alerte d'information seulement, aucun effet de calcul (le rattachement 5NM / 5WE suit le choix saisi par titulaire)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CSS art. L. 611-1, 6° (LEGIARTI000042683852, version en vigueur au 2025-12-31) ; brochure pratique IR 2026 p. 173-174
+- Vérifié le : 2026-11-30 — fiche du verificateur-fiscal (hors dépôt) ; cas V125 dans docs/fiscal/a-verifier-simulateur.md
+- Test : LmnpParametresTests.Le_seuil_des_cotisations_sociales_*, ResultatLmnpAffectationTests.L_alerte_lit_le_parametre_des_cotisations_sociales_et_non_le_seuil_du_loueur_professionnel ; ModuleLmnpCalculTests.Une_alerte_d_information_*
+- Nature : ajout (remplace la lecture provisoire de `SeuilLmp` par la passe A ; Core lit le paramètre passé, aucune constante)
+
+### 2026-11-30 — J19 — Correction avant publication : fraction de la dotation soumise à la limite (V122 bis)
+- Valeur : fraction limitée par immobilisation = dotation × (jours loués ∩ jours amortis de l'exercice) / jours amortis de l'exercice ; 0 si aucun jour amorti ; remplace dotation × jours loués / jours de l'année (double prorata l'année de mise en service)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : BOI-BIC-AMT-20-40-10-20-20170301 § 1, al. 2 (principe) ; dénominateur non sourcé : V122 bis dans docs/fiscal/a-verifier-simulateur.md
+- Vérifié le : 2026-11-30 — cas fictif chiffré (mise en service 2025-07-01, loué dès le 2025-07-01 : tout limité, 2 520,55 ; dès le 2025-10-01 : 1 260,27)
+- Test : ResultatLmnpPeriodeCessationTests.L_annee_de_mise_en_service_* ; golden existants inchangés (année pleine)
+- Nature : correction avant publication de 0.19.0 (aucun millésime publié modifié)
+
+### 2026-12-01 — J20 — Réel LMNP : répartition de la fraction exclue de la limite au prorata des loyers nets (V120)
+- Valeur : fraction exclue (limite globale du titulaire) répartie entre les biens concernés (dotation limitée strictement supérieure au loyer net) au prorata de max(0 ; loyer net) ; part plafonnée à la dotation limitée du bien avec remplissage itératif ; reliquat au prorata de la dotation limitée restante (biens concernés, puis autres biens loués) ; reliquat d'arrondi au dernier bien ayant une part ; remplace le prorata des excédents de J19
+- Millésime : revenus 2025 / imposition 2026
+- Référence : BOI-BIC-AMT-20-40-10-20-20170301 § 100, al. 2 (prorata des loyers nets) ; cas limites non sourcés : V120 dans docs/fiscal/a-verifier-simulateur.md
+- Vérifié le : 2026-12-01 — fiche BOFiP lue hors dépôt ; cas chiffrés du verificateur-fiscal (E1, E2, E3, C16, C18)
+- Test : ResultatLmnpRepartitionTests.* ; ResultatLmnpLimiteGlobaleTests (deux attendus corrigés) ; golden lmnp-res-C16, C18
+- Nature : correction d'une lecture non publiée — aucun millésime publié modifié ; golden `lmnp-res-C14` figé, remplacé par `C16` (non modifié)
+
+### 2026-12-01 — J20 — Réel LMNP : dotation de l'exercice de cession prorata temporis (V123)
+- Valeur : chaque immobilisation sans sortie antérieure ou égale à la cession est amortie jusqu'à la veille de la cession (jour de cession non compté, dénominateur 365 / 366) ; VNC à la cession hors résultat (aucune charge, aucune ligne de liasse) ; période de location arrêtée à la veille de la cession ; stock différé du bien cédé toujours éteint ; immobilisation mise en service à partir de la cession non amortie ; dispense (V127) et résultat de cession des meubles (V128) non modélisés
+- Millésime : revenus 2025 / imposition 2026
+- Référence : BOI-BIC-AMT-20-10-20120912 § 250, al. 1 ; CGI art. 150 VB III ; BOI-BIC-CHAMP-40-20-20260819 § 270, 280 ; décompte non sourcé : V123, V127, V128
+- Vérifié le : 2026-12-01 — fiche BOFiP lue hors dépôt ; cas chiffré C17 (dotation 600, résultat 7 400 contre 5 000)
+- Test : ResultatLmnpCessionDotationTests.* ; ResultatLmnpRepriseTests.Un_bien_cede_n_est_pas_repris et ResultatLmnpPeriodeCessationTests (deux cas) : attendus recalculés ; golden lmnp-res-C17
+- Nature : correction d'une lecture non publiée — aucun millésime publié modifié ; golden `lmnp-res-C15` figé, remplacé par `C17` (non modifié)
+
+### 2026-12-01 — J20 — Réel LMNP : refus d'une fin de période de location antérieure au début
+- Valeur : `ArgumentException` « La fin de la période de location du bien « X » (AAAA-MM-JJ) est antérieure à son début (AAAA-MM-JJ). » ; fin = début admis (un jour loué) ; le module affiche le message en refus sans résultat
+- Millésime : revenus 2025 / imposition 2026
+- Référence : BOI-BIC-AMT-20-40-10-20-20170301 § 1, al. 2 (période de location) ; contrôle de cohérence de la saisie, sans règle fiscale nouvelle ; V122
+- Vérifié le : 2026-12-01 — cas fictifs (bornes fin = début, fin = début − 1 jour)
+- Test : ResultatLmnpPeriodeInverseTests.* ; ModuleLmnpCalculTests.Une_fin_de_location_anterieure_au_debut_*
+- Nature : correction d'une lacune de saisie non publiée — aucun millésime publié modifié, aucun golden modifié
+
+
+### 2026-12-01 — J21 — Réel LMNP : sortie de composant le jour de la cession absorbée par la cession (V129)
+- Valeur : une sortie de composant saisie le jour de la cession ou après est traitée comme la cession (amortissement jusqu'à la veille, VNC hors résultat) ; seule une sortie strictement antérieure reste une sortie de composant (VNC en charge) ; ligne de trace dédiée ; auparavant `sortie > cession` seulement
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI ann. II art. 15 bis (sortie de composant) ; BOI-BIC-AMT-20-10-20120912 § 250, al. 1 ; lecture non sourcée : V129 dans docs/fiscal/a-verifier-simulateur.md
+- Vérifié le : 2026-12-01 — cas chiffré du verificateur-fiscal (cession 2025-03-15, sortie le 15 : résultat 7 300 ; sortie le 14 : 4 900)
+- Test : ResultatLmnpFinitionsJ21Tests.V129_*
+- Nature : fixation d'une lecture non publiée — aucun millésime publié modifié, aucun golden modifié
+
+### 2026-12-01 — J21 — Réel LMNP : immobilisation mise en service à partir de la cession exclue de l'exercice (V130)
+- Valeur : une immobilisation mise en service le jour de la cession ou après est exclue de l'exercice (aucune ligne 2033-C, dotation 0, aucune VNC, 0 jour) avec une ligne de trace ; auparavant ligne à 0 jour avec augmentation et diminution dans la 2033-C ; prédicat d'exclusion unique partagé avec le calcul de la limite (index parallèles)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : BOI-BIC-AMT-20-10-20120912 § 110, 250 (aucune dotation avant la mise en service ; amortissement jusqu'à la cession) ; lecture non sourcée : V130
+- Vérifié le : 2026-12-01 — cas fictif (mobilier 1 000 mis en service le 2025-03-15, cession le même jour : résultat 7 300 dans les deux lectures)
+- Test : ResultatLmnpFinitionsJ21Tests.V130_* ; ResultatLmnpCessionDotationTests.Une_immobilisation_mise_en_service_a_partir_de_la_cession_est_exclue_de_l_exercice (attendu modifié : plus de ligne)
+- Nature : fixation d'une lecture non publiée — aucun millésime publié modifié, aucun golden modifié
+
+### 2026-12-01 — J21 — Réel LMNP : refus d'un début de location à partir de la cession ; fin ramenée à la veille tracée
+- Valeur : `ArgumentException` « Le début de la période de location du bien « X » (AAAA-MM-JJ) n'est pas antérieur à sa date de cession (AAAA-MM-JJ). » ; début = veille de la cession admis (un jour loué), début = cession refusé ; une fin de location postérieure à la veille reste ramenée à la veille, avec une ligne de trace ; le module affiche le refus sans résultat
+- Millésime : revenus 2025 / imposition 2026
+- Référence : BOI-BIC-AMT-20-10-20120912 § 250, al. 1 (période d'utilisation jusqu'à la cession) ; BOI-BIC-AMT-20-40-10-20-20170301 § 1, al. 2 ; contrôle de cohérence de la saisie, V122, V123
+- Vérifié le : 2026-12-01 — cas fictifs (bornes début = veille, début = cession)
+- Test : ResultatLmnpFinitionsJ21Tests.* ; ModuleLmnpCalculTests.Un_debut_de_location_a_partir_de_la_cession_*
+- Nature : correction d'une lacune de saisie non publiée — aucun millésime publié modifié, aucun golden modifié
+
+### 2026-12-01 — J21 — Réel LMNP : message de cession hors périmètre (V128) et trace détaillée de la répartition (V120)
+- Valeur : le module affiche « Bien cédé : le résultat de cession des meubles et autres éléments de l'actif (BIC, BOI-BIC-CHAMP-40-20-20260819 § 280) et la plus-value immobilière ne sont pas calculés par le module ; la dotation de l'exercice est arrêtée à la date de cession. » dès qu'une date de cession est saisie ; la trace de la répartition de la fraction exclue détaille bien par bien le loyer net, le poids, la part proportionnelle, le plafonnement, le reliquat et la part retenue ; aucun calcul modifié
+- Millésime : revenus 2025 / imposition 2026
+- Référence : BOI-BIC-CHAMP-40-20-20260819 § 280 ; BOI-BIC-AMT-20-40-10-20-20170301 § 100, al. 2 ; V120, V128 (arbitrages de Broly du 2026-12-01)
+- Vérifié le : 2026-12-01 — foyers fictifs C16 et C18 (trace) ; aucun chiffre modifié
+- Test : ModuleLmnpMentionsTests.La_mention_de_cession_* ; ResultatLmnpRepartitionTests.La_trace_* (C16, C18, bien non concerné) ; Quand_le_dernier_bien_* ; Quand_tous_les_biens_concernes_*
+- Nature : présentation et trace — aucun millésime publié modifié, aucun golden modifié
+
+### 2026-12-02 — 0.22.1 — Correctif technique : indépendance aux fins de ligne du checkout (J23a)
+- Valeur : aucun paramètre ni règle fiscale modifié ; le texte MIT de « À propos » est normalisé en « \n » (`InformationsApplication.NormaliserFinsDeLigne`) et l'empreinte de la licence de PdfPig est calculée après normalisation des fins de ligne en LF
+- Millésime : revenus 2025 / imposition 2026
+- Référence : sans objet fiscal (D30, D33)
+- Vérifié le : 2026-12-02 — essais en clone `core.autocrlf=true`, arbre converti en CRLF, locale fr_FR, fuseau Europe/Paris : 0 échec
+- Test : FinsDeLigneLicenceTests.* (helper, garde LF) ; FinsDeLigneLicencesTiersTests.* ; LicencesTiersTests.La_copie_de_la_licence_de_PdfPig_a_l_empreinte_attendue
+- Nature : technique — aucun millésime publié modifié, aucun golden modifié, aucun calcul modifié
+- Précision : sous Linux, seuls le test de l'helper et le test d'empreinte PdfPig (entrée CRLF construite) prouvent le correctif ; la garde du câblage du texte MIT n'agit que sur un checkout CRLF.
+
+### 2026-12-02 — J23b — Réel LMNP : refus de saisie d'une immobilisation mise en service à partir de la cession (V130)
+- Valeur : erreur de saisie « La mise en service doit être antérieure à la date de cession du bien (jj/mm/aaaa). » sous le champ « Date de mise en service » ; état « Saisie incomplète », résultat masqué ; mise en service la veille de la cession acceptée ; validation refaite quand la date de cession ou la date de mise en service change ; exclusion du moteur conservée comme filet ; résultat 7 300 inchangé
+- Millésime : revenus 2025 / imposition 2026
+- Référence : BOI-BIC-AMT-20-10-20120912 § 110, 250 (aucune dotation avant la mise en service ; amortissement jusqu'à la cession) ; V130 (« option non retenue » de J21 devenue la règle de l'écran)
+- Vérifié le : 2026-12-02 — cas fictif de V129 / V130 (non vérifiable au simulateur)
+- Test : ModuleLmnpJ23bTests.V130_* ; ResultatLmnpFinitionsJ21Tests.V130_* (filet du moteur, inchangés)
+- Nature : refus de saisie d'une lecture non publiée — aucun millésime publié modifié, aucun golden modifié, aucun calcul modifié
+
+### 2026-12-02 — J23b — Réel LMNP : V129 revérifié, aucune source ne contredit
+- Valeur : aucun changement de calcul ni de golden ; la VNC en charge vise le composant remplacé ; l'immeuble cédé relève des plus-values privées ; amortissement jusqu'à la date de cession ; la sortie le jour même de la cession n'est écrite nulle part : lecture retenue maintenue (7 300 contre 4 900)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : CGI ann. II art. 15 bis, II, 1°, al. 2 ; ann. III art. 38 quinquies, 2 ; CGI art. 150 VB, III ; BOI-BIC-CHAMP-40-20-20260819 § 57, 270 ; BOI-BIC-AMT-20-10-20120912 § 250, al. 1 ; art. 39 B sans objet
+- Vérifié le : 2026-12-02 par verificateur-fiscal (Légifrance : LEGIARTI000006293673, LEGIARTI000006296549, LEGIARTI000053544785 ; fiches BOFiP hors dépôt)
+- Test : sans objet (aucun code) ; ResultatLmnpFinitionsJ21Tests.V129_* inchangés
+- Nature : revérification — aucun millésime publié modifié, aucun golden modifié
+
+### 2026-12-02 — J23b — Réel LMNP : bien personnel mis en location, libellé « Valeur d'origine (ou valeur d'inscription à l'actif) » (V131, ouvert)
+- Valeur : le champ de valeur de l'immobilisation s'intitule « Valeur d'origine (ou valeur d'inscription à l'actif) » ; la note du bloc Immobilisations précise, pour un bien possédé avant sa mise en location, la valeur réelle à la date d'inscription à l'actif ventilée entre terrain et construction, et non une valeur restante (VNC) ; aucun calcul, aucun golden
+- Millésime : revenus 2025 / imposition 2026
+- Référence : BOI-BIC-AMT-10-30-30-10-20140908 § 480, 490, 500 ; BOI-BIC-CHAMP-40-20-20260819 § 56, 58 ; CGI ann. III art. 38 quinquies, 1 ; BOI-BIC-AMT-20-10-20120912 § 120, 240 ; V131 (levé par analogie, non vérifiable au simulateur)
+- Vérifié le : 2026-12-02 par verificateur-fiscal — cas fictif V131 (dotation 3 125, résultat 3 875 selon la lecture retenue ; 2 500 et 4 500 selon la lecture alternative)
+- Test : ModuleLmnpJ23bTests.V131_le_libelle_du_champ_valeur_* ; ModuleLmnpJ23bTests.V118_et_V131_la_note_du_bloc_Immobilisations_*
+- Nature : libellé et note de présentation d'une lecture non publiée — aucun millésime publié modifié, aucun golden modifié, aucun calcul modifié
+
+### 2026-12-02 — J23b — Réel LMNP : TVA dans la valeur d'origine, phrase de la note du bloc Immobilisations (V118)
+- Valeur : « La valeur d'origine comprend la TVA, sauf la part que vous avez le droit de déduire (BOI-BIC-AMT-10-30-30-10 § 20, 60, 90). » ; seuil de 500 € toujours formulé hors taxes (mention inchangée) ; chiffres J21 inchangés (540 TTC : 3 892 en immobilisation, 3 460 en charge)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : BOI-BIC-AMT-10-30-30-10-20140908 § 20, 60 et remarque 2, 70, 90 ; BOI-BIC-CHG-20-30-10-20170301 § 20, 30, 40 (seuil, non relu ce jour) ; V118
+- Vérifié le : 2026-12-02 par verificateur-fiscal (non vérifiable au simulateur)
+- Test : ModuleLmnpJ23bTests.V118_et_V131_la_note_du_bloc_Immobilisations_* ; ModuleLmnpJ23bTests.V118_le_seuil_de_500_euros_reste_hors_taxes_dans_sa_mention
+- Nature : texte de présentation d'une lecture sourcée — aucun millésime publié modifié, aucun golden modifié, aucun calcul modifié
+
+### 2026-12-02 — J23d — Réel LMNP : frais d'acquisition passés en charge, aide de la date d'acquisition et API du Core alignées (V110)
+- Valeur : aucune lecture fiscale changée (V110 conservée : frais passés en charge déduits l'exercice d'acquisition seulement ; date vide avec frais saisis : calcul refusé jusqu'à sa saisie ; date d'une année antérieure : non déduits). L'aide du champ « Date d'acquisition » décrit désormais ce comportement réel (elle disait à tort « date vide ou dans l'exercice, frais déduits ») ; `CalculAmortissementsLmnp` expose `FraisPassesEnCharge` selon la même règle que `CalculResultatLmnp` (avant : le montant des frais quelle que soit la date d'une année antérieure, sans effet sur le résultat)
+- Millésime : revenus 2025 / imposition 2026
+- Référence : V110 (docs/fiscal/a-verifier-simulateur.md)
+- Vérifié le : 2026-12-02 (lecture V110 déjà retenue ; aucune nouvelle affirmation fiscale)
+- Test : AmortissementsLmnpFraisChargeDateTests ; ModuleLmnpDateAcquisitionChargeTests ; ModuleLmnpAideChampsTests (date facultative, comportement décrit)
+- Nature : correction d'aide et alignement d'une valeur exposée — aucun millésime publié modifié, aucun golden modifié, aucun résultat de calcul modifié (G1 à G3 et golden 2025 inchangés)
+
+### 2026-12-02 — J23d — Réel LMNP : durée déduite « Je n'ai pas la durée » et jeu G4 du guide (D46)
+- Valeur : aide à la saisie dans Presentation (aucun calcul fiscal, rien d'enregistré) : durée proposée = valeur d'origine ÷ dotation d'une année pleine, ou ÷ (second cumul − premier cumul) de deux années pleines successives ; arrondi au plus proche (demi éloigné de zéro) ; refus si valeur absente ou nulle, dotation nulle, cumuls décroissants ou égaux, durée hors de 1 à 9999 ; le champ Durée n'est rempli que par « Utiliser cette durée ». Jeu G4 (foyer fictif Sacha, exercice 2025) : dotation 1 440, plafond 4 680, résultat fiscal 3 240 (5NA), cumul début 3 964,93 (écart de contrôle 4,93 avec 3 960), cumuls fin 5 404,93
+- Millésime : revenus 2025 / imposition 2026
+- Référence : D46 ; BOI-BIC-AMT-20-10-20120912 § 190, 240 ; BOI-BIC-AMT-10-30-20-20130923 § 70 ; V105, V110, V131
+- Vérifié le : 2026-12-02 par second calcul indépendant du verificateur-fiscal (cumul début 3 964,931507 ; dotation 1 440,000000 ; plafond 4 680 ; résultat fiscal arrondi 3 240 ; cumul pratiqué et admis 5 404,93), identique au centime ; foyer fictif, non vérifiable au simulateur
+- Test : ModuleLmnpDureeDeduiteTests ; GoldenGuideLmnpTests (G4) ; GuideLmnpTests (balises G4) ; ErgonomieLmnpAppTests ; Golden/Guide/lmnp-guide-G4.json
+- Nature : aide de saisie et exemple de guide — aucun millésime publié modifié, aucun golden figé modifié (G4 ajouté, G1 à G3 inchangés), aucun paramètre modifié, format de fichier inchangé

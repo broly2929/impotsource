@@ -1,0 +1,116 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "E1",
+  "Nature": "exemple officiel transposé",
+  "Source": "exemple officiel transposé, BOI-BIC-AMT-20-40-10-30-20120912 § 200 (différés antérieurs non imputés car la limite est atteinte par l'amortissement de l'exercice) ; CGI art. 39 C II ; vérifié le 2026-11-30 (verificateur-fiscal)",
+  "Calcul": "Construction de 1 700 000 sur 20 ans, mise en service le 2024-01-01 : dotation 85 000 en 2024 (366 jours sur 366) et en 2025 ; cumul au 31/12/2025 = 170 000. Loyers 100 000 ; charges 60 000 (ligne 242). Limite : 100 000 − 60 000 = 40 000. Dotation déduite 40 000, différé de l'exercice 45 000. Stock repris {2024 : 45 000} : reste de la limite nul, aucun différé antérieur imputé. Résultat comptable = 100 000 − 60 000 − 85 000 = −45 000 ; réintégration (ligne 318) 45 000 ; fiscal 0. Stock de fin {2024 : 45 000 ; 2025 : 45 000} = 90 000 ; cumul admis = 170 000 − 90 000 = 80 000. Transposition : l'exemple de la fiche vise une société de personnes ; seule l'arithmétique de l'art. 39 C II est reprise (titulaire unique).",
+  "Exercice": 2025,
+  "OptionFraisAcquisition": "Incorporation",
+  "ComptabiliteSuperSimplifiee": false,
+  "Biens": [
+    {
+      "Identifiant": "A",
+      "Libelle": "Bien fictif A",
+      "Titulaire": "Declarant1",
+      "FraisAcquisition": 0,
+      "DateAcquisition": null,
+      "Immobilisations": [
+        {
+          "Libelle": "Construction",
+          "Nature": "Construction",
+          "ValeurOrigine": 1700000,
+          "DureeAnnees": 20,
+          "MiseEnService": "2024-01-01",
+          "Sortie": null
+        }
+      ]
+    }
+  ],
+  "Exercices": [
+    {
+      "Bien": "A",
+      "Loyers": 100000,
+      "ValeurLocativeOccupationPrivee": 0,
+      "Charges": [
+        {
+          "Libelle": "AutresChargesExternes",
+          "Nature": "AutresChargesExternes",
+          "Montant": 60000
+        }
+      ],
+      "DifferesAnterieurs": [
+        {
+          "Annee": 2024,
+          "Montant": 45000
+        }
+      ]
+    }
+  ],
+  "Attendu": {
+    "Biens": [
+      {
+        "Identifiant": "A",
+        "Recettes": 100000,
+        "AutresCharges": 60000,
+        "Dotation": 85000,
+        "Plafond": 40000,
+        "DotationDeduite": 40000,
+        "DiffereExercice": 45000,
+        "DifferesImputes": [],
+        "StockFin": [
+          {
+            "Annee": 2024,
+            "Montant": 45000
+          },
+          {
+            "Annee": 2025,
+            "Montant": 45000
+          }
+        ],
+        "ResultatComptable": -45000,
+        "ResultatFiscal": 0,
+        "Reintegration": 45000,
+        "Deduction": 0,
+        "CumulPratique": 170000,
+        "CumulAdmis": 80000
+      }
+    ],
+    "Liasses": [
+      {
+        "Titulaire": "Declarant1",
+        "Exactes": {
+          "L218": 100000,
+          "L242": 60000,
+          "L244": 0,
+          "L294": 0,
+          "FraisAcquisitionEnCharge": 0,
+          "VncSorties": 0,
+          "L254": 85000,
+          "L310": -45000,
+          "L318": 45000,
+          "L350": 0,
+          "L352": 0,
+          "L354": 0,
+          "ResultatFiscal": 0
+        },
+        "Arrondies": {
+          "L218": 100000,
+          "L242": 60000,
+          "L244": 0,
+          "L294": 0,
+          "FraisAcquisitionEnCharge": 0,
+          "VncSorties": 0,
+          "L254": 85000,
+          "L310": -45000,
+          "L318": 45000,
+          "L350": 0,
+          "L352": 0,
+          "L354": 0,
+          "ResultatFiscal": 0
+        },
+        "ResultatFiscalArrondiSurExact": 0
+      }
+    ]
+  }
+}

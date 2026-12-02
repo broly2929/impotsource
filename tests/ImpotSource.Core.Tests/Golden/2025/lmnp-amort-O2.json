@@ -1,0 +1,18 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026",
+  "Cas": "O2",
+  "Nature": "exemple officiel",
+  "Source": "BOI-BIC-CHAMP-40-20-20260819 § 340, publiée le 2026-08-19 (immeuble de 350 000 € amorti à 2 % par an, soit 7 000 € ; seule la dotation d'une année pleine est reprise) ; consultée le 2026-11-30 (fiche conservée hors dépôt)",
+  "Exercice": 2025,
+  "OptionFraisAcquisition": "Charge",
+  "Biens": [
+    { "Identifiant": "A", "Libelle": "Bien fictif O2", "Titulaire": "Declarant1", "FraisAcquisition": 0,
+      "Immobilisations": [
+        { "Libelle": "Immeuble O2", "Nature": "Construction", "ValeurOrigine": 350000, "DureeAnnees": 50, "MiseEnService": "2025-01-01", "Sortie": null }
+      ] }
+  ],
+  "Attendu": {
+    "Immobilisations": [ { "Base": 350000, "Jours": 365, "CumulDebut": 0, "Dotation": 7000, "CumulFin": 7000, "Vnc": 343000 } ]
+  }
+}
