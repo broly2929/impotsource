@@ -1,0 +1,61 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026 (taxe foncière 2026)",
+  "Cas": "C2",
+  "Nature": "construit",
+  "Source": "cas construit (D47) : bien et collectivités fictifs, taux inventés ; aucun exemple officiel ni simulateur officiel de la taxe foncière ; règles V132 (niveau d'arrondi) et V133 (seuil), non sourcées",
+  "Calcul": "Revenu net 3 150. Commune : 3 150 × 31,87 % = 1 003,905 -> 1 004. EPCI : 3 150 × 8,42 % = 265,23 -> 265. TSE : 3 150 × 0,18 % = 5,67 -> 6. Frais commune et EPCI : (1 004 + 265) = 1 269 × 3 % = 38,07 -> 38. Frais TSE : 6 × 9 % = 0,54 -> 1. Total = 1 004 + 265 + 6 + 38 + 1 = 1 314. Lecture alternative de V132 : catégorie commune et EPCI 1 269 × 2 % = 25,38 -> 25 et 1 269 × 1 % = 12,69 -> 13, soit 38 ; TSE 6 × 3,6 % = 0,216 -> 0 et 6 × 5,4 % = 0,324 -> 0, soit 0 ; frais 38 au lieu de 39, total 1 313.",
+  "References": [
+    "CGI art. 1388 (base nette = 50 % de la valeur locative cadastrale ; saisie depuis l'avis)",
+    "CGI art. 1657, 1, al. 1, 2, 4 et 5 (arrondi à l'euro, 0,50 compté pour 1)",
+    "CGI art. 1641, I-A, I-B et II (frais de gestion)",
+    "CGI art. 1657, 2 (seuil de 12 €)",
+    "CGI art. 1607 bis (TSE)",
+    "BOI-IF-AUT-70-20240619 § 530 (frais de la TSE)"
+  ],
+  "Vxx": [
+    "V132"
+  ],
+  "SecondCalcul": "verificateur-fiscal, 2026-12-02 : second calcul indépendant identique (total 1 314 €, à payer 1 314 €, alternative V132 1 313 €)",
+  "Entrees": {
+    "RevenuNet1388": 3150,
+    "Collectivites": [
+      {
+        "Collectivite": "Commune",
+        "Base": 3150,
+        "TauxPourcent": 31.87
+      },
+      {
+        "Collectivite": "EpciFiscalitePropre",
+        "Base": 3150,
+        "TauxPourcent": 8.42
+      },
+      {
+        "Collectivite": "Tse",
+        "Base": 3150,
+        "TauxPourcent": 0.18
+      }
+    ]
+  },
+  "Attendu": {
+    "Lignes": {
+      "tf.cotisation.commune": 1004,
+      "tf.cotisation.epci": 265,
+      "tf.cotisation.tse": 6,
+      "tf.frais.tfpb-gemapi": 38,
+      "tf.frais.tse": 1,
+      "tf.total": 1314,
+      "tf.a-payer": 1314
+    },
+    "Ecarts": {},
+    "TotalCotisations": 1275,
+    "TotalFrais": 39,
+    "Total": 1314,
+    "MontantAPayer": 1314,
+    "NonMisEnRecouvrement": false,
+    "TotalFraisAlternatif": 38,
+    "TotalAlternatif": 1313,
+    "EcartGlobal": 0,
+    "Conforme": null
+  }
+}

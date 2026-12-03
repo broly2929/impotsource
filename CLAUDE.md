@@ -92,6 +92,8 @@ Référence = CGI art. … | BOFiP BOI-… ; Vérifié le = AAAA-MM-JJ`.
 - **Un millésime publié est figé** : on n'en modifie jamais les paramètres ni les golden ; une correction passe
   par une entrée dans `docs/decisions.md` et `docs/fiscal/CHANGELOG-FISCAL.md`.
 - **Toute divergence avec le simulateur officiel est un bug bloquant** jusqu'à son explication dans `docs/decisions.md`.
+- **Module Taxe foncière (D47)** : sans simulateur officiel, toute divergence entre le calcul du module et un exemple officiel, ou entre deux calculs indépendants d'un cas construit,
+  est un bug bloquant jusqu'à son explication dans `docs/decisions.md` ; un écart constaté par Broly sur son propre avis, hors dépôt, devient un cas construit fictif équivalent (jamais une copie).
 - **Documents modifiés de façon incrémentale** : ajouter ou amender des sections, ne jamais réécrire un document entier.
 - Chaque calcul produit une **trace** (libellé, montant, référence).
 

@@ -33,6 +33,14 @@
     <Content Include="..\ImpotSource.Core.Tests\Golden\2025\simulateur-j8-*.json" Link="Golden\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <!-- Golden de la campagne J15 (cases de location meublée, simulateur officiel), lus sans être modifiés ni dupliqués. -->
     <Content Include="..\ImpotSource.Core.Tests\Golden\2025\simulateur-j15-*.json" Link="Golden\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Golden du module Location meublée (J32, rejeu par le parcours) : cas construits de résultat, d'amortissement et du guide, lus sans être modifiés ni dupliqués. -->
+    <Content Include="..\ImpotSource.Core.Tests\Golden\2025\lmnp-res-*.json" Link="Golden\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\ImpotSource.Core.Tests\Golden\2025\lmnp-amort-*.json" Link="Golden\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\ImpotSource.Core.Tests\Golden\Guide\lmnp-guide-*.json" Link="Golden\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Golden de la taxe foncière (J25, D47 ; avis fictifs A1 et A2), lus à travers l'écran du module (J26) sans être modifiés ni dupliqués. -->
+    <Content Include="..\ImpotSource.Core.Tests\Golden\2025\tf-*.json" Link="Golden\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Golden des dispositifs personnels de la taxe foncière (J27, D49), lus à travers l'écran du module sans être modifiés ni dupliqués. -->
+    <Content Include="..\ImpotSource.Core.Tests\Golden\2025\tfp-*.json" Link="Golden\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

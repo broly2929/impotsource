@@ -253,7 +253,7 @@ public sealed partial class ModuleLmnp
         var suivi = new SuiviDifferesAffiche(
             Formats.Euros(s.TotalStockDebut), Formats.Euros(s.DiffereExercice), Formats.Euros(s.TotalImputes), Formats.Euros(s.TotalEteint), Formats.Euros(s.TotalStockFin),
             new ListeAffichee<OrigineAffichee>(Origines(s.StockDebut)), new ListeAffichee<OrigineAffichee>(Origines(s.Imputes)), new ListeAffichee<OrigineAffichee>(Origines(s.Eteint)),
-            new ListeAffichee<OrigineAffichee>(Origines(s.StockFin)));
+            new ListeAffichee<OrigineAffichee>(Origines(s.StockFin)), s.TotalStockFin);
         return new ResultatBienAffiche(
             b.Identifiant, b.Libelle, b.Titulaire, ChoixModuleLmnp.Libelle(b.Titulaire), Formats.Euros(b.Recettes), Formats.Euros(b.AutresCharges), Formats.Euros(b.ResultatComptable),
             Formats.Euros(b.Dotation), Formats.Euros(b.Plafond), Formats.Euros(b.DotationDeduite), Formats.Euros(b.DiffereExercice), Formats.Euros(b.TotalDifferesImputes),
@@ -272,7 +272,8 @@ public sealed partial class ModuleLmnp
             Formats.Euros(e.L242AutresChargesExternes + e.L244ImpotsTaxes + e.L294ChargesFinancieres + e.FraisAcquisitionEnCharge + e.VncSorties), Formats.Euros(e.L254Dotations),
             Formats.Euros(e.L310ResultatComptable), Formats.Euros(limite?.Plafond ?? 0m), Formats.Euros(e.L254Dotations - e.L318Reintegration), Formats.Euros(e.L318Reintegration),
             Formats.Euros(e.L350Deduction), Formats.Euros(e.L318Reintegration), Formats.Euros(e.L350Deduction), Formats.Euros(l.Arrondies.ResultatFiscal), a.Case, Formats.Euros(a.Montant),
-            a.Benefice, a.SoumisCotisationsSociales, a.RecettesAuDessusSeuil);
+            a.Benefice, a.SoumisCotisationsSociales, a.RecettesAuDessusSeuil, e.L218Recettes, e.L242AutresChargesExternes + e.L244ImpotsTaxes + e.L294ChargesFinancieres + e.FraisAcquisitionEnCharge + e.VncSorties, e.L254Dotations,
+            e.L254Dotations - e.L318Reintegration, limite?.Plafond ?? 0m, e.L318Reintegration, e.L350Deduction, a.Montant);
     }
 
     private static IReadOnlyList<Ligne2033CAffichee> Afficher2033C(Totaux2033C t) =>
@@ -293,10 +294,10 @@ public sealed partial class ModuleLmnp
                 resultat.Biens.First(b => string.Equals(b.Identifiant, s.IdentifiantBien, StringComparison.Ordinal)).Libelle, new ListeAffichee<OrigineAffichee>(Origines(s.Stock)),
                 Formats.Euros(s.Stock.Sum(d => d.Montant))))
             .ToList();
-        var deficits = r.Deficits.ParAnnee.Select((m, i) => new DeficitAffiche("5G" + (char)('A' + i), anneeInitiale + i, Formats.Euros(m))).ToList();
+        var deficits = r.Deficits.ParAnnee.Select((m, i) => new DeficitAffiche("5G" + (char)('A' + i), anneeInitiale + i, Formats.Euros(m), m)).ToList();
         return new RepriseAffichee(
             r.Exercice, new ListeAffichee<StockBienAffiche>(stocks), new ListeAffichee<DeficitAffiche>(deficits), Formats.Euros(r.ResultatFoyer), Formats.Euros(r.DeficitsImputes),
-            Formats.Euros(r.SoldePerdu));
+            Formats.Euros(r.SoldePerdu), r.DeficitsImputes, r.SoldePerdu);
     }
 
     private string Alerte(LiasseLmnp l)

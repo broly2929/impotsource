@@ -1,0 +1,52 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026 (taxe foncière 2026)",
+  "Cas": "C7",
+  "Nature": "construit",
+  "Source": "cas construit (D47) : bien et collectivités fictifs, taux inventés ; aucun exemple officiel ni simulateur officiel de la taxe foncière ; règles V132 (niveau d'arrondi) et V133 (seuil), non sourcées",
+  "Calcul": "Revenu net 1 002. Commune : 1 002 × 20 % = 200,4 -> 200. EPCI : base 502 (abattement) × 20 % = 100,4 -> 100. Chaque cotisation est arrondie avant la somme : 200 + 100 = 300 (l'arrondi du seul total exact 300,8 donnerait 301 : lecture alternative de V132). Frais : 3 % × 300 = 9. Total = 300 + 9 = 309 (l'arrondi du seul total final donnerait 300,8 × 1,03 = 309,824 -> 310 au lieu de 309). Lecture alternative sur les frais : 300 × 2 % = 6 et 300 × 1 % = 3, soit 9.",
+  "References": [
+    "CGI art. 1388 (base nette = 50 % de la valeur locative cadastrale ; saisie depuis l'avis)",
+    "CGI art. 1657, 1, al. 1, 2, 4 et 5 (arrondi à l'euro, 0,50 compté pour 1)",
+    "CGI art. 1641, I-A, I-B et II (frais de gestion)",
+    "CGI art. 1657, 2 (seuil de 12 €)"
+  ],
+  "Vxx": [
+    "V132"
+  ],
+  "SecondCalcul": "verificateur-fiscal, 2026-12-02 : second calcul indépendant identique (total 309 €, à payer 309 €, alternative V132 309 €)",
+  "Entrees": {
+    "RevenuNet1388": 1002,
+    "Collectivites": [
+      {
+        "Collectivite": "Commune",
+        "Base": 1002,
+        "TauxPourcent": 20
+      },
+      {
+        "Collectivite": "EpciFiscalitePropre",
+        "Base": 502,
+        "TauxPourcent": 20
+      }
+    ]
+  },
+  "Attendu": {
+    "Lignes": {
+      "tf.cotisation.commune": 200,
+      "tf.cotisation.epci": 100,
+      "tf.frais.tfpb-gemapi": 9,
+      "tf.total": 309,
+      "tf.a-payer": 309
+    },
+    "Ecarts": {},
+    "TotalCotisations": 300,
+    "TotalFrais": 9,
+    "Total": 309,
+    "MontantAPayer": 309,
+    "NonMisEnRecouvrement": false,
+    "TotalFraisAlternatif": 9,
+    "TotalAlternatif": 309,
+    "EcartGlobal": 0,
+    "Conforme": null
+  }
+}

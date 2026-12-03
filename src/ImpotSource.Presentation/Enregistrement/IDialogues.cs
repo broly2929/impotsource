@@ -65,6 +65,15 @@ public interface IDialogues
     /// </summary>
     bool ConfirmerRepriseDansIr(System.Collections.Generic.IReadOnlyList<ImpotSource.Presentation.Modules.ChangementCaseIr> changements);
 
+    /// <summary>
+    /// Confirmation de l'effacement des cases d'une question « porte » du parcours par questions (J29, D50) quand l'utilisateur répond « non » alors que ces cases sont remplies : liste des cases (code, libellé,
+    /// ancienne valeur, nouvelle valeur vide) ; vrai seulement si l'utilisateur accepte (refus : aucune case ne change, la porte reste à « oui »).
+    /// </summary>
+    bool ConfirmerEffacementParcours(System.Collections.Generic.IReadOnlyList<ImpotSource.Presentation.Modules.ChangementCaseIr> changements);
+
+    /// <summary>Confirmation de la suppression d'un logement du parcours « Location meublée » (J32) : le texte est celui de la question ; vrai seulement si l'utilisateur accepte.</summary>
+    bool ConfirmerSuppressionLogement(string message);
+
     /// <summary>Affiche un message d'erreur en français.</summary>
     void AfficherErreur(string message);
 }

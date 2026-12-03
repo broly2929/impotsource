@@ -1,0 +1,257 @@
+<UserControl x:Class="ImpotSource.App.VueModuleTaxeFonciere"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Vue du module Taxe foncière (J26, D48). DataContext : ModuleTaxeFonciere (hérité du DataTemplate de MainWindow). Aucun calcul : liaisons et appels de méthodes publiques du ViewModel.
+         Aide par champ : infobulle, texte d'aide pour le lecteur d'écran et bouton « ? » qui ouvre la fenêtre d'aide non modale du module avec le champ mis en évidence ; les textes viennent de Presentation (AideChampsTaxeFonciere). -->
+    <UserControl.Resources>
+        <Style x:Key="SousTitre" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource CouleurSecondaire}" />
+            <Setter Property="Margin" Value="0,10,0,4" />
+        </Style>
+        <Style x:Key="Note" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{StaticResource CouleurSecondaire}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Margin" Value="0,2,0,6" />
+        </Style>
+        <Style x:Key="BoutonAide" TargetType="Button">
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="6,0,0,0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <!-- Un champ texte (ChampTaxeFonciere) : libellé affiché (« * » si obligatoire, « (facultatif) » sinon) et bouton « ? », saisie, message d'erreur visible sous le champ. -->
+        <DataTemplate x:Key="GabaritChamp">
+            <StackPanel Width="230" Margin="0,3,14,3">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="?" Style="{StaticResource BoutonAide}" Click="SurAide" AutomationProperties.Name="{Binding NomAide}" ToolTip="{Binding Aide}" />
+                    <TextBlock DockPanel.Dock="Right" Text=" *" Foreground="{StaticResource CouleurErreur}" FontWeight="Bold"
+                               Visibility="{Binding Obligatoire, Converter={StaticResource BooleenVersVisibilite}}" />
+                    <TextBlock Text="{Binding LibelleAffiche}" TextWrapping="Wrap" />
+                </DockPanel>
+                <TextBox AutomationProperties.Name="{Binding Libelle}" ToolTip="{Binding Aide}" AutomationProperties.HelpText="{Binding Aide}"
+                         Text="{Binding Texte, UpdateSourceTrigger=PropertyChanged}" HorizontalContentAlignment="Right" />
+                <TextBlock Text="{Binding Erreur}" Style="{StaticResource TexteErreur}" Margin="0,2,0,0"
+                           Visibility="{Binding HasErreur, Converter={StaticResource BooleenVersVisibilite}}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- Une case à cocher (CaseTaxeFonciere). -->
+        <DataTemplate x:Key="GabaritCase">
+            <DockPanel Margin="0,6,14,3" MaxWidth="480">
+                <Button DockPanel.Dock="Right" Content="?" Style="{StaticResource BoutonAide}" Click="SurAide" AutomationProperties.Name="{Binding NomAide}" ToolTip="{Binding Aide}" />
+                <CheckBox AutomationProperties.Name="{Binding Libelle}" ToolTip="{Binding Aide}" AutomationProperties.HelpText="{Binding Aide}" IsChecked="{Binding Coche}">
+                    <TextBlock Text="{Binding LibelleAffiche}" TextWrapping="Wrap" />
+                </CheckBox>
+            </DockPanel>
+        </DataTemplate>
+
+        <!-- Une liste à choix unique (ListeTaxeFonciere) : libellé affiché (« (facultatif) ») et bouton « ? », liste, message d'erreur sous la liste. -->
+        <DataTemplate x:Key="GabaritListe">
+            <StackPanel Width="280" Margin="0,3,14,3">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="?" Style="{StaticResource BoutonAide}" Click="SurAide" AutomationProperties.Name="{Binding NomAide}" ToolTip="{Binding Aide}" />
+                    <TextBlock Text="{Binding LibelleAffiche}" TextWrapping="Wrap" />
+                </DockPanel>
+                <ComboBox AutomationProperties.Name="{Binding Libelle}" ToolTip="{Binding Aide}" AutomationProperties.HelpText="{Binding Aide}"
+                          ItemsSource="{Binding Options}" SelectedValue="{Binding Valeur, Mode=TwoWay}" SelectedValuePath="Cle" DisplayMemberPath="Libelle" />
+                <TextBlock Text="{Binding Erreur}" Style="{StaticResource TexteErreur}" Margin="0,2,0,0"
+                           Visibility="{Binding HasErreur, Converter={StaticResource BooleenVersVisibilite}}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- Une ligne de collectivité (LigneCollectiviteSaisie) : nom puis base, taux et cotisation lue. -->
+        <DataTemplate x:Key="GabaritLigne">
+            <StackPanel Margin="0,4,0,4">
+                <TextBlock Text="{Binding Titre}" Style="{StaticResource SousTitre}" Margin="0,6,0,0" />
+                <WrapPanel>
+                    <ContentControl Content="{Binding Base}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
+                    <ContentControl Content="{Binding Taux}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
+                    <ContentControl Content="{Binding Cotisation}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
+                </WrapPanel>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate x:Key="GabaritErreur">
+            <TextBlock Style="{StaticResource TexteErreur}"><Run Text="{Binding Contexte, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" : " /><Run Text="{Binding Message, Mode=OneWay}" /></TextBlock>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*" MinWidth="520" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="2*" MinWidth="360" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Saisie. -->
+        <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="16,8">
+                <TextBlock Text="{Binding EnTete}" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,4" AutomationProperties.HeadingLevel="Level1" />
+                <TextBlock Text="* obligatoire" Style="{StaticResource Note}" />
+                <Button Content="Ouvrir l'aide dans une fenêtre" AutomationProperties.Name="Ouvrir l'aide dans une fenêtre" Click="SurOuvrirAideGenerale" HorizontalAlignment="Left" Margin="0,0,0,6" Padding="10,3" />
+
+                <ContentControl Content="{Binding RevenuNet}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" HorizontalAlignment="Left" />
+
+                <Expander Header="J'ai la valeur locative cadastrale" IsExpanded="{Binding ValeurLocativeOuverte, Mode=TwoWay}" Margin="0,4,0,4">
+                    <StackPanel Margin="8,2,0,2">
+                        <ContentControl Content="{Binding ValeurLocative}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" HorizontalAlignment="Left" />
+                        <TextBlock Text="{Binding ExplicationBaseProposee}" Style="{StaticResource Note}" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Base proposée : " VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding BaseProposee}" FontWeight="Bold" VerticalAlignment="Center" />
+                            <Button Content="Utiliser cette base" AutomationProperties.Name="Utiliser cette base" Click="SurUtiliserBase" IsEnabled="{Binding PeutUtiliserBase}" Margin="12,0,0,0" Padding="10,3" />
+                        </StackPanel>
+                    </StackPanel>
+                </Expander>
+
+                <TextBlock Text="Collectivités" Style="{StaticResource SousTitre}" />
+                <ContentControl Content="{Binding Commune}" ContentTemplate="{StaticResource GabaritLigne}" Focusable="False" />
+                <ContentControl Content="{Binding Epci}" ContentTemplate="{StaticResource GabaritLigne}" Focusable="False" />
+                <Expander Header="{Binding EnTeteCasParticuliers}" IsExpanded="{Binding CasParticuliersOuverts, Mode=TwoWay}" Margin="0,8,0,4">
+                    <ItemsControl ItemsSource="{Binding CasParticuliers}" ItemTemplate="{StaticResource GabaritLigne}" Margin="8,0,0,0" />
+                </Expander>
+
+                <Expander Header="{Binding EnTeteTeom}" IsExpanded="{Binding TeomOuverte, Mode=TwoWay}" Margin="0,8,0,4">
+                    <StackPanel DataContext="{Binding Teom}" Margin="8,2,0,2">
+                        <WrapPanel>
+                            <ContentControl Content="{Binding Taux}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
+                            <ContentControl Content="{Binding BaseAvis}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
+                            <ContentControl Content="{Binding PartIncitative}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
+                            <ContentControl Content="{Binding CotisationAvis}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
+                        </WrapPanel>
+                        <ContentControl Content="{Binding CinqPremieresAnnees}" ContentTemplate="{StaticResource GabaritCase}" Focusable="False" HorizontalAlignment="Left" />
+                    </StackPanel>
+                </Expander>
+
+                <Expander Header="{Binding EnTeteSituation}" IsExpanded="{Binding SituationOuverte, Mode=TwoWay}" Margin="0,8,0,4">
+                    <StackPanel Margin="8,2,0,2">
+                        <TextBlock Style="{StaticResource Note}" Text="Facultative : décrire la personne concernée pour évaluer les dispositifs personnels. Chaque champ a son bouton « ? »." />
+                        <StackPanel DataContext="{Binding Situation}">
+                            <WrapPanel>
+                                <ContentControl Content="{Binding DateNaissance}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
+                                <ContentControl Content="{Binding Occupation}" ContentTemplate="{StaticResource GabaritListe}" Focusable="False" />
+                            </WrapPanel>
+                            <ContentControl Content="{Binding AspaOuAsi}" ContentTemplate="{StaticResource GabaritCase}" Focusable="False" HorizontalAlignment="Left" />
+                            <ContentControl Content="{Binding Aah}" ContentTemplate="{StaticResource GabaritCase}" Focusable="False" HorizontalAlignment="Left" />
+                            <WrapPanel>
+                                <ContentControl Content="{Binding MaintienOrigine}" ContentTemplate="{StaticResource GabaritListe}" Focusable="False" />
+                                <ContentControl Content="{Binding MaintienAnnee}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
+                                <ContentControl Content="{Binding QuotePart}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
+                            </WrapPanel>
+                            <WrapPanel>
+                                <ContentControl Content="{Binding Rfr}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
+                                <ContentControl Content="{Binding Parts}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
+                            </WrapPanel>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <Button Content="Reprendre de l'impôt sur le revenu" AutomationProperties.Name="Reprendre de l'impôt sur le revenu" Click="SurReprendreDeLIr"
+                                    IsEnabled="{Binding PeutReprendreDeLIr}" ToolTip="{Binding InfobulleReprise}" ToolTipService.ShowOnDisabled="True" Padding="10,3" />
+                            <TextBlock Text="{Binding MentionOrigineReprise}" Style="{StaticResource Note}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </StackPanel>
+                </Expander>
+
+                <TextBlock Text="Montants lus sur l'avis" Style="{StaticResource SousTitre}" />
+                <TextBlock Style="{StaticResource Note}" Text="Facultatifs : chaque valeur saisie est comparée au recalcul (tolérance de 0 €)." />
+                <WrapPanel>
+                    <ContentControl Content="{Binding FraisTfpbEtGemapi}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
+                    <ContentControl Content="{Binding FraisSyndicatsEtTaxeIdf}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
+                    <ContentControl Content="{Binding FraisTse}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
+                    <ContentControl Content="{Binding FraisTeom}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
+                    <ContentControl Content="{Binding TotalAvis}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
+                    <ContentControl Content="{Binding MontantAPayerAvis}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
+                </WrapPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Center" VerticalAlignment="Stretch" Focusable="False" />
+
+        <!-- Résultat et contrôle de l'avis. -->
+        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="16,8">
+                <TextBlock Text="Contrôle de l'avis" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,6" AutomationProperties.HeadingLevel="Level2" />
+                <TextBlock Text="{Binding MessageEtat}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,6" />
+                <ItemsControl ItemsSource="{Binding Erreurs}" ItemTemplate="{StaticResource GabaritErreur}" />
+
+                <DataGrid ItemsSource="{Binding LignesControle}" AutomationProperties.Name="Contrôle de l'avis, ligne par ligne" MaxHeight="420">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Ligne" Width="2*" Binding="{Binding Libelle, Mode=OneWay}" ElementStyle="{StaticResource CelluleTexte}" />
+                        <DataGridTextColumn Header="Recalcul" Width="*" Binding="{Binding Recalcul, Mode=OneWay}" ElementStyle="{StaticResource CelluleMontant}" HeaderStyle="{StaticResource EnTeteMontant}" />
+                        <DataGridTextColumn Header="Avis" Width="*" Binding="{Binding Avis, Mode=OneWay}" ElementStyle="{StaticResource CelluleMontant}" HeaderStyle="{StaticResource EnTeteMontant}" />
+                        <DataGridTextColumn Header="Écart" Width="*" Binding="{Binding Ecart, Mode=OneWay}" HeaderStyle="{StaticResource EnTeteMontant}">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource CelluleMontant}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding EnEcart}" Value="True">
+                                            <Setter Property="FontWeight" Value="Bold" />
+                                            <Setter Property="Foreground" Value="{StaticResource CouleurErreur}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <TextBlock Text="Total : " />
+                    <TextBlock Text="{Binding TotalAffiche}" FontWeight="Bold" Margin="0,0,16,0" />
+                    <TextBlock Text="Montant à payer : " />
+                    <TextBlock Text="{Binding MontantAPayerAffiche}" FontWeight="Bold" />
+                </StackPanel>
+                <TextBlock Text="{Binding MessageNonMisEnRecouvrement}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,4,0,0" />
+
+                <!-- Dispositifs personnels (J27, D49) : appliqué ou non appliqué avec le motif, total avant et après, mentions neutres ; tout vient du ViewModel. -->
+                <TextBlock Text="{Binding MessageAvantApres}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                <ItemsControl ItemsSource="{Binding Dispositifs}" Margin="0,6,0,0" AutomationProperties.Name="Dispositifs personnels évalués d'après la saisie">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,3,0,3">
+                                <TextBlock TextWrapping="Wrap"><Run Text="{Binding Libelle, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" : " /><Run Text="{Binding Statut, Mode=OneWay}" FontWeight="SemiBold" /></TextBlock>
+                                <TextBlock Text="{Binding Detail}" Style="{StaticResource Note}" Margin="0,0,0,0" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ItemsControl ItemsSource="{Binding MentionsDispositifs}" Margin="0,4,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,1" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <ItemsControl ItemsSource="{Binding MessagesEcart}" Margin="0,8,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,1" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding MessageArrondi}" Style="{StaticResource Note}" />
+
+                <Expander Header="Trace du calcul" Margin="0,10,0,4">
+                    <DataGrid ItemsSource="{Binding Trace}" AutomationProperties.Name="Trace du calcul de la taxe foncière" MaxHeight="360">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Libellé" Width="3*" Binding="{Binding Libelle, Mode=OneWay}" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Base" Width="90" Binding="{Binding Base, Mode=OneWay}" ElementStyle="{StaticResource CelluleMontant}" HeaderStyle="{StaticResource EnTeteMontant}" />
+                            <DataGridTextColumn Header="Taux" Width="70" Binding="{Binding Taux, Mode=OneWay}" ElementStyle="{StaticResource CelluleMontant}" HeaderStyle="{StaticResource EnTeteMontant}" />
+                            <DataGridTextColumn Header="Montant" Width="90" Binding="{Binding Montant, Mode=OneWay}" ElementStyle="{StaticResource CelluleMontant}" HeaderStyle="{StaticResource EnTeteMontant}" />
+                            <DataGridTextColumn Header="Référence" Width="2*" Binding="{Binding Reference, Mode=OneWay}" ElementStyle="{StaticResource CelluleTexte}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Expander>
+
+                <TextBlock Text="Mentions" Style="{StaticResource SousTitre}" />
+                <TextBlock Text="{Binding MentionNeConseillePas}" TextWrapping="Wrap" Margin="0,2,0,6" />
+                <TextBlock Text="{Binding MentionHorsPerimetre}" TextWrapping="Wrap" Margin="0,2,0,6" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

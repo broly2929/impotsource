@@ -1,8 +1,8 @@
 using System;
 
-namespace ImpotSource.Presentation.Modules.Lmnp;
+namespace ImpotSource.Presentation.Modules;
 
-/// <summary>Fenêtre d'aide non modale (J23c, D45) vue par Presentation : l'application WPF fournit l'implémentation.</summary>
+/// <summary>Fenêtre d'aide non modale (J23c, D45 ; déplacée dans l'espace commun des modules en J26, D48, sans changement de comportement) vue par Presentation : l'application WPF fournit l'implémentation.</summary>
 public interface IFenetreAide
 {
     /// <summary>Affiche la fenêtre (non modale).</summary>

@@ -20,6 +20,9 @@ public enum SectionTrace
 
     /// <summary>Trace du module « Location meublée » (J19).</summary>
     LocationMeublee,
+
+    /// <summary>Trace du module « Taxe foncière » (J26).</summary>
+    TaxeFonciere,
 }
 
 /// <summary>Ligne de trace formatée : libellé, base, taux, montant, référence et code du moteur, avec les valeurs brutes.</summary>

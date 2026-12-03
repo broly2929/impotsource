@@ -38,24 +38,25 @@ public class CoquilleTests
         var coquille = Nouvelle();
         Assert.Equal(["ir", "lmnp", "taxe-fonciere"], coquille.Modules.Select(m => m.Identifiant).ToArray());
         Assert.Equal(["Impôt sur le revenu", "Location meublée (LMNP)", "Taxe foncière"], coquille.Modules.Select(m => m.Nom).ToArray());
-        Assert.Equal([EtatModule.Disponible, EtatModule.Disponible, EtatModule.AVenir], coquille.Modules.Select(m => m.Etat).ToArray());
-        Assert.Equal([false, false, true], coquille.Modules.Select(m => m.EstAVenir).ToArray());
+        // J26 (D48) : le module Taxe foncière est disponible ; aucun module n'est plus « à venir ».
+        Assert.Equal([EtatModule.Disponible, EtatModule.Disponible, EtatModule.Disponible], coquille.Modules.Select(m => m.Etat).ToArray());
+        Assert.Equal([false, false, false], coquille.Modules.Select(m => m.EstAVenir).ToArray());
         Assert.All(coquille.Modules, m => Assert.Null(m.Icone));
-        Assert.All(coquille.Modules.Where(m => m.EstAVenir), m => Assert.False(string.IsNullOrWhiteSpace(m.Mention)));
-        Assert.True(string.IsNullOrEmpty(coquille.Modules[0].Mention));
+        Assert.All(coquille.Modules, m => Assert.Equal("Disponible", m.EtatAffiche));
+        Assert.All(coquille.Modules, m => Assert.True(string.IsNullOrEmpty(m.Mention)));
         Assert.IsType<ModuleIr>(coquille.Modules[0]);
         Assert.IsType<ModuleLmnp>(coquille.Modules[1]);
         Assert.IsType<ModuleTaxeFonciere>(coquille.Modules[2]);
     }
 
     [Fact]
-    public void Les_mentions_des_modules_a_venir_suivent_D40()
+    public void Aucun_module_n_est_a_venir_et_la_vue_du_module_taxe_fonciere_est_son_ViewModel()
     {
+        // J26 (D48) : ancien test « mentions des modules à venir » (la taxe foncière portait la mention de D40), adapté : plus aucun module « à venir ».
         var coquille = Nouvelle();
-        // J19 : le module LMNP est disponible, il ne porte plus de mention « à venir » ; seule la taxe foncière reste annoncée.
-        Assert.True(string.IsNullOrEmpty(coquille.Modules[1].Mention));
-        Assert.Contains("hors du périmètre", coquille.Modules[2].Mention, StringComparison.Ordinal);
-        Assert.Contains("aucune saisie ni aucun calcul", coquille.Modules[2].Mention, StringComparison.Ordinal);
+        Assert.DoesNotContain(coquille.Modules, m => m.EstAVenir || m.Etat == EtatModule.AVenir);
+        Assert.Same(coquille.Modules[2], coquille.Modules[2].Vue);
+        Assert.Equal("Taxe foncière 2026", Assert.IsType<ModuleTaxeFonciere>(coquille.Modules[2]).EnTete);
     }
 
     [Fact]
@@ -84,9 +85,9 @@ public class CoquilleTests
     }
 
     [Fact]
-    public void La_version_est_0_24_0()
+    public void La_version_est_0_33_0()
     {
-        Assert.Equal("0.24.0", InformationsApplication.Version);
+        Assert.Equal("0.33.0", InformationsApplication.Version);
     }
 
     [Fact]
@@ -170,7 +171,7 @@ public class CoquilleTests
     }
 
     [Fact]
-    public void Activer_un_module_a_venir_ne_modifie_ni_le_foyer_ni_le_resultat_ni_l_etat_modifie_et_ne_recalcule_pas()
+    public void Activer_un_module_autre_que_l_IR_ne_modifie_ni_le_foyer_ni_le_resultat_ni_l_etat_modifie_et_ne_recalcule_pas()
     {
         var recalculs = 0;
         var coquille = Nouvelle((entree, parametres) =>
@@ -189,7 +190,9 @@ public class CoquilleTests
         Assert.True(appels > 0);
         Assert.True(modifie);
 
-        foreach (var module in coquille.Modules.Where(m => m.EstAVenir))
+        // J26 : plus aucun module « à venir » ; on parcourt les modules autres que l'IR (LMNP et taxe foncière).
+        Assert.Equal(2, coquille.Modules.Skip(1).Count());
+        foreach (var module in coquille.Modules.Skip(1))
         {
             coquille.ModuleActif = module;
             Assert.Equal(avant, ContenuFoyer.Serialiser(vm.Formulaire));
@@ -201,7 +204,7 @@ public class CoquilleTests
     }
 
     [Fact]
-    public void Un_foyer_vide_reste_vide_apres_activation_des_modules_a_venir()
+    public void Un_foyer_vide_reste_vide_apres_activation_des_autres_modules()
     {
         var coquille = Nouvelle();
         AvecDocument(coquille);

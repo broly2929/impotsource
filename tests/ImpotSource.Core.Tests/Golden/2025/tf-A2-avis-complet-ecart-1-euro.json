@@ -1,0 +1,121 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026 (taxe foncière 2026)",
+  "Cas": "A2",
+  "Nature": "avis fictif reconstitué",
+  "Source": "avis fictif reconstitué (D47) : avis inventé, cohérent ligne à ligne, jamais copié d'un avis réel, aucune commune réelle ; calculé par la règle sourcée ; règles V132 et V133, non sourcées",
+  "Calcul": "Revenu net 3 500. Commune : 3 500 × 28,34 % = 991,9 -> 992. EPCI : 3 500 × 7,65 % = 267,75 -> 268. Syndicat : 3 500 × 1,47 % = 51,45 -> 51. TSE : 3 500 × 0,21 % = 7,35 -> 7. GEMAPI : 3 500 × 0,31 % = 10,85 -> 11. Taxe additionnelle d'Île-de-France : 3 500 × 0,59 % = 20,65 -> 21. TEOM : base 3 500 (= revenu net) × 5,60 % = 196. Cotisations : 992 + 268 + 51 + 7 + 11 + 21 + 196 = 1 546. Frais commune, EPCI et GEMAPI : (992 + 268 + 11) = 1 271 × 3 % = 38,13 -> 38. Frais syndicat et taxe d'Île-de-France : (51 + 21) = 72 × 8 % = 5,76 -> 6. Frais TSE : 7 × 9 % = 0,63 -> 1. Frais TEOM : 196 × 8 % = 15,68 -> 16. Frais : 38 + 6 + 1 + 16 = 61. Total = 1 546 + 61 = 1 607 ; à payer 1 607. Lecture alternative de V132 : 1 271 × 2 % = 25,42 -> 25 + 1 271 × 1 % = 12,71 -> 13 = 38 ; 72 × 3,6 % = 2,592 -> 3 + 72 × 4,4 % = 3,168 -> 3 = 6 ; 7 × 3,6 % -> 0 + 7 × 5,4 % -> 0 = 0 ; 196 × 3,6 % = 7,056 -> 7 + 196 × 4,4 % = 8,624 -> 9 = 16 ; frais 60, total 1 606. Contrôle : l'avis porte 993 sur la ligne de la commune (recalcul 992 : écart = recalcul − avis = -1) ; les frais de la catégorie (1 272 × 3 % = 38,16 -> 38) restent 38 ; total de l'avis 1 608 (écart -1), à payer 1 608 (écart -1) ; les autres lignes sont conformes ; écart global = |-1| + |-1| + |-1| = 3 ; non conforme.",
+  "References": [
+    "CGI art. 1388 (base nette = 50 % de la valeur locative cadastrale ; saisie depuis l'avis)",
+    "CGI art. 1657, 1, al. 1, 2, 4 et 5 (arrondi à l'euro, 0,50 compté pour 1)",
+    "CGI art. 1641, I-A, I-B et II (frais de gestion)",
+    "CGI art. 1657, 2 (seuil de 12 €)",
+    "CGI art. 1522, I (base de la TEOM)",
+    "CGI art. 1607 bis (TSE)",
+    "BOI-IF-AUT-70-20240619 § 530 (frais de la TSE)",
+    "CGI art. 1599 quater D (taxe additionnelle spéciale annuelle d'Île-de-France)",
+    "BOI-IF-AUT-40-20211220 § 20 et 190 (frais)"
+  ],
+  "Vxx": [
+    "V132",
+    "V133"
+  ],
+  "SecondCalcul": "verificateur-fiscal, 2026-12-02 : second calcul indépendant identique (total 1 607 €, à payer 1 607 €, alternative V132 1 606 €, écarts commune −1, total −1, à payer −1, non conforme)",
+  "Entrees": {
+    "RevenuNet1388": 3500,
+    "Collectivites": [
+      {
+        "Collectivite": "Commune",
+        "Base": 3500,
+        "TauxPourcent": 28.34,
+        "CotisationAvis": 993
+      },
+      {
+        "Collectivite": "EpciFiscalitePropre",
+        "Base": 3500,
+        "TauxPourcent": 7.65,
+        "CotisationAvis": 268
+      },
+      {
+        "Collectivite": "Syndicat",
+        "Base": 3500,
+        "TauxPourcent": 1.47,
+        "CotisationAvis": 51
+      },
+      {
+        "Collectivite": "Tse",
+        "Base": 3500,
+        "TauxPourcent": 0.21,
+        "CotisationAvis": 7
+      },
+      {
+        "Collectivite": "Gemapi",
+        "Base": 3500,
+        "TauxPourcent": 0.31,
+        "CotisationAvis": 11
+      },
+      {
+        "Collectivite": "TaxeAdditionnelleIleDeFrance",
+        "Base": 3500,
+        "TauxPourcent": 0.59,
+        "CotisationAvis": 21
+      }
+    ],
+    "Teom": {
+      "TauxPourcent": 5.6,
+      "BaseAvis": 3500,
+      "CotisationAvis": 196
+    },
+    "FraisAvis": {
+      "TfpbEtGemapi": 38,
+      "SyndicatsEtTaxeIdf": 6,
+      "Tse": 1,
+      "Teom": 16
+    },
+    "TotalAvis": 1608,
+    "MontantAPayerAvis": 1608
+  },
+  "Attendu": {
+    "Lignes": {
+      "tf.cotisation.commune": 992,
+      "tf.cotisation.epci": 268,
+      "tf.cotisation.syndicat": 51,
+      "tf.cotisation.tse": 7,
+      "tf.cotisation.gemapi": 11,
+      "tf.cotisation.taxe-idf": 21,
+      "tf.base-teom": 3500,
+      "tf.cotisation.teom": 196,
+      "tf.frais.tfpb-gemapi": 38,
+      "tf.frais.syndicats-taxe-idf": 6,
+      "tf.frais.tse": 1,
+      "tf.frais.teom": 16,
+      "tf.total": 1607,
+      "tf.a-payer": 1607
+    },
+    "Ecarts": {
+      "tf.cotisation.commune": -1,
+      "tf.cotisation.epci": 0,
+      "tf.cotisation.syndicat": 0,
+      "tf.cotisation.tse": 0,
+      "tf.cotisation.gemapi": 0,
+      "tf.cotisation.taxe-idf": 0,
+      "tf.base-teom": 0,
+      "tf.cotisation.teom": 0,
+      "tf.frais.tfpb-gemapi": 0,
+      "tf.frais.syndicats-taxe-idf": 0,
+      "tf.frais.tse": 0,
+      "tf.frais.teom": 0,
+      "tf.total": -1,
+      "tf.a-payer": -1
+    },
+    "TotalCotisations": 1546,
+    "TotalFrais": 61,
+    "Total": 1607,
+    "MontantAPayer": 1607,
+    "NonMisEnRecouvrement": false,
+    "TotalFraisAlternatif": 60,
+    "TotalAlternatif": 1606,
+    "EcartGlobal": 3,
+    "Conforme": false
+  }
+}

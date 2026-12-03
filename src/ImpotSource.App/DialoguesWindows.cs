@@ -103,6 +103,19 @@ internal sealed class DialoguesWindows(Window proprietaire) : IDialogues
         return MessageBox.Show(proprietaire, message, Titre, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
     }
 
+    public bool ConfirmerEffacementParcours(IReadOnlyList<ChangementCaseIr> changements)
+    {
+        // Un code vide (parcours de la taxe foncière : ses clés internes ne sont jamais affichées) : le libellé seul.
+        var lignes = changements.Select(c => c.Code.Length == 0
+            ? $"{c.Libelle} : {(c.Ancienne.Length == 0 ? "(vide)" : c.Ancienne)} \u2192 {(c.Nouvelle.Length == 0 ? "(vide)" : c.Nouvelle)}"
+            : $"{c.Libelle} (case {c.Code}) : {(c.Ancienne.Length == 0 ? "(vide)" : c.Ancienne)} \u2192 {(c.Nouvelle.Length == 0 ? "(vide)" : c.Nouvelle)}");
+        var message = "Répondre « non » efface ce que vous avez saisi dans ces cases (ancienne valeur \u2192 nouvelle valeur) :\n\n" + string.Join("\n", lignes) + "\n\nEffacer ces saisies ?";
+        return MessageBox.Show(proprietaire, message, Titre, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
+    }
+
+    public bool ConfirmerSuppressionLogement(string message) =>
+        MessageBox.Show(proprietaire, message, Titre, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
+
     public void AfficherErreur(string message) =>
         MessageBox.Show(proprietaire, message, Titre, MessageBoxButton.OK, MessageBoxImage.Error);
 }

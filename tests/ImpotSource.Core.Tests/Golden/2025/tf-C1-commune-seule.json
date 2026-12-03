@@ -1,0 +1,46 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026 (taxe foncière 2026)",
+  "Cas": "C1",
+  "Nature": "construit",
+  "Source": "cas construit (D47) : bien et collectivités fictifs, taux inventés ; aucun exemple officiel ni simulateur officiel de la taxe foncière ; règles V132 (niveau d'arrondi) et V133 (seuil), non sourcées",
+  "Calcul": "Revenu net 2 480. Commune : base 2 480 × 27,13 % = 672,824 -> arrondi 673 (euro le plus proche). Frais de la catégorie commune, EPCI et GEMAPI : 3 % × 673 = 20,19 -> 20. Total = 673 + 20 = 693. Seuil : 693 >= 12, à payer 693. Lecture alternative de V132 : 673 × 2 % = 13,46 -> 13 et 673 × 1 % = 6,73 -> 7, soit 20 (identique).",
+  "References": [
+    "CGI art. 1388 (base nette = 50 % de la valeur locative cadastrale ; saisie depuis l'avis)",
+    "CGI art. 1657, 1, al. 1, 2, 4 et 5 (arrondi à l'euro, 0,50 compté pour 1)",
+    "CGI art. 1641, I-A, I-B et II (frais de gestion)",
+    "CGI art. 1657, 2 (seuil de 12 €)"
+  ],
+  "Vxx": [
+    "V132"
+  ],
+  "SecondCalcul": "verificateur-fiscal, 2026-12-02 : second calcul indépendant identique (total 693 €, à payer 693 €, alternative V132 693 €)",
+  "Entrees": {
+    "RevenuNet1388": 2480,
+    "Collectivites": [
+      {
+        "Collectivite": "Commune",
+        "Base": 2480,
+        "TauxPourcent": 27.13
+      }
+    ]
+  },
+  "Attendu": {
+    "Lignes": {
+      "tf.cotisation.commune": 673,
+      "tf.frais.tfpb-gemapi": 20,
+      "tf.total": 693,
+      "tf.a-payer": 693
+    },
+    "Ecarts": {},
+    "TotalCotisations": 673,
+    "TotalFrais": 20,
+    "Total": 693,
+    "MontantAPayer": 693,
+    "NonMisEnRecouvrement": false,
+    "TotalFraisAlternatif": 20,
+    "TotalAlternatif": 693,
+    "EcartGlobal": 0,
+    "Conforme": null
+  }
+}

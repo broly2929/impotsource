@@ -1,0 +1,49 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026 (taxe foncière 2026)",
+  "Cas": "C11",
+  "Nature": "construit",
+  "Source": "cas construit (D47) : bien et collectivités fictifs, taux inventés ; aucun exemple officiel ni simulateur officiel de la taxe foncière ; règles V132 (niveau d'arrondi) et V133 (seuil), non sourcées",
+  "Calcul": "Revenu net 1 000. TSE : base 1 000 × 1,1 % = 11 (cotisations 11, strictement inférieures à 12 hors frais). Frais de la TSE (9 %) : 9 % × 11 = 0,99 -> 1. Total = 11 + 1 = 12. Seuil de l'art. 1657, 2 apprécié sur le total de l'avis, frais compris : 12 n'est pas strictement inférieur à 12 : mis en recouvrement, montant à payer 12 (V133 ; la lecture alternative « seuil hors frais » donnerait 0). Lecture alternative de V132 : 11 × 3,6 % = 0,396 -> 0 et 11 × 5,4 % = 0,594 -> 1, soit 1 (identique).",
+  "References": [
+    "CGI art. 1388 (base nette = 50 % de la valeur locative cadastrale ; saisie depuis l'avis)",
+    "CGI art. 1657, 1, al. 1, 2, 4 et 5 (arrondi à l'euro, 0,50 compté pour 1)",
+    "CGI art. 1641, I-A, I-B et II (frais de gestion)",
+    "CGI art. 1657, 2 (seuil de 12 €)",
+    "CGI art. 1607 bis (TSE)",
+    "BOI-IF-AUT-70-20240619 § 530 (frais de la TSE)"
+  ],
+  "Vxx": [
+    "V132",
+    "V133"
+  ],
+  "SecondCalcul": "verificateur-fiscal, 2026-12-02 : second calcul indépendant identique (total 12 €, à payer 12 €, alternative V132 12 €, lecture « seuil hors frais » 0 €)",
+  "Entrees": {
+    "RevenuNet1388": 1000,
+    "Collectivites": [
+      {
+        "Collectivite": "Tse",
+        "Base": 1000,
+        "TauxPourcent": 1.1
+      }
+    ]
+  },
+  "Attendu": {
+    "Lignes": {
+      "tf.cotisation.tse": 11,
+      "tf.frais.tse": 1,
+      "tf.total": 12,
+      "tf.a-payer": 12
+    },
+    "Ecarts": {},
+    "TotalCotisations": 11,
+    "TotalFrais": 1,
+    "Total": 12,
+    "MontantAPayer": 12,
+    "NonMisEnRecouvrement": false,
+    "TotalFraisAlternatif": 1,
+    "TotalAlternatif": 12,
+    "EcartGlobal": 0,
+    "Conforme": null
+  }
+}

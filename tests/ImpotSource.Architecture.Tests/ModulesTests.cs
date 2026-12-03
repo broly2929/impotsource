@@ -56,6 +56,13 @@ public class ModulesTests
         Assert.Contains("ISectionEnregistrable", noms);
         Assert.Contains("ReprisePourIr", noms);
         Assert.Contains("ChangementCaseIr", noms);
+        // J27 (D49) : contrat neutre des valeurs de l'IR reprises par la taxe foncière, fourni par la coquille.
+        Assert.Contains("ValeursIrPourTaxeFonciere", noms);
+        // J26 (D48) : l'ouverture à instance unique de la fenêtre d'aide est commune aux modules.
+        Assert.Contains("OuvertureAide", noms);
+        Assert.Contains("IFenetreAide", noms);
+        Assert.DoesNotContain("OuvertureAide", TypesDe($"{Racine}.Lmnp").Select(t => t.Name));
+        Assert.DoesNotContain("IFenetreAide", TypesDe($"{Racine}.Lmnp").Select(t => t.Name));
     }
 
     [Theory]
@@ -64,6 +71,10 @@ public class ModulesTests
     [InlineData("CaseIr")]
     [InlineData("ChangementCaseIr")]
     [InlineData("ResultatRepriseIr")]
+    [InlineData("OuvertureAide")]
+    [InlineData("IFenetreAide")]
+    [InlineData("ValeursIrPourTaxeFonciere")]
+    [InlineData("ResultatIrPourLmnp")]
     public void Les_contrats_neutres_entre_modules_et_coquille_ne_dependent_ni_des_modules_ni_de_l_enregistrement_ni_de_l_IR(string contrat)
     {
         // Le module LMNP et le fichier ne se connaissent que par ces contrats, branchés par la coquille (D40, J19).
@@ -79,6 +90,36 @@ public class ModulesTests
             var resultat = Types.InAssembly(Assemblies.Presentation).That().ResideInNamespace(Racine).And().HaveName(contrat).ShouldNot().HaveDependencyOn(interdit).GetResult();
             AssertRespectee(resultat, $"{contrat} ne doit pas dépendre de {interdit} (D40)");
         }
+    }
+
+    [Fact]
+    public void Le_module_taxe_fonciere_est_disponible_et_porte_la_saisie_le_calcul_et_la_section_du_fichier()
+    {
+        var types = TypesDe($"{Racine}.TaxeFonciere").Select(t => t.Name).ToList();
+        Assert.Contains("ModuleTaxeFonciere", types);
+        Assert.Contains("ChampTaxeFonciere", types);
+        Assert.Contains("AideChampsTaxeFonciere", types);
+        var module = TypesDe($"{Racine}.TaxeFonciere").Single(t => t.Name == "ModuleTaxeFonciere");
+        Assert.Contains(module.GetInterfaces(), i => i.Name == "ISectionEnregistrable");
+        Assert.Contains(module.GetInterfaces(), i => i.Name == "IModule");
+        // Seul Core (calcul) et Regles (paramètres) sont utilisés ; aucune dépendance vers un autre module ni vers l'IR, le fichier ou l'import (règles ci-dessous).
+        var resultat = Types.InAssembly(Assemblies.Presentation).That().ResideInNamespace($"{Racine}.TaxeFonciere").ShouldNot().HaveDependencyOn("ImpotSource.Optimiseur").GetResult();
+        AssertRespectee(resultat, "Modules.TaxeFonciere ne doit pas dépendre de l'optimiseur de l'IR (D47)");
+    }
+
+    [Theory]
+    [InlineData("ImpotSource.Presentation.MainViewModel")]
+    [InlineData("ImpotSource.Presentation.FormulaireSaisie")]
+    [InlineData("ImpotSource.Presentation.ChampSaisie")]
+    [InlineData("ImpotSource.Presentation.Modules.Coquille")]
+    [InlineData("ImpotSource.Presentation.Modules.Ir")]
+    [InlineData("ImpotSource.Presentation.Modules.Lmnp")]
+    [InlineData("ImpotSource.Presentation.Enregistrement")]
+    public void Le_module_taxe_fonciere_ne_connait_ni_le_module_IR_ni_son_ViewModel_ni_la_coquille_il_recoit_un_fournisseur_neutre(string interdit)
+    {
+        // J27 (D49) : RFR et parts repris du module IR par le seul contrat neutre ValeursIrPourTaxeFonciere, fourni par la coquille.
+        var resultat = Types.InAssembly(Assemblies.Presentation).That().ResideInNamespace($"{Racine}.TaxeFonciere").ShouldNot().HaveDependencyOn(interdit).GetResult();
+        AssertRespectee(resultat, $"Modules.TaxeFonciere ne doit pas dépendre de {interdit} (D49)");
     }
 
     [Fact]

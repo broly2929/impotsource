@@ -112,6 +112,19 @@ public sealed partial class ModuleLmnp : IModule, ISectionEnregistrable, INotify
         }
     }
 
+    /// <summary>Option des frais sous forme de nom (« Incorporation », « Charge ») : accès sans type de calcul pour le parcours par questions (J32) ; un nom inconnu est ignoré.</summary>
+    public string OptionFraisCode
+    {
+        get => _optionFrais.ToString();
+        set
+        {
+            if (Enum.TryParse<OptionFraisAcquisition>(value, out var option) && Enum.IsDefined(option))
+            {
+                OptionFrais = option;
+            }
+        }
+    }
+
     /// <summary>Case « comptabilité super-simplifiée » (totaux annuels saisis ; sans effet de calcul, V107).</summary>
     public bool ComptabiliteSuperSimplifiee
     {

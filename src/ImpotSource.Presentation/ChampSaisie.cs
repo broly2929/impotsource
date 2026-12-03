@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
+using ImpotSource.Presentation.Parcours;
 
 namespace ImpotSource.Presentation;
 
@@ -12,7 +13,7 @@ internal readonly record struct ContexteValidation(bool Couple, int AnneeRevenus
 /// Champ de saisie générique décrit par des données : la vue XAML est un <c>ItemsControl</c> à gabarits par <see cref="Type"/>. <see cref="Texte"/> est lié en
 /// TwoWay ; la validation (format, obligation, cases du déclarant 2 hors couple) est portée par <see cref="Erreur"/> et <see cref="INotifyDataErrorInfo"/>.
 /// </summary>
-public sealed class ChampSaisie : INotifyPropertyChanged, INotifyDataErrorInfo
+public sealed class ChampSaisie : INotifyPropertyChanged, INotifyDataErrorInfo, IChampParcours
 {
     private readonly DefinitionChamp _definition;
     private string _texte;
@@ -126,6 +127,12 @@ public sealed class ChampSaisie : INotifyPropertyChanged, INotifyDataErrorInfo
             return Array.Exists(["C", "M", "O", "D", "V"], x => x == s) ? s : null;
         }
     }
+
+    /// <inheritdoc />
+    string IChampParcours.ValeurChoix => SituationNormalisee ?? Texte;
+
+    /// <inheritdoc />
+    bool IChampParcours.AfficheCode => Type != TypeChamp.Situation;
 
     public IEnumerable GetErrors(string? propertyName)
     {

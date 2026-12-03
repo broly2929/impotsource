@@ -3,11 +3,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Aide — Location meublée (LMNP)"
         Width="720" Height="760" MinWidth="360" MinHeight="300" ShowInTaskbar="False" ResizeMode="CanResize"
-        WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" FontSize="14">
+        WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" FontSize="14" PreviewKeyDown="SurTouche">
     <!-- Fenêtre d'aide non modale (J23c, D45) : même contenu et mêmes gabarits que l'onglet Aide (blocs du guide embarqué, GabaritsAide.xaml, fusionné dans App.xaml). DataContext : ModuleLmnp.
-         Redimensionnable, propriétaire = fenêtre principale (reste devant sans bloquer la saisie ; se ferme avec elle). Échap ferme la fenêtre (bouton Fermer, IsCancel). -->
+         Redimensionnable, propriétaire = fenêtre principale (reste devant sans bloquer la saisie ; se ferme avec elle). Fenêtre ouverte par Show() : IsCancel ne ferme rien hors ShowDialog ; le bouton Fermer ferme par son clic (SurFermer) et Échap par PreviewKeyDown (SurTouche). -->
     <DockPanel>
-        <Button DockPanel.Dock="Bottom" Content="Fermer" AutomationProperties.Name="Fermer la fenêtre d'aide" IsCancel="True" MinWidth="90" HorizontalAlignment="Right" Margin="12" Padding="10,3" />
+        <Button DockPanel.Dock="Bottom" Content="Fermer" AutomationProperties.Name="Fermer la fenêtre d'aide" Click="SurFermer" MinWidth="90" HorizontalAlignment="Right" Margin="12" Padding="10,3" />
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="True"
                       AutomationProperties.Name="Guide d'utilisation du module Location meublée">
             <ItemsControl ItemsSource="{Binding Aide}" Margin="16,8" MaxWidth="860" HorizontalAlignment="Left" />

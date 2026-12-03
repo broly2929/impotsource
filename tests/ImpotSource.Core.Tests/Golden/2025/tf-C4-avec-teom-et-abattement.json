@@ -1,0 +1,54 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026 (taxe foncière 2026)",
+  "Cas": "C4",
+  "Nature": "construit",
+  "Source": "cas construit (D47) : bien et collectivités fictifs, taux inventés ; aucun exemple officiel ni simulateur officiel de la taxe foncière ; règles V132 (niveau d'arrondi) et V133 (seuil), non sourcées",
+  "Calcul": "Revenu net de l'art. 1388 : 4 000. Commune : base 3 000 (base nette après abattement (fictif) saisie depuis l'avis) × 24,50 % = 735. TEOM : la base est le revenu net de l'art. 1388, 4 000 (CGI art. 1522, I : revenu net de l'art. 1388 ; abattements des art. 1388 bis et suivants non applicables : BOI-IF-AUT-90-10-20240703 § 320), × 4,25 % = 170. Frais commune : 3 % × 735 = 22,05 -> 22. Frais TEOM (8 %) : 170 × 8 % = 13,60 -> 14. Total = 735 + 170 + 22 + 14 = 941. Lecture alternative de V132 : commune 735 × 2 % = 14,70 -> 15 et 735 × 1 % = 7,35 -> 7, soit 22 ; TEOM 170 × 3,6 % = 6,12 -> 6 et 170 × 4,4 % = 7,48 -> 7, soit 13 ; frais 35 au lieu de 36, total 940.",
+  "References": [
+    "CGI art. 1388 (base nette = 50 % de la valeur locative cadastrale ; saisie depuis l'avis)",
+    "CGI art. 1657, 1, al. 1, 2, 4 et 5 (arrondi à l'euro, 0,50 compté pour 1)",
+    "CGI art. 1641, I-A, I-B et II (frais de gestion)",
+    "CGI art. 1657, 2 (seuil de 12 €)",
+    "CGI art. 1522, I (base de la TEOM = revenu net de l'art. 1388)",
+    "BOI-IF-AUT-90-10-20240703 § 320, 410"
+  ],
+  "Vxx": [
+    "V132"
+  ],
+  "SecondCalcul": "verificateur-fiscal, 2026-12-02 : second calcul indépendant identique (total 941 €, à payer 941 €, alternative V132 940 €)",
+  "Entrees": {
+    "RevenuNet1388": 4000,
+    "Collectivites": [
+      {
+        "Collectivite": "Commune",
+        "Base": 3000,
+        "TauxPourcent": 24.5
+      }
+    ],
+    "Teom": {
+      "TauxPourcent": 4.25
+    }
+  },
+  "Attendu": {
+    "Lignes": {
+      "tf.cotisation.commune": 735,
+      "tf.base-teom": 4000,
+      "tf.cotisation.teom": 170,
+      "tf.frais.tfpb-gemapi": 22,
+      "tf.frais.teom": 14,
+      "tf.total": 941,
+      "tf.a-payer": 941
+    },
+    "Ecarts": {},
+    "TotalCotisations": 905,
+    "TotalFrais": 36,
+    "Total": 941,
+    "MontantAPayer": 941,
+    "NonMisEnRecouvrement": false,
+    "TotalFraisAlternatif": 35,
+    "TotalAlternatif": 940,
+    "EcartGlobal": 0,
+    "Conforme": null
+  }
+}

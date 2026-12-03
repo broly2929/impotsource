@@ -16,11 +16,13 @@ namespace ImpotSource.App;
 public partial class MainWindow : Window
 {
     private readonly DocumentFoyer _document;
+    private readonly Coquille _coquille;
 
     public MainWindow()
     {
         InitializeComponent();
         var coquille = new Coquille();
+        _coquille = coquille;
         _document = coquille.AttacherDocument(new StockageLocal(DossierDocuments()), new ProtectionDpapi(), new DialoguesWindows(this), new PressePapiersWindows());
         DataContext = coquille;
     }
@@ -38,6 +40,23 @@ public partial class MainWindow : Window
     private async void SurImporter(object sender, ExecutedRoutedEventArgs e) => await _document.ImporterDeclarationAsync();
 
     private async void SurEmpreinte(object sender, ExecutedRoutedEventArgs e) => await _document.ProduireEmpreinteAsync();
+
+    // Foyers types fictifs (J33, D50) : la fenêtre rend l'exemple choisi, la coquille l'ouvre (confirmation d'abandon, chargement, module actif).
+    private void SurOuvrirExemple(object sender, RoutedEventArgs e) => ProposerExemples();
+
+    internal void ProposerExemples()
+    {
+        if (_document.CalculEnCours)
+        {
+            return;
+        }
+
+        var fenetre = new FenetreExemples { Owner = this };
+        if (fenetre.ShowDialog() == true && fenetre.Choix is { } exemple)
+        {
+            _coquille.OuvrirExemple(exemple);
+        }
+    }
 
     private void SurPeutLancer(object sender, CanExecuteRoutedEventArgs e) => e.CanExecute = !_document.CalculEnCours;
 

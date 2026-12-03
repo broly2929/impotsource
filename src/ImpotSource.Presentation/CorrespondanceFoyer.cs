@@ -53,8 +53,8 @@ public static class CorrespondanceFoyer
         if (CasesCharges.Any(c => f[c].EstRenseigne) || Coche(f, "6QR"))
         {
             var enfantsMajeurs = new[] { "6EL", "6EM" }.Where(c => Montant(f, c) > 0m).Select(c => new PensionEnfantMajeur(Montant(f, c))).ToArray();
-            VersementsPer? per1 = f["6NS"].EstRenseigne || f["6PS"].EstRenseigne ? new VersementsPer(Montant(f, "6NS"), Montant(f, "6PS")) : null;
-            VersementsPer? per2 = f["6NT"].EstRenseigne || f["6PT"].EstRenseigne ? new VersementsPer(Montant(f, "6NT"), Montant(f, "6PT")) : null;
+            VersementsPer? per1 = f["6NS"].EstRenseigne || f["6PS"].EstRenseigne ? new VersementsPer(Montant(f, "6NS"), Optionnel(f, "6PS")) : null;
+            VersementsPer? per2 = f["6NT"].EstRenseigne || f["6PT"].EstRenseigne ? new VersementsPer(Montant(f, "6NT"), Optionnel(f, "6PT")) : null;
             charges = new ChargesDeductibles(Montant(f, "6DE"), enfantsMajeurs, Montant(f, "6GU"), per1, per2, Coche(f, "6QR"));
         }
 

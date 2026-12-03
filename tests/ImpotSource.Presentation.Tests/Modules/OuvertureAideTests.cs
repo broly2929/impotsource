@@ -1,4 +1,4 @@
-using ImpotSource.Presentation.Modules.Lmnp;
+using ImpotSource.Presentation.Modules;
 
 namespace ImpotSource.Presentation.Tests.Modules;
 

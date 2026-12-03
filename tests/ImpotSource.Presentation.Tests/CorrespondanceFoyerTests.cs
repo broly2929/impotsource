@@ -72,11 +72,13 @@ public class CorrespondanceFoyerTests
     {
         Assert.Null(Construire(("0DA", "1980"), ("6DE", "100")).Charges!.PerDeclarant1);
         var seul6Ns = Construire(("0DA", "1980"), ("6NS", "1000")).Charges!.PerDeclarant1!;
-        Assert.Equal((1000m, 0m), (seul6Ns.Cotisations, seul6Ns.PlafondAnnee));
+        Assert.Equal((1000m, (decimal?)null), (seul6Ns.Cotisations, seul6Ns.PlafondAnnee));
         var seul6Ps = Construire(("0DA", "1980"), ("6PS", "5000")).Charges!.PerDeclarant1!;
-        Assert.Equal((0m, 5000m), (seul6Ps.Cotisations, seul6Ps.PlafondAnnee));
+        Assert.Equal((0m, (decimal?)5000m), (seul6Ps.Cotisations, seul6Ps.PlafondAnnee));
+        var plafondZero = Construire(("0DA", "1980"), ("6NS", "1000"), ("6PS", "0")).Charges!.PerDeclarant1!;
+        Assert.Equal((1000m, (decimal?)0m), (plafondZero.Cotisations, plafondZero.PlafondAnnee));
         var couple = Construire(("0DA", "1980"), ("0DB", "1981"), ("Situation", "M"), ("6NT", "200"), ("6PT", "3000"), ("6QR", "oui")).Charges!;
-        Assert.Equal((200m, 3000m), (couple.PerDeclarant2!.Cotisations, couple.PerDeclarant2.PlafondAnnee));
+        Assert.Equal((200m, (decimal?)3000m), (couple.PerDeclarant2!.Cotisations, couple.PerDeclarant2.PlafondAnnee));
         Assert.True(couple.Mutualisation);
         Assert.Null(couple.PerDeclarant1);
     }

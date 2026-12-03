@@ -1,0 +1,213 @@
+<UserControl x:Class="ImpotSource.App.VueParcoursIr"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ex="clr-namespace:ImpotSource.Presentation.Exemples;assembly=ImpotSource.Presentation"
+             xmlns:v="clr-namespace:ImpotSource.App"
+             xmlns:pg="clr-namespace:ImpotSource.Presentation.Parcours;assembly=ImpotSource.Presentation"
+             xmlns:pir="clr-namespace:ImpotSource.Presentation.Modules.Ir.Parcours;assembly=ImpotSource.Presentation"
+             xmlns:ph="clr-namespace:ImpotSource.Presentation.Modules.Ir.Phrases;assembly=ImpotSource.Presentation">
+    <!-- Parcours par questions de l'IR (J29 et J30, D50). DataContext : ModuleIr (hérité de la vue cadre) ; le panneau de résultat est celui de la vue experte, sur le MainViewModel, inchangé ;
+         au-dessus de lui, dans le parcours seulement, le bloc du résultat en phrases (DataContext : ModuleIr.Phrases, recalculé à chaque changement du résultat).
+         Aucun texte de question, d'aide, de renvoi ou de glossaire n'est écrit ici : tout vient de Presentation ; seules les entêtes de structure sont des constantes de Presentation (x:Static).
+         Ordre fixe : une question masquée est repliée (Collapsed), jamais déplacée. Défilement vertical seul ; la zone de questions ne dépasse pas 450 px de large. -->
+    <UserControl.Resources>
+        <!-- Réponse tapée (montant, année, entier) : même validation et mêmes erreurs que la vue experte. -->
+        <DataTemplate x:Key="ReponseTexte">
+            <TextBox Width="160" HorizontalContentAlignment="Right" VerticalAlignment="Center"
+                     AutomationProperties.Name="{Binding NomAccessible}" AutomationProperties.HelpText="{Binding Aide}" ToolTip="{Binding Infobulle}"
+                     Text="{Binding Reponse, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" />
+        </DataTemplate>
+        <!-- Réponse à choisir : situation de famille, ou Oui / Non pour une porte. -->
+        <DataTemplate x:Key="ReponseOptions">
+            <ComboBox Width="220" VerticalAlignment="Center"
+                      AutomationProperties.Name="{Binding NomAccessible}" AutomationProperties.HelpText="{Binding Aide}" ToolTip="{Binding Infobulle}"
+                      ItemsSource="{Binding Options}" DisplayMemberPath="Libelle" SelectedValuePath="Valeur"
+                      SelectedValue="{Binding Reponse, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        </DataTemplate>
+
+        <DataTemplate x:Key="QuestionGabarit">
+            <StackPanel Margin="0,10,0,0" Visibility="{Binding Visible, Converter={StaticResource BooleenVersVisibilite}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="?" Width="28" Margin="8,0,0,0" VerticalAlignment="Top" Click="SurAide"
+                            AutomationProperties.Name="{Binding NomAccessibleAide}" ToolTip="{Binding Infobulle}" />
+                    <TextBlock Text="{Binding Texte}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                </DockPanel>
+                <TextBlock Text="{Binding Aide}" TextWrapping="Wrap" FontSize="13" Foreground="{StaticResource CouleurSecondaire}" Margin="0,4,0,0"
+                           Visibility="{Binding AideDepliee, Converter={StaticResource BooleenVersVisibilite}}" />
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <ContentControl Content="{Binding}" Focusable="False">
+                        <ContentControl.Style>
+                            <Style TargetType="ContentControl">
+                                <Setter Property="ContentTemplate" Value="{StaticResource ReponseTexte}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding EstTexte}" Value="False">
+                                        <Setter Property="ContentTemplate" Value="{StaticResource ReponseOptions}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ContentControl.Style>
+                    </ContentControl>
+                    <TextBlock Text="{Binding CodesAffiches}" FontSize="11" Foreground="{StaticResource CouleurSecondaire}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                </StackPanel>
+                <TextBlock Margin="0,2,0,0" Text="{Binding Erreur}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource TexteErreur}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Erreur}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <Grid DockPanel.Dock="Right" Width="320">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Résultat en phrases : chaque phrase cite un montant d'une ligne du résultat ; « d'où vient ce montant » donne la ligne et, s'il y en a une, la trace. Défilement vertical seul, hauteur bornée. -->
+            <Border Grid.Row="0" Background="{StaticResource FondPanneau}" BorderBrush="#C5CAD3" BorderThickness="1,0,0,1">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="320">
+                    <StackPanel DataContext="{Binding Phrases}" Margin="14,10">
+                        <TextBlock Text="{Binding Titre}" Style="{StaticResource TitreSection}" AutomationProperties.Name="{Binding Titre}" />
+                        <ItemsControl ItemsSource="{Binding Phrases}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,6,0,0">
+                                        <TextBlock Text="{Binding Texte}" TextWrapping="Wrap" AutomationProperties.Name="{Binding Texte}" />
+                                        <Expander Header="{x:Static ph:ResultatEnPhrases.TitreOrigine}" AutomationProperties.Name="{x:Static ph:ResultatEnPhrases.TitreOrigine}" FontSize="12"
+                                                  Visibility="{Binding ADesOrigine, Converter={StaticResource BooleenVersVisibilite}}">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding TexteOrigine}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource CouleurSecondaire}" />
+                                                <TextBlock Text="{Binding TexteTrace}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource CouleurSecondaire}" Margin="0,3,0,0"
+                                                           Visibility="{Binding ATrace, Converter={StaticResource BooleenVersVisibilite}}" />
+                                            </StackPanel>
+                                        </Expander>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding MentionLegale}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource CouleurSecondaire}" Margin="0,10,0,0" AutomationProperties.Name="{Binding MentionLegale}" />
+                        <TextBlock Text="{Binding MentionNeConseillePas}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource CouleurSecondaire}" Margin="0,2,0,0" AutomationProperties.Name="{Binding MentionNeConseillePas}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <v:PanneauResultatIr Grid.Row="1" DataContext="{Binding ViewModel}" />
+        </Grid>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel MaxWidth="450" HorizontalAlignment="Left" Margin="16,8,8,24" DataContext="{Binding Parcours}">
+                <!-- Foyers types fictifs (J33, D50) : en haut de la page d'accueil ; le clic ouvre la fenêtre des exemples de la fenêtre principale. -->
+                <Button HorizontalAlignment="Left" Padding="14,4" Content="{x:Static ex:TextesExemples.LibelleBouton}" Click="SurOuvrirExemple"
+                        AutomationProperties.Name="{x:Static ex:TextesExemples.LibelleBouton}" />
+
+                <!-- Votre famille. -->
+                <TextBlock Text="{Binding SectionFamille.Titre}" Style="{StaticResource TitreSection}" />
+                <ItemsControl ItemsSource="{Binding SectionFamille.Questions}" ItemTemplate="{StaticResource QuestionGabarit}" />
+
+                <!-- Vos revenus. -->
+                <TextBlock Text="{Binding SectionRevenus.Titre}" Style="{StaticResource TitreSection}" Margin="0,18,0,6" />
+                <ItemsControl ItemsSource="{Binding SectionRevenus.Questions}" ItemTemplate="{StaticResource QuestionGabarit}" />
+
+                <!-- Vos placements : intérêts et dividendes. -->
+                <TextBlock Text="{Binding SectionPlacements.Titre}" Style="{StaticResource TitreSection}" Margin="0,18,0,6" />
+                <ItemsControl ItemsSource="{Binding SectionPlacements.Questions}" ItemTemplate="{StaticResource QuestionGabarit}" />
+
+                <!-- Location d'un logement vide. -->
+                <TextBlock Text="{Binding SectionLocationVide.Titre}" Style="{StaticResource TitreSection}" Margin="0,18,0,6" />
+                <ItemsControl ItemsSource="{Binding SectionLocationVide.Questions}" ItemTemplate="{StaticResource QuestionGabarit}" />
+
+                <!-- Location d'un logement meublé : une question sans case, puis son renvoi (replié tant que la réponse n'est pas « oui »). -->
+                <TextBlock Text="{Binding SectionLocationMeublee.Titre}" Style="{StaticResource TitreSection}" Margin="0,18,0,6" />
+                <ItemsControl ItemsSource="{Binding SectionLocationMeublee.Questions}" ItemTemplate="{StaticResource QuestionGabarit}" />
+                <TextBlock Text="{Binding RenvoiLocationMeublee}" TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" AutomationProperties.Name="{Binding RenvoiLocationMeublee}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding RenvoiLocationMeublee}" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <!-- Épargne retraite. -->
+                <TextBlock Text="{Binding SectionEpargneRetraite.Titre}" Style="{StaticResource TitreSection}" Margin="0,18,0,6" />
+                <ItemsControl ItemsSource="{Binding SectionEpargneRetraite.Questions}" ItemTemplate="{StaticResource QuestionGabarit}" />
+
+                <!-- Vos dons et dépenses. -->
+                <TextBlock Text="{Binding SectionDonsDepenses.Titre}" Style="{StaticResource TitreSection}" Margin="0,18,0,6" />
+                <ItemsControl ItemsSource="{Binding SectionDonsDepenses.Questions}" ItemTemplate="{StaticResource QuestionGabarit}" />
+
+                <!-- Prélèvement à la source : retenue, puis zone repliée des acomptes (dépliée d'elle-même si une case est remplie). -->
+                <TextBlock Text="{Binding SectionPas.Titre}" Style="{StaticResource TitreSection}" Margin="0,18,0,6" />
+                <ItemsControl ItemsSource="{Binding QuestionsRetenue}" ItemTemplate="{StaticResource QuestionGabarit}" />
+                <Expander Margin="0,10,0,0" Header="{x:Static pir:ParcoursIr.TitreZoneAcomptes}" AutomationProperties.Name="{x:Static pir:ParcoursIr.TitreZoneAcomptes}"
+                          IsExpanded="{Binding ZoneAcomptesDepliee, Mode=TwoWay}">
+                    <ItemsControl ItemsSource="{Binding QuestionsAcomptes}" ItemTemplate="{StaticResource QuestionGabarit}" />
+                </Expander>
+
+                <!-- Ce que ce parcours ne demande pas encore : par thème, avec l'onglet de la vue experte. -->
+                <TextBlock Text="{x:Static pir:ParcoursIr.TitreRenvois}" Style="{StaticResource TitreSection}" Margin="0,24,0,6" />
+                <ItemsControl ItemsSource="{Binding Renvois}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Texte}" TextWrapping="Wrap" FontSize="13" Margin="0,3,0,0" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Saisies faites dans la vue experte : lecture seule, jamais effacées. -->
+                <StackPanel Margin="0,24,0,0">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ElementsLectureSeule.Count}" Value="0">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <TextBlock Text="{x:Static pir:ParcoursIr.TitreLectureSeule}" Style="{StaticResource TitreSection}" />
+                    <ItemsControl ItemsSource="{Binding ElementsLectureSeule}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Texte}" TextWrapping="Wrap" FontSize="13" Margin="0,3,0,0" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <!-- Glossaire repliable : terme, mot simple, explication, source. -->
+                <Expander Margin="0,24,0,0" Header="{x:Static pir:ParcoursIr.TitreGlossaire}" AutomationProperties.Name="{x:Static pir:ParcoursIr.TitreGlossaire}">
+                    <StackPanel>
+                        <!-- Recherche (J33) : simple filtre local ; libellé et nom accessible viennent de Presentation. -->
+                        <TextBlock Text="{x:Static pg:RechercheGlossaire.LibelleZone}" Margin="0,8,0,0" FontSize="13" />
+                        <TextBox Margin="0,4,0,0" MaxWidth="450" HorizontalAlignment="Left" AutomationProperties.Name="{x:Static pg:RechercheGlossaire.LibelleZone}"
+                                 Text="{Binding RechercheGlossaire.Texte, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <ItemsControl ItemsSource="{Binding RechercheGlossaire.EntreesFiltrees}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,8,0,0">
+                                        <TextBlock Text="{Binding Terme}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding MotSimple}" TextWrapping="Wrap" FontSize="13" FontStyle="Italic" />
+                                        <TextBlock Text="{Binding Explication}" TextWrapping="Wrap" FontSize="13" />
+                                        <TextBlock Text="{Binding SourceAffichee}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource CouleurSecondaire}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Expander>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

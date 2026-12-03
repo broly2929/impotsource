@@ -1,0 +1,27 @@
+<Window x:Class="ImpotSource.App.FenetreAideTaxeFonciere"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Aide — Taxe foncière"
+        Width="720" Height="760" MinWidth="360" MinHeight="300" ShowInTaskbar="False" ResizeMode="CanResize"
+        WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" FontSize="14" PreviewKeyDown="SurTouche">
+    <!-- Fenêtre d'aide non modale du module Taxe foncière (J26, D48). DataContext : ModuleTaxeFonciere. Aide générale puis l'aide de chaque champ ; le champ dont le bouton « ? » a été cliqué est sélectionné
+         (EntreeAideSelectionnee) et amené à l'écran. Redimensionnable, propriétaire = fenêtre principale (reste devant sans bloquer la saisie ; se ferme avec elle). Fenêtre ouverte par Show() : le bouton Fermer ferme par son clic (SurFermer) et Échap par PreviewKeyDown (SurTouche), IsCancel ne fermant rien hors ShowDialog. -->
+    <DockPanel>
+        <Button DockPanel.Dock="Bottom" Content="Fermer" AutomationProperties.Name="Fermer la fenêtre d'aide" Click="SurFermer" MinWidth="90" HorizontalAlignment="Right" Margin="12" Padding="10,3" />
+        <ScrollViewer DockPanel.Dock="Top" MaxHeight="230" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="True"
+                      AutomationProperties.Name="Aide générale du module Taxe foncière">
+            <TextBlock Text="{Binding AideGenerale}" TextWrapping="Wrap" Margin="16,8" />
+        </ScrollViewer>
+        <ListBox x:Name="Liste" ItemsSource="{Binding EntreesAide}" SelectedItem="{Binding EntreeAideSelectionnee, Mode=TwoWay}" SelectionChanged="SurSelection"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="12,0,12,0" AutomationProperties.Name="Aide de chaque champ">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Margin="2,4">
+                        <TextBlock Text="{Binding Libelle}" FontWeight="Bold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Aide}" TextWrapping="Wrap" Foreground="{StaticResource CouleurSecondaire}" FontSize="13" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</Window>

@@ -12,9 +12,11 @@ public class ModuleLmnpFacultatifTests
         var champs = ModuleLmnpAideChampsTests.TousLesChamps(ModuleLmnpAideChampsTests.Peuple()).ToList();
         Assert.Contains(champs, c => c.Champ.Obligatoire);
         Assert.Contains(champs, c => !c.Champ.Obligatoire);
+        // J34 : le champ des loyers est facultatif mais son libellé (« Loyers de l'année ») ne porte pas la mention (vide = 0, dit par son aide).
+        var loyers = champs.Select(c => c.Champ).Single(c => c.Libelle == "Loyers de l'année");
         foreach (var (contexte, champ) in champs)
         {
-            if (champ.Obligatoire)
+            if (champ.Obligatoire || ReferenceEquals(champ, loyers))
             {
                 Assert.Equal(champ.Libelle, champ.LibelleAffiche);
                 Assert.DoesNotContain("facultatif", champ.LibelleAffiche, StringComparison.Ordinal);
@@ -35,11 +37,30 @@ public class ModuleLmnpFacultatifTests
         var bien = module.AjouterBien();
         var immo = bien.AjouterImmobilisation();
         Assert.Equal("Libellé du bien", bien.Libelle.LibelleAffiche);
-        Assert.Equal("Loyers (facultatif)", bien.Loyers.LibelleAffiche);
+        Assert.Equal("Loyers de l'année", bien.Loyers.LibelleAffiche);
         Assert.Equal("Date d'acquisition (facultatif)", bien.DateAcquisition.LibelleAffiche);
         Assert.Equal("Date de sortie (facultatif)", immo.Sortie.LibelleAffiche);
         Assert.Equal("Date de mise en service", immo.MiseEnService.LibelleAffiche);
         Assert.Equal("Libellé du bien", bien.Libelle.Libelle);
+    }
+
+    [Fact]
+    public void Le_libelle_des_loyers_est_Loyers_de_l_annee_sans_mention_et_vide_compte_pour_zero()
+    {
+        var module = OutilsLmnp.Nouveau();
+        var bien = OutilsLmnp.Bien(module, string.Empty);
+        Assert.Equal("Loyers de l'année", bien.Loyers.LibelleAffiche);
+        Assert.Equal("Loyers de l'année", bien.Loyers.Libelle);
+        Assert.False(bien.Loyers.Obligatoire);
+        Assert.True(bien.Loyers.EstVide);
+        Assert.Contains("compte pour zéro", bien.Loyers.Aide, StringComparison.Ordinal);
+        Assert.Empty(module.Erreurs);
+        Assert.Equal("Calcul à jour.", module.MessageEtat);
+        Assert.Null(bien.Loyers.Montant);
+        var avecZero = OutilsLmnp.Nouveau();
+        OutilsLmnp.Bien(avecZero, "0");
+        Assert.Equal(avecZero.ResultatsBiens.Single().Recettes, module.ResultatsBiens.Single().Recettes);
+        Assert.Equal(avecZero.ResultatsBiens.Single().ResultatFiscal, module.ResultatsBiens.Single().ResultatFiscal);
     }
 
     [Fact]

@@ -421,4 +421,91 @@ public static class CodesTrace
 
     /// <summary>LMNP au réel : reprise de l'exercice suivant (stocks différés par bien, déficits antérieurs du foyer).</summary>
     public const string LmnpResReprise = "lmnp-res.reprise";
+
+    /// <summary>Taxe foncière : cotisation de la commune (base × taux, arrondie à l'euro ; CGI art. 1657, 1, al. 4).</summary>
+    public const string TfCotisationCommune = "tf.cotisation.commune";
+
+    /// <summary>Taxe foncière : cotisation de l'EPCI à fiscalité propre.</summary>
+    public const string TfCotisationEpci = "tf.cotisation.epci";
+
+    /// <summary>Taxe foncière : cotisation d'un syndicat de communes.</summary>
+    public const string TfCotisationSyndicat = "tf.cotisation.syndicat";
+
+    /// <summary>Taxe foncière : cotisation de la taxe spéciale d'équipement.</summary>
+    public const string TfCotisationTse = "tf.cotisation.tse";
+
+    /// <summary>Taxe foncière : cotisation de la taxe GEMAPI.</summary>
+    public const string TfCotisationGemapi = "tf.cotisation.gemapi";
+
+    /// <summary>Taxe foncière : cotisation de la taxe additionnelle spéciale annuelle d'Île-de-France.</summary>
+    public const string TfCotisationTaxeIdf = "tf.cotisation.taxe-idf";
+
+    /// <summary>Taxe foncière : base de la TEOM = revenu net de l'article 1388 (CGI art. 1522, I), abattements des art. 1388 bis et suivants non appliqués (BOI-IF-AUT-90-10-20240703 § 320).</summary>
+    public const string TfBaseTeom = "tf.base-teom";
+
+    /// <summary>Taxe foncière : cotisation de TEOM (base × taux arrondie, plus la part incitative saisie).</summary>
+    public const string TfCotisationTeom = "tf.cotisation.teom";
+
+    /// <summary>Taxe foncière : frais de gestion de la catégorie commune, EPCI et GEMAPI (CGI art. 1641 ; V132).</summary>
+    public const string TfFraisTfpbGemapi = "tf.frais.tfpb-gemapi";
+
+    /// <summary>Taxe foncière : frais de gestion de la catégorie syndicats et taxe additionnelle d'Île-de-France (CGI art. 1641 ; V132).</summary>
+    public const string TfFraisSyndicatsTaxeIdf = "tf.frais.syndicats-taxe-idf";
+
+    /// <summary>Taxe foncière : frais de gestion de la taxe spéciale d'équipement (CGI art. 1641 ; V132).</summary>
+    public const string TfFraisTse = "tf.frais.tse";
+
+    /// <summary>Taxe foncière : frais de gestion de la TEOM (CGI art. 1641 ; V132).</summary>
+    public const string TfFraisTeom = "tf.frais.teom";
+
+    /// <summary>Taxe foncière : lecture alternative de V132 (frais de chaque composante arrondie séparément), information seulement, sans effet sur le total.</summary>
+    public const string TfFraisAlternatif = "tf.frais-alternatif";
+
+    /// <summary>Taxe foncière : total de l'avis (somme des cotisations arrondies et des frais arrondis).</summary>
+    public const string TfTotal = "tf.total";
+
+    /// <summary>Taxe foncière : seuil de mise en recouvrement de 12 € (CGI art. 1657, 2 ; V133).</summary>
+    public const string TfSeuil = "tf.seuil";
+
+    /// <summary>Taxe foncière : montant à payer après le seuil de mise en recouvrement.</summary>
+    public const string TfAPayer = "tf.a-payer";
+
+    /// <summary>Taxe foncière : exonération du I de l'art. 1390 (ASPA, ASI), sans condition de revenu ni d'âge (D49).</summary>
+    public const string TfDispositif1390 = "tf.dispositif.1390-i";
+
+    /// <summary>Taxe foncière : extension de l'exonération aux titulaires de l'AAH (BOI-IF-TFB-10-55-10 § 10 et 40 : seul fondement ; D49).</summary>
+    public const string TfDispositifAah = "tf.dispositif.aah";
+
+    /// <summary>Taxe foncière : exonération de l'art. 1391, I (plus de 75 ans, revenu sous le seuil de l'art. 1417, I).</summary>
+    public const string TfDispositif1391 = "tf.dispositif.1391-i";
+
+    /// <summary>Taxe foncière : maintien de l'exonération (art. 1390, II ; 1391, II) : exonération les deux premières années, abattement de 2/3 puis de 1/3.</summary>
+    public const string TfDispositifMaintien = "tf.dispositif.maintien";
+
+    /// <summary>Taxe foncière : dégrèvement de 100 € de l'art. 1391 B (plus de 65 ans, 75 ans au plus).</summary>
+    public const string TfDispositif1391B = "tf.dispositif.1391-b";
+
+    /// <summary>Taxe foncière : âge ne donnant droit ni à l'art. 1391 ni à l'art. 1391 B (V138).</summary>
+    public const string TfDispositifAge = "tf.dispositif.age";
+
+    /// <summary>Taxe foncière : base retenue d'une collectivité après l'abattement de maintien, arrondie à l'euro avant la cotisation (V143).</summary>
+    public const string TfMaintienBase = "tf.maintien.base";
+
+    /// <summary>Taxe foncière : exonération (montant négatif), cotisations des six collectivités et frais afférents, jamais la TEOM ; quote-part appliquée (V141).</summary>
+    public const string TfExoneration = "tf.exoneration";
+
+    /// <summary>Taxe foncière : dégrèvement de l'art. 1391 B (montant négatif), 100 € limités à la cotisation restante, frais compris (V139, V142).</summary>
+    public const string TfDegrevement = "tf.degrevement";
+
+    /// <summary>Taxe foncière : total de l'avis avant tout dispositif personnel.</summary>
+    public const string TfTotalAvantDispositifs = "tf.total-avant-dispositifs";
+
+    /// <summary>Taxe foncière : total de la lecture alternative (a) de V132, calculé entièrement selon cette lecture (D52), information seulement.</summary>
+    public const string TfTotalAlternatif = "tf.total-alternatif";
+
+    /// <summary>Taxe foncière : mention du plafonnement de l'art. 1391 B ter, non calculé (revenu sous le seuil de l'art. 1417, II ; V144).</summary>
+    public const string TfMention1391BTer = "tf.mention.1391-b-ter";
+
+    /// <summary>Taxe foncière : mention du dégrèvement de l'art. 1391 B non accordé d'office après un abattement de maintien (BOI-IF-TFB-10-55-30 § 70).</summary>
+    public const string TfMentionMaintien1391B = "tf.mention.maintien-1391-b";
 }

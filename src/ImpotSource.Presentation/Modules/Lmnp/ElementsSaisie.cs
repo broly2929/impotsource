@@ -49,9 +49,9 @@ public abstract class ElementSaisie : INotifyPropertyChanged
     /// <summary>Champs de l'élément, avec leur contexte d'erreur.</summary>
     internal abstract IEnumerable<(string Contexte, ChampLmnp Champ)> Champs { get; }
 
-    internal ChampLmnp Nouveau(string libelle, TypeChampLmnp type, string aide, bool obligatoire = false, int minimum = 0, int maximum = 9999)
+    internal ChampLmnp Nouveau(string libelle, TypeChampLmnp type, string aide, bool obligatoire = false, int minimum = 0, int maximum = 9999, bool sansMention = false)
     {
-        var champ = new ChampLmnp(libelle, type, aide, obligatoire, minimum, maximum);
+        var champ = new ChampLmnp(libelle, type, aide, obligatoire, minimum, maximum, sansMention);
         champ.Modifie += Signaler;
         return champ;
     }
@@ -135,6 +135,19 @@ public sealed class ImmobilisationSaisie : ElementSaisie
         }
     }
 
+    /// <summary>Nature sous forme de nom (« Terrain », « Construction », « AgencementsTravaux », « Mobilier ») : accès sans type de calcul pour le parcours par questions (J32) ; un nom inconnu est ignoré.</summary>
+    public string NatureCode
+    {
+        get => _nature.ToString();
+        set
+        {
+            if (Enum.TryParse<NatureImmobilisation>(value, out var nature) && Enum.IsDefined(nature))
+            {
+                Nature = nature;
+            }
+        }
+    }
+
     public ChampLmnp Valeur { get; }
 
     /// <summary>Durée en années entières ; sans objet pour un terrain (jamais amorti).</summary>
@@ -172,6 +185,19 @@ public sealed class ChargeSaisie : ElementSaisie
     {
         get => _nature;
         set => Definir(ref _nature, value, nameof(Nature));
+    }
+
+    /// <summary>Nature sous forme de nom (« AutresChargesExternes », « ImpotsTaxes », « ChargesFinancieres ») : accès sans type de calcul pour le parcours par questions (J32) ; un nom inconnu est ignoré.</summary>
+    public string NatureCode
+    {
+        get => _nature.ToString();
+        set
+        {
+            if (Enum.TryParse<NatureChargeLmnp>(value, out var nature) && Enum.IsDefined(nature))
+            {
+                Nature = nature;
+            }
+        }
     }
 
     public ChampLmnp Montant { get; }
@@ -236,6 +262,9 @@ public sealed class TitulaireSaisie : ElementSaisie
 
     public string Nom => ChoixModuleLmnp.Libelle(Titulaire);
 
+    /// <summary>Titulaire sous forme de nom (« Declarant1 », « Declarant2 », « PersonnesACharge ») : accès sans type de calcul pour le parcours par questions (J32).</summary>
+    public string Code => Titulaire.ToString();
+
     /// <summary>Choix saisi (aucun critère automatique) : détermine les cases 5NM / 5WE (et équivalents) au lieu de 5NA / 5NY.</summary>
     public bool RecettesSoumisesCotisations
     {
@@ -277,7 +306,7 @@ public sealed class BienSaisie : ElementSaisie
         DebutLocation = Nouveau("Début de la période de location", TypeChampLmnp.Date, AideChampsLmnp.DebutLocation);
         FinLocation = Nouveau("Fin de la période de location", TypeChampLmnp.Date, AideChampsLmnp.FinLocation);
         DateCession = Nouveau("Date de cession", TypeChampLmnp.Date, AideChampsLmnp.DateCession);
-        Loyers = Nouveau("Loyers", TypeChampLmnp.Montant, AideChampsLmnp.Loyers);
+        Loyers = Nouveau("Loyers de l'année", TypeChampLmnp.Montant, AideChampsLmnp.Loyers, sansMention: true);
         ValeurLocative = Nouveau("Valeur locative de l'occupation privée", TypeChampLmnp.Montant, AideChampsLmnp.ValeurLocative);
         // Libellé du champ (J23c, D45) : l'année est l'exercice moins un, calculée à partir de l'exercice du module (jamais écrite en dur).
         CumulComptable = Nouveau("Cumul des amortissements du comptable au 31/12/" + (exercice - 1).ToString(System.Globalization.CultureInfo.InvariantCulture), TypeChampLmnp.Montant, AideChampsLmnp.CumulComptable);
@@ -307,6 +336,19 @@ public sealed class BienSaisie : ElementSaisie
     {
         get => _titulaire;
         set => Definir(ref _titulaire, value, nameof(Titulaire));
+    }
+
+    /// <summary>Titulaire sous forme de nom (« Declarant1 », « Declarant2 », « PersonnesACharge ») : accès sans type de calcul pour le parcours par questions (J32) ; un nom inconnu est ignoré.</summary>
+    public string TitulaireCode
+    {
+        get => _titulaire.ToString();
+        set
+        {
+            if (Enum.TryParse<TitulaireLmnp>(value, out var titulaire) && Enum.IsDefined(titulaire))
+            {
+                Titulaire = titulaire;
+            }
+        }
     }
 
     public ChampLmnp DateAcquisition { get; }
@@ -451,7 +493,7 @@ public sealed class BienSaisie : ElementSaisie
         new (string, ChampLmnp)[]
         {
             ("Libellé", Libelle), ("Date d'acquisition", DateAcquisition), ("Frais d'acquisition", FraisAcquisition), ("Début de location", DebutLocation), ("Fin de location", FinLocation),
-            ("Date de cession", DateCession), ("Loyers", Loyers), ("Valeur locative", ValeurLocative),
+            ("Date de cession", DateCession), ("Loyers de l'année", Loyers), ("Valeur locative", ValeurLocative),
             ("Cumul du comptable", CumulComptable),
         }
         .Concat(Sous("Immobilisation", Immobilisations))

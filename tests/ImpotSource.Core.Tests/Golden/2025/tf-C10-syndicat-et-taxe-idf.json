@@ -1,0 +1,61 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026 (taxe foncière 2026)",
+  "Cas": "C10",
+  "Nature": "construit",
+  "Source": "cas construit (D47) : bien et collectivités fictifs, taux inventés ; aucun exemple officiel ni simulateur officiel de la taxe foncière ; règles V132 (niveau d'arrondi) et V133 (seuil), non sourcées",
+  "Calcul": "Revenu net 2 900. Commune : 2 900 × 30,05 % = 871,45 -> 871. Syndicat : 2 900 × 1,23 % = 35,67 -> 36. Taxe additionnelle d'Île-de-France : 2 900 × 0,52 % = 15,08 -> 15. Frais commune : 3 % × 871 = 26,13 -> 26. Frais syndicat et taxe d'Île-de-France (8 %) : (36 + 15) = 51 × 8 % = 4,08 -> 4. Total = 871 + 36 + 15 + 26 + 4 = 952. Lecture alternative de V132 : 871 × 2 % = 17,42 -> 17 et 871 × 1 % = 8,71 -> 9, soit 26 ; 51 × 3,6 % = 1,836 -> 2 et 51 × 4,4 % = 2,244 -> 2, soit 4.",
+  "References": [
+    "CGI art. 1388 (base nette = 50 % de la valeur locative cadastrale ; saisie depuis l'avis)",
+    "CGI art. 1657, 1, al. 1, 2, 4 et 5 (arrondi à l'euro, 0,50 compté pour 1)",
+    "CGI art. 1641, I-A, I-B et II (frais de gestion)",
+    "CGI art. 1657, 2 (seuil de 12 €)",
+    "CGI art. 1599 quater D (taxe additionnelle spéciale annuelle d'Île-de-France)",
+    "BOI-IF-AUT-40-20211220 § 20 et 190 (frais)"
+  ],
+  "Vxx": [
+    "V132"
+  ],
+  "SecondCalcul": "verificateur-fiscal, 2026-12-02 : second calcul indépendant identique (total 952 €, à payer 952 €, alternative V132 952 €)",
+  "Entrees": {
+    "RevenuNet1388": 2900,
+    "Collectivites": [
+      {
+        "Collectivite": "Commune",
+        "Base": 2900,
+        "TauxPourcent": 30.05
+      },
+      {
+        "Collectivite": "Syndicat",
+        "Base": 2900,
+        "TauxPourcent": 1.23
+      },
+      {
+        "Collectivite": "TaxeAdditionnelleIleDeFrance",
+        "Base": 2900,
+        "TauxPourcent": 0.52
+      }
+    ]
+  },
+  "Attendu": {
+    "Lignes": {
+      "tf.cotisation.commune": 871,
+      "tf.cotisation.syndicat": 36,
+      "tf.cotisation.taxe-idf": 15,
+      "tf.frais.tfpb-gemapi": 26,
+      "tf.frais.syndicats-taxe-idf": 4,
+      "tf.total": 952,
+      "tf.a-payer": 952
+    },
+    "Ecarts": {},
+    "TotalCotisations": 922,
+    "TotalFrais": 30,
+    "Total": 952,
+    "MontantAPayer": 952,
+    "NonMisEnRecouvrement": false,
+    "TotalFraisAlternatif": 30,
+    "TotalAlternatif": 952,
+    "EcartGlobal": 0,
+    "Conforme": null
+  }
+}

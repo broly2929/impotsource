@@ -47,9 +47,11 @@ public sealed class ChampLmnp : INotifyPropertyChanged
     private DateOnly? _date;
 
     private bool _obligatoire;
+    private readonly bool _sansMention;
 
-    internal ChampLmnp(string libelle, TypeChampLmnp type, string aide, bool obligatoire = false, int minimum = 0, int maximum = 9999)
+    internal ChampLmnp(string libelle, TypeChampLmnp type, string aide, bool obligatoire = false, int minimum = 0, int maximum = 9999, bool sansMention = false)
     {
+        _sansMention = sansMention;
         ArgumentException.ThrowIfNullOrWhiteSpace(aide);
         Libelle = libelle;
         Aide = aide;
@@ -87,8 +89,9 @@ public sealed class ChampLmnp : INotifyPropertyChanged
     /// <summary>Nom accessible du bouton d'aide du champ (« Aide : libellé »).</summary>
     public string NomAide => "Aide : " + Libelle;
 
-    /// <summary>Libellé affiché (J23c, D45) : le libellé, suivi de « (facultatif) » si le champ peut rester vide. Le libellé et les contextes d'erreur ne changent pas.</summary>
-    public string LibelleAffiche => _obligatoire ? Libelle : Libelle + " (facultatif)";
+    /// <summary>Libellé affiché (J23c, D45) : le libellé, suivi de « (facultatif) » si le champ peut rester vide. Le libellé et les contextes d'erreur ne changent pas.
+    /// Exception (J34, <c>sansMention</c>) : un libellé qui se suffit à lui-même (« Loyers de l'année ») est affiché tel quel ; « vide = 0 » est dit par l'aide du champ.</summary>
+    public string LibelleAffiche => _obligatoire || _sansMention ? Libelle : Libelle + " (facultatif)";
 
     /// <summary>Vrai si le champ ne peut pas rester vide (ajustable : durée d'un terrain, par exemple) ; le changer notifie aussi <see cref="LibelleAffiche"/>.</summary>
     public bool Obligatoire

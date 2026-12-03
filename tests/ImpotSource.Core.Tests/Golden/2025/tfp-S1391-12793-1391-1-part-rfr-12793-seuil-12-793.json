@@ -1,0 +1,65 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026 (taxe foncière 2026)",
+  "Cas": "S1391-12793",
+  "Nature": "construit",
+  "Source": "cas construit (D47, D49) : bien, avis et personne fictifs, taux inventés ; aucun exemple officiel ni simulateur officiel de la taxe foncière ; seuils de l'art. 1417 et âges lus dans les sources admises (D49)",
+  "Calcul": "Avis de base X : revenu net 2 000 ; commune 40 % = 800 ; EPCI 5 % = 100 ; frais 3 % × 900 = 27 ; TEOM 10 % = 200, frais 8 % = 16 ; total 1 143 (part TFPB frais compris 927, TEOM et frais 216). Né le 1949-05-10, 1 part, habitation principale : seuil 12 793 ; RFR 12793 ≤ 12 793 (limite incluse). Total avant dispositifs 1143 ; exonération 927 ; dégrèvement 0 ; total 216 ; à payer 216.",
+  "References": [
+    "CGI art. 1391, I ; CGI art. 1417, I et III (version du 2026-07-01) ; BOI-BAREME-000006-20260630 § 30 ; BOI-IF-TFB-10-55-20-20230627",
+    "CGI art. 1657, 1 et 2 ; CGI art. 1641 (frais)"
+  ],
+  "Vxx": [
+    "V132"
+  ],
+  "SecondCalcul": "verificateur-fiscal, 2026-12-03 : identique (216 €, à payer 216 €)",
+  "Entrees": {
+    "RevenuNet1388": 2000,
+    "Collectivites": [
+      {
+        "Collectivite": "Commune",
+        "Base": 2000,
+        "TauxPourcent": 40
+      },
+      {
+        "Collectivite": "EpciFiscalitePropre",
+        "Base": 2000,
+        "TauxPourcent": 5
+      }
+    ],
+    "Teom": {
+      "TauxPourcent": 10
+    },
+    "Situation": {
+      "DateNaissance": "1949-05-10",
+      "Occupation": "HabitationPrincipale",
+      "Rfr": 12793,
+      "Parts": 1
+    }
+  },
+  "Attendu": {
+    "Lignes": {
+      "tf.cotisation.commune": 800,
+      "tf.cotisation.epci": 100,
+      "tf.frais.tfpb-gemapi": 27,
+      "tf.base-teom": 2000,
+      "tf.cotisation.teom": 200,
+      "tf.frais.teom": 16,
+      "tf.exoneration": -927,
+      "tf.total": 216,
+      "tf.a-payer": 216
+    },
+    "TotalAvantDispositifs": 1143,
+    "Exoneration": 927,
+    "Degrevement": 0,
+    "TotalCotisations": 1100,
+    "TotalFrais": 43,
+    "Total": 216,
+    "MontantAPayer": 216,
+    "NonMisEnRecouvrement": false,
+    "Dispositifs": {
+      "tf.dispositif.1391-i": true
+    },
+    "Mentions": []
+  }
+}

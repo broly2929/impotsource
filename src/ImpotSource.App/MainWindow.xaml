@@ -5,21 +5,22 @@
         xmlns:mi="clr-namespace:ImpotSource.Presentation.Modules.Ir;assembly=ImpotSource.Presentation"
         xmlns:ml="clr-namespace:ImpotSource.Presentation.Modules.Lmnp;assembly=ImpotSource.Presentation"
         xmlns:mt="clr-namespace:ImpotSource.Presentation.Modules.TaxeFonciere;assembly=ImpotSource.Presentation"
+        xmlns:ex="clr-namespace:ImpotSource.Presentation.Exemples;assembly=ImpotSource.Presentation"
         xmlns:v="clr-namespace:ImpotSource.App"
         Title="{Binding TitreFenetre}"
         Width="1280" Height="820" MinWidth="1000" MinHeight="600"
         FontFamily="Segoe UI" FontSize="14"
         Closing="SurFermeture">
     <Window.Resources>
-        <!-- Une vue par type de module (D40). La vue IR a pour DataContext le MainViewModel de l'IR ; la vue « à venir » est commune aux modules non disponibles (nom et mention). -->
+        <!-- Une vue par type de module (D40). La vue IR (cadre : bouton de bascule, parcours par questions ou vue experte) a pour DataContext le module IR, et la vue experte le MainViewModel de l'IR (J29) ; la vue LMNP (cadre : bouton de bascule, parcours par questions ou vue experte, J32) a pour DataContext son module, hérité par les deux vues (J26 : plus aucun module « à venir », la vue commune est supprimée) ; la vue Taxe foncière (cadre : bouton de bascule, parcours par questions ou vue experte, J31) a pour DataContext son module, hérité par les deux vues. -->
         <DataTemplate DataType="{x:Type mi:ModuleIr}">
-            <v:VueModuleIr DataContext="{Binding Vue}" />
+            <v:VueCadreIr />
         </DataTemplate>
         <DataTemplate DataType="{x:Type ml:ModuleLmnp}">
-            <v:VueModuleLmnp />
+            <v:VueCadreLmnp />
         </DataTemplate>
         <DataTemplate DataType="{x:Type mt:ModuleTaxeFonciere}">
-            <v:VueAVenir />
+            <v:VueCadreTaxeFonciere />
         </DataTemplate>
         <!-- Import du PDF de la déclaration (D32) : commande propre à l'application, sans geste clavier. -->
         <RoutedUICommand x:Key="ImporterDeclaration" Text="Importer une déclaration PDF…" />
@@ -55,6 +56,7 @@
         <Menu DockPanel.Dock="Top">
             <MenuItem Header="_Fichier">
                 <MenuItem Header="_Ouvrir…" Command="ApplicationCommands.Open" InputGestureText="Ctrl+O" />
+                <MenuItem Header="{x:Static ex:TextesExemples.LibelleMenu}" Click="SurOuvrirExemple" />
                 <MenuItem Header="_Enregistrer" Command="ApplicationCommands.Save" InputGestureText="Ctrl+S" />
                 <MenuItem Header="Enregistrer _sous…" Command="ApplicationCommands.SaveAs" InputGestureText="Ctrl+Maj+S" />
                 <Separator />
@@ -80,15 +82,19 @@
             <TextBlock Text="{Binding MentionLegale}" Foreground="White" FontSize="13" TextWrapping="Wrap" />
         </Border>
 
-        <!-- Barre latérale des modules (D40) : sélection unique, flèches du clavier ; l'état « à venir » est écrit, jamais signalé par la seule couleur. -->
+        <!-- Exemple fictif (J33, D50) : bandeau permanent tant que le document est un exemple ; texte de Presentation. -->
+        <Border DockPanel.Dock="Top" Background="#FFF1C2" BorderBrush="#C9A227" BorderThickness="0,0,0,1" Padding="14,6" AutomationProperties.Name="{x:Static ex:TextesExemples.Bandeau}"
+                Visibility="{Binding Document.EstExemple, Converter={StaticResource BooleenVersVisibilite}}">
+            <TextBlock Text="{x:Static ex:TextesExemples.Bandeau}" FontWeight="SemiBold" TextWrapping="Wrap" />
+        </Border>
+
+        <!-- Barre latérale des modules (D40) : sélection unique, flèches du clavier. -->
         <ListBox DockPanel.Dock="Left" Width="210" ItemsSource="{Binding Modules}" SelectedItem="{Binding ModuleActif}"
                  BorderBrush="#C5CAD3" BorderThickness="0,0,1,0" Background="{StaticResource FondPanneau}" AutomationProperties.Name="Modules">
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <StackPanel Margin="4,6">
                         <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding EtatAffiche}" Foreground="{StaticResource CouleurSecondaire}" FontSize="12"
-                                   Visibility="{Binding EstAVenir, Converter={StaticResource BooleenVersVisibilite}}" />
                     </StackPanel>
                 </DataTemplate>
             </ListBox.ItemTemplate>

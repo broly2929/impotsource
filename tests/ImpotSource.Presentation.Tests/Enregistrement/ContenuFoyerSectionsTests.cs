@@ -81,7 +81,7 @@ public class ContenuFoyerSectionsTests
     }
 
     [Theory]
-    [InlineData("{\"contenu\":3,\"millesime\":2025,\"champs\":{},\"locationMeublee\":{}}", "version de contenu")]
+    [InlineData("{\"contenu\":4,\"millesime\":2025,\"champs\":{},\"locationMeublee\":{}}", "version de contenu")]
     [InlineData("{\"contenu\":0,\"millesime\":2025,\"champs\":{}}", "version de contenu")]
     [InlineData("{\"contenu\":2,\"millesime\":2025,\"champs\":{}}", "section")]
     [InlineData("{\"contenu\":2,\"millesime\":2025,\"champs\":{},\"locationMeublee\":{},\"autreSection\":{}}", "autreSection")]

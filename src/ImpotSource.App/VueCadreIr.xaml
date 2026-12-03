@@ -1,0 +1,16 @@
+<UserControl x:Class="ImpotSource.App.VueCadreIr"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:ImpotSource.App">
+    <!-- Vue cadre du module IR (J29, D50) : bouton de bascule toujours visible, puis le parcours par questions ou la vue experte (une seule visible, les deux gardent leur état). DataContext : ModuleIr (posé par le DataTemplate de MainWindow). -->
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="{StaticResource FondPanneau}" BorderBrush="#C5CAD3" BorderThickness="0,0,0,1" Padding="10,6">
+            <Button HorizontalAlignment="Left" Padding="14,4" Content="{Binding LibelleBascule}" Click="SurBasculer"
+                    AutomationProperties.Name="{Binding LibelleBascule}" />
+        </Border>
+        <Grid>
+            <v:VueParcoursIr Visibility="{Binding VueParcoursActive, Converter={StaticResource BooleenVersVisibilite}}" />
+            <v:VueModuleIr DataContext="{Binding Vue}" Visibility="{Binding VueExperteActive, Converter={StaticResource BooleenVersVisibilite}}" />
+        </Grid>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,54 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026 (taxe foncière 2026)",
+  "Cas": "V143",
+  "Nature": "construit",
+  "Source": "cas construit (D47, D49) : bien, avis et personne fictifs, taux inventés ; aucun exemple officiel ni simulateur officiel de la taxe foncière ; seuils de l'art. 1417 et âges lus dans les sources admises (D49)",
+  "Calcul": "Revenu net 1 001, commune 40 % seule, maintien année 3 (2023) : base 1 001 × 1/3 = 333,67 -> 334 ; cotisation 133,6 -> 134 ; frais 4,02 -> 4 ; total 138 (lecture alternative : cotisation sur la base non arrondie : 137). Total avant dispositifs 412 ; exonération 0 ; dégrèvement 0 ; total 138 ; à payer 138. Lecture alternative : V143 : 1 001/3 × 40 % = 133,47 -> 133 + frais 4 = 137.",
+  "References": [
+    "CGI art. 1390, II, 2° ; BOI-IF-TFB-10-55-30-20230627 § 20, 40 et 50",
+    "CGI art. 1657, 1 et 2 ; CGI art. 1641 (frais)"
+  ],
+  "Vxx": [
+    "V132",
+    "V143"
+  ],
+  "SecondCalcul": "verificateur-fiscal, 2026-12-03 : identique (138 €, à payer 138 €)",
+  "Entrees": {
+    "RevenuNet1388": 1001,
+    "Collectivites": [
+      {
+        "Collectivite": "Commune",
+        "Base": 1001,
+        "TauxPourcent": 40
+      }
+    ],
+    "Situation": {
+      "Occupation": "HabitationPrincipale",
+      "Maintien": {
+        "Origine": "Art1390",
+        "DerniereAnneeExoneration": 2023
+      }
+    }
+  },
+  "Attendu": {
+    "Lignes": {
+      "tf.cotisation.commune": 134,
+      "tf.frais.tfpb-gemapi": 4,
+      "tf.total": 138,
+      "tf.a-payer": 138
+    },
+    "TotalAvantDispositifs": 412,
+    "Exoneration": 0,
+    "Degrevement": 0,
+    "TotalCotisations": 134,
+    "TotalFrais": 4,
+    "Total": 138,
+    "MontantAPayer": 138,
+    "NonMisEnRecouvrement": false,
+    "Dispositifs": {
+      "tf.dispositif.maintien": true
+    },
+    "Mentions": []
+  }
+}

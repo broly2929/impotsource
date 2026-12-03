@@ -102,6 +102,18 @@ public static class FabriqueParametres
     public static ParametresLmnp Lmnp(int millesime)
         => ChargerLmnp(LireRessource(millesime, "lmnp", "Aucun paramètre de location meublée pour ce millésime."), millesime);
 
+    /// <summary>Taxe foncière sur les propriétés bâties 2026 (CGI art. 1641, 1657, 1388) : frais de gestion par catégorie, seuil de mise en recouvrement, abattement (jalon J25, D47).</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Millésime sans paramètres.</exception>
+    /// <exception cref="InvalidDataException">Fichier de paramètres invalide.</exception>
+    public static ParametresTaxeFonciere TaxeFonciere(int millesime)
+        => ChargerTaxeFonciere(LireRessource(millesime, "taxe-fonciere", "Aucun paramètre de taxe foncière pour ce millésime."), millesime);
+
+    /// <summary>Dispositifs personnels de la taxe foncière 2026 (CGI art. 1390, 1391, 1391 B, 1417) : date d'appréciation, âges, dégrèvement, seuils, fractions du maintien (jalon J27, D49).</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Millésime sans paramètres.</exception>
+    /// <exception cref="InvalidDataException">Fichier de paramètres invalide.</exception>
+    public static ParametresDispositifsTaxeFonciere DispositifsTaxeFonciere(int millesime)
+        => ChargerDispositifsTaxeFonciere(LireRessource(millesime, "taxe-fonciere-dispositifs", "Aucun paramètre de dispositifs de taxe foncière pour ce millésime."), millesime);
+
     /// <summary>Réductions et crédits d'impôt (dons, salarié à domicile, garde, scolarité, cotisations syndicales, plafonnement global, seuil de recouvrement) du millésime donné ; arrondi du barème.</summary>
     /// <exception cref="ArgumentOutOfRangeException">Millésime sans paramètres.</exception>
     /// <exception cref="InvalidDataException">Fichier de paramètres invalide.</exception>
@@ -167,6 +179,21 @@ public static class FabriqueParametres
         "dureeReportDeficits", "seuilCotisationsSocialesLoueursMeubles",
     };
 
+    private static readonly string[] ClesTaxeFonciere =
+    {
+        "fraisTfpbDegrevement", "fraisTfpbAssiette", "fraisTfpbTotal", "fraisGemapiDegrevement", "fraisGemapiAssiette", "fraisGemapiTotal",
+        "fraisTseDegrevement", "fraisTseAssiette", "fraisTseTotal", "fraisTaxeIdfDegrevement", "fraisTaxeIdfAssiette", "fraisTaxeIdfTotal",
+        "fraisSyndicatsDegrevement", "fraisSyndicatsAssiette", "fraisSyndicatsTotal", "fraisTeomDegrevement", "fraisTeomAssiette", "fraisTeomTotal",
+        "fraisTeomPartIncitativeDegrevement", "fraisTeomPartIncitativeAssiette", "fraisTeomPartIncitativeTotal", "seuilMiseEnRecouvrement", "tauxAbattementArt1388",
+    };
+
+    private static readonly string[] ClesDispositifsTaxeFonciere =
+    {
+        "dateAppreciation", "ageExoneration1391", "ageDegrevement1391B", "degrevement1391B", "seuil1417IPremierePart", "seuil1417IDemiPart", "seuil1417IQuartDePart",
+        "seuil1417IIBase", "seuil1417IIPremiereDemiPart", "seuil1417IIDemiPartSuivante", "seuil1417IIPremierQuart", "seuil1417IIQuartSuivant",
+        "maintienDenominateur", "maintienAbattementAnnee3", "maintienAbattementAnnee4",
+    };
+
     private static readonly string[] ClesRfr = { "coefficientReintegrationAbattements" };
 
     private static readonly string[] ClesReductionsCredits =
@@ -192,7 +219,7 @@ public static class FabriqueParametres
     /// Lecture stricte d'un fichier « une clé = un paramètre sourcé » : JSON lisible et non vide, aucune clé inconnue,
     /// aucune clé absente ou null, chaque paramètre avec valeur, millésime cohérent, référence et date AAAA-MM-JJ.
     /// </summary>
-    private static Func<string, ParametreFiscal> LireParametres(string json, string fichier, int millesime, string[] cles)
+    private static Func<string, ParametreFiscal> LireParametres(string json, string fichier, int millesime, string[] cles, string? complementMillesime = null)
     {
         Dictionary<string, ParametreDto?>? dto;
         try
@@ -209,7 +236,7 @@ public static class FabriqueParametres
             throw new InvalidDataException($"{fichier}.json vide.");
         }
 
-        var attendu = string.Create(CultureInfo.InvariantCulture, $"revenus {millesime} / imposition {millesime + 1}");
+        var attendu = string.Create(CultureInfo.InvariantCulture, $"revenus {millesime} / imposition {millesime + 1}") + complementMillesime;
         foreach (var cle in dto.Keys)
         {
             if (!cles.Contains(cle, StringComparer.OrdinalIgnoreCase))
@@ -353,6 +380,39 @@ public static class FabriqueParametres
         catch (ArgumentException ex)
         {
             throw new InvalidDataException("Paramètres de location meublée incohérents : " + ex.Message, ex);
+        }
+    }
+
+    internal static ParametresTaxeFonciere ChargerTaxeFonciere(string json, int millesime)
+    {
+        // Millésime de la taxe foncière : « revenus N / imposition N+1 (taxe foncière N+1) » (D47).
+        var complement = string.Create(CultureInfo.InvariantCulture, $" (taxe foncière {millesime + 1})");
+        var lire = LireParametres(json, "taxe-fonciere", millesime, ClesTaxeFonciere, complement);
+        try
+        {
+            TauxFraisTaxeFonciere Frais(int i) => new(lire(ClesTaxeFonciere[i]), lire(ClesTaxeFonciere[i + 1]), lire(ClesTaxeFonciere[i + 2]));
+            return new ParametresTaxeFonciere(
+                millesime, Frais(0), Frais(3), Frais(6), Frais(9), Frais(12), Frais(15), Frais(18), lire(ClesTaxeFonciere[21]), lire(ClesTaxeFonciere[22]));
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidDataException("Paramètres de taxe foncière incohérents : " + ex.Message, ex);
+        }
+    }
+
+    internal static ParametresDispositifsTaxeFonciere ChargerDispositifsTaxeFonciere(string json, int millesime)
+    {
+        var complement = string.Create(CultureInfo.InvariantCulture, $" (taxe foncière {millesime + 1})");
+        var lire = LireParametres(json, "taxe-fonciere-dispositifs", millesime, ClesDispositifsTaxeFonciere, complement);
+        try
+        {
+            var c = ClesDispositifsTaxeFonciere;
+            return new ParametresDispositifsTaxeFonciere(
+                lire(c[0]), lire(c[1]), lire(c[2]), lire(c[3]), lire(c[4]), lire(c[5]), lire(c[6]), lire(c[7]), lire(c[8]), lire(c[9]), lire(c[10]), lire(c[11]), lire(c[12]), lire(c[13]), lire(c[14]));
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidDataException("Paramètres des dispositifs de taxe foncière incohérents : " + ex.Message, ex);
         }
     }
 

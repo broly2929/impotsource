@@ -16,6 +16,12 @@ namespace ImpotSource.Presentation.Enregistrement;
 /// Sections de modules (J19, D40, SPEC § 7) : le <b>contenu 2</b> ajoute à la racine une propriété par section non vide (« locationMeublee »). Règle d'écriture : contenu 1 si toutes les sections
 /// sont vides (fichier toujours lisible par 0.15 à 0.18), contenu 2 sinon. Règle de lecture : contenus 1 et 2 ; toute autre version, toute section inconnue ou répétée, une section dans un
 /// contenu 1, un contenu 2 sans section, ou une section de forme invalide est refusé (un texte de champ de section invalide est rechargé tel quel et signalé à l'écran par le champ).
+/// <para>
+/// J27 (D49, 0.27.0) : <b>contenu 3 inchangé</b> ; l'objet facultatif « situation » de la section « taxeFonciere » est une propriété de plus de cette section (un fichier de 0.26.0 se relit tel quel ; un fichier qui la porte n'est pas lisible par 0.26.0).
+/// J26 (D48, 0.26.0) : le <b>contenu 3</b> porte la section « taxeFonciere ». Écriture : section « taxeFonciere » non vide, contenu 3 (avec la section « locationMeublee » si elle n'est pas vide) ; sinon section
+/// « locationMeublee » non vide, contenu 2 ; sinon contenu 1 ; les contenus 1 et 2 sont écrits octet pour octet comme en 0.25.0. Lecture : contenus 1, 2 et 3 ; un contenu 2 refuse « taxeFonciere » ; un contenu 3 exige
+/// « taxeFonciere » (« locationMeublee » facultative) ; toute autre version ou section est refusée. Un fichier de contenu 3 n'est pas lisible par 0.25.0 et les versions antérieures.
+/// </para>
 /// </summary>
 public static class ContenuFoyer
 {
@@ -24,6 +30,12 @@ public static class ContenuFoyer
 
     /// <summary>Version du contenu avec section de module (J19).</summary>
     public const int VersionContenuAvecSections = 2;
+
+    /// <summary>Version du contenu avec la section « taxeFonciere » (J26, D48).</summary>
+    public const int VersionContenuAvecTaxeFonciere = 3;
+
+    /// <summary>Clé de la section du module Taxe foncière (identique à <c>ModuleTaxeFonciere.CleSectionTaxeFonciere</c>, contrôlé par test) : sa présence impose le contenu 3.</summary>
+    public const string CleSectionTaxeFonciere = "taxeFonciere";
 
     private static readonly UTF8Encoding Strict = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
@@ -36,7 +48,10 @@ public static class ContenuFoyer
     /// <exception cref="EnregistrementException">Texte non représentable en JSON (substitut Unicode isolé).</exception>
     public static byte[] Serialiser(FormulaireSaisie formulaire) => Serialiser(formulaire, []);
 
-    /// <summary>Sérialise les champs modifiés et les sections non vides : contenu 1 si toutes les sections sont vides (octets identiques à 0.18), contenu 2 sinon.</summary>
+    /// <summary>
+    /// Sérialise les champs modifiés et les sections non vides : contenu 1 si toutes les sections sont vides (octets identiques à 0.18), contenu 3 si la section « taxeFonciere » est non vide (J26), contenu 2 sinon
+    /// (octets identiques à 0.25.0).
+    /// </summary>
     /// <exception cref="EnregistrementException">Texte non représentable en JSON (substitut Unicode isolé).</exception>
     public static byte[] Serialiser(FormulaireSaisie formulaire, IReadOnlyList<ISectionEnregistrable> sections)
     {
@@ -69,9 +84,10 @@ public static class ContenuFoyer
             return JsonSerializer.SerializeToUtf8Bytes(new Document { Contenu = VersionContenu, Millesime = formulaire.AnneeRevenus, Champs = champs });
         }
 
+        var version = ecrites.Any(e => string.Equals(e.CleSection, CleSectionTaxeFonciere, StringComparison.Ordinal)) ? VersionContenuAvecTaxeFonciere : VersionContenuAvecSections;
         var racine = new JsonObject
         {
-            ["contenu"] = VersionContenuAvecSections,
+            ["contenu"] = version,
             ["millesime"] = formulaire.AnneeRevenus,
             ["champs"] = new JsonObject(champs.Select(c => KeyValuePair.Create<string, JsonNode?>(c.Key, JsonValue.Create(c.Value)))),
         };
@@ -133,7 +149,7 @@ public static class ContenuFoyer
     public static IReadOnlyDictionary<string, string> Lire(byte[] contenu, FormulaireSaisie formulaire) => LireContenu(contenu, formulaire, []).Champs;
 
     /// <summary>
-    /// Lit et valide le contenu, sans toucher au formulaire ni aux modules : version 1 ou 2, millésime du formulaire, codes connus, valeurs textuelles, sections connues, uniques et
+    /// Lit et valide le contenu, sans toucher au formulaire ni aux modules : version 1, 2 ou 3, millésime du formulaire, codes connus, valeurs textuelles, sections connues, uniques et
     /// de forme valide (<see cref="ISectionEnregistrable.VerifierSection"/>).
     /// </summary>
     /// <exception cref="EnregistrementException">Contenu invalide.</exception>
@@ -186,10 +202,10 @@ public static class ContenuFoyer
 
             // Version de contenu et millésime d'abord : un fichier d'une autre version ou d'un autre millésime est signalé comme tel, avant toute remarque sur son contenu.
             var version = Entier(contenuBrut.Value, "contenu");
-            if (version is not (VersionContenu or VersionContenuAvecSections))
+            if (version is not (VersionContenu or VersionContenuAvecSections or VersionContenuAvecTaxeFonciere))
             {
                 throw EnregistrementException.ContenuInvalide(
-                    string.Create(CultureInfo.InvariantCulture, $"version de contenu {version} non prise en charge (versions {VersionContenu} et {VersionContenuAvecSections} attendues)."));
+                    string.Create(CultureInfo.InvariantCulture, $"version de contenu {version} non prise en charge (versions {VersionContenu}, {VersionContenuAvecSections} et {VersionContenuAvecTaxeFonciere} attendues)."));
             }
 
             var millesime = Entier(millesimeBrut.Value, "millesime");
@@ -200,7 +216,7 @@ public static class ContenuFoyer
 
             if (version == VersionContenu && autres.Count > 0)
             {
-                anomalie ??= $"propriété inconnue ou répétée « {autres[0].Name} » (une section exige la version {VersionContenuAvecSections}).";
+                anomalie ??= $"propriété inconnue ou répétée « {autres[0].Name} » (une section exige la version {VersionContenuAvecSections} ou {VersionContenuAvecTaxeFonciere}).";
             }
 
             if (anomalie is not null)
@@ -209,7 +225,7 @@ public static class ContenuFoyer
             }
 
             var champs = LireChamps(champsBruts.Value, connus);
-            var lues = version == VersionContenu ? new Dictionary<string, JsonElement>(StringComparer.Ordinal) : LireSections(autres, sections);
+            var lues = version == VersionContenu ? new Dictionary<string, JsonElement>(StringComparer.Ordinal) : LireSections(autres, sections, version);
             return new ContenuLu(champs, lues);
         }
         catch (JsonException e)
@@ -222,12 +238,20 @@ public static class ContenuFoyer
         }
     }
 
-    /// <summary>Sections d'un contenu 2 : chacune connue d'un module, unique et valide ; au moins une (sinon le contenu aurait été écrit en version 1).</summary>
-    private static Dictionary<string, JsonElement> LireSections(List<JsonProperty> proprietes, IReadOnlyList<ISectionEnregistrable> sections)
+    /// <summary>
+    /// Sections d'un contenu 2 ou 3 : chacune connue d'un module, unique et valide ; au moins une (sinon le contenu aurait été écrit en version 1). Un contenu 2 refuse « taxeFonciere » (elle impose la version 3) ;
+    /// un contenu 3 l'exige (sinon il aurait été écrit en version 2).
+    /// </summary>
+    private static Dictionary<string, JsonElement> LireSections(List<JsonProperty> proprietes, IReadOnlyList<ISectionEnregistrable> sections, int version)
     {
         var lues = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
         foreach (var p in proprietes)
         {
+            if (version == VersionContenuAvecSections && string.Equals(p.Name, CleSectionTaxeFonciere, StringComparison.Ordinal))
+            {
+                throw EnregistrementException.ContenuInvalide($"la section « {p.Name} » exige la version {VersionContenuAvecTaxeFonciere}.");
+            }
+
             var section = sections.FirstOrDefault(s => string.Equals(s.CleSection, p.Name, StringComparison.Ordinal))
                 ?? throw EnregistrementException.ContenuInvalide($"section inconnue « {p.Name} ».");
             if (lues.ContainsKey(p.Name))
@@ -248,9 +272,14 @@ public static class ContenuFoyer
             lues.Add(p.Name, p.Value.Clone());
         }
 
+        if (version == VersionContenuAvecTaxeFonciere && !lues.ContainsKey(CleSectionTaxeFonciere))
+        {
+            throw EnregistrementException.ContenuInvalide($"le contenu de version {VersionContenuAvecTaxeFonciere} doit comporter la section « {CleSectionTaxeFonciere} ».");
+        }
+
         if (lues.Count == 0)
         {
-            throw EnregistrementException.ContenuInvalide($"le contenu de version {VersionContenuAvecSections} doit comporter au moins une section.");
+            throw EnregistrementException.ContenuInvalide($"le contenu de version {version} doit comporter au moins une section.");
         }
 
         return lues;

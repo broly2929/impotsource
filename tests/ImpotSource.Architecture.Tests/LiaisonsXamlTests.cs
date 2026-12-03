@@ -34,8 +34,20 @@ public class LiaisonsXamlTests
         typeof(ImpotSource.Presentation.Modules.Lmnp.BlocAide), typeof(ImpotSource.Presentation.Modules.Lmnp.BlocTitre), typeof(ImpotSource.Presentation.Modules.Lmnp.BlocParagraphe),
         typeof(ImpotSource.Presentation.Modules.Lmnp.BlocListe), typeof(ImpotSource.Presentation.Modules.Lmnp.ElementListeAide), typeof(ImpotSource.Presentation.Modules.Lmnp.BlocTableau),
         typeof(ImpotSource.Presentation.Modules.Lmnp.LigneTableauAide), typeof(ImpotSource.Presentation.Modules.Lmnp.CelluleAide), typeof(ImpotSource.Presentation.Modules.Lmnp.BlocCitation),
-        typeof(ImpotSource.Presentation.Modules.Lmnp.GroupeOngletsLmnp), typeof(ImpotSource.Presentation.Import.RevueImport), typeof(ImpotSource.Presentation.Import.LigneRevue), typeof(ImpotSource.Presentation.Import.Empreinte.ApercuEmpreinte),
+        typeof(ImpotSource.Presentation.Modules.Lmnp.GroupeOngletsLmnp), typeof(ImpotSource.Presentation.Parcours.ParcoursBase), typeof(ImpotSource.Presentation.Modules.Ir.Parcours.ParcoursIr), typeof(ImpotSource.Presentation.Parcours.Question),
+        typeof(ImpotSource.Presentation.Parcours.SectionParcours), typeof(ImpotSource.Presentation.Parcours.RenvoiVueExperte), typeof(ImpotSource.Presentation.Parcours.ElementLectureSeule),
+        typeof(ImpotSource.Presentation.Parcours.Glossaire), typeof(ImpotSource.Presentation.Parcours.EntreeGlossaire), typeof(ImpotSource.Presentation.Parcours.RechercheGlossaire), typeof(ImpotSource.Presentation.Modules.Ir.Phrases.BlocPhrasesIr), typeof(ImpotSource.Presentation.Modules.Ir.Phrases.PhraseResultat),
+        typeof(ImpotSource.Presentation.Modules.TaxeFonciere.Parcours.ParcoursTaxeFonciere), typeof(ImpotSource.Presentation.Modules.TaxeFonciere.Phrases.BlocPhrasesTaxeFonciere), typeof(ImpotSource.Presentation.Modules.TaxeFonciere.Phrases.PhraseTaxeFonciere),
+        typeof(ImpotSource.Presentation.Modules.Lmnp.Parcours.ParcoursLmnp), typeof(ImpotSource.Presentation.Modules.Lmnp.Parcours.PartieLmnp), typeof(ImpotSource.Presentation.Modules.Lmnp.Parcours.LogementProposeLmnp),
+        typeof(ImpotSource.Presentation.Parcours.GroupeRepetable), typeof(ImpotSource.Presentation.Parcours.LigneGroupe), typeof(ImpotSource.Presentation.Modules.Lmnp.Phrases.BlocPhrasesLmnp),
+        typeof(ImpotSource.Presentation.Modules.Lmnp.Phrases.PhraseLmnp),
+        typeof(ImpotSource.Presentation.Import.RevueImport), typeof(ImpotSource.Presentation.Import.LigneRevue), typeof(ImpotSource.Presentation.Import.Empreinte.ApercuEmpreinte),
+        // J33 : fenêtre des foyers types fictifs (titre et phrase de chaque exemple).
+        typeof(ImpotSource.Presentation.Exemples.ExempleFictif),
     ];
+
+    private static IEnumerable<Type> TypesTaxeFonciere() =>
+        typeof(ImpotSource.Presentation.Modules.TaxeFonciere.ModuleTaxeFonciere).Assembly.GetTypes().Where(t => t.Namespace == "ImpotSource.Presentation.Modules.TaxeFonciere" && t.IsPublic);
 
     private static readonly Regex Liaison = new(@"\{Binding(?<corps>[^}]*)\}", RegexOptions.CultureInvariant);
     private static readonly Regex AttributChemin = new(@"\b(?:DisplayMemberPath|SelectedValuePath)=""(?<nom>[^""]+)""", RegexOptions.CultureInvariant);
@@ -44,7 +56,7 @@ public class LiaisonsXamlTests
     private static readonly Regex DeclencheurBinding = new(@"\bBinding=""\{Binding\s+(?<prop>\w+)\s*\}""", RegexOptions.CultureInvariant);
     private static readonly Regex DeclencheurValeur = new(@"\bValue=""(?<valeur>[^""]+)""", RegexOptions.CultureInvariant);
 
-    private static readonly HashSet<string> Proprietes = TypesContexte
+    private static readonly HashSet<string> Proprietes = TypesContexte.Concat(TypesTaxeFonciere())
         .SelectMany(t => t.GetProperties(BindingFlags.Public | BindingFlags.Instance))
         .Select(p => p.Name)
         .ToHashSet(StringComparer.Ordinal);
@@ -147,6 +159,10 @@ public class LiaisonsXamlTests
     {
         var fichiers = FichiersXaml().ToList();
         Assert.Contains(fichiers, f => f.Fichier == "MainWindow.xaml");
+        Assert.Contains(fichiers, f => f.Fichier == "VueParcoursTaxeFonciere.xaml");
+        Assert.Contains(fichiers, f => f.Fichier == "VueCadreTaxeFonciere.xaml");
+        Assert.Contains(fichiers, f => f.Fichier == "VueParcoursLmnp.xaml");
+        Assert.Contains(fichiers, f => f.Fichier == "VueCadreLmnp.xaml");
         Assert.True(ContenusLiaisons(fichiers).Count >= 20, "Moins de 20 liaisons trouvées : le contrôle ne prouve rien.");
         Assert.Empty(Violations(fichiers));
     }
@@ -167,6 +183,63 @@ public class LiaisonsXamlTests
         var inconnues = liaisons.Select(l => l.Nom).Distinct(StringComparer.Ordinal).Where(n => !lmnp.Contains(n)).ToList();
         Assert.True(inconnues.Count == 0, "Liaisons inconnues du module LMNP : " + string.Join(", ", inconnues));
         Assert.Empty(Violations(vue));
+    }
+
+    [Fact]
+    public void Les_liaisons_de_la_vue_et_de_la_fenetre_d_aide_taxe_fonciere_existent_dans_les_seuls_types_du_module()
+    {
+        // Types du module Taxe foncière (espace Modules.TaxeFonciere, publics) + LigneTraceAffichee : le tableau « Trace » du module en lie les colonnes (Presentation, type commun à tous les modules).
+        var module = TypesTaxeFonciere().Concat([typeof(LigneTraceAffichee)])
+            .SelectMany(t => t.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            .Select(p => p.Name)
+            .ToHashSet(StringComparer.Ordinal);
+        var vues = FichiersXaml().Where(f => f.Fichier is "VueModuleTaxeFonciere.xaml" or "FenetreAideTaxeFonciere.xaml").ToList();
+        Assert.Equal(2, vues.Count);
+        var liaisons = ContenusLiaisons(vues);
+        Assert.True(liaisons.Count >= 40, "Moins de 40 liaisons dans la vue et la fenêtre d'aide : le contrôle ne prouve rien.");
+        var inconnues = liaisons.Select(l => l.Nom).Distinct(StringComparer.Ordinal).Where(n => !module.Contains(n)).ToList();
+        Assert.True(inconnues.Count == 0, "Liaisons inconnues du module Taxe foncière : " + string.Join(", ", inconnues));
+        Assert.Empty(Violations(vues));
+        // Le contrôle strict n'est pas vide de sens : un nom du seul module LMNP est refusé.
+        Assert.DoesNotContain("ResultatsBiens", module);
+    }
+
+    [Fact]
+    public void Les_liaisons_du_parcours_existent_dans_les_seuls_types_du_parcours_et_du_ViewModel_de_l_IR()
+    {
+        // J29 (D50) : liaisons strictes de la vue du parcours (contexte : ModuleIr, puis ParcoursIr, sections, questions, options, renvois, lecture seule, glossaire ; le panneau de résultat lie le MainViewModel).
+        var types = new[]
+        {
+            typeof(ImpotSource.Presentation.Modules.Ir.ModuleIr), typeof(ImpotSource.Presentation.Modules.Ir.Parcours.ParcoursIr), typeof(ImpotSource.Presentation.Parcours.ParcoursBase),
+            typeof(ImpotSource.Presentation.Parcours.SectionParcours), typeof(ImpotSource.Presentation.Parcours.Question), typeof(OptionChoix), typeof(ImpotSource.Presentation.Parcours.RenvoiVueExperte),
+            typeof(ImpotSource.Presentation.Parcours.ElementLectureSeule), typeof(ImpotSource.Presentation.Parcours.Glossaire), typeof(ImpotSource.Presentation.Parcours.EntreeGlossaire), typeof(ImpotSource.Presentation.Parcours.RechercheGlossaire),
+            typeof(ImpotSource.Presentation.Modules.Ir.Phrases.BlocPhrasesIr), typeof(ImpotSource.Presentation.Modules.Ir.Phrases.PhraseResultat),
+        };
+        var connus = types.SelectMany(t => t.GetProperties(BindingFlags.Public | BindingFlags.Instance)).Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
+        var vues = FichiersXaml().Where(f => f.Fichier is "VueParcoursIr.xaml" or "VueCadreIr.xaml").ToList();
+        Assert.Equal(2, vues.Count);
+        var liaisons = ContenusLiaisons(vues);
+        Assert.True(liaisons.Count >= 25, "Moins de 25 liaisons dans le cadre et le parcours : le contrôle ne prouve rien.");
+        var inconnues = liaisons.Select(l => l.Nom).Distinct(StringComparer.Ordinal).Where(n => !connus.Contains(n)).ToList();
+        Assert.True(inconnues.Count == 0, "Liaisons inconnues du parcours : " + string.Join(", ", inconnues));
+        Assert.Empty(Violations(vues));
+        // Strict : un nom du seul ViewModel de l'IR (propre à la vue experte) est refusé.
+        Assert.DoesNotContain("SectionFoyer", connus);
+        // J30 : les liaisons du bloc des phrases existent sur le bloc et sur la phrase (pas seulement sur un autre type de la liste).
+        var bloc = typeof(ImpotSource.Presentation.Modules.Ir.Phrases.BlocPhrasesIr).GetProperties().Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
+        var phrase = typeof(ImpotSource.Presentation.Modules.Ir.Phrases.PhraseResultat).GetProperties().Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
+        var parcours = vues.Single(v => v.Fichier == "VueParcoursIr.xaml").Contenu;
+        Assert.Contains("{Binding Phrases}", parcours, StringComparison.Ordinal);
+        foreach (var nom in new[] { "Titre", "Phrases", "MentionLegale", "MentionNeConseillePas" })
+        {
+            Assert.Contains(nom, bloc);
+        }
+
+        foreach (var nom in new[] { "Texte", "ADesOrigine", "TexteOrigine", "ATrace", "TexteTrace" })
+        {
+            Assert.Contains(nom, phrase);
+            Assert.Contains("{Binding " + nom, parcours, StringComparison.Ordinal);
+        }
     }
 
     [Fact]

@@ -1,5 +1,7 @@
 using System;
 using System.Windows;
+using System.Windows.Input;
+using ImpotSource.Presentation.Modules;
 using ImpotSource.Presentation.Modules.Lmnp;
 
 namespace ImpotSource.App;
@@ -25,6 +27,19 @@ public partial class FenetreAide : Window, IFenetreAide
         }
 
         Activate();
+    }
+
+    /// <summary>Bouton « Fermer » : ferme la fenêtre (un <c>IsCancel</c> seul ne ferme rien dans une fenêtre non modale).</summary>
+    private void SurFermer(object sender, RoutedEventArgs e) => Close();
+
+    /// <summary>Échap ferme la fenêtre (J34) : <c>IsCancel</c> ne ferme que les fenêtres modales.</summary>
+    private void SurTouche(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape)
+        {
+            e.Handled = true;
+            Close();
+        }
     }
 
     protected override void OnClosed(EventArgs e)

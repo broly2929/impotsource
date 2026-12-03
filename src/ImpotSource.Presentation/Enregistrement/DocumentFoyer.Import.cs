@@ -111,6 +111,8 @@ public sealed partial class DocumentFoyer
         _chemin = null;
         _protection = null;
         ancienne?.Effacer();
+        // Le foyer contient désormais des données importées : ce n'est plus un exemple fictif (J33, retouche du reviewer de l'étape 1) ; le bandeau « aucune donnée réelle » serait inexact.
+        DefinirExemple(null);
         DefinirModifie(true);
         if (avaitChemin)
         {

@@ -1,0 +1,75 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026 (taxe foncière 2026)",
+  "Cas": "M3B",
+  "Nature": "construit",
+  "Source": "cas construit (D47, D49) : bien, avis et personne fictifs, taux inventés ; aucun exemple officiel ni simulateur officiel de la taxe foncière ; seuils de l'art. 1417 et âges lus dans les sources admises (D49)",
+  "Calcul": "Avis de base X : revenu net 2 000 ; commune 40 % = 800 ; EPCI 5 % = 100 ; frais 3 % × 900 = 27 ; TEOM 10 % = 200, frais 8 % = 16 ; total 1 143 (part TFPB frais compris 927, TEOM et frais 216). Né le 1959-06-01 (66 ans), ancien titulaire de l'ASPA ou de l'ASI : maintien de l'art. 1390 année 3 (2023), RFR 12 000, 1 part : abattement de 2/3 sur la base, puis 1391 B de 100 € sur la cotisation restante (mention du § 70). Total avant dispositifs 1143 ; exonération 0 ; dégrèvement 100 ; total 425 ; à payer 425. Mention : plafonnement de l'art. 1391 B ter non calculé (RFR sous le seuil de l'art. 1417, II, il reste une cotisation hors TEOM). Mention : dégrèvement non accordé d'office après un abattement de maintien (BOI-IF-TFB-10-55-30 § 70).",
+  "References": [
+    "CGI art. 1390, II, 2° ; BOI-IF-TFB-10-55-30-20230627 § 20, 50, 60 et 70",
+    "CGI art. 1391 B ; CGI art. 1417, I ; BOI-IF-TFB-10-55-40-20230627 § 30, 50, 80",
+    "CGI art. 1657, 1 et 2 ; CGI art. 1641 (frais)"
+  ],
+  "Vxx": [
+    "V132",
+    "V143"
+  ],
+  "SecondCalcul": "verificateur-fiscal, 2026-12-03 : identique (425 €, à payer 425 €)",
+  "Entrees": {
+    "RevenuNet1388": 2000,
+    "Collectivites": [
+      {
+        "Collectivite": "Commune",
+        "Base": 2000,
+        "TauxPourcent": 40
+      },
+      {
+        "Collectivite": "EpciFiscalitePropre",
+        "Base": 2000,
+        "TauxPourcent": 5
+      }
+    ],
+    "Teom": {
+      "TauxPourcent": 10
+    },
+    "Situation": {
+      "DateNaissance": "1959-06-01",
+      "Occupation": "HabitationPrincipale",
+      "Maintien": {
+        "Origine": "Art1390",
+        "DerniereAnneeExoneration": 2023
+      },
+      "Rfr": 12000,
+      "Parts": 1
+    }
+  },
+  "Attendu": {
+    "Lignes": {
+      "tf.cotisation.commune": 267,
+      "tf.cotisation.epci": 33,
+      "tf.frais.tfpb-gemapi": 9,
+      "tf.base-teom": 2000,
+      "tf.cotisation.teom": 200,
+      "tf.frais.teom": 16,
+      "tf.degrevement": -100,
+      "tf.total": 425,
+      "tf.a-payer": 425
+    },
+    "TotalAvantDispositifs": 1143,
+    "Exoneration": 0,
+    "Degrevement": 100,
+    "TotalCotisations": 500,
+    "TotalFrais": 25,
+    "Total": 425,
+    "MontantAPayer": 425,
+    "NonMisEnRecouvrement": false,
+    "Dispositifs": {
+      "tf.dispositif.maintien": true,
+      "tf.dispositif.1391-b": true
+    },
+    "Mentions": [
+      "tf.mention.maintien-1391-b",
+      "tf.mention.1391-b-ter"
+    ]
+  }
+}

@@ -27,7 +27,7 @@ public class ModulesAppTests
         Assert.Contains("{Binding Millesime}", xaml, StringComparison.Ordinal);
         Assert.Contains("{Binding MentionLegale}", xaml, StringComparison.Ordinal);
         Assert.DoesNotContain("MentionLegale", Source("VueModuleIr.xaml"), StringComparison.Ordinal);
-        Assert.DoesNotContain("MentionLegale", Source("VueAVenir.xaml"), StringComparison.Ordinal);
+        Assert.DoesNotContain("MentionLegale", Source("VueModuleTaxeFonciere.xaml"), StringComparison.Ordinal);
         Assert.DoesNotContain("MentionLegale", Source("VueModuleLmnp.xaml"), StringComparison.Ordinal);
     }
 
@@ -35,13 +35,15 @@ public class ModulesAppTests
     public void Une_vue_est_choisie_par_type_de_module_et_la_vue_IR_a_pour_contexte_le_ViewModel_de_l_IR()
     {
         var xaml = Source("MainWindow.xaml");
-        Assert.Matches(@"<DataTemplate DataType=""\{x:Type mi:ModuleIr\}"">\s*<v:VueModuleIr DataContext=""\{Binding Vue\}"" />", xaml);
-        Assert.Matches(@"<DataTemplate DataType=""\{x:Type ml:ModuleLmnp\}"">\s*<v:VueModuleLmnp />", xaml);
-        Assert.Matches(@"<DataTemplate DataType=""\{x:Type mt:ModuleTaxeFonciere\}"">\s*<v:VueAVenir />", xaml);
+        // J29 (D50) : le gabarit du module IR mène à la vue cadre (bouton de bascule), qui porte la vue experte avec le ViewModel de l'IR pour contexte (ancienne assertion : gabarit directement sur VueModuleIr).
+        Assert.Matches(@"<DataTemplate DataType=""\{x:Type mi:ModuleIr\}"">\s*<v:VueCadreIr />", xaml);
+        Assert.Matches(@"<v:VueModuleIr\b[^>]*DataContext=""\{Binding Vue\}""", Source("VueCadreIr.xaml"));
+        Assert.Matches(@"<DataTemplate DataType=""\{x:Type ml:ModuleLmnp\}"">\s*<v:VueCadreLmnp />", xaml);
+        Assert.Matches(@"<DataTemplate DataType=""\{x:Type mt:ModuleTaxeFonciere\}"">\s*<v:VueCadreTaxeFonciere />", xaml);
         Assert.Contains("x:Class=\"ImpotSource.App.VueModuleIr\"", Source("VueModuleIr.xaml"), StringComparison.Ordinal);
         Assert.Contains("{Binding SectionFoyer}", Source("VueModuleIr.xaml"), StringComparison.Ordinal);
         Assert.DoesNotContain("SectionFoyer", xaml, StringComparison.Ordinal);
-        foreach (var vue in new[] { "VueModuleIr.xaml.cs", "VueAVenir.xaml.cs" })
+        foreach (var vue in new[] { "VueModuleIr.xaml.cs", "VueModuleTaxeFonciere.xaml.cs" })
         {
             Assert.Matches(@"public \w+\(\) => InitializeComponent\(\);", Source(vue));
         }
@@ -160,10 +162,23 @@ public class ModulesAppTests
     }
 
     [Fact]
-    public void La_vue_a_venir_ne_sert_plus_qu_au_module_taxe_fonciere()
+    public void Aucun_module_n_est_a_venir_et_la_vue_a_venir_n_existe_plus_dans_App()
     {
-        Assert.DoesNotMatch(@"ModuleLmnp\}""\>\s*<v:VueAVenir", Source("MainWindow.xaml"));
-        Assert.Matches(@"ModuleTaxeFonciere\}""\>\s*<v:VueAVenir", Source("MainWindow.xaml"));
+        // J26 (D48) : ancien test « la vue à venir ne sert plus qu'au module taxe fonciere », remplacé : la vue est supprimée.
+        var app = Path.Combine(SourcesAppTests.RacineDuDepot(), "src", "ImpotSource.App");
+        Assert.False(File.Exists(Path.Combine(app, "VueAVenir.xaml")));
+        Assert.False(File.Exists(Path.Combine(app, "VueAVenir.xaml.cs")));
+        var fichiers = Directory.EnumerateFiles(app, "*", SearchOption.AllDirectories)
+            .Where(f => new[] { ".xaml", ".cs", ".csproj" }.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase))
+            .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar, StringComparison.Ordinal) && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            .ToList();
+        Assert.True(fichiers.Count >= 10, "Trop peu de fichiers lus : le contrôle ne prouve rien.");
+        Assert.DoesNotContain(fichiers, f => File.ReadAllText(f).Contains("VueAVenir", StringComparison.Ordinal));
+        Assert.DoesNotContain(fichiers, f => File.ReadAllText(f).Contains("EstAVenir", StringComparison.Ordinal));
+        var coquille = new ImpotSource.Presentation.Modules.Coquille();
+        Assert.Equal(3, coquille.Modules.Count);
+        Assert.DoesNotContain(coquille.Modules, m => m.EstAVenir || m.Etat == ImpotSource.Presentation.Modules.EtatModule.AVenir);
+        Assert.Matches(@"ModuleTaxeFonciere\}""\>\s*<v:VueCadreTaxeFonciere", Source("MainWindow.xaml"));
     }
 
     [Fact]

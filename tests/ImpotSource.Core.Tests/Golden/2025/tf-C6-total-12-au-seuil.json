@@ -1,0 +1,47 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026 (taxe foncière 2026)",
+  "Cas": "C6",
+  "Nature": "construit",
+  "Source": "cas construit (D47) : bien et collectivités fictifs, taux inventés ; aucun exemple officiel ni simulateur officiel de la taxe foncière ; règles V132 (niveau d'arrondi) et V133 (seuil), non sourcées",
+  "Calcul": "Revenu net 40. Commune : 40 × 30 % = 12. Frais : 3 % × 12 = 0,36 -> 0. Total = 12. Seuil de l'art. 1657, 2 : 12 n'est pas strictement inférieur à 12 : mis en recouvrement, montant à payer 12 (V133).",
+  "References": [
+    "CGI art. 1388 (base nette = 50 % de la valeur locative cadastrale ; saisie depuis l'avis)",
+    "CGI art. 1657, 1, al. 1, 2, 4 et 5 (arrondi à l'euro, 0,50 compté pour 1)",
+    "CGI art. 1641, I-A, I-B et II (frais de gestion)",
+    "CGI art. 1657, 2 (seuil de 12 €)"
+  ],
+  "Vxx": [
+    "V132",
+    "V133"
+  ],
+  "SecondCalcul": "verificateur-fiscal, 2026-12-02 : second calcul indépendant identique (total 12 €, à payer 12 €, alternative V132 12 €)",
+  "Entrees": {
+    "RevenuNet1388": 40,
+    "Collectivites": [
+      {
+        "Collectivite": "Commune",
+        "Base": 40,
+        "TauxPourcent": 30
+      }
+    ]
+  },
+  "Attendu": {
+    "Lignes": {
+      "tf.cotisation.commune": 12,
+      "tf.frais.tfpb-gemapi": 0,
+      "tf.total": 12,
+      "tf.a-payer": 12
+    },
+    "Ecarts": {},
+    "TotalCotisations": 12,
+    "TotalFrais": 0,
+    "Total": 12,
+    "MontantAPayer": 12,
+    "NonMisEnRecouvrement": false,
+    "TotalFraisAlternatif": 0,
+    "TotalAlternatif": 12,
+    "EcartGlobal": 0,
+    "Conforme": null
+  }
+}

@@ -14,6 +14,7 @@ Avant qu'une règle ou un paramètre fiscal n'entre dans le code, tu établis, p
 3. **Référence** : article du CGI (avec alinéa) ou identifiant BOFiP (ex. BOI-IR-LIQ-20-10-…), et la loi de finances qui fixe la valeur pour ce millésime.
 4. **Date de vérification** (AAAA-MM-JJ) et URL officielle consultée.
 5. **Cas chiffré officiel** pour le test : exemple issu du BOFiP, de la brochure pratique IR ou d'une simulation sur le simulateur officiel impots.gouv.fr, avec entrées, résultat attendu et règle d'arrondi applicable.
+6. **Module Taxe foncière (D47)** : pas de simulateur officiel ; à défaut d'exemple BOFiP, tu fais le **second calcul indépendant**, à la main, de chaque cas construit avant qu'il soit figé ; toute divergence est bloquante jusqu'à son explication dans `docs/decisions.md`.
 
 ## Sources admises — et seulement elles
 WebFetch est limité aux domaines :

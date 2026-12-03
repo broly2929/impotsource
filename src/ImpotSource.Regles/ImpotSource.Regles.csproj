@@ -22,6 +22,8 @@
     <EmbeddedResource Include="Millesimes\2025\foncier.json" LogicalName="ImpotSource.Regles.Millesimes.2025.foncier.json" />
     <EmbeddedResource Include="Millesimes\2025\prelevements-sociaux.json" LogicalName="ImpotSource.Regles.Millesimes.2025.prelevements-sociaux.json" />
     <EmbeddedResource Include="Millesimes\2025\lmnp.json" LogicalName="ImpotSource.Regles.Millesimes.2025.lmnp.json" />
+    <EmbeddedResource Include="Millesimes\2025\taxe-fonciere.json" LogicalName="ImpotSource.Regles.Millesimes.2025.taxe-fonciere.json" />
+    <EmbeddedResource Include="Millesimes\2025\taxe-fonciere-dispositifs.json" LogicalName="ImpotSource.Regles.Millesimes.2025.taxe-fonciere-dispositifs.json" />
     <EmbeddedResource Include="Millesimes\2025\rfr.json" LogicalName="ImpotSource.Regles.Millesimes.2025.rfr.json" />
     <EmbeddedResource Include="Millesimes\2025\reductions-credits.json" LogicalName="ImpotSource.Regles.Millesimes.2025.reductions-credits.json" />
     <EmbeddedResource Include="Millesimes\2025\pas.json" LogicalName="ImpotSource.Regles.Millesimes.2025.pas.json" />

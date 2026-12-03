@@ -180,14 +180,14 @@ public class CoquilleLmnpFichierTests
     }
 
     [Fact]
-    public async Task Un_contenu_version_3_est_refuse()
+    public async Task Un_contenu_version_4_est_refuse()
     {
         var compte = new CompteSimule("alice");
         var stockage = new StockageMemoire();
-        stockage.Fichiers[Chemin] = FormatFichier.Ecrire(Encoding.UTF8.GetBytes("{\"contenu\":3,\"millesime\":2025,\"champs\":{},\"locationMeublee\":{}}"), ProtectionDocument.Compte(), compte);
+        stockage.Fichiers[Chemin] = FormatFichier.Ecrire(Encoding.UTF8.GetBytes("{\"contenu\":4,\"millesime\":2025,\"champs\":{},\"locationMeublee\":{}}"), ProtectionDocument.Compte(), compte);
         var (coquille, _, dialogues, _) = Nouvelle(stockage, compte);
         Assert.False(await Ouvrir(coquille, dialogues));
-        Assert.Contains("version de contenu 3", coquille.Document!.DerniereErreur!.Message, StringComparison.Ordinal);
+        Assert.Contains("version de contenu 4", coquille.Document!.DerniereErreur!.Message, StringComparison.Ordinal);
     }
 
     [Fact]

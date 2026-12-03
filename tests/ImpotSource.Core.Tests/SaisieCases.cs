@@ -12,6 +12,9 @@ internal static class SaisieCases
 {
     internal static decimal Cle(JsonElement saisie, string cle) => saisie.TryGetProperty(cle, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDecimal() : 0m;
 
+    /// <summary>Plafond d'épargne retraite : clé absente = case non saisie (null, D51), distincte d'une clé à 0 (saisie à 0).</summary>
+    internal static decimal? CleOptionnelle(JsonElement saisie, string cle) => saisie.TryGetProperty(cle, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDecimal() : null;
+
     internal static readonly HashSet<string> CasesSaisie = new(StringComparer.Ordinal)
     {
         "Situation", "0DA", "0DB", "0CF", "0CG", "0CH", "0CI", "0BT", "0AL", "0AP", "0AF",
@@ -81,8 +84,8 @@ internal static class SaisieCases
         ChargesDeductibles? charges = null;
         if (new[] { "6DE", "6EL", "6EM", "6GU", "6NS", "6PS", "6NT", "6PT", "6QR" }.Any(k => s.TryGetProperty(k, out _)))
         {
-            VersementsPer? per1 = s.TryGetProperty("6NS", out _) || s.TryGetProperty("6PS", out _) ? new VersementsPer(Cle(s, "6NS"), Cle(s, "6PS")) : null;
-            VersementsPer? per2 = s.TryGetProperty("6NT", out _) || s.TryGetProperty("6PT", out _) ? new VersementsPer(Cle(s, "6NT"), Cle(s, "6PT")) : null;
+            VersementsPer? per1 = s.TryGetProperty("6NS", out _) || s.TryGetProperty("6PS", out _) ? new VersementsPer(Cle(s, "6NS"), CleOptionnelle(s, "6PS")) : null;
+            VersementsPer? per2 = s.TryGetProperty("6NT", out _) || s.TryGetProperty("6PT", out _) ? new VersementsPer(Cle(s, "6NT"), CleOptionnelle(s, "6PT")) : null;
             charges = new ChargesDeductibles(Cle(s, "6DE"), enfantsMajeurs, Cle(s, "6GU"), per1, per2, Coche(s, "6QR"));
         }
 

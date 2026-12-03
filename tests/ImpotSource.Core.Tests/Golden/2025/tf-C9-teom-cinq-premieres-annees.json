@@ -1,0 +1,57 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026 (taxe foncière 2026)",
+  "Cas": "C9",
+  "Nature": "construit",
+  "Source": "cas construit (D47) : bien et collectivités fictifs, taux inventés ; aucun exemple officiel ni simulateur officiel de la taxe foncière ; règles V132 (niveau d'arrondi) et V133 (seuil), non sourcées",
+  "Calcul": "Revenu net 3 600. Commune : 3 600 × 22,10 % = 795,6 -> 796. TEOM : part fixe 3 600 × 2,90 % = 104,4 -> 104 ; part incitative saisie 86 ; TEOM = 104 + 86 = 190. Frais commune : 3 % × 796 = 23,88 -> 24. Frais TEOM pendant les cinq premières années de la part incitative, sur toute la TEOM part fixe comprise (CGI art. 1641, I-A, h) : 3 % × 190 = 5,70 -> 6 (au taux de 8 % : 15,20 -> 15). Total = 796 + 190 + 24 + 6 = 1 016. Lecture alternative de V132 : TEOM 190 × 2 % = 3,80 -> 4 et 190 × 1 % = 1,90 -> 2, soit 6 ; commune 796 × 2 % = 15,92 -> 16 et 796 × 1 % = 7,96 -> 8, soit 24.",
+  "References": [
+    "CGI art. 1388 (base nette = 50 % de la valeur locative cadastrale ; saisie depuis l'avis)",
+    "CGI art. 1657, 1, al. 1, 2, 4 et 5 (arrondi à l'euro, 0,50 compté pour 1)",
+    "CGI art. 1641, I-A, I-B et II (frais de gestion)",
+    "CGI art. 1657, 2 (seuil de 12 €)",
+    "CGI art. 1641, I-A, h (TEOM, cinq premières années de la part incitative : 3 %)",
+    "BOI-IF-AUT-90-10-20240703 § 410",
+    "CGI art. 1522 bis, I (cité seulement par renvoi de l'art. 1641, I-A, h, non lu mot à mot)"
+  ],
+  "Vxx": [
+    "V132"
+  ],
+  "SecondCalcul": "verificateur-fiscal, 2026-12-02 : second calcul indépendant identique (total 1 016 €, à payer 1 016 €, alternative V132 1 016 €)",
+  "Entrees": {
+    "RevenuNet1388": 3600,
+    "Collectivites": [
+      {
+        "Collectivite": "Commune",
+        "Base": 3600,
+        "TauxPourcent": 22.1
+      }
+    ],
+    "Teom": {
+      "TauxPourcent": 2.9,
+      "PartIncitative": 86,
+      "CinqPremieresAnnees": true
+    }
+  },
+  "Attendu": {
+    "Lignes": {
+      "tf.cotisation.commune": 796,
+      "tf.base-teom": 3600,
+      "tf.cotisation.teom": 190,
+      "tf.frais.tfpb-gemapi": 24,
+      "tf.frais.teom": 6,
+      "tf.total": 1016,
+      "tf.a-payer": 1016
+    },
+    "Ecarts": {},
+    "TotalCotisations": 986,
+    "TotalFrais": 30,
+    "Total": 1016,
+    "MontantAPayer": 1016,
+    "NonMisEnRecouvrement": false,
+    "TotalFraisAlternatif": 30,
+    "TotalAlternatif": 1016,
+    "EcartGlobal": 0,
+    "Conforme": null
+  }
+}

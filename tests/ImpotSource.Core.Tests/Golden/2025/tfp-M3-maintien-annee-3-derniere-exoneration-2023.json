@@ -1,0 +1,66 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026 (taxe foncière 2026)",
+  "Cas": "M3",
+  "Nature": "construit",
+  "Source": "cas construit (D47, D49) : bien, avis et personne fictifs, taux inventés ; aucun exemple officiel ni simulateur officiel de la taxe foncière ; seuils de l'art. 1417 et âges lus dans les sources admises (D49)",
+  "Calcul": "Avis de base X : revenu net 2 000 ; commune 40 % = 800 ; EPCI 5 % = 100 ; frais 3 % × 900 = 27 ; TEOM 10 % = 200, frais 8 % = 16 ; total 1 143 (part TFPB frais compris 927, TEOM et frais 216). Dernière exonération du I en 2023 (ASPA, art. 1390) : année 3 du maintien, habitation principale : abattement de 2/3 sur la base. Total avant dispositifs 1143 ; exonération 0 ; dégrèvement 0 ; total 525 ; à payer 525.",
+  "References": [
+    "CGI art. 1390, II, 2° ; BOI-IF-TFB-10-55-30-20230627 § 20, 40 et 50",
+    "CGI art. 1657, 1 et 2 ; CGI art. 1641 (frais)"
+  ],
+  "Vxx": [
+    "V132",
+    "V143"
+  ],
+  "SecondCalcul": "verificateur-fiscal, 2026-12-03 : identique (525 €, à payer 525 €)",
+  "Entrees": {
+    "RevenuNet1388": 2000,
+    "Collectivites": [
+      {
+        "Collectivite": "Commune",
+        "Base": 2000,
+        "TauxPourcent": 40
+      },
+      {
+        "Collectivite": "EpciFiscalitePropre",
+        "Base": 2000,
+        "TauxPourcent": 5
+      }
+    ],
+    "Teom": {
+      "TauxPourcent": 10
+    },
+    "Situation": {
+      "Occupation": "HabitationPrincipale",
+      "Maintien": {
+        "Origine": "Art1390",
+        "DerniereAnneeExoneration": 2023
+      }
+    }
+  },
+  "Attendu": {
+    "Lignes": {
+      "tf.cotisation.commune": 267,
+      "tf.cotisation.epci": 33,
+      "tf.frais.tfpb-gemapi": 9,
+      "tf.base-teom": 2000,
+      "tf.cotisation.teom": 200,
+      "tf.frais.teom": 16,
+      "tf.total": 525,
+      "tf.a-payer": 525
+    },
+    "TotalAvantDispositifs": 1143,
+    "Exoneration": 0,
+    "Degrevement": 0,
+    "TotalCotisations": 500,
+    "TotalFrais": 25,
+    "Total": 525,
+    "MontantAPayer": 525,
+    "NonMisEnRecouvrement": false,
+    "Dispositifs": {
+      "tf.dispositif.maintien": true
+    },
+    "Mentions": []
+  }
+}

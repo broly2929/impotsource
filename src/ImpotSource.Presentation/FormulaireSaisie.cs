@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using ImpotSource.Presentation.Parcours;
 
 namespace ImpotSource.Presentation;
 
@@ -9,7 +10,7 @@ namespace ImpotSource.Presentation;
 /// Ensemble des champs de saisie : cases de la déclaration (catalogue) et alternatives de l'optimiseur. Chaque modification d'un texte revalide tous les champs
 /// (le passage en couple change les obligations et les cases du déclarant 2), puis met à jour la liste globale des erreurs.
 /// </summary>
-public sealed class FormulaireSaisie : INotifyPropertyChanged
+public sealed class FormulaireSaisie : INotifyPropertyChanged, ISaisieParcours
 {
     private readonly Dictionary<string, ChampSaisie> _parCode = new(StringComparer.Ordinal);
     private IReadOnlyList<ErreurSaisie> _erreurs = Array.Empty<ErreurSaisie>();
@@ -41,6 +42,10 @@ public sealed class FormulaireSaisie : INotifyPropertyChanged
 
     /// <summary>Champ par code (« 1AJ », « AltFraisReels1 »).</summary>
     public ChampSaisie this[string code] => _parCode.TryGetValue(code, out var champ) ? champ : throw new ArgumentException("Champ inconnu : " + code, nameof(code));
+
+    IChampParcours ISaisieParcours.this[string code] => this[code];
+
+    IEnumerable<IChampParcours> ISaisieParcours.ChampsParcours => Champs.Concat(ChampsVariantes);
 
     /// <summary>Vrai si la situation saisie est marié(e) ou pacsé(e).</summary>
     public bool EstCouple => _couple;

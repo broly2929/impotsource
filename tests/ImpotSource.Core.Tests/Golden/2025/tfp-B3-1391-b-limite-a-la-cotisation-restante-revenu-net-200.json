@@ -1,0 +1,66 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026 (taxe foncière 2026)",
+  "Cas": "B3",
+  "Nature": "construit",
+  "Source": "cas construit (D47, D49) : bien, avis et personne fictifs, taux inventés ; aucun exemple officiel ni simulateur officiel de la taxe foncière ; seuils de l'art. 1417 et âges lus dans les sources admises (D49)",
+  "Calcul": "Avis de revenu net 200 : cotisation hors TEOM frais compris 93 < 100 : dégrèvement limité à 93 (V139 ; lecture alternative hors frais : 90, total 25). Total avant dispositifs 115 ; exonération 0 ; dégrèvement 93 ; total 22 ; à payer 22. Lecture alternative : V139 : cotisation restante hors frais 90 -> dégrèvement 90, total 25.",
+  "References": [
+    "CGI art. 1391 B ; CGI art. 1417, I ; BOI-IF-TFB-10-55-40-20230627 § 30, 50, 80",
+    "CGI art. 1657, 1 et 2 ; CGI art. 1641 (frais)"
+  ],
+  "Vxx": [
+    "V132",
+    "V139"
+  ],
+  "SecondCalcul": "verificateur-fiscal, 2026-12-03 : identique (22 €, à payer 22 €)",
+  "Entrees": {
+    "RevenuNet1388": 200,
+    "Collectivites": [
+      {
+        "Collectivite": "Commune",
+        "Base": 200,
+        "TauxPourcent": 40
+      },
+      {
+        "Collectivite": "EpciFiscalitePropre",
+        "Base": 200,
+        "TauxPourcent": 5
+      }
+    ],
+    "Teom": {
+      "TauxPourcent": 10
+    },
+    "Situation": {
+      "DateNaissance": "1959-06-01",
+      "Occupation": "HabitationPrincipale",
+      "Rfr": 5000,
+      "Parts": 1
+    }
+  },
+  "Attendu": {
+    "Lignes": {
+      "tf.cotisation.commune": 80,
+      "tf.cotisation.epci": 10,
+      "tf.frais.tfpb-gemapi": 3,
+      "tf.base-teom": 200,
+      "tf.cotisation.teom": 20,
+      "tf.frais.teom": 2,
+      "tf.degrevement": -93,
+      "tf.total": 22,
+      "tf.a-payer": 22
+    },
+    "TotalAvantDispositifs": 115,
+    "Exoneration": 0,
+    "Degrevement": 93,
+    "TotalCotisations": 110,
+    "TotalFrais": 5,
+    "Total": 22,
+    "MontantAPayer": 22,
+    "NonMisEnRecouvrement": false,
+    "Dispositifs": {
+      "tf.dispositif.1391-b": true
+    },
+    "Mentions": []
+  }
+}

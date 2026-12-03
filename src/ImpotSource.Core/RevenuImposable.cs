@@ -166,6 +166,7 @@ public static class RevenuImposable
         // Ordre d'imputation (simulateur officiel, cas V53 et V53b) : CSG déductible (6DE + calculée), pensions alimentaires (NON SOURCÉ), puis PER
         // sur le reste du revenu brut global ; seule la déduction PER effective est réintégrée au revenu fiscal de référence.
         var deductionPer = 0m;
+        EpargneRetraite.Controler(charges.PerDeclarant1, charges.PerDeclarant2, charges.Mutualisation);
         if (charges.PerDeclarant1 is not null || charges.PerDeclarant2 is not null)
         {
             var per = EpargneRetraite.Calculer(

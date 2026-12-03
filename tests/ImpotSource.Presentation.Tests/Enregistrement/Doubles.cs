@@ -247,6 +247,30 @@ internal sealed class DialoguesScriptes : IDialogues
         return Prendre("repriseIr", ConfirmationsReprise);
     }
 
+    /// <summary>Réponses à la confirmation d'effacement des cases d'une porte du parcours (J29, D50) : vrai = « Oui ».</summary>
+    public Queue<bool> ConfirmationsEffacementParcours { get; } = new();
+
+    /// <summary>Listes de changements présentées à la confirmation d'effacement du parcours.</summary>
+    public List<IReadOnlyList<ImpotSource.Presentation.Modules.ChangementCaseIr>> EffacementsParcoursPresentes { get; } = [];
+
+    public bool ConfirmerEffacementParcours(IReadOnlyList<ImpotSource.Presentation.Modules.ChangementCaseIr> changements)
+    {
+        EffacementsParcoursPresentes.Add(changements);
+        return Prendre("effacementParcours", ConfirmationsEffacementParcours);
+    }
+
+    /// <summary>Réponses à la confirmation de suppression d'un logement (J32) : vrai = « Oui ».</summary>
+    public Queue<bool> ConfirmationsSuppressionLogement { get; } = new();
+
+    /// <summary>Textes présentés à la confirmation de suppression d'un logement.</summary>
+    public List<string> SuppressionsLogementPresentees { get; } = [];
+
+    public bool ConfirmerSuppressionLogement(string message)
+    {
+        SuppressionsLogementPresentees.Add(message);
+        return Prendre("suppressionLogement", ConfirmationsSuppressionLogement);
+    }
+
     public void AfficherErreur(string message)
     {
         Journal.Add("erreur");

@@ -126,6 +126,26 @@ et **taxe foncière** (à venir : mention seulement, **hors du périmètre fonct
 - **Reprise du bilan d'un comptable (D46, J23d)** : dans chaque immobilisation amortissable, zone « Je n'ai pas la durée » : durée proposée = valeur d'origine ÷ dotation d'une année pleine (saisie, ou
   différence de deux cumuls de fin d'années pleines successives), valeur exacte et entier le plus proche, avertissements (première année partielle, durée non entière : composants) ; la durée n'est
   remplie qu'à la demande et rien de la zone n'est enregistré. Guide : cas « bilan seul » (jeu G4). Sans effet de calcul.
+- **Amendement J25 (D47, 2026-12-02) — taxe foncière** : la **taxe foncière entre dans le périmètre** : taxe foncière sur les propriétés bâties (TFPB) de l'année **2026**, rangée dans le
+  millésime revenus 2025 / imposition 2026 ; **option A** (recalcul et contrôle de l'avis : base × taux par collectivité, frais de gestion de l'art. 1641, arrondis de l'art. 1657, 1, seuil de 12 €
+  de l'art. 1657, 2, trace), puis **option B sans l'art. 1391 B ter** (exonérations et dégrèvement personnels, J27). Taux et bases **saisis** depuis l'avis de l'utilisateur ; aucun taux communal fourni.
+  Avis saisi tel quel (indivision : sans répartition). Découpage : J25 Core et Regles (aucun effet à l'écran), J26 écran, fichier et mode vérification, J27 dispositifs personnels. L'état
+  **« à venir » est conservé à l'écran jusqu'à J26**.
+- **Amendement J26 (D48, 2026-12-02, 0.26.0) — module Taxe foncière disponible** : le module **taxe foncière est disponible** ; l'état « à venir » ne vaut plus pour aucun module (la mention des premières lignes de cette section et celle de l'amendement J25 sont périmées).
+  Écran « Taxe foncière 2026 » : revenu net cadastral (art. 1388) ; commune et intercommunalité, puis zone repliable « Cas particuliers » (syndicat, TSE, GEMAPI, taxe additionnelle d'Île-de-France) ; zone repliable « TEOM » (taux, base lue, part incitative,
+  case « cinq premières années de la part incitative », cotisation lue) ; valeurs lues sur l'avis (frais par catégorie, total, montant à payer), toutes facultatives ; zone « J'ai la valeur locative cadastrale » (base proposée = valeur locative réduite de l'abattement
+  de l'art. 1388, arrondie à l'euro, recopiée sur demande dans le seul champ « Revenu net cadastral », jamais enregistrée). Libellés génériques, aide par champ et fenêtre d'aide non modale (D45). **Contrôle de l'avis** : recalcul à chaque modification, tableau ligne par ligne,
+  écarts à 0 €, trace, mentions (« ImpotSource simule, il ne conseille pas » ; propriétés non bâties et taxe d'habitation sur les résidences secondaires non prises en compte). Aucune règle nouvelle ; le module ne lit rien du module IR (RFR et parts : J27).
+- **Amendement J27 (D49, 2026-12-03, 0.27.0) — dispositifs personnels** : zone « Ma situation » (date de naissance, ASPA ou ASI, AAH, occupation, maintien, quote-part, RFR des revenus 2025, parts) ; exonérations des art. 1390 I (ASPA, ASI), de l'extension AAH (BOFiP) et de l'art. 1391 I,
+  maintien (1390 II, 1391 II), dégrèvement de 100 € de l'art. 1391 B ; seuils de l'art. 1417 I de la métropole ; TEOM jamais concernée. RFR et parts saisis, ou repris du module IR **au clic** sur « Reprendre de l'impôt sur le revenu » (contrat neutre de la coquille, jamais de copie continue).
+  Plafonnement de l'art. 1391 B ter non calculé (mention neutre sous le seuil de l'art. 1417 II). Cas non sourcés V138 à V144.
+- **Amendement J29 (D50, 2026-12-03, 0.28.0) — parcours par questions** : le module **IR** a deux vues sur **une seule saisie** : le **parcours par questions** (vue d'ouverture) et la **vue experte**
+  (l'écran existant, inchangé). Le parcours pose des questions de la vie courante et remplit les mêmes cases ; il **ne calcule rien** (aucun appel au moteur ni à l'optimiseur, aucune constante fiscale) et
+  ne recommande rien (une option est demandée comme un fait). J29 couvre la famille (situation, années de naissance, enfants à charge et en résidence alternée, parent isolé), les salaires (frais réels ou
+  déduction forfaitaire de 10 %), les pensions et retraites et le prélèvement à la source (retenue à la source, acomptes) ; les autres cases sont nommées et renvoyées vers la vue experte. Suite : J30
+  (reste de l'IR, résultat en phrases), J31 (taxe foncière), J32 (location meublée), J33 (foyers types, glossaire complet) ; note `docs/cadrage-parcours-questions.md`.
+- **Ajout J31 (D50, 2026-12-03, 0.30.0)** : le module **Taxe foncière** a aussi un **parcours par questions** (même principe que celui de l'IR : une seule saisie, partagée avec la vue experte existante, qui reste inchangée) et un **résultat en phrases** (montants lus dans le résultat du moteur, « d'où vient ce montant » pour chaque phrase, mentions légales). Le parcours lit l'avis de taxe foncière (lignes des collectivités, taxe des ordures ménagères, frais, totaux) puis, facultativement, la situation de la personne (date de naissance, allocations, occupation, indivision, revenu fiscal de référence, nombre de parts) ; il ne calcule rien. Le maintien d'une exonération, la base de la taxe des ordures ménagères lue sur l'avis, la part incitative, ses cinq premières années et la valeur locative cadastrale restent en vue experte. Suite : J32 (location meublée), J33.
+- **Ajout J32 (D50, 2026-12-03, 0.31.0)** : le module **Location meublée** a aussi un **parcours par questions** et un **résultat en phrases** (même principe : une seule saisie, partagée avec la vue experte existante, qui reste inchangée ; montants lus dans le résultat, jamais recalculés ; mentions légales). Le parcours demande, pour chaque personne du foyer, le régime (aucun, régime simplifié, réel calculé par ImpotSource, réel déjà calculé) ; le régime simplifié et le résultat déjà calculé s'écrivent dans les cases du module Impôt sur le revenu, le réel calculé par ImpotSource se décrit logement par logement (loyers, charges, achats, vente, amortissements mis de côté), puis les frais de l'activité et les déficits des années passées. Il ne calcule rien. Un régime est exclusif par personne ; les éléments qu'il ne demande pas (logement loué aucun jour de l'année, valeur de l'occupation privée, dates de sortie, comptabilité super simplifiée, plusieurs éléments de même nature, revenus de source étrangère, colonne mêlant régime simplifié et réel) restent dans la vue experte. Pas de reprise de la taxe foncière dans ce parcours (seule la taxe foncière de l'avis est une question).
 
 ## 3. Architecture
 
@@ -181,6 +201,14 @@ Contraintes vérifiées par `tests/ImpotSource.Architecture.Tests` et par l'anal
 - **Menu Fichier commun** (Ouvrir, Enregistrer, Enregistrer sous, Importer une déclaration PDF), qui agit sur le foyer quel que soit le module actif.
 - **Amendement (D45, J23c)** : dans un module, les onglets de saisie précèdent les onglets de résultat et les groupes sont visibles ; chaque champ porte une aide courte ; le guide d'un module
   peut s'ouvrir dans une fenêtre non modale à côté de la saisie.
+- **Amendement J29 (D50, 2026-12-03)** : le module IR s'ouvre sur le **parcours par questions** (page unique qui se déroule : les questions utiles apparaissent au fil des réponses, panneau de résultat
+  permanent à droite, mis à jour à chaque réponse, sans défilement horizontal à 1 000 px) ; un bouton **« Vue experte »** toujours visible y mène, et **« Parcours par questions »** en revient, sans perte
+  (aucune vue mémorisée d'une session à l'autre ; le module actif au démarrage reste l'IR). Une réponse est visible dans la vue experte et une case saisie en vue experte est relue par le parcours ; une
+  question ne dépend que d'une réponse précédente, jamais d'un seuil fiscal ni d'un âge ; une case remplie que le parcours ne sait pas exprimer y est affichée **en lecture seule** (« Renseigné dans la vue
+  experte : case … »), jamais effacée ; répondre « non » à une question dont des cases sont remplies demande une confirmation. Vocabulaire : mot simple d'abord, terme officiel entre parenthèses, jamais un
+  sigle seul ; aide par question (infobulle et bouton « ? », D45) ; **glossaire** (terme, explication simple, source admise) dans le parcours seulement ; la vue experte est inchangée.
+- **Ajout J31 (D50, 2026-12-03, 0.30.0)** : le module **Taxe foncière** s'ouvre lui aussi sur le **parcours par questions** (page unique, deux sections : « Lire votre avis de taxe foncière » et « Votre situation », cette dernière facultative), avec le résultat **en phrases** à droite ; le bouton **« Vue experte »** (toujours visible) mène à l'écran existant du module, qui est inchangé, et **« Parcours par questions »** en revient, sans perte ni saisie dupliquée (aucune vue mémorisée d'une session à l'autre). Une case saisie en vue experte que le parcours ne demande pas est affichée en lecture seule ; elle n'est jamais effacée par une question, sauf par la réponse « non » à la question des ordures ménagères, qui efface après confirmation toutes les cases de cette taxe (la confirmation liste chaque case, sans code). Aucun code de case n'est affiché dans ce parcours. Fenêtre à 1 000 px : aucun défilement horizontal.
+- **Ajout J32 (D50, 2026-12-03, 0.31.0)** : le module **Location meublée** s'ouvre lui aussi sur le **parcours par questions** (page unique : régimes par personne, loyers du régime simplifié, résultat déjà calculé, zone « Vos logements loués au régime réel » avec son sélecteur, charges, achats, frais de l'activité, cas particuliers), avec le résultat **en phrases** à droite ; le bouton **« Vue experte »** (toujours visible) mène à l'écran existant du module, inchangé, et **« Parcours par questions »** en revient, sans perte ni saisie dupliquée (aucune vue mémorisée d'une session à l'autre). Le bouton « Reprendre dans l'impôt sur le revenu » existant est repris dans le parcours. Supprimer un logement demande une confirmation.
 
 ### Import de l'avis (D7)
 - v1 : saisie manuelle des éléments de l'avis.
@@ -198,6 +226,16 @@ Comparaison de trois sources pour un même foyer : **déclaration préremplie**,
 Pendant le développement : toute divergence avec le simulateur officiel est un bug bloquant jusqu'à son
 explication dans `docs/decisions.md`.
 
+**Amendement J25 (D47, 2026-12-02) — module Taxe foncière** : le mode vérification compare le **recalcul** de la taxe foncière à l'**avis saisi**, ligne par ligne ; tolérance **0 €** par ligne et
+sur le total, avec la lecture retenue du niveau d'arrondi (V132) ; tout écart est signalé avec la ligne de trace concernée. Aucun simulateur officiel n'existe pour ce module : la règle du
+paragraphe précédent y est remplacée par celle du § 9.
+
+**Amendement J26 (D48, 2026-12-02) — le contrôle est à l'écran** : le mode vérification de la taxe foncière est affiché par le module (tableau ligne par ligne : recalcul, valeur lue sur l'avis, écart ; total ; montant à payer) ; chaque écart non nul est signalé par un message neutre
+(« Écart de 1 € sur la ligne Commune »), avec le rappel de V132 (autre lecture du niveau d'arrondi, à titre d'information) et la trace ; aucune invitation à réclamer, aucun conseil.
+
+**Amendement J27 (D49, 2026-12-03) — dispositifs personnels** : sans dispositif, le contrôle est inchangé ; quand un dispositif s'applique, des lignes « Exonération (art. …) » et « Dégrèvement (art. 1391 B) » (négatives, sans valeur d'avis) s'ajoutent avant le total ; le total et le montant à payer
+comparés à l'avis sont ceux **après** dispositifs, seuil de 12 € apprécié après eux (V140). Chaque dispositif est affiché « appliqué » ou « non appliqué » avec le motif et la valeur en cause, en termes neutres (« d'après la saisie »).
+
 ## 7. Données et sécurité (D5, D6)
 
 - **Aucune donnée utilisateur dans git.** Golden uniquement sur foyers fictifs ou exemples officiels, marqués
@@ -211,6 +249,16 @@ explication dans `docs/decisions.md`.
   (fichier toujours lisible par 0.15 à 0.18), **contenu 2 sinon**. Règle de lecture : contenus 1 et 2 ; un fichier contenu 1 (0.15 à 0.18) s'ouvre avec un module LMNP vide ; toute version autre que 1 et 2,
   toute section inconnue ou répétée, une section dans un contenu 1, un contenu 2 sans section ou un champ de section invalide est refusé, sans rien modifier. Chiffrement inchangé (D28).
   - **Amendement J19 (correctifs de relecture)** : une section dont la **forme** est invalide (objet, propriétés connues et non répétées, types JSON, valeurs énumérées, au plus 1 000 éléments par tableau) est refusée ; un **texte de champ invalide** (montant, date, entier) est rechargé tel quel et signalé à l'écran par le champ, comme dans l'IR (le fichier reste lisible). À l'écriture, un substitut Unicode isolé dans un texte de section est refusé (jamais de U+FFFD silencieux).
+- **Amendement J26 (0.26.0) — contenu version 3** : section `"taxeFonciere"` (la **saisie** du module Taxe foncière : textes tels que saisis et état de la case, jamais un résultat ni la valeur locative). Règle d'écriture : **contenu 3 si la section « taxeFonciere » n'est pas vide**
+  (avec la section « locationMeublee » si elle n'est pas vide) ; sinon **contenu 2 si « locationMeublee » n'est pas vide** ; sinon **contenu 1** ; les contenus 1 et 2 sont écrits octet pour octet comme en 0.25.0. Règle de lecture : contenus 1, 2 et 3 ; contenu 1 : aucune section ; contenu 2 : au moins une
+  section, « taxeFonciere » refusée ; contenu 3 : « taxeFonciere » obligatoire, « locationMeublee » facultative ; toute autre version, toute section inconnue, répétée ou de forme invalide est refusée, sans rien modifier (ni IR, ni LMNP, ni taxe foncière) ; un texte de champ invalide est rechargé tel quel et signalé
+  par le champ. Un fichier de contenu 3 **n'est pas lisible par 0.25.0 et les versions antérieures** ; ouvrir un fichier de contenu 1 ou 2 vide le module Taxe foncière. Chiffrement inchangé (D28).
+- **Amendement J27 (0.27.0, D49)** : objet facultatif `"situation"` dans la section « taxeFonciere » (saisie de « Ma situation », textes tels que saisis) ; **contenu 3 inchangé** ; un fichier de 0.26.0 se relit tel quel ; contenus 1 et 2, et contenu 3 sans « situation », écrits octet pour octet comme en 0.26.0 ;
+  un fichier portant « situation » n'est pas lisible par 0.26.0.
+- **Amendement J29 (0.28.0, D50)** : le parcours par questions **n'ajoute rien au fichier** : les réponses se déduisent des cases ; contenus 1, 2 et 3 écrits octet pour octet comme en 0.27.0 ; un fichier
+  écrit depuis le parcours s'ouvre avec 0.27.0, et réciproquement.
+- **Ajout J31 (0.30.0, D50)** : le parcours par questions de la taxe foncière **n'ajoute rien au fichier** non plus : les réponses se déduisent des champs ; contenus 1, 2 et 3 écrits octet pour octet comme en 0.29.0 ; un fichier écrit depuis ce parcours s'ouvre avec 0.29.0, et réciproquement.
+- **Ajout J32 (0.31.0, D50)** : le parcours par questions de la location meublée **n'ajoute rien au fichier** non plus : les réponses se déduisent des champs ; contenus 1, 2 et 3 écrits octet pour octet comme en 0.30.0 ; un fichier écrit depuis ce parcours s'ouvre avec 0.30.0, et réciproquement.
 - Aucune communication réseau, aucune télémétrie.
 
 ## 8. Distribution (D9)
@@ -227,6 +275,11 @@ explication dans `docs/decisions.md`.
   vers le dépôt d'archive ; debugger sur anomalie. Détails dans `CLAUDE.md`.
 - **Sources fiscales admises** (D25) : CGI et code de la sécurité sociale (Légifrance), ordonnance n° 96-50 (JO / Légifrance), lois de finances (JO),
   BOFiP-Impôts, brochure pratique IR, simulateur officiel impots.gouv.fr ; toute autre source est refusée.
+- **Amendement J25 (D47, 2026-12-02) — règle de remplacement du simulateur pour le module Taxe foncière** (aucun simulateur officiel de la taxe foncière) : toute divergence entre le
+  calcul du module et un exemple officiel, ou entre deux calculs indépendants d'un cas construit, est un bug bloquant jusqu'à son explication dans `docs/decisions.md` ; un écart constaté par
+  Broly entre le module et son propre avis, **hors dépôt**, devient un cas construit fictif équivalent (jamais une copie), puis suit la même règle. Golden du module, par ordre de force probante :
+  exemple officiel BOFiP, cas construit à double calcul indépendant du verificateur-fiscal, avis fictif reconstitué ; tous `"FoyerFictif": true` avec une `"Source"` explicite ; un golden construit
+  est remplacé dès qu'un exemple officiel existe.
 - **CI** (`.github/workflows/ci.yml`) : **uniquement sur push vers `main` du dépôt impotsource** (clôture de
   journée), Windows : build et tests de la solution complète en Release, garde des données, contrôle des
   licences NuGet. **Rien sur le dépôt d'archive.**
@@ -242,6 +295,11 @@ explication dans `docs/decisions.md`.
 - Mise à jour automatique, télémétrie, synchronisation en ligne.
 - Applications mobiles ou web, autres systèmes d'exploitation que Windows pour l'application.
 - **Taxe foncière** (D40) : module affiché « à venir », sans saisie ni calcul ; son entrée dans le périmètre exige un amendement de ce document et une décision.
+  - **Amendement J25 (D47, 2026-12-02)** : la TFPB 2026 entre dans le périmètre (§ 2, « Modules ») ; la puce ci-dessus ne vaut plus que pour l'écran, « à venir » jusqu'à J26.
+    **Restent hors périmètre** : la taxe foncière sur les propriétés non bâties (TFPNB) ; la taxe d'habitation sur les résidences secondaires ; le calcul de la valeur locative cadastrale ;
+    le plafonnement de l'art. 1391 B ter ; la projection de l'année suivante ; plusieurs biens (un seul avis) ; l'import du PDF de l'avis ; le téléchargement ou l'embarquement de taux communaux.
+  - **Amendement J26 (D48, 2026-12-02)** : la puce « à venir » ci-dessus ne vaut plus : le module est disponible (§ 2, amendement J26) ; les exclusions de l'amendement J25 restent hors périmètre.
+  - **Amendement J27 (D49, 2026-12-03)** : restent aussi hors périmètre le calcul du plafonnement de l'art. 1391 B ter, les dégrèvements sur demande (art. 1389), les seuils d'outre-mer et de l'art. 1417 I bis, le veuvage (BOI-IF-TFB-10-55-20 § 30), l'indivision successorale (BOI-IF-TFB-10-55-10 § 140) et l'art. 1391 B bis.
 
 ### Réductions et crédits d'impôt hors v1 (D20)
 Le périmètre couvert est décrit au § 2, « Réductions et crédits d'impôt (D20) ».

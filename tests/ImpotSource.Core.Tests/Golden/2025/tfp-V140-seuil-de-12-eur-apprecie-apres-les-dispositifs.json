@@ -1,0 +1,68 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026 (taxe foncière 2026)",
+  "Cas": "V140",
+  "Nature": "construit",
+  "Source": "cas construit (D47, D49) : bien, avis et personne fictifs, taux inventés ; aucun exemple officiel ni simulateur officiel de la taxe foncière ; seuils de l'art. 1417 et âges lus dans les sources admises (D49)",
+  "Calcul": "Avis de revenu net 100 : total 57 avant dispositifs ; 1391 B limité à 46 (cotisation restante frais compris) : total 11 < 12, non mis en recouvrement : à payer 0 (lecture alternative : 11). Total avant dispositifs 57 ; exonération 0 ; dégrèvement 46 ; total 11 ; à payer 0. Lecture alternative : V140 : seuil apprécié avant dispositifs -> à payer 11.",
+  "References": [
+    "CGI art. 1391 B ; CGI art. 1417, I ; BOI-IF-TFB-10-55-40-20230627 § 30, 50, 80",
+    "CGI art. 1657, 2",
+    "CGI art. 1657, 1 et 2 ; CGI art. 1641 (frais)"
+  ],
+  "Vxx": [
+    "V132",
+    "V133",
+    "V140"
+  ],
+  "SecondCalcul": "verificateur-fiscal, 2026-12-03 : identique (11 €, à payer 0 €)",
+  "Entrees": {
+    "RevenuNet1388": 100,
+    "Collectivites": [
+      {
+        "Collectivite": "Commune",
+        "Base": 100,
+        "TauxPourcent": 40
+      },
+      {
+        "Collectivite": "EpciFiscalitePropre",
+        "Base": 100,
+        "TauxPourcent": 5
+      }
+    ],
+    "Teom": {
+      "TauxPourcent": 10
+    },
+    "Situation": {
+      "DateNaissance": "1955-02-02",
+      "Occupation": "HabitationPrincipale",
+      "Rfr": 5000,
+      "Parts": 1
+    }
+  },
+  "Attendu": {
+    "Lignes": {
+      "tf.cotisation.commune": 40,
+      "tf.cotisation.epci": 5,
+      "tf.frais.tfpb-gemapi": 1,
+      "tf.base-teom": 100,
+      "tf.cotisation.teom": 10,
+      "tf.frais.teom": 1,
+      "tf.degrevement": -46,
+      "tf.total": 11,
+      "tf.a-payer": 0
+    },
+    "TotalAvantDispositifs": 57,
+    "Exoneration": 0,
+    "Degrevement": 46,
+    "TotalCotisations": 55,
+    "TotalFrais": 2,
+    "Total": 11,
+    "MontantAPayer": 0,
+    "NonMisEnRecouvrement": true,
+    "Dispositifs": {
+      "tf.dispositif.1391-b": true
+    },
+    "Mentions": []
+  }
+}

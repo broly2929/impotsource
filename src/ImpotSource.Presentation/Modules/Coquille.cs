@@ -3,15 +3,17 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using ImpotSource.Presentation.Enregistrement;
+using ImpotSource.Presentation.Exemples;
 using ImpotSource.Presentation.Import.Empreinte;
 using ImpotSource.Presentation.Modules.Ir;
 using ImpotSource.Presentation.Modules.Lmnp;
 using ImpotSource.Presentation.Modules.TaxeFonciere;
+using ImpotSource.Regles;
 
 namespace ImpotSource.Presentation.Modules;
 
 /// <summary>
-/// Coquille de l'application (D40) : liste ordonnée des modules (IR, LMNP, taxe foncière) ; seule elle relie le module LMNP au fichier du foyer (section « locationMeublee », contenu 2) et au module IR (reprise des cases calculées), module actif (IR au démarrage, non mémorisé), en-tête commun (nom, version, millésime,
+/// Coquille de l'application (D40) : liste ordonnée des modules (IR, LMNP, taxe foncière) ; seule elle relie les modules LMNP et Taxe foncière au fichier du foyer (sections « locationMeublee », contenu 2, et « taxeFonciere », contenu 3, J26) et le module LMNP au module IR (reprise des cases calculées), module actif (IR au démarrage, non mémorisé), en-tête commun (nom, version, millésime,
 /// mention légale), et document du foyer et titre de fenêtre délégués au <see cref="MainViewModel"/> de l'IR (relayés). Chaque module garde son ViewModel pendant toute la
 /// session : changer de module ne touche ni la saisie, ni le résultat, ni le document, et ne recalcule rien. Aucun calcul ici.
 /// </summary>
@@ -33,16 +35,38 @@ public sealed class Coquille : INotifyPropertyChanged
     {
         ArgumentNullException.ThrowIfNull(ir);
         _ir = new ModuleIr(ir);
+        // J29 (D50) : le parcours par questions confirme, par les dialogues attachés, l'effacement des cases d'une porte répondue « non » ; sans dialogue, rien ne change.
+        _ir.Parcours.Confirmation = changements => _dialogues?.ConfirmerEffacementParcours(changements) ?? false;
         _lmnp = new ModuleLmnp(ir.ParametresLmnp);
         ir.EnregistrerSection(_lmnp);
         _lmnp.DefinirRecepteurIr(AppliquerRepriseDansIr);
-        Modules = [_ir, _lmnp, new ModuleTaxeFonciere()];
+        _lmnp.DefinirSaisieIr(ir.Formulaire);
+        // J32 (D50) : le parcours de la location meublée écrit les cases de l'IR par l'interface neutre de sa saisie, confirme l'effacement par les dialogues attachés (les clés internes du module ne sont jamais présentées) et reçoit le résultat de l'IR par un contrat neutre.
+        _lmnp.Parcours.Confirmation = changements => _dialogues?.ConfirmerEffacementParcours(changements.Select(c => c.Code.Contains('.', StringComparison.Ordinal) ? c with { Code = string.Empty } : c).ToList()) ?? false;
+        _lmnp.Parcours.ConfirmationSuppression = message => _dialogues?.ConfirmerSuppressionLogement(message) ?? false;
+        _lmnp.DefinirFournisseurResultatIr(() => ResultatIr(ir));
+        var taxeFonciere = new ModuleTaxeFonciere(FabriqueParametres.TaxeFonciere(ir.AnneeRevenus));
+        ir.EnregistrerSection(taxeFonciere);
+        // J31 (D50) : même confirmation pour le parcours de la taxe foncière ; ses cases n'ont pas de code de la déclaration, les codes internes ne sont jamais présentés (code vide).
+        taxeFonciere.Parcours.Confirmation = changements => _dialogues?.ConfirmerEffacementParcours(changements.Select(c => c with { Code = string.Empty }).ToList()) ?? false;
+        // J27 (D49) : le module Taxe foncière reprend, au clic seulement, le RFR et les parts calculés par l'IR par un contrat neutre ; la coquille relaie le changement de résultat pour l'état du bouton, sans rien copier.
+        taxeFonciere.DefinirFournisseurValeursIr(() => ValeursIr(ir));
+        Modules = [_ir, _lmnp, taxeFonciere];
         _moduleActif = _ir;
         ir.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(MainViewModel.TitreFenetre) or nameof(MainViewModel.Document))
             {
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(e.PropertyName));
+            }
+            else if (e.PropertyName is nameof(MainViewModel.Etat) or nameof(MainViewModel.MessagesRefusMoteur))
+            {
+                _lmnp.ActualiserResultatIr();
+            }
+            else if (e.PropertyName is nameof(MainViewModel.Resultat))
+            {
+                taxeFonciere.ActualiserReprise();
+                _lmnp.ActualiserResultatIr();
             }
         };
     }
@@ -89,7 +113,7 @@ public sealed class Coquille : INotifyPropertyChanged
 
     public string Version => InformationsApplication.Version;
 
-    /// <summary>« ImpotSource 0.24.0 ».</summary>
+    /// <summary>« ImpotSource 0.33.0 ».</summary>
     public string NomEtVersion => InformationsApplication.Nom + " " + InformationsApplication.Version;
 
     /// <summary>« Revenus 2025 — imposition 2026 ».</summary>
@@ -113,6 +137,37 @@ public sealed class Coquille : INotifyPropertyChanged
         var document = Ir.AttacherDocument(stockage, compte, dialogues, pressePapiers);
         _dialogues = dialogues;
         return document;
+    }
+
+    /// <summary>
+    /// Ouvre un exemple fictif (J33, D50) par le document du foyer (confirmation d'abandon, chargement, état du document), puis active le module d'ouverture de l'exemple sur son parcours par questions. Refus ou échec : rien ne change,
+    /// module actif compris. Vrai si l'exemple a été ouvert.
+    /// </summary>
+    public bool OuvrirExemple(ExempleFictif exemple)
+    {
+        ArgumentNullException.ThrowIfNull(exemple);
+        var document = Document ?? throw new InvalidOperationException("Le document du foyer n'est pas attaché.");
+        if (!document.OuvrirExemple(exemple))
+        {
+            return false;
+        }
+
+        var module = Modules.Single(m => string.Equals(m.Identifiant, exemple.IdentifiantModule, StringComparison.Ordinal));
+        switch (module)
+        {
+            case ModuleIr ir:
+                ir.BasculerVersParcours();
+                break;
+            case ModuleLmnp lmnp:
+                lmnp.BasculerVersParcours();
+                break;
+            case ModuleTaxeFonciere taxeFonciere:
+                taxeFonciere.BasculerVersParcours();
+                break;
+        }
+
+        ModuleActif = module;
+        return true;
     }
 
     /// <summary>
@@ -161,6 +216,14 @@ public sealed class Coquille : INotifyPropertyChanged
 
         return new ResultatRepriseIr(true, string.Create(System.Globalization.CultureInfo.InvariantCulture, $"Reprise effectuée : {changements.Count} case(s) modifiée(s) dans le module Impôt sur le revenu."));
     }
+
+    /// <summary>Résultat de l'IR pour le module Location meublée (J32) : résultat détaillé, refus du moteur et ses messages, repris tels quels.</summary>
+    private static ResultatIrPourLmnp ResultatIr(MainViewModel ir)
+        => new(ir.Resultat, ir.EstRefuse, ir.MessagesRefusMoteur.Count > 0 ? ir.MessagesRefusMoteur : ir.MessageRefus is { } m ? [m] : []);
+
+    /// <summary>Valeurs calculées par l'IR pour la taxe foncière (revenu fiscal de référence et nombre de parts), ou nul si l'IR n'a pas de résultat.</summary>
+    private static ValeursIrPourTaxeFonciere? ValeursIr(MainViewModel ir)
+        => ir.Resultat is { } r ? new ValeursIrPourTaxeFonciere(r.Ligne(ClesResultat.Rfr).Valeur, r.Ligne(ClesResultat.NombreParts).Valeur) : null;
 
     private void Notifier(string nom) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nom));
 }

@@ -90,6 +90,9 @@ public sealed class DeductionDuree : INotifyPropertyChanged
     /// <summary>Titre de la zone.</summary>
     public const string TexteTitre = "Je n'ai pas la durée";
 
+    /// <summary>Libellé du bouton de la zone (parcours par questions, J32).</summary>
+    public const string TexteUtiliser = "Utiliser cette durée";
+
     /// <summary>Consignes toujours affichées dans la zone.</summary>
     public const string TexteConsignes =
         "La première année de l'immobilisation est presque toujours partielle (prorata de la date de mise en service) : son cumul ne donne pas la dotation annuelle. " +

@@ -20,15 +20,15 @@ public sealed record RevenusPersonne(decimal Salaires = 0m, decimal? FraisReels 
 
 /// <summary>Versements sur un plan d'épargne retraite d'un déclarant (CGI art. 163 quatervicies), tels que saisis d'après l'avis d'impôt.</summary>
 /// <param name="Cotisations">Cotisations versées dans l'année (6NS + 6RS ou 6NT + 6RT).</param>
-/// <param name="PlafondAnnee">Plafond de déduction de l'année.</param>
+/// <param name="PlafondAnnee">Plafond de déduction de l'année (6PS, 6PT) ; null = case non saisie, distincte d'une case saisie à 0 (D51, J31 : un versement sans plafond saisi est refusé, <see cref="EpargneRetraite.Controler"/>).</param>
 /// <param name="NonUtilisesN1">Plafond non utilisé de l'année précédente.</param>
 /// <param name="NonUtilisesN2">Plafond non utilisé d'il y a deux ans.</param>
 /// <param name="NonUtilisesN3">Plafond non utilisé d'il y a trois ans.</param>
-public sealed record VersementsPer(decimal Cotisations, decimal PlafondAnnee, decimal NonUtilisesN1 = 0m, decimal NonUtilisesN2 = 0m, decimal NonUtilisesN3 = 0m)
+public sealed record VersementsPer(decimal Cotisations, decimal? PlafondAnnee, decimal NonUtilisesN1 = 0m, decimal NonUtilisesN2 = 0m, decimal NonUtilisesN3 = 0m)
 {
     public decimal Cotisations { get; init => field = Montants.Entier(value, nameof(Cotisations)); } = Montants.Entier(Cotisations, nameof(Cotisations));
 
-    public decimal PlafondAnnee { get; init => field = Montants.Entier(value, nameof(PlafondAnnee)); } = Montants.Entier(PlafondAnnee, nameof(PlafondAnnee));
+    public decimal? PlafondAnnee { get; init => field = value is { } p ? Montants.Entier(p, nameof(PlafondAnnee)) : null; } = PlafondAnnee is { } p ? Montants.Entier(p, nameof(PlafondAnnee)) : null;
 
     public decimal NonUtilisesN1 { get; init => field = Montants.Entier(value, nameof(NonUtilisesN1)); } = Montants.Entier(NonUtilisesN1, nameof(NonUtilisesN1));
 
@@ -36,8 +36,8 @@ public sealed record VersementsPer(decimal Cotisations, decimal PlafondAnnee, de
 
     public decimal NonUtilisesN3 { get; init => field = Montants.Entier(value, nameof(NonUtilisesN3)); } = Montants.Entier(NonUtilisesN3, nameof(NonUtilisesN3));
 
-    /// <summary>Plafond disponible : plafond de l'année et reliquats des trois années précédentes (CGI art. 163 quatervicies) ; borne la déduction (<see cref="EpargneRetraite"/>).</summary>
-    public decimal PlafondDisponible => PlafondAnnee + NonUtilisesN3 + NonUtilisesN2 + NonUtilisesN1;
+    /// <summary>Plafond disponible (un plafond de l'année non saisi compte pour 0) : plafond de l'année et reliquats des trois années précédentes (CGI art. 163 quatervicies) ; borne la déduction (<see cref="EpargneRetraite"/>).</summary>
+    public decimal PlafondDisponible => (PlafondAnnee ?? 0m) + NonUtilisesN3 + NonUtilisesN2 + NonUtilisesN1;
 }
 
 /// <summary>Pension versée à un enfant majeur (6EL, 6EM) ; <paramref name="PlafondDouble"/> si l'enfant est marié ou chargé de famille (CGI art. 156 II 2°).</summary>

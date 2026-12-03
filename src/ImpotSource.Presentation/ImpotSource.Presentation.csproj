@@ -38,6 +38,18 @@
     <Delete Files="$(IntermediateOutputPath)$(RootNamespace).Modules.Lmnp.GuideLmnp.resources" />
   </Target>
 
+  <!-- J33 (D50) : même précaution pour les contenus des foyers types (ContenusExemples.resx référence Exemples/Contenus/*.json par ResXFileRef) : un contenu plus récent que la ressource intermédiaire la fait régénérer.
+       Filet : le test Les_contenus_embarques_sont_ceux_que_produit_le_golden (Presentation.Tests). -->
+  <Target Name="InvaliderRessourceExemples" BeforeTargets="CoreResGen;GenerateResource"
+          Inputs="@(ContenusExemplesJson)"
+          Outputs="$(IntermediateOutputPath)$(RootNamespace).Exemples.ContenusExemples.resources">
+    <Delete Files="$(IntermediateOutputPath)$(RootNamespace).Exemples.ContenusExemples.resources" />
+  </Target>
+
+  <ItemGroup>
+    <ContenusExemplesJson Include="Exemples\Contenus\*.json" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="ImpotSource.Presentation.Tests" />
   </ItemGroup>

@@ -45,6 +45,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private EtatCalcul _etat;
     private string _messageEtat = string.Empty;
     private string? _messageRefus;
+    private IReadOnlyList<string> _messagesRefusMoteur = Array.Empty<string>();
     private ResultatDetaille? _resultat;
     private IReadOnlyList<LigneResultat> _lignes = Array.Empty<LigneResultat>();
     private IReadOnlyList<LigneTraceAffichee> _trace = Array.Empty<LigneTraceAffichee>();
@@ -109,7 +110,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public APropos APropos { get; }
 
     /// <summary>
-    /// Titre de la fenêtre : « ImpotSource 0.24.0 — Revenus 2025 — imposition 2026 » (version : D30) ; avec un document attaché (<see cref="AttacherDocument"/>) : « foyer.impotsource* — ImpotSource 0.23.0 — … »
+    /// Titre de la fenêtre : « ImpotSource 0.33.0 — Revenus 2025 — imposition 2026 » (version : D30) ; avec un document attaché (<see cref="AttacherDocument"/>) : « foyer.impotsource* — ImpotSource 0.33.0 — … »
     /// (nom du fichier ou « Sans titre », suffixé d'un astérisque si la saisie est modifiée).
     /// </summary>
     public string TitreFenetre => _titreFenetre;
@@ -155,6 +156,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     /// <summary>Année des revenus du formulaire.</summary>
     internal int AnneeRevenus => Formulaire.AnneeRevenus;
+
+    /// <summary>Taux de la déduction forfaitaire des salaires du millésime, en pourcentage (0,10 donne 10) : seulement transmis au parcours par questions pour ses textes, jamais utilisé dans un calcul (D50).</summary>
+    internal decimal TauxDeductionForfaitairePourcent => _parametres.RevenuImposable.TauxDeductionSalaires.Valeur * PourCent;
+
+    private const decimal PourCent = 100m;
 
     /// <summary>Paramètres de la location meublée du millésime (ceux injectés, sinon ceux du millésime).</summary>
     internal ParametresLmnp ParametresLmnp => _parametres.Categories.Lmnp ?? FabriqueParametres.Lmnp(Formulaire.AnneeRevenus);
@@ -208,6 +214,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     /// <summary>Message du moteur si celui-ci refuse la saisie ; null sinon.</summary>
     public string? MessageRefus => _messageRefus;
+
+    /// <summary>
+    /// Textes des motifs typés du refus des plafonds d'épargne retraite (D51, J31 ; M3 seul, ou M1 puis M2), repris du moteur ; vide pour tout autre état ou refus. La présentation ne refait jamais la
+    /// condition : le résultat en phrases affiche ces textes à la place de la phrase neutre.
+    /// </summary>
+    public IReadOnlyList<string> MessagesRefusMoteur => _messagesRefusMoteur;
 
     /// <summary>Erreurs de saisie (par champ dans <see cref="ChampSaisie.Erreur"/> ; liste globale ici).</summary>
     public IReadOnlyList<ErreurSaisie> Erreurs => Formulaire.Erreurs;
@@ -268,7 +280,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
         catch (ArgumentException e)
         {
-            Appliquer(EtatCalcul.Refuse, "Calcul refusé : " + e.Message, e.Message, null, null, string.Empty);
+            var motifs = e is RefusEpargneRetraiteException r ? r.Motifs.Select(RefusEpargneRetraiteException.Texte).ToArray() : Array.Empty<string>();
+            Appliquer(EtatCalcul.Refuse, "Calcul refusé : " + e.Message, e.Message, null, null, string.Empty, motifs);
             return;
         }
 
@@ -296,9 +309,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     private GroupeChamps Groupe(SectionSaisie section, string titre) => new(section, titre, Formulaire.Champs.Where(c => c.Section == section).ToList());
 
-    private void Appliquer(EtatCalcul etat, string message, string? refus, ResultatDetaille? resultat, ResultatOptimisation? optimisation, string messageVariantes)
+    private void Appliquer(EtatCalcul etat, string message, string? refus, ResultatDetaille? resultat, ResultatOptimisation? optimisation, string messageVariantes, IReadOnlyList<string>? messagesRefusMoteur = null)
     {
         _etat = etat;
+        _messagesRefusMoteur = messagesRefusMoteur ?? Array.Empty<string>();
         _messageEtat = message;
         _messageRefus = refus;
         _messageVariantes = messageVariantes;
@@ -312,7 +326,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _effets = optimisation?.EffetsMarginaux.Select(EffetMarginalAffiche.De).ToList() ?? new List<EffetMarginalAffiche>();
         foreach (var nom in new[]
         {
-            nameof(Etat), nameof(EstIncomplet), nameof(EstRefuse), nameof(EstCalcule), nameof(MessageEtat), nameof(MessageRefus), nameof(Erreurs), nameof(Resultat),
+            nameof(Etat), nameof(EstIncomplet), nameof(EstRefuse), nameof(EstCalcule), nameof(MessageEtat), nameof(MessageRefus), nameof(MessagesRefusMoteur), nameof(Erreurs), nameof(Resultat),
             nameof(Lignes), nameof(Lmnp), nameof(AfficheLmnp), nameof(LignesCles), nameof(Trace), nameof(TraceImpot), nameof(TracePas), nameof(Variantes), nameof(EffetsMarginaux), nameof(MessageVariantes),
         })
         {

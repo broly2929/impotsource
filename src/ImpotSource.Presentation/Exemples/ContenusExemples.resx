@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- J33 (D50) : contenus de fichier des foyers types fictifs, un par exemple, produits à partir des golden par le générateur des tests (GenerateurContenuExemples) ; embarqués par référence aux fichiers du dossier Contenus. -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="couple-salarie-deux-enfants" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>Contenus/couple-salarie-deux-enfants.json;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
+  </data>
+  <data name="proprietaire-plus-de-75-ans" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>Contenus/proprietaire-plus-de-75-ans.json;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
+  </data>
+  <data name="studio-meuble-premiere-annee" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>Contenus/studio-meuble-premiere-annee.json;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
+  </data>
+  <data name="salarie-location-meublee-micro" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>Contenus/salarie-location-meublee-micro.json;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
+  </data>
+  <data name="couple-emploi-domicile-dons" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>Contenus/couple-emploi-domicile-dons.json;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
+  </data>
+  <data name="bilan-comptable-seul" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>Contenus/bilan-comptable-seul.json;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
+  </data>
+</root>

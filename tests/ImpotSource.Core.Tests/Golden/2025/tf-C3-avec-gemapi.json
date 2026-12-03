@@ -1,0 +1,58 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2025 / imposition 2026 (taxe foncière 2026)",
+  "Cas": "C3",
+  "Nature": "construit",
+  "Source": "cas construit (D47) : bien et collectivités fictifs, taux inventés ; aucun exemple officiel ni simulateur officiel de la taxe foncière ; règles V132 (niveau d'arrondi) et V133 (seuil), non sourcées",
+  "Calcul": "Revenu net 1 850. Commune : 1 850 × 19,64 % = 363,34 -> 363. EPCI : 1 850 × 6,31 % = 116,735 -> 117. GEMAPI : 1 850 × 0,89 % = 16,465 -> 16. Frais de la catégorie commune, EPCI et GEMAPI : (363 + 117 + 16) = 496 × 3 % = 14,88 -> 15. Total = 496 + 15 = 511. Lecture alternative de V132 : 496 × 2 % = 9,92 -> 10 et 496 × 1 % = 4,96 -> 5, soit 15.",
+  "References": [
+    "CGI art. 1388 (base nette = 50 % de la valeur locative cadastrale ; saisie depuis l'avis)",
+    "CGI art. 1657, 1, al. 1, 2, 4 et 5 (arrondi à l'euro, 0,50 compté pour 1)",
+    "CGI art. 1641, I-A, I-B et II (frais de gestion)",
+    "CGI art. 1657, 2 (seuil de 12 €)"
+  ],
+  "Vxx": [
+    "V132"
+  ],
+  "SecondCalcul": "verificateur-fiscal, 2026-12-02 : second calcul indépendant identique (total 511 €, à payer 511 €, alternative V132 511 €)",
+  "Entrees": {
+    "RevenuNet1388": 1850,
+    "Collectivites": [
+      {
+        "Collectivite": "Commune",
+        "Base": 1850,
+        "TauxPourcent": 19.64
+      },
+      {
+        "Collectivite": "EpciFiscalitePropre",
+        "Base": 1850,
+        "TauxPourcent": 6.31
+      },
+      {
+        "Collectivite": "Gemapi",
+        "Base": 1850,
+        "TauxPourcent": 0.89
+      }
+    ]
+  },
+  "Attendu": {
+    "Lignes": {
+      "tf.cotisation.commune": 363,
+      "tf.cotisation.epci": 117,
+      "tf.cotisation.gemapi": 16,
+      "tf.frais.tfpb-gemapi": 15,
+      "tf.total": 511,
+      "tf.a-payer": 511
+    },
+    "Ecarts": {},
+    "TotalCotisations": 496,
+    "TotalFrais": 15,
+    "Total": 511,
+    "MontantAPayer": 511,
+    "NonMisEnRecouvrement": false,
+    "TotalFraisAlternatif": 15,
+    "TotalAlternatif": 511,
+    "EcartGlobal": 0,
+    "Conforme": null
+  }
+}

@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
+using ImpotSource.Presentation.Exemples;
 using ImpotSource.Presentation.Import;
 using ImpotSource.Presentation.Import.Empreinte;
 
@@ -31,6 +32,7 @@ public sealed partial class DocumentFoyer : INotifyPropertyChanged
     private EnregistrementException? _derniereErreur;
     private bool _calculEnCours;
     private string? _dernierDossier;
+    private ExempleFictif? _exemple;
 
     internal DocumentFoyer(MainViewModel vm, IStockageFoyer stockage, IProtectionCompte compte, IDialogues dialogues, IPressePapiers? pressePapiers = null)
     {
@@ -74,8 +76,8 @@ public sealed partial class DocumentFoyer : INotifyPropertyChanged
     /// </summary>
     public string DossierInitial => _dernierDossier ?? _stockage.DossierParDefaut;
 
-    /// <summary>Nom du fichier courant, ou « Sans titre ».</summary>
-    public string Nom => _chemin is null ? NomSansTitre : _stockage.NomFichier(_chemin);
+    /// <summary>Nom du fichier courant, « Sans titre », ou, tant qu'un exemple fictif est ouvert (J33), « Exemple fictif : <i>titre</i> ».</summary>
+    public string Nom => _exemple is not null ? TextesExemples.PrefixeNom + _exemple.Titre : _chemin is null ? NomSansTitre : _stockage.NomFichier(_chemin);
 
     /// <summary>Vrai si la saisie a changé depuis la dernière ouverture ou le dernier enregistrement.</summary>
     public bool Modifie => _modifie;
@@ -132,6 +134,7 @@ public sealed partial class DocumentFoyer : INotifyPropertyChanged
             _chemin = chemin;
             _dernierDossier = _stockage.DossierDe(chemin);
             Remplacer(ouvert.Protection);
+            DefinirExemple(null);
             DefinirModifie(false);
             Notifier(nameof(CheminCourant));
             Notifier(nameof(Nom));
@@ -322,6 +325,7 @@ public sealed partial class DocumentFoyer : INotifyPropertyChanged
         _chemin = chemin;
         _dernierDossier = _stockage.DossierDe(chemin);
         Remplacer(protection);
+        DefinirExemple(null);
         DefinirModifie(false);
         if (changeChemin)
         {

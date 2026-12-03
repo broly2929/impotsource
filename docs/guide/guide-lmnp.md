@@ -46,12 +46,14 @@ Cette version calcule **uniquement l'exercice 2025**. La partie A montre aussi u
 
 ### Comment l'écran est organisé
 
+Les écrans décrits dans ce guide sont ceux de la **Vue experte**. Le bouton placé en haut du module, **Vue experte** ou **Parcours par questions** selon la vue affichée, fait passer de l'une à l'autre : le parcours pose les mêmes questions une à une et remplit les mêmes champs, donc les chiffres et les cases de ce guide valent pour les deux.
+
 - En haut : un rappel que l'application simule et ne conseille pas.
 - Au centre, les onglets, en trois groupes repérés par leur couleur et par un repère de groupe (**Saisie**, **Résultats**) qui n'est pas un onglet :
   - **Saisie**, pour saisir : **Biens**, **Titulaires** et **Reprise de l'année précédente** ;
   - **Résultats**, pour lire les résultats : **Résultat**, **Cumul des amortissements et 2033-C**, **Suivi des différés**, **Reprise pour l'année suivante**, **Trace** (le détail de chaque calcul) et **Mentions** ;
   - **Aide** : ce guide.
-- À droite : l'**état du calcul** (« Calcul à jour », « Saisie incomplète » ou « Calcul refusé »), le bouton **Reprendre dans le module IR** et le bouton **Ouvrir l'aide dans une fenêtre**.
+- À droite : l'état du calcul (« Calcul à jour », « Saisie incomplète » ou « Calcul refusé »), le bouton **Reprendre dans le module IR** et le bouton **Ouvrir l'aide dans une fenêtre**.
 
 Le calcul se refait à chaque frappe. Un champ marqué d'une étoile (*) est obligatoire ; un champ marqué « (facultatif) » peut rester vide. Un champ mal rempli affiche un message juste en dessous, et le panneau de droite indique lequel.
 
@@ -61,7 +63,7 @@ Pour garder ce guide sous les yeux pendant la saisie, cliquez sur **Ouvrir l'aid
 
 Les situations rares sont regroupées dans une zone repliée **Cas particuliers** : date de cession, bien non loué sur tout l'exercice, valeur locative de l'occupation privée, date de sortie d'une immobilisation (dans chaque bien), et case « comptabilité super simplifiée » (en haut de l'onglet **Biens**). La zone se déplie d'elle-même dès qu'une valeur y est saisie ou lue dans un fichier ; son titre indique combien de valeurs elle contient. Si vous n'avez aucun de ces cas, vous n'avez pas à l'ouvrir.
 
-Sous chaque immobilisation amortissable, une zone **Je n'ai pas la durée** se déplie à la demande : elle déduit la durée de la valeur d'origine et d'une dotation annuelle (ou de deux cumuls du comptable), et ne remplit le champ **Durée** que si vous cliquez sur **Utiliser cette durée**. Rien de ce qui s'y saisit n'est enregistré. Elle n'existe pas pour un terrain. Voir la partie B, « Mon document ne montre que Terrains et Constructions ».
+Sous chaque immobilisation amortissable, une zone **Je n'ai pas la durée** se déplie à la demande : elle déduit la durée de la valeur d'origine et d'une dotation annuelle (ou de deux cumuls du comptable), et ne remplit le champ **Durée d'amortissement (années)** que si vous cliquez sur **Utiliser cette durée**. Rien de ce qui s'y saisit n'est enregistré. Elle n'existe pas pour un terrain. Voir la partie B, « Mon document ne montre que Terrains et Constructions ».
 
 Comment écrire les nombres : un montant s'écrit avec une virgule pour les centimes, par exemple `1 327,96`. Une date s'écrit `JJ/MM/AAAA`, par exemple `01/03/2025`.
 
@@ -103,10 +105,10 @@ Onglet **Biens**, en haut : la liste **Option pour les frais d'acquisition (iden
 
 Les frais d'acquisition sont les frais liés à l'achat : droits d'enregistrement, rémunération du notaire, commissions. La règle fiscale laisse deux possibilités :
 
-- les **incorporer** au prix : ils s'ajoutent à la valeur du bien et s'amortissent avec lui ;
-- les **déduire en charges** l'année de l'achat.
+- les incorporer au prix : ils s'ajoutent à la valeur du bien et s'amortissent avec lui ;
+- les déduire en charges l'année de l'achat.
 
-Ce choix vaut pour tous vos biens et ne peut plus être changé ensuite (BOI-BIC-AMT-10-30-30-10-20140908 § 50). **L'exemple choisit l'incorporation.** Ce n'est pas une recommandation : c'est à vous de choisir.
+Ce choix vaut pour tous vos biens et ne peut plus être changé ensuite (BOI-BIC-AMT-10-30-30-10-20140908 § 50). L'exemple choisit l'incorporation. Ce n'est pas une recommandation : c'est à vous de choisir.
 
 La case **Comptabilité super simplifiée** (zone repliée **Cas particuliers**, en haut de l'onglet **Biens**) correspond à une façon simplifiée de tenir les comptes. Dans l'application, elle n'a aucun effet sur le calcul ; l'exemple la laisse décochée.
 
@@ -121,34 +123,34 @@ Cliquez sur **Ajouter un bien**, puis remplissez :
 | Date d'acquisition | 03/02/2025 | Acte notarié |
 | Frais d'acquisition | 9 000 | Décompte du notaire pour l'achat |
 
-**Titulaire.** Le module rattache chaque bien à une seule personne. Le résultat ira dans les cases de cette personne. **L'exemple choisit le déclarant 1.** Le partage d'un même bien entre deux déclarants n'est pas pris en charge (voir les limites, à la fin).
+Titulaire. Le module rattache chaque bien à une seule personne. Le résultat ira dans les cases de cette personne. L'exemple choisit le déclarant 1. Le partage d'un même bien entre deux déclarants n'est pas pris en charge (voir les limites, à la fin).
 
-**Période de location et vente.** Remplissez **Début de la période de location** : `01/03/2025`. Laissez **Fin de la période de location** vide : le studio est encore loué au 31 décembre. Laissez **Date de cession** vide : la cession est la vente du bien, il n'y en a pas. Laissez la case **Non loué sur tout l'exercice** décochée. Ces deux derniers champs sont dans la zone repliée **Cas particuliers** du bien : vous n'avez pas à l'ouvrir.
+Dans la partie **Période de location** du bien, remplissez **Début de la période de location** : `01/03/2025`. Laissez **Fin de la période de location** vide : le studio est encore loué au 31 décembre. La vente du bien se saisit ailleurs, dans la zone repliée **Cas particuliers** : laissez **Date de cession** vide (la cession est la vente du bien, il n'y en a pas) et la case **Non loué sur tout l'exercice** décochée. Vous n'avez pas à ouvrir cette zone.
 
 ### Étape 4 — Découper le prix en immobilisations
 
-Une **immobilisation** est un bien que vous gardez plusieurs années. Son coût ne se déduit pas en une fois : il se répartit sur sa durée d'utilisation. C'est l'**amortissement**. La part de l'année s'appelle la **dotation**.
+Une immobilisation est un bien que vous gardez plusieurs années. Son coût ne se déduit pas en une fois : il se répartit sur sa durée d'utilisation. C'est l'amortissement. La part de l'année s'appelle la dotation.
 
 Le prix du studio se découpe en morceaux, car ils ne s'usent pas au même rythme :
 
-- le **terrain** : la part du prix qui correspond au sol. Il ne s'use pas, donc il **n'est jamais amorti** ;
-- la **construction**, ou gros œuvre : murs, planchers, toiture ;
-- les **agencements et équipements** fixés au logement : électricité, plomberie, chauffage, cuisine aménagée, salle de bains, menuiseries ;
-- le **mobilier** : ce qui se déplace (lit, table, chaises, électroménager).
+- le terrain : la part du prix qui correspond au sol. Il ne s'use pas, donc il n'est jamais amorti ;
+- la construction, ou gros œuvre : murs, planchers, toiture ;
+- les agencements et équipements fixés au logement : électricité, plomberie, chauffage, cuisine aménagée, salle de bains, menuiseries ;
+- le mobilier : ce qui se déplace (lit, table, chaises, électroménager).
 
-Ces morceaux s'appellent des **composants** (BOI-BIC-AMT-10-30-20-20130923 § 70 ; BOI-BIC-CHAMP-40-20-20260819 § 57).
+Ces morceaux s'appellent des composants (BOI-BIC-AMT-10-30-20-20130923 § 70 ; BOI-BIC-CHAMP-40-20-20260819 § 57).
 
-**La part du terrain.** C'est à vous de la fixer, en principe d'après l'acte notarié, sinon par une méthode d'évaluation. La fiche du BOFiP ne donne aucun pourcentage forfaitaire (BOI-BIC-CHAMP-40-20-20260819 § 58). **L'exemple choisit 18 000 € de terrain** (15 % du prix). C'est un choix de l'exemple, pas une règle : saisissez votre propre montant.
+La part du terrain. C'est à vous de la fixer, en principe d'après l'acte notarié, sinon par une méthode d'évaluation. La fiche du BOFiP ne donne aucun pourcentage forfaitaire (BOI-BIC-CHAMP-40-20-20260819 § 58). L'exemple choisit 18 000 € de terrain (15 % du prix). C'est un choix de l'exemple, pas une règle : saisissez votre propre montant.
 
-**La part de la construction et des agencements.** Les textes consultés ne donnent pas non plus de clé de partage. **L'exemple choisit** 72 000 € de construction et 30 000 € d'agencements. Saisissez vos propres montants.
+La part de la construction et des agencements. Les textes consultés ne donnent pas non plus de clé de partage. L'exemple choisit 72 000 € de construction et 30 000 € d'agencements. Saisissez vos propres montants.
 
-**Les durées.** La durée d'amortissement est la durée réelle d'utilisation du composant (BOI-BIC-AMT-10-40-20170104 § 1). Le BOFiP consulté ne donne aucun chiffre, et l'application n'impose ni ne remplit aucune durée d'elle-même (la zone **Je n'ai pas la durée** en déduit une, à votre demande, quand vous avez un document du comptable). **L'exemple choisit** 50 ans pour la construction, 20 ans pour les agencements et 10 ans pour le mobilier. Saisissez vos propres durées.
+Les durées. La durée d'amortissement est la durée réelle d'utilisation du composant (BOI-BIC-AMT-10-40-20170104 § 1). Le BOFiP consulté ne donne aucun chiffre, et l'application n'impose ni ne remplit aucune durée d'elle-même (la zone **Je n'ai pas la durée** en déduit une, à votre demande, quand vous avez un document du comptable). L'exemple choisit 50 ans pour la construction, 20 ans pour les agencements et 10 ans pour le mobilier. Saisissez vos propres durées.
 
-**La date de mise en service.** L'amortissement commence le jour où le bien est prêt à servir, ici le jour de la mise en location (BOI-BIC-AMT-20-10-20120912 § 120). Ce n'est pas forcément la date d'achat.
+La date de mise en service. L'amortissement commence le jour où le bien est prêt à servir, ici le jour de la mise en location (BOI-BIC-AMT-20-10-20120912 § 120). Ce n'est pas forcément la date d'achat.
 
 Dans le bloc du bien, cliquez quatre fois sur **Ajouter une immobilisation**. Pour les quatre, la **Date de mise en service** est `01/03/2025`.
 
-| Libellé | Nature de l'immobilisation | Valeur d'origine (ou valeur d'inscription à l'actif) | Durée (années) |
+| Libellé | Nature de l'immobilisation | Valeur d'origine (ou valeur d'inscription à l'actif) | Durée d'amortissement (années) |
 |---|---|---|---|
 | Terrain | Terrain (non amorti) | 18 000 | aucune |
 | Gros œuvre | Construction | 72 000 | 50 |
@@ -159,24 +161,24 @@ Pour le terrain, le champ **Durée d'amortissement (années)** et la zone **Je n
 
 Vérifiez que les trois premières lignes font bien le prix d'achat : 18 000 + 72 000 + 30 000 = 120 000 €.
 
-**Ce que fait l'application des frais de notaire.** Avec l'option « incorporés », les 9 000 € sont partagés entre le terrain et la construction, au prorata de leurs valeurs (c'est-à-dire en proportion) : <!-- G1:frais-terrain -->1 800 € pour le terrain et <!-- G1:frais-construction -->7 200 € pour la construction. Le terrain vaut donc <!-- G1:brut-terrain -->19 800 € et la construction <!-- G1:brut-construction -->79 200 €. Les agencements et le mobilier ne reçoivent rien. Ce partage est un choix du logiciel : les textes disent seulement que les frais suivent le bien auquel ils se rapportent (cas V113, voir les limites).
+Ce que fait l'application des frais de notaire. Avec l'option « incorporés », les 9 000 € sont partagés entre le terrain et la construction, au prorata de leurs valeurs (c'est-à-dire en proportion) : <!-- G1:frais-terrain -->1 800 € pour le terrain et <!-- G1:frais-construction -->7 200 € pour la construction. Le terrain vaut donc <!-- G1:brut-terrain -->19 800 € et la construction <!-- G1:brut-construction -->79 200 €. Les agencements et le mobilier ne reçoivent rien. Ce partage est un choix du logiciel : les textes disent seulement que les frais suivent le bien auquel ils se rapportent (cas V113, voir les limites).
 
-**Les petits achats.** Le BOFiP admet, si vous le souhaitez, de déduire directement certains biens de 500 € hors taxes au plus, au lieu de les amortir. Pour le mobilier, cela vise seulement son renouvellement courant, pas l'équipement de départ. La fiche ne parle pas des logements meublés (BOI-BIC-CHG-20-30-10-20170301 § 20 et 30 ; cas V103 et V118). L'application ne classe rien elle-même : c'est vous qui saisissez un achat comme immobilisation ou comme charge. L'exemple saisit tout le mobilier comme une immobilisation.
+Les petits achats. Le BOFiP admet, si vous le souhaitez, de déduire directement certains biens de 500 € hors taxes au plus, au lieu de les amortir. Pour le mobilier, cela vise seulement son renouvellement courant, pas l'équipement de départ. La fiche ne parle pas des logements meublés (BOI-BIC-CHG-20-30-10-20170301 § 20 et 30 ; cas V103 et V118). L'application ne classe rien elle-même : c'est vous qui saisissez un achat comme immobilisation ou comme charge. L'exemple saisit tout le mobilier comme une immobilisation.
 
 ### Étape 5 — Saisir les loyers
 
 Dans le bloc du bien, partie **Recettes** :
 
-- **Loyers** : `6 000`. C'est 600 € × 10 mois (de mars à décembre). Saisissez les loyers **charges comprises** : la part des charges payée par le locataire fait partie de vos recettes.
+- **Loyers de l'année** : `6 000`. C'est 600 € × 10 mois (de mars à décembre). Saisissez les loyers charges comprises : la part des charges payée par le locataire fait partie de vos recettes.
 - **Valeur locative de l'occupation privée** (zone repliée **Cas particuliers**) : laissez vide. Ce champ sert seulement si vous occupez vous-même le logement une partie de l'année.
 
-Comptez les loyers **dus pour l'année** : le loyer de décembre 2025 compte en 2025, même s'il est arrivé sur votre compte en janvier 2026 (BOI-BIC-AMT-20-40-10-20-20170301 § 50).
+Comptez les loyers dus pour l'année : le loyer de décembre 2025 compte en 2025, même s'il est arrivé sur votre compte en janvier 2026 (BOI-BIC-AMT-20-40-10-20-20170301 § 50).
 
 ### Étape 6 — Saisir les charges du bien
 
 Dans le bloc du bien, partie **Charges**, cliquez sur **Ajouter une charge** pour chaque ligne :
 
-| Libellé | Nature de la charge | Montant 2025 |
+| Libellé | Nature de la charge | Montant |
 |---|---|---|
 | Intérêts d'emprunt | Charges financières | 1 100 |
 | Frais de dossier et de garantie du prêt | Charges financières | 1 400 |
@@ -186,34 +188,34 @@ Dans le bloc du bien, partie **Charges**, cliquez sur **Ajouter une charge** pou
 
 Où trouver les chiffres :
 
-- **intérêts** : le tableau d'amortissement du prêt donne, échéance par échéance, la part d'intérêts. Additionnez celles de 2025. Ne saisissez pas le capital remboursé : ce n'est pas une charge ;
-- **frais de dossier et de garantie** : l'offre de prêt, ou le décompte du notaire pour le prêt ;
-- **copropriété** : le relevé annuel du syndic ;
-- **assurances** : les échéanciers ou attestations des assureurs.
+- intérêts : le tableau d'amortissement du prêt donne, échéance par échéance, la part d'intérêts. Additionnez celles de 2025. Ne saisissez pas le capital remboursé : ce n'est pas une charge ;
+- frais de dossier et de garantie : l'offre de prêt, ou le décompte du notaire pour le prêt ;
+- copropriété : le relevé annuel du syndic ;
+- assurances : les échéanciers ou attestations des assureurs.
 
 Les textes citent les charges de l'emprunt et l'assurance de l'immeuble parmi les charges du bien (BOI-BIC-AMT-20-40-10-20-20170301 § 60), sans en donner la liste complète. Dans l'exemple, les frais de dossier, la garantie, l'assurance emprunteur et la copropriété sont rangés avec les charges du bien.
 
-**Taxe foncière.** Elle est établie au nom de la personne propriétaire au 1er janvier, pour toute l'année (CGI, art. 1400 et 1415). En 2025, c'est donc le vendeur, et l'exemple n'en saisit pas. Le cas d'une part de taxe foncière remboursée au vendeur chez le notaire n'est pas traité par ce guide.
+Taxe foncière. Elle est établie au nom de la personne propriétaire au 1er janvier, pour toute l'année (CGI, art. 1400 et 1415). En 2025, c'est donc le vendeur, et l'exemple n'en saisit pas. Le cas d'une part de taxe foncière remboursée au vendeur chez le notaire n'est pas traité par ce guide.
 
 ### Étape 7 — Saisir la comptabilité dans l'onglet Titulaires
 
-Certaines dépenses ne concernent pas un logement précis, mais votre activité de loueur en général : la comptabilité, des honoraires de conseil, une domiciliation. On les appelle des **charges non afférentes** aux biens.
+Certaines dépenses ne concernent pas un logement précis, mais votre activité de loueur en général : la comptabilité, des honoraires de conseil, une domiciliation. On les appelle des charges non afférentes aux biens.
 
 Onglet **Titulaires**, bloc **Déclarant 1** : cliquez sur **Ajouter une charge non afférente**, puis saisissez le libellé « Comptabilité », la nature **Autres charges externes** et le montant `300`.
 
 Pourquoi à part ? Parce que ces charges ne comptent pas dans la limite de l'amortissement expliquée à l'étape 9 (BOI-BIC-AMT-20-40-10-20-20170301 § 70).
 
-**La case « Recettes soumises aux cotisations sociales ».** Certains loueurs paient des cotisations sociales sur leurs loyers, comme des indépendants. C'est le cas notamment de certaines locations de courte durée au-delà de 23 000 € de recettes par an (code de la sécurité sociale, art. L. 611-1, 6° ; CGI, art. 155, IV, 2). Si c'est votre cas, cochez la case : le résultat ira en 5NM ou 5WE au lieu de 5NA ou 5NY. L'application ne vérifie pas ces conditions à votre place. L'exemple laisse la case décochée.
+La case **Recettes soumises aux cotisations sociales (choix de l'utilisateur)** (onglet **Titulaires**, au-dessus des charges non afférentes). Certains loueurs paient des cotisations sociales sur leurs loyers, comme des indépendants. C'est le cas notamment de certaines locations de courte durée au-delà de 23 000 € de recettes par an (code de la sécurité sociale, art. L. 611-1, 6° ; CGI, art. 155, IV, 2). Si c'est votre cas, cochez la case : le résultat ira en 5NM ou 5WE au lieu de 5NA ou 5NY. L'application ne vérifie pas ces conditions à votre place. L'exemple laisse la case décochée.
 
 ### Étape 8 — L'amortissement de la première année
 
-La première année, l'amortissement est calculé **au prorata des jours** : du 1er mars au 31 décembre 2025, soit <!-- G1:jours-loues -->306 jours sur 365 (BOI-BIC-AMT-20-10-20120912 § 240).
+La première année, l'amortissement est calculé au prorata des jours : du 1er mars au 31 décembre 2025, soit <!-- G1:jours-loues -->306 jours sur 365 (BOI-BIC-AMT-20-10-20120912 § 240).
 
 Exemple pour le gros œuvre : 79 200 € ÷ 50 ans = 1 584 € par an ; pour 2025, 1 584 € × 306 ÷ 365 = <!-- G1:dotation-construction -->1 327,96 €.
 
-L'onglet **Cumul des amortissements et 2033-C** affiche le tableau des immobilisations, comme le formulaire 2033-C de la liasse. La **valeur brute** est la valeur d'origine, frais incorporés compris.
+L'onglet **Cumul des amortissements et 2033-C** affiche le tableau des immobilisations, comme le formulaire 2033-C de la liasse. La colonne **Brut fin** donne la valeur brute, c'est-à-dire la valeur d'origine, frais incorporés compris ; la colonne **Dotations** donne la dotation de l'année.
 
-| Ligne | Valeur brute | Dotation 2025 |
+| Ligne | Brut fin | Dotations |
 |---|---|---|
 | Terrains | <!-- G1:brut-terrain -->19 800 € | 0 € |
 | Constructions | <!-- G1:brut-construction -->79 200 € | <!-- G1:dotation-construction -->1 327,96 € |
@@ -223,9 +225,9 @@ L'onglet **Cumul des amortissements et 2033-C** affiche le tableau des immobilis
 
 ### Étape 9 — La limite de l'amortissement (article 39 C du CGI)
 
-Règle simple : **l'amortissement ne peut pas créer de déficit. L'excédent est mis de côté pour les années suivantes.**
+Règle simple : l'amortissement ne peut pas créer de déficit. L'excédent est mis de côté pour les années suivantes.
 
-Plus précisément, l'amortissement déduit dans l'année ne peut pas dépasser les loyers moins les autres charges du bien. La part qui dépasse n'est pas perdue : c'est un **amortissement différé**. On le reporte sur les années suivantes. Il se déduit, en plus de l'amortissement de l'année, quand la limite le permet. Le texte ne fixe aucun délai de report. (CGI, art. 39 C, II ; BOI-BIC-AMT-20-40-10-20-20170301 § 50 et 60 ; BOI-BIC-AMT-20-40-10-30-20120912 § 1 et 10.)
+Plus précisément, l'amortissement déduit dans l'année ne peut pas dépasser les loyers moins les autres charges du bien. La part qui dépasse n'est pas perdue : c'est un amortissement différé. On le reporte sur les années suivantes. Il se déduit, en plus de l'amortissement de l'année, quand la limite le permet. Le texte ne fixe aucun délai de report. (CGI, art. 39 C, II ; BOI-BIC-AMT-20-40-10-20-20170301 § 50 et 60 ; BOI-BIC-AMT-20-40-10-30-20120912 § 1 et 10.)
 
 Dans l'exemple :
 
@@ -262,15 +264,15 @@ Onglet **Résultat**, partie **Par titulaire** (libellés de l'écran) :
 | Case d'affectation | <!-- G1:case -->5NY | Case de la déclaration |
 | Montant affecté à la case | <!-- G1:montant-case -->300 € | Montant à reporter |
 
-Le **résultat comptable** déduit toute la dotation : 6 000 − 3 870 − 2 920,83 = −790,83 €. Le **résultat fiscal** rajoute l'amortissement différé, qui n'est pas déductible cette année (ligne « Réintégration ») : −790,83 + 490,83 = −300 €. Les montants de la liasse sont arrondis à l'euro.
+Le résultat comptable déduit toute la dotation : 6 000 − 3 870 − 2 920,83 = −790,83 €. Le résultat fiscal rajoute l'amortissement différé, qui n'est pas déductible cette année (ligne « Réintégration ») : −790,83 + 490,83 = −300 €. Les montants de la liasse sont arrondis à l'euro.
 
-Le résultat est négatif : c'est un **déficit**. Il va en case **5NY**. La case reçoit le montant sans signe moins (300 €), car la case elle-même dit « déficit ».
+Le résultat est négatif : c'est un déficit. Il va en case 5NY. La case reçoit le montant sans signe moins (300 €), car la case elle-même dit « déficit ».
 
 Pourquoi un déficit, si l'amortissement ne peut pas en créer ? Parce que la comptabilité (300 €) est déduite en dehors de la limite. C'est elle qui crée le déficit.
 
-Un déficit de location meublée non professionnelle ne se déduit pas de vos salaires ni de vos autres revenus. Il se reporte sur les bénéfices de location meublée des **dix années suivantes** (CGI, art. 156, I, 1° ter). C'est le rôle des cases 5GA à 5GJ.
+Un déficit de location meublée non professionnelle ne se déduit pas de vos salaires ni de vos autres revenus. Il se reporte sur les bénéfices de location meublée des dix années suivantes (CGI, art. 156, I, 1° ter). C'est le rôle des cases 5GA à 5GJ.
 
-L'onglet **Cumul des amortissements et 2033-C** affiche aussi le **cumul des amortissements pratiqués** (<!-- G1:cumul-pratique -->2 920,83 €) et le **cumul des amortissements admis** en déduction (<!-- G1:cumul-admis -->2 430 €). La différence est l'amortissement différé.
+L'onglet **Cumul des amortissements et 2033-C** affiche aussi le cumul des amortissements pratiqués (<!-- G1:cumul-pratique -->2 920,83 €) et le cumul des amortissements admis en déduction (<!-- G1:cumul-admis -->2 430 €). La différence est l'amortissement différé.
 
 ### Étape 11 — Reprendre le résultat dans le module IR
 
@@ -279,9 +281,9 @@ Dans le panneau de droite, cliquez sur **Reprendre dans le module IR**. Le bouto
 Le module recopie dans le module IR, onglet **Location meublée (LMNP)** :
 
 - la case du résultat de l'année : ici 5NY = <!-- G1:montant-case -->300 € ;
-- les déficits des années passées que **vous avez saisis** dans l'onglet **Reprise de l'année précédente** (ici, aucun).
+- les déficits des années passées que vous avez saisis dans l'onglet **Reprise de l'année précédente** (ici, aucun).
 
-Le déficit de 300 € de 2025 n'est **pas** recopié en 5GJ : il ne servira que l'année prochaine. Une case sans objet est vidée. Si une case contenait déjà une autre valeur, une fenêtre affiche l'ancienne et la nouvelle valeur et vous demande de confirmer. Les cases du micro-BIC ne sont pas touchées.
+Le déficit de 300 € de 2025 n'est pas recopié en 5GJ : il ne servira que l'année prochaine. Une case sans objet est vidée. Si une case contenait déjà une autre valeur, une fenêtre affiche l'ancienne et la nouvelle valeur et vous demande de confirmer. Les cases du micro-BIC ne sont pas touchées.
 
 Le module IR calcule ensuite l'impôt du foyer avec ce résultat. Lors de votre déclaration en ligne, vous reportez la même case sur la 2042 C PRO.
 
@@ -294,7 +296,7 @@ Ouvrez ensuite l'onglet **Reprise pour l'année suivante**. Il affiche ce qu'il 
 - **Stocks différés par bien** : Studio rue des Lilas, <!-- G1:stock-reprise -->490,83 € d'origine 2025. L'an prochain, ce montant ira dans la partie **Amortissements différés repris de l'année précédente** du bloc du bien ;
 - **Déficits antérieurs de l'année suivante** : 5GJ (année d'origine 2025) = <!-- G1:deficit-reprise -->300 €. L'an prochain, ce montant ira dans l'onglet **Reprise de l'année précédente**.
 
-Notez ces montants : ils ne sont **pas recopiés automatiquement**.
+Notez ces montants : ils ne sont pas recopiés automatiquement.
 
 ### Année 2 (2026) — utiliser l'amortissement mis de côté
 
@@ -302,12 +304,12 @@ Rappel : vous ne pouvez pas encore saisir 2026 dans l'application. Cette section
 
 En 2026, le studio est loué toute l'année : 600 € × 12 = 7 200 €. Par rapport à 2025 :
 
-- **ne changent pas** : l'option des frais d'acquisition, la date d'acquisition (03/02/2025), les frais d'acquisition (9 000) et les quatre immobilisations, avec leurs valeurs, durées et dates de mise en service (01/03/2025). Ne videz pas les frais : ils font partie de la valeur de la construction. L'application recalcule elle-même ce qui a déjà été amorti ;
+- ne changent pas : l'option des frais d'acquisition, la date d'acquisition (03/02/2025), les frais d'acquisition (9 000) et les quatre immobilisations, avec leurs valeurs, durées et dates de mise en service (01/03/2025). Ne videz pas les frais : ils font partie de la valeur de la construction. L'application recalcule elle-même ce qui a déjà été amorti ;
 - **Début de la période de location** : videz-le. Une date de 2025 serait refusée (« doit appartenir à l'exercice »). Vide, le bien est considéré comme loué toute l'année ;
-- **Loyers** : `7 200` ;
-- **Charges du bien** : intérêts 1 150 (charges financières) ; assurance emprunteur 150, copropriété 800, assurance propriétaire non occupant 120 (autres charges externes) ; taxe foncière 600 (impôts et taxes, montant de l'avis 2026). Les frais de dossier du prêt ne reviennent pas ;
-- **Comptabilité** (onglet Titulaires) : 300 ;
-- **Amortissements différés repris de l'année précédente** (bloc du bien) : cliquez sur **Ajouter un stock différé**, année d'origine `2025`, montant `490,83` ;
+- **Loyers de l'année** : `7 200` ;
+- partie **Charges** du bien (bouton **Ajouter une charge**) : intérêts 1 150 (charges financières) ; assurance emprunteur 150, copropriété 800, assurance propriétaire non occupant 120 (autres charges externes) ; taxe foncière 600 (impôts et taxes, montant de l'avis 2026). Les frais de dossier du prêt ne reviennent pas ;
+- charge non afférente « Comptabilité » (onglet **Titulaires**) : 300 ;
+- **Amortissements différés repris de l'année précédente** (bloc du bien) : cliquez sur **Ajouter un stock différé**, puis **Année d'origine** `2025` et **Montant différé** `490,83` ;
 - onglet **Reprise de l'année précédente** : case 5GJ (année d'origine 2025) = `300`.
 
 Ce que donne le calcul :
@@ -330,19 +332,19 @@ Ce qui s'est passé : la dotation de l'année (3 484 €) passe d'abord. Il rest
 
 L'onglet **Suivi des différés** montre le stock de début (<!-- G2:stock-debut -->490,83 €), le montant utilisé (dit « imputé ») et le stock de fin (0 €). L'onglet **Cumul des amortissements et 2033-C** montre, colonne **Amort. début**, les amortissements déjà faits au début de 2026 (<!-- G2:amort-debut -->2 920,83 €, ceux de 2025) et, colonne **Amort. fin**, le total à la fin de 2026 (<!-- G2:amort-fin -->6 404,83 €).
 
-**Le déficit de 2025.** Le module IR utilise le bénéfice de 105 € pour absorber une partie du déficit de 300 € : <!-- G2:deficits-imputes -->105 € sont utilisés (« imputés »), et l'impôt ne porte sur aucun bénéfice de location meublée cette année-là. Le reste, <!-- G2:deficit-reprise -->195 €, se reporte encore : l'onglet Reprise pour l'année suivante l'affiche en case 5GI, année d'origine 2025, pour la déclaration des revenus 2027.
+Le déficit de 2025. Le module IR utilise le bénéfice de 105 € pour absorber une partie du déficit de 300 € : <!-- G2:deficits-imputes -->105 € sont utilisés (« imputés »), et l'impôt ne porte sur aucun bénéfice de location meublée cette année-là. Le reste, <!-- G2:deficit-reprise -->195 €, se reporte encore : l'onglet Reprise pour l'année suivante l'affiche en case 5GI, année d'origine 2025, pour la déclaration des revenus 2027.
 
 ## Partie B — J'avais un expert-comptable
 
 ### L'exemple
 
-Alix loue un deux-pièces meublé depuis juillet 2019, au régime réel. Un expert-comptable faisait la liasse chaque année. Pour l'exercice 2025, Alix fait le calcul avec ImpotSource : c'est la **bascule** du comptable vers l'outil. Alix déclare seul, comme déclarant 1.
+Alix loue un deux-pièces meublé depuis juillet 2019, au régime réel. Un expert-comptable faisait la liasse chaque année. Pour l'exercice 2025, Alix fait le calcul avec ImpotSource : c'est la bascule du comptable vers l'outil. Alix déclare seul, comme déclarant 1.
 
-L'idée principale : **vous ne recommencez pas à zéro.** Vous reprenez l'historique tel que le comptable l'a tenu.
+L'idée principale : vous ne recommencez pas à zéro. Vous reprenez l'historique tel que le comptable l'a tenu.
 
 ### Les documents à demander au comptable
 
-Demandez la liasse de l'**année précédente** (exercice 2024) et les états de suivi :
+Demandez la liasse de l'année précédente (exercice 2024) et les états de suivi :
 
 | Document | À quoi il sert | Où le saisir |
 |---|---|---|
@@ -355,14 +357,14 @@ Demandez la liasse de l'**année précédente** (exercice 2024) et les états de
 | Suivi des déficits reportables (5GA à 5GJ) | Les déficits pas encore utilisés | Onglet Reprise de l'année précédente |
 | 2033-E, F et G | Sans usage pour ce calcul | Rien à saisir |
 
-Demandez aussi **l'option retenue pour les frais d'acquisition** (incorporés ou en charges). Ce choix est irrévocable : l'option à sélectionner dans l'outil est celle du comptable.
+Demandez aussi l'option retenue pour les frais d'acquisition (incorporés ou en charges). Ce choix est irrévocable : l'option à sélectionner dans l'outil est celle du comptable.
 
-Le **tableau des immobilisations** (ou plan d'amortissement) liste chaque composant avec sa valeur, sa date de mise en service, sa durée, les amortissements déjà faits et souvent les dotations prévues des années suivantes.
+Le tableau des immobilisations (ou plan d'amortissement) liste chaque composant avec sa valeur, sa date de mise en service, sa durée, les amortissements déjà faits et souvent les dotations prévues des années suivantes.
 
 ### Ce que contiennent les documents d'Alix
 
-- Achat en juin 2019. Le comptable a déduit les frais de notaire **en charges** en 2019 : option « Frais d'acquisition déduits en charges ».
-- Immobilisations, toutes mises en service le **01/07/2019** :
+- Achat en juin 2019. Le comptable a déduit les frais de notaire en charges en 2019 : option « Frais d'acquisition déduits en charges ».
+- Immobilisations, toutes mises en service le 01/07/2019 :
 
 | Composant | Valeur d'origine | Durée retenue par le comptable |
 |---|---|---|
@@ -380,21 +382,21 @@ Le **tableau des immobilisations** (ou plan d'amortissement) liste chaque compos
 
 1. Onglet **Biens** : option **Frais d'acquisition déduits en charges**, comme le comptable.
 2. **Ajouter un bien** : libellé « T2 avenue des Tilleuls », titulaire **Déclarant 1**. Laissez **Date d'acquisition** et **Frais d'acquisition** vides : les frais ont déjà été déduits en 2019. Laissez aussi les dates de location vides : le bien est loué toute l'année 2025.
-3. **Immobilisations** : saisissez chaque composant avec sa **valeur d'origine**, sa **durée** et sa **date de mise en service d'origine**, 01/07/2019, exactement comme dans le tableau du comptable.
-4. **Recettes** : loyers 2025, `9 600`.
-5. **Charges du bien** : intérêts 1 400 (charges financières) ; taxe foncière 900 (impôts et taxes) ; copropriété 1 100, assurance propriétaire non occupant 150, petit entretien 300 (autres charges externes).
-6. **Amortissements différés repris de l'année précédente** : deux lignes, `2019` / `1 200` et `2020` / `800`.
+3. Partie **Immobilisations du bien** : saisissez chaque composant exactement comme dans le tableau du comptable, avec sa **Valeur d'origine (ou valeur d'inscription à l'actif)**, sa **Durée d'amortissement (années)** et sa **Date de mise en service** d'origine, 01/07/2019.
+4. Partie **Recettes** du bien, champ **Loyers de l'année** : `9 600`.
+5. Partie **Charges** du bien (bouton **Ajouter une charge**) : intérêts 1 400 (charges financières) ; taxe foncière 900 (impôts et taxes) ; copropriété 1 100, assurance propriétaire non occupant 150, petit entretien 300 (autres charges externes).
+6. Partie **Amortissements différés repris de l'année précédente** du bien (bouton **Ajouter un stock différé**) : deux lignes, `2019` / `1 200` et `2020` / `800`.
 7. Onglet **Reprise de l'année précédente** : case 5GE (année d'origine 2019) = `1 300`.
 
-**Si votre comptable avait incorporé les frais.** Choisissez l'option « Frais d'acquisition incorporés au prix de revient ». Saisissez pour le terrain et la construction la valeur d'origine du tableau du comptable, qui comprend déjà les frais, et laissez **Frais d'acquisition** vide : sinon les frais seraient comptés deux fois.
+Si votre comptable avait incorporé les frais. Choisissez l'option « Frais d'acquisition incorporés au prix de revient ». Saisissez pour le terrain et la construction la valeur d'origine du tableau du comptable, qui comprend déjà les frais, et laissez **Frais d'acquisition** vide : sinon les frais seraient comptés deux fois.
 
 ### Les trois pièges
 
-**Piège 1 : ressaisir les immobilisations comme si elles étaient neuves.** Ne saisissez pas la valeur restante avec une date de mise en service en 2025 : l'application amortirait à nouveau ce qui l'a déjà été. Saisissez la valeur d'origine et la date d'origine : l'application recalcule elle-même les amortissements déjà faits.
+Piège 1 : ressaisir les immobilisations comme si elles étaient neuves. Ne saisissez pas la valeur restante avec une date de mise en service en 2025 : l'application amortirait à nouveau ce qui l'a déjà été. Saisissez la valeur d'origine et la date d'origine : l'application recalcule elle-même les amortissements déjà faits.
 
-**Piège 2 : ne pas comparer les cumuls.** L'application recalcule le cumul à partir des dates et des durées : elle n'a pas besoin de celui du comptable. Comparez la colonne **Amort. début** de l'onglet **Cumul des amortissements et 2033-C** avec les amortissements cumulés fin 2024 du comptable :
+Piège 2 : ne pas comparer les cumuls. L'application recalcule le cumul à partir des dates et des durées : elle n'a pas besoin de celui du comptable. Comparez la colonne **Amort. début** de l'onglet **Cumul des amortissements et 2033-C** avec les amortissements cumulés fin 2024 du comptable :
 
-| Ligne | Amort. début (calculé) |
+| Ligne | Amort. début |
 |---|---|
 | Constructions | <!-- G3:amort-debut-construction -->9 246,90 € |
 | Agencements, installations, travaux | <!-- G3:amort-debut-agencements -->12 842,92 € |
@@ -405,7 +407,7 @@ Chaque montant est arrondi au centime séparément : l'addition des trois lignes
 
 Un écart de quelques euros avec le comptable peut venir de la façon de compter les jours de la première année (cas V105, voir les limites). Par exemple, un comptable qui compte six mois de 30 jours en 2019 trouve 24 823,33 €. C'est 18,55 € de moins. Un tel écart ne change ni les dotations des années pleines, ni la limite, ni le stock différé que vous reprenez ; il ne joue que sur la dernière année du plan et sur la valeur restante du bien. Un gros écart signale presque toujours une valeur, une durée ou une date mal recopiée. Le cumul du comptable ne remplace pas celui de l'application, mais vous pouvez le saisir à titre de contrôle : dans l'onglet **Biens**, le champ facultatif **Cumul des amortissements du comptable au 31/12/2024**. L'onglet **Cumul des amortissements et 2033-C** affiche alors, sous la 2033-C, un tableau **Contrôle du cumul repris du comptable** : le cumul calculé, celui du comptable et l'écart (calculé moins saisi). Avec 24 823,33 € saisis pour Alix, l'écart affiché est de <!-- G3:ecart-cumul -->18,55 € et la note renvoie au cas V105. Un écart de l'ordre d'un mois d'amortissement ou moins est présenté comme faible, un écart plus grand comme important : ce seuil est un simple repère d'affichage.
 
-**Piège 3 : recalculer le stock différé.** Reprenez le stock du comptable **tel quel**, année d'origine par année d'origine.
+Piège 3 : recalculer le stock différé. Reprenez le stock du comptable tel quel, année d'origine par année d'origine.
 
 ### Le résultat de 2025
 
@@ -434,12 +436,12 @@ Le contrôle le plus complet consiste à refaire dans l'outil la dernière anné
 Trois contrôles sont possibles dès maintenant :
 
 - la colonne **Amort. début** de l'outil comparée aux amortissements cumulés fin 2024 du comptable (piège 2) ;
-- les **dotations 2025** de chaque composant comparées à celles prévues par le tableau des immobilisations du comptable ;
-- le **cumul du comptable** saisi dans le champ de contrôle du bien, dont l'application affiche l'écart avec son propre cumul (piège 2).
+- les dotations 2025 de chaque composant comparées à celles prévues par le tableau des immobilisations du comptable ;
+- le cumul du comptable saisi dans le champ de contrôle du bien, dont l'application affiche l'écart avec son propre cumul (piège 2).
 
 ### Mon document ne montre que Terrains et Constructions
 
-Certains bilans, surtout simplifiés, n'affichent que deux lignes d'immobilisations : **Terrains** et **Constructions**, avec une ligne **Amortissement constructions**. Aucune durée n'y figure. Voici comment reprendre un tel document. L'exemple est **fictif** : Sacha, déclarant 1, loue un studio meublé « Studio rue des Acacias » depuis le 01/04/2022, au régime réel. Aucun nom, aucune adresse ni aucun chiffre ne vient d'un vrai dossier.
+Certains bilans, surtout simplifiés, n'affichent que deux lignes d'immobilisations, « Terrains » et « Constructions », avec une ligne « Amortissement constructions ». Aucune durée n'y figure. Voici comment reprendre un tel document. L'exemple est fictif : Sacha, déclarant 1, loue un studio meublé « Studio rue des Acacias » depuis le 01/04/2022, au régime réel. Aucun nom, aucune adresse ni aucun chiffre ne vient d'un vrai dossier.
 
 Documents fictifs du comptable de Sacha :
 
@@ -451,26 +453,26 @@ Documents fictifs du comptable de Sacha :
 
 Sacha loue le studio toute l'année 2025 : loyers 7 200 €, intérêts d'emprunt 900 €, taxe foncière 700 €, copropriété 800 €, assurance propriétaire non occupant 120 €. Le comptable avait déduit les frais d'acquisition en charges en 2022. Sacha n'a ni amortissement différé ni déficit à reprendre.
 
-**La valeur d'origine est le montant brut.** Saisissez le montant des lignes **Terrains** et **Constructions** tel qu'il figure au bilan (18 000 € et 72 000 €), jamais la valeur nette (valeur après amortissements). Référence : BOI-BIC-AMT-20-10-20120912 § 190. Si vous possédiez le bien avant de le louer, voyez le cas V131 dans les limites.
+La valeur d'origine est le montant brut. Saisissez le montant des lignes « Terrains » et « Constructions » tel qu'il figure au bilan (18 000 € et 72 000 €), jamais la valeur nette (valeur après amortissements). Référence : BOI-BIC-AMT-20-10-20120912 § 190. Si vous possédiez le bien avant de le louer, voyez le cas V131 dans les limites.
 
-**La ligne « Amortissement constructions » est un cumul.** C'est le total des amortissements déjà pratiqués, pas la dotation d'une année. Elle ne sert pas à trouver la durée directement : elle sert à **contrôler** le cumul calculé par l'application (voir plus bas).
+La ligne « Amortissement constructions » est un cumul. C'est le total des amortissements déjà pratiqués, pas la dotation d'une année. Elle ne sert pas à trouver la durée directement : elle sert à contrôler le cumul calculé par l'application (voir plus bas).
 
-**La date de mise en service est celle d'origine**, le 01/04/2022, et non le 01/01/2025 (piège 1). L'application recalcule elle-même les amortissements déjà faits.
+La date de mise en service est celle d'origine, le 01/04/2022, et non le 01/01/2025 (piège 1). L'application recalcule elle-même les amortissements déjà faits.
 
-**Les frais d'acquisition restent vides** pour un achat d'une année passée. Choisissez quand même l'option du comptable, ici « Frais d'acquisition déduits en charges » : sans frais saisis, elle est sans effet, et la date d'acquisition vide ne bloque rien.
+Les frais d'acquisition restent vides pour un achat d'une année passée. Choisissez quand même l'option du comptable, ici « Frais d'acquisition déduits en charges » : sans frais saisis, elle est sans effet, et la date d'acquisition vide ne bloque rien.
 
 #### Retrouver la durée
 
 Votre document ne donne pas la durée. Dans la ligne de l'immobilisation, ouvrez **Je n'ai pas la durée**. Deux méthodes, une seule à la fois :
 
-- **Dotation d'une année pleine.** Saisissez la dotation d'une année entière : la durée proposée est la valeur d'origine divisée par cette dotation. Elle convient quand une seule immobilisation est amortie sur la ligne des dotations du compte de résultat d'une année entière de location.
-- **Cumuls de deux années pleines successives.** Saisissez le cumul de fin d'une année pleine, puis celui de l'année suivante. La dotation est la différence des deux cumuls.
+- Champ **Dotation d'une année pleine**. Saisissez la dotation d'une année entière : la durée proposée est la valeur d'origine divisée par cette dotation. Elle convient quand une seule immobilisation est amortie sur la ligne des dotations du compte de résultat d'une année entière de location.
+- Champs **Cumul des amortissements à la fin de la première année pleine** puis **Cumul des amortissements à la fin de l'année pleine suivante**. Saisissez le cumul de fin d'une année pleine, puis celui de l'année suivante. La dotation est la différence des deux cumuls.
 
-Pour Sacha : 2 520 € fin 2023 et 3 960 € fin 2024, soit une dotation de 3 960 − 2 520 = 1 440 €. La durée proposée est 72 000 / 1 440 = <!-- G4:duree-par-cumuls -->50 ans. Le bouton **Utiliser cette durée** la reporte dans le champ **Durée** : c'est le seul moyen de la remplir, l'application ne le fait jamais seule.
+Pour Sacha : 2 520 € fin 2023 et 3 960 € fin 2024, soit une dotation de 3 960 − 2 520 = 1 440 €. La durée proposée est 72 000 / 1 440 = <!-- G4:duree-par-cumuls -->50 ans. Le bouton **Utiliser cette durée** la reporte dans le champ **Durée d'amortissement (années)** : c'est le seul moyen de la remplir, l'application ne le fait jamais seule.
 
-**Pourquoi pas la première année ?** La première année est presque toujours partielle : l'amortissement commence à la mise en service et se calcule au prorata de la durée de possession (BOI-BIC-AMT-20-10-20120912 § 240 ; cas V105). Le cumul de fin 2022 de Sacha, 1 080 €, ne donne donc pas la dotation d'une année : 72 000 / 1 080 = <!-- G4:duree-cumul-seul -->66,67, ce qui est faux. Deux précautions pour la méthode des cumuls : la seconde année doit être une année **pleine** et **non la dernière du plan** d'amortissement ; les deux cumuls doivent être ceux des amortissements **pratiqués** (les dotations différées de l'article 39 C comprises), comme la ligne d'amortissement du bilan.
+Pourquoi pas la première année ? La première année est presque toujours partielle : l'amortissement commence à la mise en service et se calcule au prorata de la durée de possession (BOI-BIC-AMT-20-10-20120912 § 240 ; cas V105). Le cumul de fin 2022 de Sacha, 1 080 €, ne donne donc pas la dotation d'une année : 72 000 / 1 080 = <!-- G4:duree-cumul-seul -->66,67, ce qui est faux. Deux précautions pour la méthode des cumuls : la seconde année doit être une année pleine et non la dernière du plan d'amortissement ; les deux cumuls doivent être ceux des amortissements pratiqués (les dotations différées de l'article 39 C comprises), comme la ligne d'amortissement du bilan.
 
-**Une durée qui ne tombe pas rond.** Avec une valeur de 100 000 € et une dotation de 2 380 €, la durée exacte est 42,02 : l'application l'affiche, propose l'entier le plus proche (42) et vous prévient. Un comptable découpe souvent la ligne en plusieurs **composants** (gros œuvre, toiture, agencements…), chacun avec sa durée (BOI-BIC-AMT-10-30-20-20130923 § 70). Une seule durée ne reproduira alors pas exactement ses chiffres. L'écart se lit dans le contrôle du cumul. Pour le supprimer, demandez au comptable le **tableau des immobilisations et des amortissements** (plan d'amortissement) : il donne chaque composant.
+Une durée qui ne tombe pas rond. Avec une valeur de 100 000 € et une dotation de 2 380 €, la durée exacte est 42,02 : l'application l'affiche, propose l'entier le plus proche (42) et vous prévient. Un comptable découpe souvent la ligne en plusieurs composants (gros œuvre, toiture, agencements…), chacun avec sa durée (BOI-BIC-AMT-10-30-20-20130923 § 70). Une seule durée ne reproduira alors pas exactement ses chiffres. L'écart se lit dans le contrôle du cumul. Pour le supprimer, demandez au comptable le tableau des immobilisations et des amortissements (plan d'amortissement) : il donne chaque composant.
 
 #### Contrôler avec le cumul du comptable
 
@@ -490,7 +492,7 @@ Fin 2025, le cumul des amortissements pratiqués est de <!-- G4:cumul-pratique -
 
 #### Les amortissements différés et les déficits
 
-Le bilan ne les montre pas. Ils figurent dans l'**état de suivi des amortissements différés** (article 39 C) et dans le **suivi des déficits reportables** (déclaration 2033-D) : voir le tableau des documents, plus haut dans cette partie. S'ils manquent, **demandez-les au comptable** : l'application ne les reconstitue pas. Sacha n'en a pas : c'est un choix de l'exemple, pas une règle.
+Le bilan ne les montre pas. Ils figurent dans l'état de suivi des amortissements différés (article 39 C) et dans le suivi des déficits reportables (déclaration 2033-D) : voir le tableau des documents, plus haut dans cette partie. S'ils manquent, demandez-les au comptable : l'application ne les reconstitue pas. Sacha n'en a pas : c'est un choix de l'exemple, pas une règle.
 
 ## Lexique
 

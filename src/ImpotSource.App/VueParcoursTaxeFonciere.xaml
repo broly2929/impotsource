@@ -1,0 +1,220 @@
+<UserControl x:Class="ImpotSource.App.VueParcoursTaxeFonciere"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pg="clr-namespace:ImpotSource.Presentation.Parcours;assembly=ImpotSource.Presentation"
+             xmlns:ptf="clr-namespace:ImpotSource.Presentation.Modules.TaxeFonciere.Parcours;assembly=ImpotSource.Presentation"
+             xmlns:pht="clr-namespace:ImpotSource.Presentation.Modules.TaxeFonciere.Phrases;assembly=ImpotSource.Presentation">
+    <!-- Parcours par questions de la taxe foncière (J31, D50). DataContext : ModuleTaxeFonciere (hérité de la vue cadre) ; une seule saisie, partagée avec la vue experte. À droite, le bloc du résultat en phrases
+         (DataContext : ModuleTaxeFonciere.Phrases, recalculé à chaque changement du résultat). Aucun texte de question, d'aide, de renvoi, de message ou de glossaire n'est écrit ici : tout vient de Presentation (liaisons et x:Static).
+         Aucun code de case n'est affiché. Ordre fixe : une question masquée est repliée (Collapsed), jamais déplacée. Défilement vertical seul ; la zone de questions ne dépasse pas 450 px de large. -->
+    <UserControl.Resources>
+        <!-- Réponse tapée : montant, puis gabarits propres à la date, au taux, au nombre de parts et au pourcentage ; même validation et mêmes erreurs que la vue experte (le champ du module est seul juge). -->
+        <DataTemplate x:Key="ReponseTexte">
+            <TextBox Width="160" HorizontalContentAlignment="Right" VerticalAlignment="Center"
+                     AutomationProperties.Name="{Binding NomAccessible}" AutomationProperties.HelpText="{Binding Aide}" ToolTip="{Binding Infobulle}"
+                     Text="{Binding Reponse, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" />
+        </DataTemplate>
+        <DataTemplate x:Key="ReponseDate">
+            <TextBox Width="110" HorizontalContentAlignment="Right" VerticalAlignment="Center"
+                     AutomationProperties.Name="{Binding NomAccessible}" AutomationProperties.HelpText="{Binding Aide}" ToolTip="{Binding Infobulle}"
+                     Text="{Binding Reponse, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" />
+        </DataTemplate>
+        <DataTemplate x:Key="ReponseTaux">
+            <TextBox Width="110" HorizontalContentAlignment="Right" VerticalAlignment="Center"
+                     AutomationProperties.Name="{Binding NomAccessible}" AutomationProperties.HelpText="{Binding Aide}" ToolTip="{Binding Infobulle}"
+                     Text="{Binding Reponse, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" />
+        </DataTemplate>
+        <DataTemplate x:Key="ReponseParts">
+            <TextBox Width="90" HorizontalContentAlignment="Right" VerticalAlignment="Center"
+                     AutomationProperties.Name="{Binding NomAccessible}" AutomationProperties.HelpText="{Binding Aide}" ToolTip="{Binding Infobulle}"
+                     Text="{Binding Reponse, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" />
+        </DataTemplate>
+        <DataTemplate x:Key="ReponsePourcentage">
+            <TextBox Width="90" HorizontalContentAlignment="Right" VerticalAlignment="Center"
+                     AutomationProperties.Name="{Binding NomAccessible}" AutomationProperties.HelpText="{Binding Aide}" ToolTip="{Binding Infobulle}"
+                     Text="{Binding Reponse, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" />
+        </DataTemplate>
+        <!-- Réponse à choisir : oui / non d'une porte, ou liste d'occupation (le choix vide de l'occupation vient de Presentation). -->
+        <DataTemplate x:Key="ReponseOptions">
+            <ComboBox Width="260" VerticalAlignment="Center"
+                      AutomationProperties.Name="{Binding NomAccessible}" AutomationProperties.HelpText="{Binding Aide}" ToolTip="{Binding Infobulle}"
+                      ItemsSource="{Binding Options}" DisplayMemberPath="Libelle" SelectedValuePath="Valeur"
+                      SelectedValue="{Binding Reponse, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        </DataTemplate>
+
+        <DataTemplate x:Key="QuestionGabarit">
+            <StackPanel Margin="0,10,0,0" Visibility="{Binding Visible, Converter={StaticResource BooleenVersVisibilite}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="?" Width="28" Margin="8,0,0,0" VerticalAlignment="Top" Click="SurAide"
+                            AutomationProperties.Name="{Binding NomAccessibleAide}" ToolTip="{Binding Infobulle}" />
+                    <TextBlock Text="{Binding Texte}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                </DockPanel>
+                <TextBlock Text="{Binding Aide}" TextWrapping="Wrap" FontSize="13" Foreground="{StaticResource CouleurSecondaire}" Margin="0,4,0,0"
+                           Visibility="{Binding AideDepliee, Converter={StaticResource BooleenVersVisibilite}}" />
+                <!-- Le gabarit de la réponse est choisi par un déclencheur sur l'indicateur du type (aucun gabarit n'est posé en valeur locale, qui l'emporterait sur les déclencheurs). -->
+                <ContentControl Margin="0,4,0,0" HorizontalAlignment="Left" Content="{Binding}" Focusable="False">
+                    <ContentControl.Style>
+                        <Style TargetType="ContentControl">
+                            <Setter Property="ContentTemplate" Value="{StaticResource ReponseTexte}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding EstTexte}" Value="False">
+                                    <Setter Property="ContentTemplate" Value="{StaticResource ReponseOptions}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding EstDate}" Value="True">
+                                    <Setter Property="ContentTemplate" Value="{StaticResource ReponseDate}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding EstTaux}" Value="True">
+                                    <Setter Property="ContentTemplate" Value="{StaticResource ReponseTaux}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding EstParts}" Value="True">
+                                    <Setter Property="ContentTemplate" Value="{StaticResource ReponseParts}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding EstPourcentage}" Value="True">
+                                    <Setter Property="ContentTemplate" Value="{StaticResource ReponsePourcentage}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ContentControl.Style>
+                </ContentControl>
+                <TextBlock Margin="0,2,0,0" Text="{Binding Erreur}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource TexteErreur}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Erreur}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <Grid DockPanel.Dock="Right" Width="320">
+            <!-- Résultat en phrases : chaque phrase cite un montant d'une ligne du résultat ; « d'où vient ce montant » donne la ligne et, s'il y en a une, la trace. Trois mentions en pied. Défilement vertical seul. -->
+            <Border Background="{StaticResource FondPanneau}" BorderBrush="#C5CAD3" BorderThickness="1,0,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel DataContext="{Binding Phrases}" Margin="14,10">
+                        <TextBlock Text="{Binding Titre}" Style="{StaticResource TitreSection}" AutomationProperties.Name="{Binding Titre}" />
+                        <ItemsControl ItemsSource="{Binding Phrases}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,6,0,0">
+                                        <TextBlock Text="{Binding Texte}" TextWrapping="Wrap" AutomationProperties.Name="{Binding Texte}" />
+                                        <Expander Header="{x:Static pht:ResultatEnPhrasesTaxeFonciere.TitreOrigine}" AutomationProperties.Name="{x:Static pht:ResultatEnPhrasesTaxeFonciere.TitreOrigine}" FontSize="12"
+                                                  Visibility="{Binding ADesOrigine, Converter={StaticResource BooleenVersVisibilite}}">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding TexteOrigine}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource CouleurSecondaire}" />
+                                                <TextBlock Text="{Binding TexteTrace}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource CouleurSecondaire}" Margin="0,3,0,0"
+                                                           Visibility="{Binding ATrace, Converter={StaticResource BooleenVersVisibilite}}" />
+                                            </StackPanel>
+                                        </Expander>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding MentionLegale}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource CouleurSecondaire}" Margin="0,10,0,0" AutomationProperties.Name="{Binding MentionLegale}" />
+                        <TextBlock Text="{Binding MentionNeConseillePas}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource CouleurSecondaire}" Margin="0,2,0,0" AutomationProperties.Name="{Binding MentionNeConseillePas}" />
+                        <TextBlock Text="{Binding MentionHorsPerimetre}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource CouleurSecondaire}" Margin="0,2,0,0" AutomationProperties.Name="{Binding MentionHorsPerimetre}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel MaxWidth="450" HorizontalAlignment="Left" Margin="16,8,8,24">
+                <!-- Lire votre avis de taxe foncière : T1 à T11 ; sans avis sous les yeux, un message remplace la suite (replié quand il est vide). -->
+                <TextBlock Text="{Binding Parcours.SectionAvis.Titre}" Style="{StaticResource TitreSection}" AutomationProperties.Name="{Binding Parcours.SectionAvis.Titre}" />
+                <ItemsControl ItemsSource="{Binding Parcours.SectionAvis.Questions}" ItemTemplate="{StaticResource QuestionGabarit}" />
+                <TextBlock Text="{Binding Parcours.MessageSansAvis}" TextWrapping="Wrap" FontSize="13" Margin="0,10,0,0" AutomationProperties.Name="{Binding Parcours.MessageSansAvis}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Parcours.MessageSansAvis}" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <!-- Votre situation : facultative ; introduction (deux phrases, sans titre en plus) et son aide, questions S1 à S5a, reprise du revenu fiscal de référence et des parts, puis S7a et S7b. -->
+                <TextBlock Text="{Binding Parcours.SectionSituation.Titre}" Style="{StaticResource TitreSection}" Margin="0,18,0,6" AutomationProperties.Name="{Binding Parcours.SectionSituation.Titre}" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="?" Width="28" Margin="8,0,0,0" VerticalAlignment="Top" Click="SurAideIntroduction"
+                            AutomationProperties.Name="{Binding Parcours.NomAccessibleAideIntroduction}" />
+                    <ItemsControl ItemsSource="{Binding Parcours.IntroductionSituation}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,3" AutomationProperties.Name="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </DockPanel>
+                <TextBlock Text="{Binding Parcours.AideIntroductionSituation}" TextWrapping="Wrap" FontSize="13" Foreground="{StaticResource CouleurSecondaire}" Margin="0,4,0,0"
+                           Visibility="{Binding Parcours.AideIntroductionDepliee, Converter={StaticResource BooleenVersVisibilite}}" />
+                <ItemsControl ItemsSource="{Binding Parcours.QuestionsSituation}" ItemTemplate="{StaticResource QuestionGabarit}" />
+
+                <!-- Reprise : la commande du module (au clic seulement, jamais de copie continue) ; texte d'accompagnement, état et infobulle du module. -->
+                <StackPanel Margin="0,14,0,0">
+                    <TextBlock Text="{Binding Parcours.TexteReprise}" TextWrapping="Wrap" FontSize="13" AutomationProperties.Name="{Binding Parcours.TexteReprise}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <Button Content="{x:Static ptf:ParcoursTaxeFonciere.LibelleReprise}" AutomationProperties.Name="{x:Static ptf:ParcoursTaxeFonciere.LibelleReprise}" Click="SurReprendreDeLIr"
+                                IsEnabled="{Binding PeutReprendreDeLIr}" ToolTip="{Binding InfobulleReprise}" ToolTipService.ShowOnDisabled="True" Padding="10,3" />
+                        <TextBlock Text="{Binding MentionOrigineReprise}" FontSize="13" Foreground="{StaticResource CouleurSecondaire}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </StackPanel>
+                <ItemsControl ItemsSource="{Binding Parcours.QuestionsFoyerFiscal}" ItemTemplate="{StaticResource QuestionGabarit}" />
+
+                <!-- Ce que ce parcours ne demande pas : un paragraphe, à saisir dans la vue experte. -->
+                <TextBlock Text="{x:Static ptf:ParcoursTaxeFonciere.TitreRenvoi}" Style="{StaticResource TitreSection}" Margin="0,24,0,6" AutomationProperties.Name="{x:Static ptf:ParcoursTaxeFonciere.TitreRenvoi}" />
+                <TextBlock Text="{Binding Parcours.Renvoi}" TextWrapping="Wrap" FontSize="13" AutomationProperties.Name="{Binding Parcours.Renvoi}" />
+
+                <!-- Saisies faites dans la vue experte : lecture seule, jamais effacées (sauf par la réponse « non » confirmée à la question des ordures ménagères). -->
+                <StackPanel Margin="0,24,0,0">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Parcours.ElementsLectureSeule.Count}" Value="0">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <TextBlock Text="{x:Static ptf:ParcoursTaxeFonciere.TitreLectureSeule}" Style="{StaticResource TitreSection}" AutomationProperties.Name="{x:Static ptf:ParcoursTaxeFonciere.TitreLectureSeule}" />
+                    <ItemsControl ItemsSource="{Binding Parcours.ElementsLectureSeule}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Texte}" TextWrapping="Wrap" FontSize="13" Margin="0,3,0,0" AutomationProperties.Name="{Binding Texte}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <!-- Glossaire repliable : terme, mot simple, explication, source. -->
+                <Expander Margin="0,24,0,0" Header="{x:Static ptf:ParcoursTaxeFonciere.TitreGlossaire}" AutomationProperties.Name="{x:Static ptf:ParcoursTaxeFonciere.TitreGlossaire}">
+                    <StackPanel>
+                        <!-- Recherche (J33) : simple filtre local ; libellé et nom accessible viennent de Presentation. -->
+                        <TextBlock Text="{x:Static pg:RechercheGlossaire.LibelleZone}" Margin="0,8,0,0" FontSize="13" />
+                        <TextBox Margin="0,4,0,0" MaxWidth="450" HorizontalAlignment="Left" AutomationProperties.Name="{x:Static pg:RechercheGlossaire.LibelleZone}"
+                                 Text="{Binding Parcours.RechercheGlossaire.Texte, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <ItemsControl ItemsSource="{Binding Parcours.RechercheGlossaire.EntreesFiltrees}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,8,0,0">
+                                        <TextBlock Text="{Binding Terme}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding MotSimple}" TextWrapping="Wrap" FontSize="13" FontStyle="Italic" />
+                                        <TextBlock Text="{Binding Explication}" TextWrapping="Wrap" FontSize="13" />
+                                        <TextBlock Text="{Binding SourceAffichee}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource CouleurSecondaire}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Expander>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

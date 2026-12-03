@@ -116,7 +116,7 @@ public class ModuleLmnpSaisieTests
     {
         var m = OutilsLmnp.Nouveau();
         var b = OutilsLmnp.Bien(m, "abc");
-        Assert.Contains(m.Erreurs, e => e.Contexte.Contains("Studio", StringComparison.Ordinal) && e.Contexte.Contains("Loyers", StringComparison.Ordinal));
+        Assert.Contains(m.Erreurs, e => e.Contexte.Contains("Studio", StringComparison.Ordinal) && e.Contexte.Contains("Loyers de l'année", StringComparison.Ordinal));
         b.Loyers.Texte = "100";
         Assert.Empty(m.Erreurs);
     }
