@@ -1,12 +1,25 @@
 <UserControl x:Class="ImpotSource.App.VueCadreIr"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mo="clr-namespace:ImpotSource.Presentation.Modules;assembly=ImpotSource.Presentation"
+             xmlns:mi="clr-namespace:ImpotSource.Presentation.Modules.Ir;assembly=ImpotSource.Presentation"
              xmlns:v="clr-namespace:ImpotSource.App">
-    <!-- Vue cadre du module IR (J29, D50) : bouton de bascule toujours visible, puis le parcours par questions ou la vue experte (une seule visible, les deux gardent leur état). DataContext : ModuleIr (posé par le DataTemplate de MainWindow). -->
+    <!-- Vue cadre du module IR (J29, D50) : bouton de bascule et, depuis J39 (D58), bouton d'import d'un avis d'impôt, toujours visibles dans la même barre (un seul bouton d'import pour la vue experte et le parcours par questions), puis le parcours par questions ou la vue experte (une seule visible, les deux gardent leur état). DataContext : ModuleIr (posé par le DataTemplate de MainWindow). -->
     <DockPanel>
         <Border DockPanel.Dock="Top" Background="{StaticResource FondPanneau}" BorderBrush="#C5CAD3" BorderThickness="0,0,0,1" Padding="10,6">
-            <Button HorizontalAlignment="Left" Padding="14,4" Content="{Binding LibelleBascule}" Click="SurBasculer"
-                    AutomationProperties.Name="{Binding LibelleBascule}" />
+            <StackPanel>
+              <WrapPanel Orientation="Horizontal">
+                <Button HorizontalAlignment="Left" Padding="14,4" Content="{Binding LibelleBascule}" Click="SurBasculer"
+                        AutomationProperties.Name="{Binding NomBascule}" ToolTip="{Binding InfobulleBascule}" AutomationProperties.HelpText="{Binding InfobulleBascule}" />
+                <!-- Import d'un avis d'impôt (J39, D58) : complète le foyer ouvert après relecture ; n'écrit jamais l'impôt, les parts ni les taux. -->
+                <Button Style="{StaticResource ActionPrincipale}" Content="{x:Static mi:TextesImportAvisImpotRevenu.BoutonImporterAvis}" AutomationProperties.Name="{x:Static mi:TextesImportAvisImpotRevenu.LibelleImporterAvis}" Click="SurImporterAvis" IsEnabled="{Binding PeutImporterAvis}" ToolTip="{Binding InfobulleImporterAvis}" ToolTipService.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding InfobulleImporterAvis}" HorizontalAlignment="Left" Margin="12,0,0,0" Padding="14,4" />
+                <!-- Guide du module (J49, C12d) : ouvre la fenêtre d'aide du module, une seule à la fois ; Alt+G. -->
+                <Button Content="{x:Static mo:TextesGuide.LibelleGlossaire}" AutomationProperties.Name="{x:Static mo:TextesGuide.NomGlossaire}" Click="SurOuvrirGuide" HorizontalAlignment="Left" Margin="12,0,0,0" Padding="14,4" />
+              </WrapPanel>
+              <!-- Message après « Appliquer » un avis (J46) : ce qui a été écrit dans le module Taxe foncière ; replié quand il est vide, annoncé au lecteur d'écran. -->
+              <TextBlock Text="{Binding MessageImport}" AutomationProperties.Name="{Binding MessageImport}" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0"
+                         Visibility="{Binding AMessageImport, Converter={StaticResource BooleenVersVisibilite}}" />
+            </StackPanel>
         </Border>
         <Grid>
             <v:VueParcoursIr Visibility="{Binding VueParcoursActive, Converter={StaticResource BooleenVersVisibilite}}" />

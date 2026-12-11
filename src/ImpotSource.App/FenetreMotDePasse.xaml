@@ -7,10 +7,10 @@
     <!-- Aucune liaison : le mot de passe n'est lu de PasswordBox.Password qu'à la validation (D28). -->
     <StackPanel Margin="16">
         <TextBlock Text="Ce dossier est protégé par un mot de passe." TextWrapping="Wrap" Margin="0,0,0,10" />
-        <TextBlock x:Name="Message" Style="{StaticResource TexteErreur}" Margin="0,0,0,8" Visibility="Collapsed" />
+        <TextBlock x:Name="Message" Style="{StaticResource TexteErreur}" AutomationProperties.LiveSetting="Assertive" Margin="0,0,0,8" Visibility="Collapsed" />
         <PasswordBox x:Name="Mot" AutomationProperties.Name="Mot de passe" Padding="3" Margin="0,0,0,14" />
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Content="Ouvrir" IsDefault="True" MinWidth="90" Margin="0,0,8,0" Click="SurValider" />
+            <Button Style="{StaticResource ActionPrincipale}" Content="_Ouvrir" AutomationProperties.Name="Ouvrir" IsDefault="True" MinWidth="90" Margin="0,0,8,0" Click="SurValider" />
             <Button Content="Annuler" IsCancel="True" MinWidth="90" />
         </StackPanel>
     </StackPanel>

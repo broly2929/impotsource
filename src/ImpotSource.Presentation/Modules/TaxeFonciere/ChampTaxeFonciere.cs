@@ -64,6 +64,7 @@ public sealed class ChampTaxeFonciere : INotifyPropertyChanged, IChampAvecAide
     private string? _erreur;
     private decimal? _valeur;
     private DateOnly? _date;
+    private string? _libelleAVerifier;
 
     internal ChampTaxeFonciere(string cle, string libelle, TypeChampTaxeFonciere type, string aide, bool obligatoire = false)
     {
@@ -123,6 +124,7 @@ public sealed class ChampTaxeFonciere : INotifyPropertyChanged, IChampAvecAide
             }
 
             _texte = value;
+            DefinirAVerifier(null);
             Valider();
             Notifier(nameof(Texte));
             Modifie?.Invoke();
@@ -142,10 +144,43 @@ public sealed class ChampTaxeFonciere : INotifyPropertyChanged, IChampAvecAide
     /// <summary>Date saisie, valide et non vide (champ de type <see cref="TypeChampTaxeFonciere.Date"/>) ; null sinon.</summary>
     public DateOnly? Date => _date;
 
+    /// <summary>Vrai si la valeur vient d'un import de document et n'a pas encore été modifiée (J38, D57) ; jamais enregistré dans le fichier.</summary>
+    public bool AVerifier => _libelleAVerifier is not null;
+
+    /// <summary>« importé, à vérifier » tant que <see cref="AVerifier"/> est vrai ; vide sinon.</summary>
+    public string LibelleAVerifier => _libelleAVerifier ?? string.Empty;
+
+    /// <summary>Pose (libellé non nul) ou lève (null) la marque d'un import ; notifiée, sans revalidation ni effet sur le texte ni signal de modification, jamais enregistrée. Levée d'elle-même à la première modification du texte et au chargement.</summary>
+    internal void DefinirAVerifier(string? libelle)
+    {
+        if (string.Equals(_libelleAVerifier, libelle, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        var etait = AVerifier;
+        _libelleAVerifier = libelle;
+        if (etait != AVerifier)
+        {
+            Notifier(nameof(AVerifier));
+        }
+
+        Notifier(nameof(LibelleAVerifier));
+    }
+
+    /// <summary>Message d'erreur que la saisie de ce texte donnerait (mêmes règles, champ essayé sur une copie) ; null si le texte serait accepté. N'écrit rien dans ce champ.</summary>
+    internal string? Verifier(string texte)
+    {
+        var essai = new ChampTaxeFonciere(Cle, Libelle, Type, Aide, _obligatoire);
+        essai.Definir(texte);
+        return essai.Erreur;
+    }
+
     /// <summary>Remplace le texte sans signaler de modification (chargement d'un fichier).</summary>
     internal void Definir(string texte)
     {
         _texte = texte ?? string.Empty;
+        DefinirAVerifier(null);
         Valider();
         Notifier(nameof(Texte));
     }

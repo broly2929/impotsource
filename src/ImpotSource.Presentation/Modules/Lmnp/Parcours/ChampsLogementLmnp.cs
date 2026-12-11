@@ -128,6 +128,10 @@ internal sealed class ChampImmobilisation(SaisieLmnp saisie, string code, string
     public override decimal? Valeur => Cible is { } i ? Champ(i).Montant ?? (Champ(i).Entier is { } e ? e : null) : null;
 
     public override string? Erreur => Cible is { } i ? Champ(i).Erreur : null;
+
+    public override bool AVerifier => Cible is { } i && Champ(i).AVerifier;
+
+    public override string LibelleAVerifier => Cible is { } i ? Champ(i).LibelleAVerifier : string.Empty;
 }
 
 /// <summary>Date de mise en service d'origine du logement : recopiée dans le terrain, la construction et le premier agencement ; en lecture seule si leurs dates diffèrent (rien n'est inventé ni écrasé).</summary>

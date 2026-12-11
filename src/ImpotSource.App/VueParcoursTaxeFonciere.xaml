@@ -1,7 +1,9 @@
 <UserControl x:Class="ImpotSource.App.VueParcoursTaxeFonciere"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:ImpotSource.App"
              xmlns:pg="clr-namespace:ImpotSource.Presentation.Parcours;assembly=ImpotSource.Presentation"
+             xmlns:mt="clr-namespace:ImpotSource.Presentation.Modules.TaxeFonciere;assembly=ImpotSource.Presentation"
              xmlns:ptf="clr-namespace:ImpotSource.Presentation.Modules.TaxeFonciere.Parcours;assembly=ImpotSource.Presentation"
              xmlns:pht="clr-namespace:ImpotSource.Presentation.Modules.TaxeFonciere.Phrases;assembly=ImpotSource.Presentation">
     <!-- Parcours par questions de la taxe foncière (J31, D50). DataContext : ModuleTaxeFonciere (hérité de la vue cadre) ; une seule saisie, partagée avec la vue experte. À droite, le bloc du résultat en phrases
@@ -45,10 +47,13 @@
         <DataTemplate x:Key="QuestionGabarit">
             <StackPanel Margin="0,10,0,0" Visibility="{Binding Visible, Converter={StaticResource BooleenVersVisibilite}}">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="?" Width="28" Margin="8,0,0,0" VerticalAlignment="Top" Click="SurAide"
+                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource BoutonAideChamp}" VerticalAlignment="Top" IsChecked="{Binding AideDepliee, Mode=TwoWay}"
                             AutomationProperties.Name="{Binding NomAccessibleAide}" ToolTip="{Binding Infobulle}" />
                     <TextBlock Text="{Binding Texte}" TextWrapping="Wrap" FontWeight="SemiBold" />
                 </DockPanel>
+                <!-- Indication toujours visible (J54, étape 3) : seule la question de la base du bien en porte une ; replié sinon. -->
+                <TextBlock Text="{Binding Indication}" TextWrapping="Wrap" FontSize="13" Foreground="{StaticResource CouleurSecondaire}" Margin="0,4,0,0"
+                           Visibility="{Binding AIndication, Converter={StaticResource BooleenVersVisibilite}}" />
                 <TextBlock Text="{Binding Aide}" TextWrapping="Wrap" FontSize="13" Foreground="{StaticResource CouleurSecondaire}" Margin="0,4,0,0"
                            Visibility="{Binding AideDepliee, Converter={StaticResource BooleenVersVisibilite}}" />
                 <!-- Le gabarit de la réponse est choisi par un déclencheur sur l'indicateur du type (aucun gabarit n'est posé en valeur locale, qui l'emporterait sur les déclencheurs). -->
@@ -76,6 +81,9 @@
                         </Style>
                     </ContentControl.Style>
                 </ContentControl>
+                <!-- Marque d'un import de document (J38, D57), la même que dans la vue experte : texte « importé, à vérifier » (jamais la couleur seule), levée dès que la réponse est modifiée. -->
+                <TextBlock Text="{Binding LibelleAVerifier}" Visibility="{Binding AVerifier, Converter={StaticResource BooleenVersVisibilite}}" Background="{StaticResource FondAVerifier}"
+                           FontSize="12" FontWeight="SemiBold" Padding="6,1" Margin="0,2,0,0" HorizontalAlignment="Left" />
                 <TextBlock Margin="0,2,0,0" Text="{Binding Erreur}">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock" BasedOn="{StaticResource TexteErreur}">
@@ -92,9 +100,17 @@
     </UserControl.Resources>
 
     <DockPanel>
-        <Grid DockPanel.Dock="Right" Width="320">
+        <Grid DockPanel.Dock="Right" Width="320" Background="{StaticResource FondPanneau}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Chiffres clés (J45, C13) : hors de tout défilement, en tête de la colonne ; dessous, UN SEUL ScrollViewer pour les phrases. -->
+            <v:ChiffresClesTaxeFonciere Grid.Row="0" />
+
             <!-- Résultat en phrases : chaque phrase cite un montant d'une ligne du résultat ; « d'où vient ce montant » donne la ligne et, s'il y en a une, la trace. Trois mentions en pied. Défilement vertical seul. -->
-            <Border Background="{StaticResource FondPanneau}" BorderBrush="#C5CAD3" BorderThickness="1,0,0,0">
+            <Border Grid.Row="1" BorderBrush="#C5CAD3" BorderThickness="1,0,0,0">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel DataContext="{Binding Phrases}" Margin="14,10">
                         <TextBlock Text="{Binding Titre}" Style="{StaticResource TitreSection}" AutomationProperties.Name="{Binding Titre}" />
@@ -128,7 +144,7 @@
                 <!-- Lire votre avis de taxe foncière : T1 à T11 ; sans avis sous les yeux, un message remplace la suite (replié quand il est vide). -->
                 <TextBlock Text="{Binding Parcours.SectionAvis.Titre}" Style="{StaticResource TitreSection}" AutomationProperties.Name="{Binding Parcours.SectionAvis.Titre}" />
                 <ItemsControl ItemsSource="{Binding Parcours.SectionAvis.Questions}" ItemTemplate="{StaticResource QuestionGabarit}" />
-                <TextBlock Text="{Binding Parcours.MessageSansAvis}" TextWrapping="Wrap" FontSize="13" Margin="0,10,0,0" AutomationProperties.Name="{Binding Parcours.MessageSansAvis}">
+                <TextBlock AutomationProperties.LiveSetting="Polite" Text="{Binding Parcours.MessageSansAvis}" TextWrapping="Wrap" FontSize="13" Margin="0,10,0,0" AutomationProperties.Name="{Binding Parcours.MessageSansAvis}">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
                             <Style.Triggers>
@@ -143,7 +159,7 @@
                 <!-- Votre situation : facultative ; introduction (deux phrases, sans titre en plus) et son aide, questions S1 à S5a, reprise du revenu fiscal de référence et des parts, puis S7a et S7b. -->
                 <TextBlock Text="{Binding Parcours.SectionSituation.Titre}" Style="{StaticResource TitreSection}" Margin="0,18,0,6" AutomationProperties.Name="{Binding Parcours.SectionSituation.Titre}" />
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="?" Width="28" Margin="8,0,0,0" VerticalAlignment="Top" Click="SurAideIntroduction"
+                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource BoutonAideChamp}" VerticalAlignment="Top" IsChecked="{Binding Parcours.AideIntroductionDepliee, Mode=TwoWay}"
                             AutomationProperties.Name="{Binding Parcours.NomAccessibleAideIntroduction}" />
                     <ItemsControl ItemsSource="{Binding Parcours.IntroductionSituation}">
                         <ItemsControl.ItemTemplate>
@@ -170,7 +186,7 @@
 
                 <!-- Ce que ce parcours ne demande pas : un paragraphe, à saisir dans la vue experte. -->
                 <TextBlock Text="{x:Static ptf:ParcoursTaxeFonciere.TitreRenvoi}" Style="{StaticResource TitreSection}" Margin="0,24,0,6" AutomationProperties.Name="{x:Static ptf:ParcoursTaxeFonciere.TitreRenvoi}" />
-                <TextBlock Text="{Binding Parcours.Renvoi}" TextWrapping="Wrap" FontSize="13" AutomationProperties.Name="{Binding Parcours.Renvoi}" />
+                <TextBlock TextWrapping="Wrap" FontSize="13" AutomationProperties.Name="{Binding Parcours.Renvoi}"><Run Text="{Binding Parcours.SegmentsRenvoi.Segments[0], Mode=OneWay}" /><Hyperlink Click="SurRenvoiVueExperte" AutomationProperties.Name="{Binding Parcours.Renvoi}"><Run Text="{Binding Parcours.SegmentsRenvoi.Segments[1], Mode=OneWay}" /></Hyperlink><Run Text="{Binding Parcours.SegmentsRenvoi.Segments[2], Mode=OneWay}" /></TextBlock>
 
                 <!-- Saisies faites dans la vue experte : lecture seule, jamais effacées (sauf par la réponse « non » confirmée à la question des ordures ménagères). -->
                 <StackPanel Margin="0,24,0,0">

@@ -1,0 +1,350 @@
+{
+  "id": "bilan-cabinet-2026",
+  "titre": "Bilan et compte de résultat du cabinet comptable, exercice clos en 2025",
+  "version": 1,
+  "module": "LocationMeublee",
+  "reserve": "mise en page d'un seul cabinet, non sourcée : libellés à mot masqué repérés par leur partie lisible, colonne des amortissements repérée par le seul signe « & » de son en-tête",
+  "millesime": {
+    "anneeRevenus": 2025,
+    "anneeLue": 2025,
+    "libelle": "Net",
+    "page": "bilan-actif",
+    "forme": "DateJjMmAaaa",
+    "emplacement": "SousLeLibelle",
+    "hauteurMax": 16
+  },
+  "reperesIdentite": [],
+  "pages": [
+    {
+      "id": "garde",
+      "reperesIdentite": [
+        "Exercice du"
+      ],
+      "facultative": true
+    },
+    {
+      "id": "bilan-actif",
+      "reperesIdentite": [
+        "Terrains",
+        "Constructions",
+        "Brut"
+      ],
+      "reperesLigneEntiere": [
+        "Bilan actif"
+      ]
+    },
+    {
+      "id": "compte-resultat",
+      "reperesIdentite": [
+        "Production vendue de services"
+      ],
+      "reperesLigneEntiere": [
+        "Compte de résultat"
+      ]
+    },
+    {
+      "id": "compte-resultat-suite",
+      "reperesIdentite": [
+        "Charges exceptionnelles",
+        "Impôts sur les bénéfices"
+      ],
+      "facultative": true,
+      "suitDe": "compte-resultat"
+    }
+  ],
+  "sections": [
+    {
+      "id": "actif",
+      "page": "bilan-actif",
+      "debut": "Bilan actif"
+    }
+  ],
+  "tableaux": [
+    {
+      "id": "bilan-actif",
+      "page": "bilan-actif",
+      "section": "actif",
+      "premiereLigne": "Terrains",
+      "colonnes": [
+        {
+          "id": "brut",
+          "enTetes": [
+            "Brut"
+          ]
+        },
+        {
+          "id": "amortissements",
+          "enTetes": [
+            "&"
+          ]
+        },
+        {
+          "id": "net-n",
+          "enTetes": [
+            "31/12/2025"
+          ]
+        },
+        {
+          "id": "net-n-1",
+          "enTetes": [
+            "31/12/2024"
+          ]
+        }
+      ]
+    }
+  ],
+  "postes": [
+    {
+      "id": "terrains-brut",
+      "champCible": "lmnp.cabinet.terrainBrut",
+      "libellePoste": "Bilan actif : Terrains, valeur brute",
+      "page": "bilan-actif",
+      "section": "actif",
+      "synonymes": [
+        {
+          "libelle": "Terrains",
+          "origine": "ConstateSurEmpreinte",
+          "date": "2026-12-09"
+        }
+      ],
+      "regle": {
+        "type": "CelluleDeTableau",
+        "tableau": "bilan-actif",
+        "parametre": "brut"
+      }
+    },
+    {
+      "id": "terrains-net",
+      "controleSeul": true,
+      "libellePoste": "Bilan actif : Terrains, net de l'exercice",
+      "page": "bilan-actif",
+      "section": "actif",
+      "synonymes": [
+        {
+          "libelle": "Terrains",
+          "origine": "ConstateSurEmpreinte",
+          "date": "2026-12-09"
+        }
+      ],
+      "regle": {
+        "type": "CelluleDeTableau",
+        "tableau": "bilan-actif",
+        "parametre": "net-n"
+      }
+    },
+    {
+      "id": "constructions-brut",
+      "champCible": "lmnp.cabinet.constructionsBrut",
+      "libellePoste": "Bilan actif : Constructions, valeur brute",
+      "page": "bilan-actif",
+      "section": "actif",
+      "synonymes": [
+        {
+          "libelle": "Constructions",
+          "origine": "ConstateSurEmpreinte",
+          "date": "2026-12-09"
+        }
+      ],
+      "regle": {
+        "type": "CelluleDeTableau",
+        "tableau": "bilan-actif",
+        "parametre": "brut"
+      }
+    },
+    {
+      "id": "constructions-amortissements",
+      "controleSeul": true,
+      "libellePoste": "Bilan actif : Constructions, amortissements (colonne repérée par la seule partie lisible « & » de son en-tête)",
+      "page": "bilan-actif",
+      "section": "actif",
+      "synonymes": [
+        {
+          "libelle": "Constructions",
+          "origine": "ConstateSurEmpreinte",
+          "date": "2026-12-09"
+        }
+      ],
+      "regle": {
+        "type": "CelluleDeTableau",
+        "tableau": "bilan-actif",
+        "parametre": "amortissements"
+      }
+    },
+    {
+      "id": "constructions-net",
+      "controleSeul": true,
+      "libellePoste": "Bilan actif : Constructions, net de l'exercice",
+      "page": "bilan-actif",
+      "section": "actif",
+      "synonymes": [
+        {
+          "libelle": "Constructions",
+          "origine": "ConstateSurEmpreinte",
+          "date": "2026-12-09"
+        }
+      ],
+      "regle": {
+        "type": "CelluleDeTableau",
+        "tableau": "bilan-actif",
+        "parametre": "net-n"
+      }
+    },
+    {
+      "id": "production-vendue-services",
+      "controleSeul": true,
+      "libellePoste": "Compte de résultat : Production vendue de services",
+      "page": "compte-resultat",
+      "synonymes": [
+        {
+          "libelle": "Production vendue de services",
+          "origine": "ConstateSurEmpreinte",
+          "date": "2026-12-09"
+        }
+      ],
+      "regle": {
+        "type": "Colonne",
+        "parametre": "2025"
+      }
+    },
+    {
+      "id": "total-produits-exploitation",
+      "controleSeul": true,
+      "libellePoste": "Compte de résultat : Total des produits d'exploitation (partie lisible du libellé)",
+      "page": "compte-resultat",
+      "synonymes": [
+        {
+          "libelle": "Total des produits",
+          "origine": "ConstateSurEmpreinte",
+          "date": "2026-12-09"
+        }
+      ],
+      "regle": {
+        "type": "Colonne",
+        "parametre": "2025"
+      }
+    },
+    {
+      "id": "impots-taxes",
+      "controleSeul": true,
+      "libellePoste": "Compte de résultat : Impôts, taxes et versements assimilés",
+      "page": "compte-resultat",
+      "synonymes": [
+        {
+          "libelle": "Impôts, taxes, et versements assimilés",
+          "origine": "ConstateSurEmpreinte",
+          "date": "2026-12-09"
+        },
+        {
+          "libelle": "Impôts, taxes et versements assimilés",
+          "origine": "Officiel",
+          "date": "2026-12-09",
+          "reference": "cerfa 15949*08 (2050-SD à 2053-SD 2026), fiche du verificateur-fiscal du 2026-12-09 ; libellé officiel sans virgule après « taxes »"
+        }
+      ],
+      "regle": {
+        "type": "Colonne",
+        "parametre": "2025"
+      }
+    },
+    {
+      "id": "dotations-amortissements",
+      "champCible": "lmnp.cabinet.dotationAmortissements",
+      "libellePoste": "Compte de résultat : Sur immobilisations : dotations aux amortissements",
+      "page": "compte-resultat",
+      "synonymes": [
+        {
+          "libelle": "Sur immobilisations : dotations aux amortissements",
+          "origine": "Officiel",
+          "date": "2026-12-09",
+          "reference": "cerfa 15949*08 (2050-SD à 2053-SD 2026), fiche du verificateur-fiscal du 2026-12-09, ligne GA ; libellé également constaté sur l'empreinte du 2026-12-09"
+        }
+      ],
+      "regle": {
+        "type": "Colonne",
+        "parametre": "2025"
+      }
+    },
+    {
+      "id": "autres-charges",
+      "controleSeul": true,
+      "libellePoste": "Compte de résultat : Autres charges",
+      "page": "compte-resultat",
+      "synonymes": [
+        {
+          "libelle": "Autres charges",
+          "origine": "ConstateSurEmpreinte",
+          "date": "2026-12-09"
+        }
+      ],
+      "regle": {
+        "type": "Colonne",
+        "parametre": "2025"
+      }
+    },
+    {
+      "id": "total-charges-exploitation",
+      "controleSeul": true,
+      "libellePoste": "Compte de résultat : Total des charges d'exploitation (partie lisible du libellé)",
+      "page": "compte-resultat",
+      "synonymes": [
+        {
+          "libelle": "Total des charges",
+          "origine": "ConstateSurEmpreinte",
+          "date": "2026-12-09"
+        }
+      ],
+      "regle": {
+        "type": "Colonne",
+        "parametre": "2025"
+      }
+    },
+    {
+      "id": "total-charges-financieres",
+      "controleSeul": true,
+      "libellePoste": "Compte de résultat : Total des charges financières",
+      "page": "compte-resultat",
+      "synonymes": [
+        {
+          "libelle": "Total charges financières",
+          "origine": "ConstateSurEmpreinte",
+          "date": "2026-12-09"
+        }
+      ],
+      "regle": {
+        "type": "Colonne",
+        "parametre": "2025"
+      }
+    },
+    {
+      "id": "resultat-exercice",
+      "controleSeul": true,
+      "libellePoste": "Compte de résultat, suite : Résultat de l'exercice (partie lisible du libellé)",
+      "page": "compte-resultat-suite",
+      "synonymes": [
+        {
+          "libelle": "Résultat de",
+          "origine": "ConstateSurEmpreinte",
+          "date": "2026-12-09"
+        }
+      ],
+      "regle": {
+        "type": "Colonne",
+        "parametre": "2025"
+      }
+    }
+  ],
+  "controles": [
+    {
+      "id": "constructions-brut-moins-amortissements",
+      "total": "constructions-net",
+      "termes": [
+        "constructions-brut"
+      ],
+      "termesSoustraits": [
+        "constructions-amortissements"
+      ],
+      "informatif": true,
+      "toleranceArrondi": false
+    }
+  ]
+}

@@ -141,8 +141,16 @@ public class PartsTests
     }
 
     [Fact]
-    public void Seul_ancien_combattant_avec_enfant_rejete()
-        => Assert.ThrowsAny<ArgumentException>(() => F(SituationFamiliale.Celibataire, excl: 1, decl: Ac));
+    public void Seul_ancien_combattant_avec_enfant_a_1_5_part_sans_majoration_W_et_trace_a_zero()
+    {
+        // Art. 195-1 f et 195-5 ; brochure IR 2026 SF p. 79 : la demi-part W est exclue avec un enfant à charge, le foyer est accepté (J52, V221).
+        var r = Calc(F(SituationFamiliale.Celibataire, excl: 1, decl: Ac));
+        Assert.Equal(1.5m, r.NombreParts);
+        Assert.DoesNotContain(r.Majorations, m => m.Nature == NaturePlafond.InvaliditeAncienCombattant);
+        var ligne = Assert.Single(r.Trace, l => l.Libelle.StartsWith("Ancien combattant (art. 195-1 f) : demi-part non applicable", StringComparison.Ordinal));
+        Assert.Equal(0m, ligne.Montant);
+        Assert.Contains("V221", ligne.Reference, StringComparison.Ordinal);
+    }
 
     [Fact]
     public void Trace_nombre_de_parts_reference_articles_194_et_195()

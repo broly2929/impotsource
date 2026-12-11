@@ -34,6 +34,7 @@ public sealed class Question : INotifyPropertyChanged, INotifyDataErrorInfo
     private string? _derniereErreur;
     private string _dernieresOptions;
     private bool _dernierLectureSeule;
+    private string _derniereMarque;
     private readonly string? _source;
     private readonly string? _titrePartie;
     private Func<object?>? _complement;
@@ -50,6 +51,7 @@ public sealed class Question : INotifyPropertyChanged, INotifyDataErrorInfo
         _transformation = definition.Transformation;
         Id = definition.Id;
         Aide = definition.Aide;
+        Indication = definition.Indication ?? string.Empty;
         _source = definition.Source;
         _titrePartie = definition.TitrePartie;
         Type = definition.Type;
@@ -63,6 +65,7 @@ public sealed class Question : INotifyPropertyChanged, INotifyDataErrorInfo
         _derniereErreur = Erreur;
         _dernieresOptions = Valeurs(Options);
         _dernierLectureSeule = EstLectureSeule;
+        _derniereMarque = LibelleAVerifier;
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -77,6 +80,12 @@ public sealed class Question : INotifyPropertyChanged, INotifyDataErrorInfo
 
     /// <summary>Aide, affichée en infobulle et sous la question quand on déplie le « ? ».</summary>
     public string Aide { get; }
+
+    /// <summary>Indication toujours visible sous la question, sans déplier le « ? » (J54, étape 3 : où lire le chiffre sur l'avis) ; vide pour presque toutes les questions.</summary>
+    public string Indication { get; }
+
+    /// <summary>Vrai si la question porte une indication visible.</summary>
+    public bool AIndication => Indication.Length > 0;
 
     /// <summary>Source de l'aide (métadonnée, jamais affichée dans la question) ; null sans source.</summary>
     public string? Source => _source;
@@ -99,6 +108,12 @@ public sealed class Question : INotifyPropertyChanged, INotifyDataErrorInfo
 
     /// <summary>Vrai si un champ de la question est en lecture seule (J32).</summary>
     public bool EstLectureSeule => _champs.Any(c => c.EnLectureSeule);
+
+    /// <summary>Vrai si un champ de la question porte la marque d'un import (« importé, à vérifier », « à vérifier » : D32, J36), levée à la première modification du champ.</summary>
+    public bool AVerifier => _champs.Any(c => c.AVerifier);
+
+    /// <summary>Libellé de la marque, le même que dans la vue experte ; vide sans marque.</summary>
+    public string LibelleAVerifier => _champs.FirstOrDefault(c => c.AVerifier)?.LibelleAVerifier ?? string.Empty;
 
     /// <summary>Infobulle : l'aide.</summary>
     public string Infobulle => Aide;
@@ -137,15 +152,24 @@ public sealed class Question : INotifyPropertyChanged, INotifyDataErrorInfo
     /// <summary>Valeurs proposées au contrôle de réponse : choix de la question (précédés d'un choix vide si la définition en porte un), « oui » et « non » pour une question oui ou non, sinon vide ; la valeur est celle de <see cref="Reponse"/>.</summary>
     public IReadOnlyList<OptionChoix> Options => EstOuiNon ? OptionsOuiNon : _parcours.Proposer(this, _optionsChoix);
 
-    /// <summary>Vrai si l'aide est dépliée sous la question (état de session de l'écran, jamais enregistré).</summary>
-    public bool AideDepliee => _aideDepliee;
-
-    /// <summary>Déplie ou replie l'aide sous la question (appelée par le gestionnaire <c>Click</c> du bouton « ? »).</summary>
-    public void BasculerAide()
+    /// <summary>Vrai si l'aide est dépliée sous la question (état de session de l'écran, jamais enregistré) ; modifiable : le bouton « ? » (ToggleButton) y est lié en TwoWay, la notification n'a lieu qu'au changement (J49).</summary>
+    public bool AideDepliee
     {
-        _aideDepliee = !_aideDepliee;
-        Notifier(nameof(AideDepliee));
+        get => _aideDepliee;
+        set
+        {
+            if (_aideDepliee == value)
+            {
+                return;
+            }
+
+            _aideDepliee = value;
+            Notifier(nameof(AideDepliee));
+        }
     }
+
+    /// <summary>Déplie ou replie l'aide sous la question.</summary>
+    public void BasculerAide() => AideDepliee = !_aideDepliee;
 
     /// <summary>Vrai pour une question « porte » dont l'état est déduit de ses cases (confirmation avant d'effacer).</summary>
     public bool EstPorte => _transformation == TransformationReponse.Porte;
@@ -255,6 +279,14 @@ public sealed class Question : INotifyPropertyChanged, INotifyDataErrorInfo
             _dernierLectureSeule = lectureSeule;
             Notifier(nameof(EstLectureSeule));
             Notifier(nameof(EstModifiable));
+        }
+
+        var marque = LibelleAVerifier;
+        if (!string.Equals(marque, _derniereMarque, StringComparison.Ordinal))
+        {
+            _derniereMarque = marque;
+            Notifier(nameof(AVerifier));
+            Notifier(nameof(LibelleAVerifier));
         }
 
         var complement = Complement;

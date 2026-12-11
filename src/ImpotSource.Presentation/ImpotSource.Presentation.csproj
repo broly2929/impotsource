@@ -38,6 +38,13 @@
     <Delete Files="$(IntermediateOutputPath)$(RootNamespace).Modules.Lmnp.GuideLmnp.resources" />
   </Target>
 
+  <!-- J49 : même précaution pour le guide de la taxe foncière (GuideTaxeFonciere.resx référence docs/guide/guide-taxe-fonciere.md). Filet : le test La_ressource_embarquee_du_guide_de_la_taxe_fonciere_est_identique_au_fichier. -->
+  <Target Name="InvaliderRessourceGuideTaxeFonciere" BeforeTargets="CoreResGen;GenerateResource"
+          Inputs="$(MSBuildProjectDirectory)\..\..\docs\guide\guide-taxe-fonciere.md"
+          Outputs="$(IntermediateOutputPath)$(RootNamespace).Modules.TaxeFonciere.GuideTaxeFonciere.resources">
+    <Delete Files="$(IntermediateOutputPath)$(RootNamespace).Modules.TaxeFonciere.GuideTaxeFonciere.resources" />
+  </Target>
+
   <!-- J33 (D50) : même précaution pour les contenus des foyers types (ContenusExemples.resx référence Exemples/Contenus/*.json par ResXFileRef) : un contenu plus récent que la ressource intermédiaire la fait régénérer.
        Filet : le test Les_contenus_embarques_sont_ceux_que_produit_le_golden (Presentation.Tests). -->
   <Target Name="InvaliderRessourceExemples" BeforeTargets="CoreResGen;GenerateResource"

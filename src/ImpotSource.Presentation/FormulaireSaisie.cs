@@ -22,8 +22,9 @@ public sealed class FormulaireSaisie : INotifyPropertyChanged, ISaisieParcours
     public FormulaireSaisie(int anneeRevenus)
     {
         AnneeRevenus = anneeRevenus;
-        Champs = Creer(Catalogue.Champs);
-        ChampsVariantes = Creer(Catalogue.Alternatives);
+        var aides = Modules.Ir.Parcours.AidesChampsIr.Construire(anneeRevenus);
+        Champs = Creer(Catalogue.Champs, aides);
+        ChampsVariantes = Creer(Catalogue.Alternatives, null);
         Revalider();
     }
 
@@ -62,12 +63,12 @@ public sealed class FormulaireSaisie : INotifyPropertyChanged, ISaisieParcours
         return new Regroupement(this);
     }
 
-    private IReadOnlyList<ChampSaisie> Creer(IReadOnlyList<DefinitionChamp> definitions)
+    private IReadOnlyList<ChampSaisie> Creer(IReadOnlyList<DefinitionChamp> definitions, IReadOnlyDictionary<string, string>? aides)
     {
         var champs = new List<ChampSaisie>();
         foreach (var d in definitions)
         {
-            var champ = new ChampSaisie(d, d.Type == TypeChamp.Situation ? "C" : string.Empty);
+            var champ = new ChampSaisie(d, d.Type == TypeChamp.Situation ? "C" : string.Empty, aides is not null && aides.TryGetValue(d.Code, out var aide) ? aide : null);
             champ.TexteModifie += OnTexteModifie;
             _parCode.Add(d.Code, champ);
             champs.Add(champ);

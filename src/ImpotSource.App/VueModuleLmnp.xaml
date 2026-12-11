@@ -1,6 +1,8 @@
 <UserControl x:Class="ImpotSource.App.VueModuleLmnp"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:ImpotSource.App"
+             xmlns:ma="clr-namespace:ImpotSource.Presentation.Modules.Accueil;assembly=ImpotSource.Presentation"
              xmlns:ml="clr-namespace:ImpotSource.Presentation.Modules.Lmnp;assembly=ImpotSource.Presentation">
     <!-- Vue du module Location meublée (J19, D27, D40). DataContext : ModuleLmnp (hérité du DataTemplate de MainWindow). Aucun calcul : liaisons et appels de méthodes publiques du ViewModel. -->
     <UserControl.Resources>
@@ -11,6 +13,7 @@
             <Setter Property="Margin" Value="0,2" />
         </Style>
         <Style x:Key="SousTitre" TargetType="TextBlock">
+            <Setter Property="AutomationProperties.HeadingLevel" Value="Level3" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{StaticResource CouleurSecondaire}" />
             <Setter Property="Margin" Value="0,10,0,4" />
@@ -22,25 +25,7 @@
             <Setter Property="Margin" Value="0,2,0,6" />
         </Style>
 
-        <!-- Aide par champ (J23c, D45) : bouton « ? » focusable (bascule, Entrée et Espace comme clic) et texte d'aide sous le champ. Les textes viennent de Presentation (AideChampsLmnp) ; aucun texte en dur ici. -->
-        <Style x:Key="BoutonAide" TargetType="ToggleButton">
-            <Setter Property="Content" Value="?" />
-            <Setter Property="Width" Value="22" />
-            <Setter Property="Height" Value="22" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Margin" Value="6,0,0,0" />
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-        <Style x:Key="TexteAide" TargetType="TextBlock">
-            <Setter Property="TextWrapping" Value="Wrap" />
-            <Setter Property="Foreground" Value="{StaticResource CouleurSecondaire}" />
-            <Setter Property="Background" Value="{StaticResource FondPanneau}" />
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="Padding" Value="5,3" />
-            <Setter Property="Margin" Value="0,2,0,4" />
-        </Style>
+        <!-- Aide par champ (J23c, D45) : bouton « ? » (ToggleButton, style BoutonAideChamp défini dans App.xaml, J49) et texte d'aide (style TexteAide, App.xaml) sous le champ. Les textes viennent de Presentation (AideChampsLmnp) ; aucun texte en dur ici. -->
 
         <!-- Onglets groupés (J23c, D45) : un style par groupe (couleur de fond et de bordure) ; le repère de groupe n'est pas un onglet (non sélectionnable, hors de l'ordre de Tab). -->
         <Style x:Key="OngletBase" TargetType="TabItem">
@@ -101,11 +86,14 @@
         <DataTemplate x:Key="GabaritChamp">
             <StackPanel Width="230" Margin="0,3,14,3">
                 <DockPanel>
-                    <ToggleButton x:Name="BoutonAideChamp" DockPanel.Dock="Right" Style="{StaticResource BoutonAide}" AutomationProperties.Name="{Binding NomAide}" ToolTip="{Binding Aide}" />
+                    <ToggleButton x:Name="BoutonAideChamp" DockPanel.Dock="Right" Style="{StaticResource BoutonAideChamp}" AutomationProperties.Name="{Binding NomAide}" ToolTip="{Binding Aide}" />
                     <TextBlock DockPanel.Dock="Right" Text=" *" Foreground="{StaticResource CouleurErreur}" FontWeight="Bold"
                                Visibility="{Binding Obligatoire, Converter={StaticResource BooleenVersVisibilite}}" />
                     <TextBlock Text="{Binding LibelleAffiche}" TextWrapping="Wrap" />
                 </DockPanel>
+                <!-- Marque d'un import de document (J37, D56) : texte « importé, à vérifier » (jamais la couleur seule), levée à la première modification, jamais enregistrée. -->
+                <TextBlock Text="{Binding LibelleAVerifier}" Visibility="{Binding AVerifier, Converter={StaticResource BooleenVersVisibilite}}" Background="{StaticResource FondAVerifier}"
+                           FontSize="12" FontWeight="SemiBold" Padding="6,1" Margin="0,2,0,2" HorizontalAlignment="Left" />
                 <TextBox AutomationProperties.Name="{Binding Libelle}" ToolTip="{Binding Aide}" AutomationProperties.HelpText="{Binding Aide}"
                          Text="{Binding Texte, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBlock Text="{Binding Aide}" Style="{StaticResource TexteAide}"
@@ -119,7 +107,7 @@
         <DataTemplate x:Key="GabaritChampSansLibelle">
             <StackPanel Width="195">
                 <DockPanel>
-                    <ToggleButton x:Name="BoutonAideSansLibelle" DockPanel.Dock="Right" Style="{StaticResource BoutonAide}" AutomationProperties.Name="{Binding NomAide}" ToolTip="{Binding Aide}" />
+                    <ToggleButton x:Name="BoutonAideSansLibelle" DockPanel.Dock="Right" Style="{StaticResource BoutonAideChamp}" AutomationProperties.Name="{Binding NomAide}" ToolTip="{Binding Aide}" />
                     <TextBox AutomationProperties.Name="{Binding Libelle}" ToolTip="{Binding Aide}" AutomationProperties.HelpText="{Binding Aide}"
                              Text="{Binding Texte, UpdateSourceTrigger=PropertyChanged}" HorizontalContentAlignment="Right" />
                 </DockPanel>
@@ -140,7 +128,7 @@
                 <ContentControl Content="{Binding Libelle}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
                 <StackPanel Width="250" Margin="0,3,14,3">
                     <DockPanel>
-                        <ToggleButton x:Name="BoutonAideNatureChargeBien" DockPanel.Dock="Right" Style="{StaticResource BoutonAide}" AutomationProperties.Name="Aide : Nature de la charge"
+                        <ToggleButton x:Name="BoutonAideNatureChargeBien" DockPanel.Dock="Right" Style="{StaticResource BoutonAideChamp}" AutomationProperties.Name="Aide : Nature de la charge"
                                       ToolTip="{x:Static ml:AideChampsLmnp.ListeNatureCharge}" />
                         <TextBlock Text="Nature de la charge" />
                     </DockPanel>
@@ -158,7 +146,7 @@
                 <ContentControl Content="{Binding Libelle}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
                 <StackPanel Width="250" Margin="0,3,14,3">
                     <DockPanel>
-                        <ToggleButton x:Name="BoutonAideNatureChargeTitulaire" DockPanel.Dock="Right" Style="{StaticResource BoutonAide}" AutomationProperties.Name="Aide : Nature de la charge non afférente"
+                        <ToggleButton x:Name="BoutonAideNatureChargeTitulaire" DockPanel.Dock="Right" Style="{StaticResource BoutonAideChamp}" AutomationProperties.Name="Aide : Nature de la charge non afférente"
                                       ToolTip="{x:Static ml:AideChampsLmnp.ListeNatureCharge}" />
                         <TextBlock Text="Nature de la charge" />
                     </DockPanel>
@@ -179,7 +167,7 @@
                 <ContentControl Content="{Binding Libelle}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
                 <StackPanel Width="280" Margin="0,3,14,3">
                     <DockPanel>
-                        <ToggleButton x:Name="BoutonAideNatureImmobilisation" DockPanel.Dock="Right" Style="{StaticResource BoutonAide}" AutomationProperties.Name="Aide : Nature de l'immobilisation"
+                        <ToggleButton x:Name="BoutonAideNatureImmobilisation" DockPanel.Dock="Right" Style="{StaticResource BoutonAideChamp}" AutomationProperties.Name="Aide : Nature de l'immobilisation"
                                       ToolTip="{x:Static ml:AideChampsLmnp.ListeNatureImmobilisation}" />
                         <TextBlock Text="Nature de l'immobilisation" />
                     </DockPanel>
@@ -190,8 +178,17 @@
                 </StackPanel>
                 <ContentControl Content="{Binding Valeur}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
                 <ContentControl Content="{Binding MiseEnService}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
-                <ContentControl Content="{Binding DureeAnnees}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False"
-                                Visibility="{Binding DureeApplicable, Converter={StaticResource BooleenVersVisibilite}}" />
+                <!-- J55 (D74 partie 2) : sous le champ Durée, hors du repli, la marque « importé, à vérifier », le message de la durée proposée et le bouton ; largeur du champ (230 + marge 14), le repli reste en pleine largeur. -->
+                <StackPanel Width="244" Visibility="{Binding DureeApplicable, Converter={StaticResource BooleenVersVisibilite}}">
+                    <ContentControl Content="{Binding DureeAnnees}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
+                    <StackPanel DataContext="{Binding DeductionDuree}" Width="230" HorizontalAlignment="Left" Visibility="{Binding AfficherHorsZone, Converter={StaticResource BooleenVersVisibilite}}">
+                        <TextBlock Text="{Binding LibelleAVerifier}" Visibility="{Binding AVerifier, Converter={StaticResource BooleenVersVisibilite}}" Background="{StaticResource FondAVerifier}"
+                                   FontSize="12" FontWeight="SemiBold" Padding="6,1" Margin="0,0,0,2" HorizontalAlignment="Left" />
+                        <TextBlock AutomationProperties.LiveSetting="Polite" Text="{Binding Message}" Style="{StaticResource TexteAide}" AutomationProperties.Name="Message de la durée proposée" />
+                        <Button Content="Utiliser cette durée" AutomationProperties.Name="Utiliser cette durée" IsEnabled="{Binding PeutUtiliser}" ToolTip="{Binding InfobulleUtiliser}" ToolTipService.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding InfobulleUtiliser}" Click="SurUtiliserDuree"
+                                HorizontalAlignment="Left" Padding="10,3" Margin="0,2,0,4" />
+                    </StackPanel>
+                </StackPanel>
                 <Button Content="Supprimer l'immobilisation" AutomationProperties.Name="Supprimer l'immobilisation" Click="SurSupprimerImmobilisation" Margin="0,4,8,4" Padding="10,3" VerticalAlignment="Bottom" />
             </WrapPanel>
             <!-- Zone « Je n'ai pas la durée » (J23d, D46) : absente pour un terrain ; état replié ou déplié, montants et proposition jamais enregistrés ; la durée n'est remplie que par le bouton. -->
@@ -204,9 +201,6 @@
                         <ContentControl Content="{Binding CumulPremiereAnnee}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
                         <ContentControl Content="{Binding CumulAnneeSuivante}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
                     </WrapPanel>
-                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,2,0,4" AutomationProperties.Name="Message de la zone Je n'ai pas la durée" />
-                    <Button Content="Utiliser cette durée" AutomationProperties.Name="Utiliser cette durée" IsEnabled="{Binding PeutUtiliser}" Click="SurUtiliserDuree"
-                            HorizontalAlignment="Left" Padding="10,3" Margin="0,0,0,4" />
                 </StackPanel>
             </Expander>
             </StackPanel>
@@ -233,18 +227,18 @@
             <Border BorderBrush="#C5CAD3" BorderThickness="1" Padding="12,8" Margin="0,0,0,12">
                 <StackPanel>
                     <DockPanel>
-                        <Button Content="Supprimer le bien" AutomationProperties.Name="Supprimer le bien" Click="SurSupprimerBien" Margin="0,4,8,4" Padding="10,3" DockPanel.Dock="Right" />
+                        <Button Content="Supprimer le logement" AutomationProperties.Name="Supprimer le logement" Click="SurSupprimerBien" Margin="0,4,8,4" Padding="10,3" DockPanel.Dock="Right" />
                         <TextBlock Text="{Binding Libelle.Texte}" Style="{StaticResource TitreSection}" />
                     </DockPanel>
                     <WrapPanel>
                         <ContentControl Content="{Binding Libelle}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
                         <StackPanel Width="230" Margin="0,3,14,3">
                             <DockPanel>
-                                <ToggleButton x:Name="BoutonAideTitulaireBien" DockPanel.Dock="Right" Style="{StaticResource BoutonAide}" AutomationProperties.Name="Aide : Titulaire du bien"
+                                <ToggleButton x:Name="BoutonAideTitulaireBien" DockPanel.Dock="Right" Style="{StaticResource BoutonAideChamp}" AutomationProperties.Name="Aide : Titulaire du logement"
                                               ToolTip="{x:Static ml:AideChampsLmnp.ListeTitulaire}" />
                                 <TextBlock Text="Titulaire" />
                             </DockPanel>
-                            <ComboBox AutomationProperties.Name="Titulaire du bien" ToolTip="{x:Static ml:AideChampsLmnp.ListeTitulaire}" AutomationProperties.HelpText="{x:Static ml:AideChampsLmnp.ListeTitulaire}"
+                            <ComboBox AutomationProperties.Name="Titulaire du logement" ToolTip="{x:Static ml:AideChampsLmnp.ListeTitulaire}" AutomationProperties.HelpText="{x:Static ml:AideChampsLmnp.ListeTitulaire}"
                                       ItemsSource="{x:Static ml:ChoixModuleLmnp.Titulaires}" DisplayMemberPath="Libelle" SelectedValuePath="Valeur" SelectedValue="{Binding Titulaire}" />
                             <TextBlock Text="{x:Static ml:AideChampsLmnp.ListeTitulaire}" Style="{StaticResource TexteAide}"
                                        Visibility="{Binding IsChecked, ElementName=BoutonAideTitulaireBien, Converter={StaticResource BooleenVersVisibilite}}" />
@@ -268,11 +262,11 @@
                             </WrapPanel>
                             <TextBlock Text="{Binding MentionCessionHorsPerimetre}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,2,0,2"
                                        Visibility="{Binding ACessionSaisie, Converter={StaticResource BooleenVersVisibilite}}" />
-                            <TextBlock Style="{StaticResource Note}" Text="Cession : la dotation de l'exercice de cession est calculée jusqu'à la veille de la date de cession (jour de cession non compté) ; la VNC à la cession n'est pas une charge du résultat (plus-value hors périmètre) ; le stock différé du bien cédé est éteint." />
+                            <TextBlock Style="{StaticResource Note}" Text="Cession : la dotation de l'exercice de cession est calculée jusqu'à la veille de la date de cession (jour de cession non compté) ; la valeur nette comptable (VNC) à la cession n'est pas une charge du résultat (plus-value hors périmètre) ; le stock différé du logement cédé est éteint." />
                             <StackPanel Orientation="Horizontal" Margin="0,4">
                                 <CheckBox Content="Non loué sur tout l'exercice" AutomationProperties.Name="Non loué sur tout l'exercice" ToolTip="{x:Static ml:AideChampsLmnp.CaseNonLoue}"
                                           AutomationProperties.HelpText="{x:Static ml:AideChampsLmnp.CaseNonLoue}" IsChecked="{Binding NonLoueSurExercice}" VerticalAlignment="Center" />
-                                <ToggleButton x:Name="BoutonAideNonLoue" Style="{StaticResource BoutonAide}" AutomationProperties.Name="Aide : Non loué sur tout l'exercice"
+                                <ToggleButton x:Name="BoutonAideNonLoue" Style="{StaticResource BoutonAideChamp}" AutomationProperties.Name="Aide : Non loué sur tout l'exercice"
                                               ToolTip="{x:Static ml:AideChampsLmnp.CaseNonLoue}" />
                             </StackPanel>
                             <TextBlock Text="{x:Static ml:AideChampsLmnp.CaseNonLoue}" Style="{StaticResource TexteAide}" HorizontalAlignment="Left" MaxWidth="560"
@@ -282,23 +276,33 @@
                         </StackPanel>
                     </Expander>
 
-                    <TextBlock Text="Immobilisations du bien" Style="{StaticResource SousTitre}" />
-                    <TextBlock Style="{StaticResource Note}" Text="{Binding NoteImmobilisations}" />
-                    <ItemsControl ItemsSource="{Binding Immobilisations}" ItemTemplate="{StaticResource GabaritImmobilisation}" />
-                    <Button Content="Ajouter une immobilisation" AutomationProperties.Name="Ajouter une immobilisation" Click="SurAjouterImmobilisation" Margin="0,4,8,4" Padding="10,3" />
+                    <!-- J46 (C6) : chaque liste est dans son propre panneau avec son texte d'état vide, au-dessus de son bouton d'ajout. -->
+                    <StackPanel>
+                        <TextBlock Text="Immobilisations du logement" Style="{StaticResource SousTitre}" />
+                        <TextBlock Style="{StaticResource Note}" Text="{Binding NoteImmobilisations}" />
+                        <TextBlock Text="{Binding TexteAucuneImmobilisation}" Style="{StaticResource Note}" AutomationProperties.LiveSetting="Polite" Visibility="{Binding AucuneImmobilisation, Converter={StaticResource BooleenVersVisibilite}}" />
+                        <ItemsControl ItemsSource="{Binding Immobilisations}" ItemTemplate="{StaticResource GabaritImmobilisation}" />
+                        <Button Content="Ajouter une immobilisation" AutomationProperties.Name="Ajouter une immobilisation" Click="SurAjouterImmobilisation" Margin="0,4,8,4" Padding="10,3" />
+                    </StackPanel>
 
                     <TextBlock Text="Recettes" Style="{StaticResource SousTitre}" />
                     <WrapPanel>
                         <ContentControl Content="{Binding Loyers}" ContentTemplate="{StaticResource GabaritChamp}" Focusable="False" />
                     </WrapPanel>
 
-                    <TextBlock Text="Charges" Style="{StaticResource SousTitre}" />
-                    <ItemsControl ItemsSource="{Binding Charges}" ItemTemplate="{StaticResource GabaritChargeBien}" />
-                    <Button Content="Ajouter une charge" AutomationProperties.Name="Ajouter une charge" Click="SurAjouterChargeBien" Margin="0,4,8,4" Padding="10,3" />
+                    <StackPanel>
+                        <TextBlock Text="Charges" Style="{StaticResource SousTitre}" />
+                        <TextBlock Text="{Binding TexteAucuneCharge}" Style="{StaticResource Note}" AutomationProperties.LiveSetting="Polite" Visibility="{Binding AucuneCharge, Converter={StaticResource BooleenVersVisibilite}}" />
+                        <ItemsControl ItemsSource="{Binding Charges}" ItemTemplate="{StaticResource GabaritChargeBien}" />
+                        <Button Content="Ajouter une charge" AutomationProperties.Name="Ajouter une charge" Click="SurAjouterChargeBien" Margin="0,4,8,4" Padding="10,3" />
+                    </StackPanel>
 
-                    <TextBlock Text="Amortissements différés repris de l'année précédente" Style="{StaticResource SousTitre}" />
-                    <ItemsControl ItemsSource="{Binding Differes}" ItemTemplate="{StaticResource GabaritDiffere}" />
-                    <Button Content="Ajouter un stock différé" AutomationProperties.Name="Ajouter un stock différé" Click="SurAjouterDiffere" Margin="0,4,8,4" Padding="10,3" />
+                    <StackPanel>
+                        <TextBlock Text="Amortissements différés repris de l'année précédente" Style="{StaticResource SousTitre}" />
+                        <TextBlock Text="{Binding TexteAucunDiffere}" Style="{StaticResource Note}" AutomationProperties.LiveSetting="Polite" Visibility="{Binding AucunDiffere, Converter={StaticResource BooleenVersVisibilite}}" />
+                        <ItemsControl ItemsSource="{Binding Differes}" ItemTemplate="{StaticResource GabaritDiffere}" />
+                        <Button Content="Ajouter un stock différé" AutomationProperties.Name="Ajouter un stock différé" Click="SurAjouterDiffere" Margin="0,4,8,4" Padding="10,3" />
+                    </StackPanel>
 
                     <TextBlock Text="Contrôle du cumul des amortissements (facultatif)" Style="{StaticResource SousTitre}" />
                     <TextBlock Style="{StaticResource Note}" Text="Ce champ ne remplace aucun calcul : il sert seulement à comparer le cumul calculé par l'application au cumul de votre comptable (onglet Cumul des amortissements et 2033-C)." />
@@ -315,14 +319,17 @@
                         <CheckBox Content="Recettes soumises aux cotisations sociales (choix de l'utilisateur)" AutomationProperties.Name="Recettes soumises aux cotisations sociales"
                                   ToolTip="{x:Static ml:AideChampsLmnp.CaseCotisations}" AutomationProperties.HelpText="{x:Static ml:AideChampsLmnp.CaseCotisations}"
                                   IsChecked="{Binding RecettesSoumisesCotisations}" VerticalAlignment="Center" />
-                        <ToggleButton x:Name="BoutonAideCotisations" Style="{StaticResource BoutonAide}" AutomationProperties.Name="Aide : Recettes soumises aux cotisations sociales"
+                        <ToggleButton x:Name="BoutonAideCotisations" Style="{StaticResource BoutonAideChamp}" AutomationProperties.Name="Aide : Recettes soumises aux cotisations sociales"
                                       ToolTip="{x:Static ml:AideChampsLmnp.CaseCotisations}" />
                     </StackPanel>
                     <TextBlock Text="{x:Static ml:AideChampsLmnp.CaseCotisations}" Style="{StaticResource TexteAide}" HorizontalAlignment="Left" MaxWidth="560"
                                Visibility="{Binding IsChecked, ElementName=BoutonAideCotisations, Converter={StaticResource BooleenVersVisibilite}}" />
-                    <TextBlock Text="Charges non afférentes aux biens" Style="{StaticResource SousTitre}" />
-                    <ItemsControl ItemsSource="{Binding ChargesNonAfferentes}" ItemTemplate="{StaticResource GabaritChargeTitulaire}" />
-                    <Button Content="Ajouter une charge non afférente" AutomationProperties.Name="Ajouter une charge non afférente" Click="SurAjouterChargeTitulaire" Margin="0,4,8,4" Padding="10,3" />
+                    <StackPanel>
+                        <TextBlock Text="Charges non afférentes aux logements" Style="{StaticResource SousTitre}" />
+                        <TextBlock Text="{Binding TexteAucuneChargeNonAfferente}" Style="{StaticResource Note}" AutomationProperties.LiveSetting="Polite" Visibility="{Binding AucuneChargeNonAfferente, Converter={StaticResource BooleenVersVisibilite}}" />
+                        <ItemsControl ItemsSource="{Binding ChargesNonAfferentes}" ItemTemplate="{StaticResource GabaritChargeTitulaire}" />
+                        <Button Content="Ajouter une charge non afférente" AutomationProperties.Name="Ajouter une charge non afférente" Click="SurAjouterChargeTitulaire" Margin="0,4,8,4" Padding="10,3" />
+                    </StackPanel>
                 </StackPanel>
             </Border>
         </DataTemplate>
@@ -365,7 +372,7 @@
                         <TextBlock Grid.Row="14" Grid.Column="1" Text="{Binding CumulAdmis}" Style="{StaticResource Valeur}" />
                     </Grid>
                     <TextBlock Text="Location cessée sur l'exercice" FontWeight="SemiBold" Visibility="{Binding EnCessationLocation, Converter={StaticResource BooleenVersVisibilite}}" />
-                    <TextBlock Text="Bien cédé sur l'exercice" FontWeight="SemiBold" Visibility="{Binding Cede, Converter={StaticResource BooleenVersVisibilite}}" />
+                    <TextBlock Text="Logement cédé sur l'exercice" FontWeight="SemiBold" Visibility="{Binding Cede, Converter={StaticResource BooleenVersVisibilite}}" />
                 </StackPanel>
             </Border>
         </DataTemplate>
@@ -471,49 +478,70 @@
         </Border>
 
         <!-- État du calcul, erreurs, refus et reprise dans le module IR. -->
-        <Border DockPanel.Dock="Right" Width="320" Background="{StaticResource FondPanneau}" BorderBrush="#C5CAD3" BorderThickness="1,0,0,0">
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel Margin="14,10">
-                    <TextBlock Text="État du calcul" Style="{StaticResource TitreSection}" />
-                    <TextBlock Text="{Binding MessageEtat}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,10" />
-                    <ItemsControl ItemsSource="{Binding Erreurs}" Visibility="{Binding EstIncomplet, Converter={StaticResource BooleenVersVisibilite}}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Margin="0,0,0,6" TextWrapping="Wrap" Foreground="{StaticResource CouleurErreur}" FontSize="13">
-                                    <Run Text="{Binding Contexte, Mode=OneWay}" FontWeight="Bold" /><Run Text=" — " /><Run Text="{Binding Message, Mode=OneWay}" />
-                                </TextBlock>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <TextBlock Text="{Binding MessageRefus}" TextWrapping="Wrap" Foreground="{StaticResource CouleurErreur}"
-                               Visibility="{Binding EstRefuse, Converter={StaticResource BooleenVersVisibilite}}" />
+        <Border DockPanel.Dock="Right" Width="320" Background="{StaticResource FondPanneau}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <!-- Chiffres clés (J45, C13) : hors de tout défilement, en tête de la colonne ; dessous, UN SEUL ScrollViewer pour l'état du calcul. -->
+                <v:ChiffresClesLmnp Grid.Row="0" />
+                <Border Grid.Row="1" BorderBrush="#C5CAD3" BorderThickness="1,0,0,0">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Margin="14,10">
+                            <TextBlock Text="État du calcul" Style="{StaticResource TitreSection}" />
+                            <TextBlock AutomationProperties.LiveSetting="Polite" Text="{Binding MessageEtat}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,10" />
+                            <ItemsControl ItemsSource="{Binding Erreurs}" Visibility="{Binding EstIncomplet, Converter={StaticResource BooleenVersVisibilite}}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Margin="0,0,0,6" TextWrapping="Wrap" Foreground="{StaticResource CouleurErreur}" FontSize="13">
+                                            <Run Text="{Binding Contexte, Mode=OneWay}" FontWeight="Bold" /><Run Text=" — " /><Run Text="{Binding Message, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock AutomationProperties.LiveSetting="Polite" Text="{Binding MessageRefus}" TextWrapping="Wrap" Foreground="{StaticResource CouleurErreur}"
+                                       Visibility="{Binding EstRefuse, Converter={StaticResource BooleenVersVisibilite}}" />
 
-                    <TextBlock Text="Reprise dans le module IR" Style="{StaticResource TitreSection}" Margin="0,18,0,6" />
-                    <Button Content="Reprendre dans le module IR" AutomationProperties.Name="Reprendre dans le module IR" Click="SurReprendreDansIr"
-                            IsEnabled="{Binding PeutReprendreDansIr}" Padding="10,4" HorizontalAlignment="Left" />
-                    <TextBlock Text="{Binding MessageReprise}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                            <TextBlock Text="Reprise dans l'impôt sur le revenu" Style="{StaticResource TitreSection}" Margin="0,18,0,6" />
+                            <Button Content="Reprendre dans l'impôt sur le revenu" AutomationProperties.Name="Reprendre dans l'impôt sur le revenu" Click="SurReprendreDansIr"
+                                    IsEnabled="{Binding PeutReprendreDansIr}" ToolTip="{Binding InfobulleReprendreDansIr}" ToolTipService.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding InfobulleReprendreDansIr}" Padding="10,4" HorizontalAlignment="Left" />
+                            <TextBlock Text="{Binding MessageBlocageReprise}" TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" AutomationProperties.Name="{Binding MessageBlocageReprise}" AutomationProperties.LiveSetting="Polite">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding MessageBlocageReprise}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" Margin="0,8,0,0"><Run Text="{Binding SegmentsMessageReprise.Segments[0], Mode=OneWay}" /><Hyperlink Click="SurLienReprise" IsEnabled="{Binding LienRepriseActif}" AutomationProperties.Name="{x:Static ma:TextesAccueil.AllerModuleIr}"><Run Text="{Binding SegmentsMessageReprise.Segments[1], Mode=OneWay}" /></Hyperlink><Run Text="{Binding SegmentsMessageReprise.Segments[2], Mode=OneWay}" /></TextBlock>
 
-                    <TextBlock Text="Aide" Style="{StaticResource TitreSection}" Margin="0,18,0,6" />
-                    <Button Content="Ouvrir l'aide dans une fenêtre" AutomationProperties.Name="Ouvrir l'aide dans une fenêtre" Click="SurOuvrirAide" Padding="10,4" HorizontalAlignment="Left" />
-                </StackPanel>
-            </ScrollViewer>
+                            <TextBlock Text="Aide" Style="{StaticResource TitreSection}" Margin="0,18,0,6" />
+                            <Button Content="Ouvrir l'aide dans une fenêtre" AutomationProperties.Name="Ouvrir l'aide dans une fenêtre" Click="SurOuvrirAide" Padding="10,4" HorizontalAlignment="Left" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
         </Border>
 
-        <TabControl Margin="6" SelectedIndex="1">
+        <TabControl Margin="6" SelectedValuePath="Header" SelectedValue="{Binding OngletActif}" AutomationProperties.Name="Onglets de la location meublée">
             <TabItem Header="Saisie" Style="{StaticResource StyleRepereGroupe}" IsEnabled="False" IsTabStop="False" Focusable="False" />
-            <TabItem Header="Biens" Style="{StaticResource StyleOngletSaisie}">
+            <TabItem Header="Logements" Style="{StaticResource StyleOngletSaisie}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="16,8">
-                        <TextBlock Text="Biens" Style="{StaticResource TitreSection}" />
+                        <TextBlock Text="Logements" Style="{StaticResource TitreSection}" />
                         <TextBlock Text="{x:Static ml:OngletsLmnp.LegendeObligatoire}" Style="{StaticResource Note}" />
                         <StackPanel Margin="0,0,0,10">
                             <DockPanel HorizontalAlignment="Left">
-                                <ToggleButton x:Name="BoutonAideOptionFrais" DockPanel.Dock="Right" Style="{StaticResource BoutonAide}" AutomationProperties.Name="Aide : Option pour les frais d'acquisition"
+                                <ToggleButton x:Name="BoutonAideOptionFrais" DockPanel.Dock="Right" Style="{StaticResource BoutonAideChamp}" AutomationProperties.Name="Aide : Option pour les frais d'acquisition"
                                               ToolTip="{x:Static ml:AideChampsLmnp.ListeOptionFrais}" />
-                                <TextBlock Text="Option pour les frais d'acquisition (identique pour tous les biens)" />
+                                <TextBlock Text="Option pour les frais d'acquisition (identique pour tous les logements)" />
                             </DockPanel>
                             <ComboBox AutomationProperties.Name="Option pour les frais d'acquisition" ToolTip="{x:Static ml:AideChampsLmnp.ListeOptionFrais}" AutomationProperties.HelpText="{x:Static ml:AideChampsLmnp.ListeOptionFrais}"
-                                      ItemsSource="{x:Static ml:ChoixModuleLmnp.OptionsFrais}" DisplayMemberPath="Libelle" SelectedValuePath="Valeur" SelectedValue="{Binding OptionFrais}" HorizontalAlignment="Left" MinWidth="420" />
+                                      ItemsSource="{x:Static ml:ChoixModuleLmnp.OptionsFrais}" DisplayMemberPath="Libelle" SelectedValuePath="Valeur" SelectedValue="{Binding OptionFrais}" HorizontalAlignment="Left" MinWidth="360" />
                             <TextBlock Text="{x:Static ml:AideChampsLmnp.ListeOptionFrais}" Style="{StaticResource TexteAide}" HorizontalAlignment="Left" MaxWidth="560"
                                        Visibility="{Binding IsChecked, ElementName=BoutonAideOptionFrais, Converter={StaticResource BooleenVersVisibilite}}" />
                             <!-- Cas particuliers du module (J23c, D45) : la case « comptabilité super simplifiée » ; repliée par défaut, dépliée dès qu'elle est cochée ou lue d'un fichier. -->
@@ -522,7 +550,7 @@
                                     <StackPanel Orientation="Horizontal">
                                         <CheckBox Content="Comptabilité super simplifiée" AutomationProperties.Name="Comptabilité super simplifiée" ToolTip="{x:Static ml:AideChampsLmnp.CaseSuperSimplifiee}"
                                                   AutomationProperties.HelpText="{x:Static ml:AideChampsLmnp.CaseSuperSimplifiee}" IsChecked="{Binding ComptabiliteSuperSimplifiee}" VerticalAlignment="Center" />
-                                        <ToggleButton x:Name="BoutonAideSuperSimplifiee" Style="{StaticResource BoutonAide}" AutomationProperties.Name="Aide : Comptabilité super simplifiée"
+                                        <ToggleButton x:Name="BoutonAideSuperSimplifiee" Style="{StaticResource BoutonAideChamp}" AutomationProperties.Name="Aide : Comptabilité super simplifiée"
                                                       ToolTip="{x:Static ml:AideChampsLmnp.CaseSuperSimplifiee}" />
                                     </StackPanel>
                                     <TextBlock Text="{x:Static ml:AideChampsLmnp.CaseSuperSimplifiee}" Style="{StaticResource TexteAide}" HorizontalAlignment="Left" MaxWidth="560"
@@ -530,8 +558,11 @@
                                 </StackPanel>
                             </Expander>
                         </StackPanel>
-                        <ItemsControl ItemsSource="{Binding Biens}" ItemTemplate="{StaticResource GabaritBien}" />
-                        <Button Content="Ajouter un bien" AutomationProperties.Name="Ajouter un bien" Click="SurAjouterBien" Margin="0,4,8,4" Padding="10,3" />
+                        <StackPanel>
+                            <TextBlock Text="{Binding TexteAucunLogement}" Style="{StaticResource Note}" AutomationProperties.LiveSetting="Polite" Visibility="{Binding AucunLogement, Converter={StaticResource BooleenVersVisibilite}}" />
+                            <ItemsControl ItemsSource="{Binding Biens}" ItemTemplate="{StaticResource GabaritBien}" />
+                            <Button Content="Ajouter un logement" AutomationProperties.Name="Ajouter un logement" Click="SurAjouterBien" Margin="0,4,8,4" Padding="10,3" />
+                        </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -541,7 +572,7 @@
                     <StackPanel Margin="16,8">
                         <TextBlock Text="Titulaires" Style="{StaticResource TitreSection}" />
                         <TextBlock Text="{x:Static ml:OngletsLmnp.LegendeObligatoire}" Style="{StaticResource Note}" />
-                        <TextBlock Style="{StaticResource Note}" Text="Recettes soumises aux cotisations sociales (choix saisi, aucun critère automatique) et charges de l'activité non afférentes aux biens." />
+                        <TextBlock Style="{StaticResource Note}" Text="Recettes soumises aux cotisations sociales (choix saisi, aucun critère automatique) et charges de l'activité non afférentes aux logements." />
                         <ItemsControl ItemsSource="{Binding Titulaires}" ItemTemplate="{StaticResource GabaritTitulaire}" />
                     </StackPanel>
                 </ScrollViewer>
@@ -552,7 +583,7 @@
                     <StackPanel Margin="16,8">
                         <TextBlock Text="Reprise de l'année précédente" Style="{StaticResource TitreSection}" />
                         <TextBlock Text="{x:Static ml:OngletsLmnp.LegendeObligatoire}" Style="{StaticResource Note}" />
-                        <TextBlock Style="{StaticResource Note}" Text="Les amortissements différés se saisissent par bien et par année d'origine, dans l'onglet Biens. Déficits antérieurs de la déclaration (cases 5GA à 5GJ), en euros entiers :" />
+                        <TextBlock Style="{StaticResource Note}" Text="Les amortissements différés se saisissent par logement et par année d'origine, dans l'onglet Logements. Déficits antérieurs de la déclaration (cases 5GA à 5GJ), en euros entiers :" />
                         <ItemsControl ItemsSource="{Binding Deficits}" ItemTemplate="{StaticResource GabaritDeficit}" />
                     </StackPanel>
                 </ScrollViewer>
@@ -563,9 +594,9 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="16,8">
                         <TextBlock Text="Résultat" Style="{StaticResource TitreSection}" />
-                        <TextBlock Text="{Binding MessageEtat}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,8" />
+                        <TextBlock AutomationProperties.LiveSetting="Polite" Text="{Binding MessageEtat}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,8" />
                         <StackPanel Visibility="{Binding EstCalcule, Converter={StaticResource BooleenVersVisibilite}}">
-                            <TextBlock Text="Par bien" Style="{StaticResource SousTitre}" />
+                            <TextBlock Text="Par logement" Style="{StaticResource SousTitre}" />
                             <ItemsControl ItemsSource="{Binding ResultatsBiens}" ItemTemplate="{StaticResource GabaritResultatBien}" />
                             <TextBlock Text="Par titulaire (limite de l'article 39 C du CGI, case d'affectation)" Style="{StaticResource SousTitre}" />
                             <ItemsControl ItemsSource="{Binding ResultatsTitulaires}" ItemTemplate="{StaticResource GabaritResultatTitulaire}" />
@@ -605,7 +636,7 @@
                             <TextBlock Text="Contrôle du cumul repris du comptable" Style="{StaticResource TitreSection}" Margin="0,14,0,6" />
                             <DataGrid ItemsSource="{Binding ControleCumulComptable}" AutomationProperties.Name="Contrôle du cumul repris du comptable" MaxHeight="300">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Bien" Width="2*" Binding="{Binding Bien, Mode=OneWay}" ElementStyle="{StaticResource CelluleTexte}" />
+                                    <DataGridTextColumn Header="Logement" Width="2*" Binding="{Binding Bien, Mode=OneWay}" ElementStyle="{StaticResource CelluleTexte}" />
                                     <DataGridTextColumn Header="Amort. début (calculé)" Width="130" Binding="{Binding AmortDebutCalcule, Mode=OneWay}" ElementStyle="{StaticResource CelluleMontant}" HeaderStyle="{StaticResource EnTeteMontant}" />
                                     <DataGridTextColumn Header="Cumul du comptable" Width="130" Binding="{Binding CumulComptable, Mode=OneWay}" ElementStyle="{StaticResource CelluleMontant}" HeaderStyle="{StaticResource EnTeteMontant}" />
                                     <DataGridTextColumn Header="Écart (calculé − saisi)" Width="130" Binding="{Binding Ecart, Mode=OneWay}" ElementStyle="{StaticResource CelluleMontant}" HeaderStyle="{StaticResource EnTeteMontant}" />
@@ -620,7 +651,7 @@
             <TabItem Header="Suivi des différés" Style="{StaticResource StyleOngletResultats}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="16,8" Visibility="{Binding EstCalcule, Converter={StaticResource BooleenVersVisibilite}}">
-                        <TextBlock Text="Suivi des différés par bien" Style="{StaticResource TitreSection}" />
+                        <TextBlock Text="Suivi des différés par logement" Style="{StaticResource TitreSection}" />
                         <ItemsControl ItemsSource="{Binding ResultatsBiens}" ItemTemplate="{StaticResource GabaritSuivi}" />
                     </StackPanel>
                 </ScrollViewer>
@@ -631,7 +662,7 @@
                     <StackPanel Margin="16,8" Visibility="{Binding EstCalcule, Converter={StaticResource BooleenVersVisibilite}}">
                         <TextBlock Text="Reprise pour l'année suivante" Style="{StaticResource TitreSection}" />
                         <StackPanel DataContext="{Binding Reprise}">
-                            <TextBlock Text="Stocks différés par bien" Style="{StaticResource SousTitre}" />
+                            <TextBlock Text="Stocks différés par logement" Style="{StaticResource SousTitre}" />
                             <ItemsControl ItemsSource="{Binding Stocks}" ItemTemplate="{StaticResource GabaritStock}" />
                             <TextBlock Text="Déficits antérieurs de l'année suivante" Style="{StaticResource SousTitre}" />
                             <ItemsControl ItemsSource="{Binding Deficits}" ItemTemplate="{StaticResource GabaritDeficitAffiche}" />

@@ -85,7 +85,7 @@ public class ModuleLmnpAideChampsTests
         Assert.Contains("comptable", a, StringComparison.Ordinal);
         Assert.Contains("incorporés", a, StringComparison.Ordinal);
         Assert.Contains("en charges", a, StringComparison.Ordinal);
-        Assert.Contains("tous les biens", a, StringComparison.Ordinal);
+        Assert.Contains("tous les logements", a, StringComparison.Ordinal);
     }
 
     [Fact]

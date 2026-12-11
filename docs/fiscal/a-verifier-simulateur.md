@@ -1238,3 +1238,990 @@ Deux cas de lecture de la surcouche (parcours par questions, `ImpotSource.Presen
 - **Test** : `ParcoursLmnpCasOuvertsTests.V151*` (constat du module sur les deux lectures, valeurs du second calcul à la main ; vert dès l'écriture, aucun code de règle modifié).
 - **Ajout daté 2026-12-03 (J33), rapport du verificateur-fiscal** : statut **toujours ouvert** ; aucune source admise ne tranche, aucun code modifié, aide de C2 inchangée. Recherches faites : CGI art. 39, 1, 4° (ne cite ni la taxe d'enlèvement des ordures ménagères ni les frais de gestion) ; BOI-BIC-CHG-40-30-20181003 § 1, 10, 40 (ne tranche pas) ; brochure IR 2026 p. 173 à 175 (rien) ; CGI art. 1523 al. 1 (taxe établie au nom du propriétaire : cohérent avec la lecture (a) sans la trancher) ; brochure p. 350 et BOI-RFPI-BASE-20-50-20200506 § 100 (TEOM non déductible pour les revenus fonciers seulement, condition de l'art. 31, I, 1°, c absente de l'art. 39, 1, 4°). Les deux lectures restent : **3 240** (avis, 700) et **3 340** (avis sans TEOM, 600, frais de gestion gardés). Variante refacturée au locataire (100 inclus dans les loyers, 7 300) : recette et charge **3 340** ; neutralisée **3 340** ; recette sans charge **3 440** (incohérente).
 - **Ajout daté 2026-12-03 (J34, étape 0)** : statut **clos (tranché par Broly le 2026-12-03, « Ok reco »)**. Lecture retenue : la taxe foncière déductible au réel est le **montant total de l'avis**, TEOM et frais compris : **3 240** (5NA 3 240) sur le foyer fictif. Lecture alternative écartée : taxe foncière seule (600), **3 340**. Motif : l'exclusion de la TEOM (brochure pratique IR 2026, p. 350 ; BOI-RFPI-BASE-20-50-20200506 § 100) vise la location nue au titre d'une condition de l'art. 31, I, 1°, c, absente de l'art. 39, 1, 4° ; BOI-BIC-CHG-40-30-20181003 § 1, 30 et 40 ; BOI-ANNX-000121-20210526. Variante refacturée au locataire : loyers 7 300 et charge 700 (recette et charge), résultat **3 340**. L'aide et la source de C2 sont remplacées ; le test V151 existant reste tel quel ; décision consignée sous D50 (docs/decisions.md, ajout du 2026-12-03, J34).
+
+## Cas de D56 (adoptée le 2026-12-07) : descripteur de la liasse 2033 (J37, étape 2a)
+
+Lectures retenues par le moteur de lecture des documents, sans règle fiscale ni paramètre : elles décident de la confiance accordée à une valeur lue et du refus d'un PDF, jamais d'un montant d'impôt. Aucun simulateur officiel ne les tranche : le résultat d'impôt est le même dans les deux lectures ; ce qui change est l'acceptation du document et le niveau de confiance (« lu » ou « à vérifier »). Foyer fictif de base : celui du guide G4 (`lmnp-guide-G4`), saisissable dans les champs du module Location meublée (loyers 7 200, intérêts d'emprunt 900, charges de copropriété 800, assurance 120, taxe foncière 700, terrain 18 000, construction 72 000 amortie sur 50 ans, cumul d'amortissement de début d'exercice 3 960, dotation de l'année 1 440) ; jamais un revenu imposable.
+
+### V152 — Millésime d'une liasse 2033 : édition du formulaire (« 2033-B-SD 2026 ») et année de clôture (« N clos le 31/12/2025 »), toutes deux obligatoires, ou édition seule (J37, descripteur `liasse-2033-2026`)
+- **Décision d'origine** : D56 (adoptée le 2026-12-07) ; D53 (millésime différent : refus) ; formulaire 2033-SD 2026, cerfa 15948*08, p. 2 et 3 (en-tête « N° 2033-B-SD 2026 » et « Exercice N clos le ») ; notice 2033-NOT-SD 2026.
+- **Doute** : le formulaire de l'édition 2026 s'applique aux exercices clos en 2025, mais rien dans les sources admises ne dit qu'un logiciel de cabinet n'imprime pas l'édition 2026 sur un exercice décalé ou d'une autre année. Faut-il exiger l'année de clôture en plus de l'édition ?
+- **Foyer fictif** : G4, liasse 2033-SD édition 2026 dont l'exercice est clos le 31/12/2025 (cas nominal) ; puis la même liasse dont la date de clôture lue est 30/06/2026 (exercice décalé, cas d'un document qui n'est pas celui des revenus 2025).
+- **Lecture retenue** : édition 2026 **et** année de clôture 2025 (revenus 2025) exigées ; toute autre édition ou année : refus `MillesimeDifferent`, aucune lecture partielle. Cas nominal : dotation 1 440 lue, résultat du module **3 240** (5NA 3 240) ; exercice clos le 30/06/2026 : refus, saisie à la main.
+- **Lecture alternative** : édition seule exigée (l'année de clôture n'est pas vérifiée) : le document décalé est accepté, la dotation 1 440 d'un autre exercice est proposée à la relecture (aucun effet automatique : l'écran de relecture la montre « lu »), résultat du module **3 240** si elle est retenue.
+- **Statut (2026-12-07, J37 2a)** : **ouvert** ; aucun simulateur ni source admise ne tranche ; la lecture retenue est la plus prudente (refus plutôt que lecture d'un autre exercice).
+- **Test** : `LiasseLectureTests.Une_autre_edition_ou_une_autre_annee_de_cloture_est_refusee_sans_lecture_partielle`, `Une_date_de_cloture_qui_n_est_pas_jj_mm_aaaa_est_refusee`, `La_date_de_cloture_est_cherchee_sous_le_libelle_dans_une_tolerance_documentee`.
+
+### V153 — Contrôle informatif : dotations du cadre II de la 2033-C (572) égales à la dotation aux amortissements de la 2033-B (254) (J37, descripteur `liasse-2033-2026`)
+- **Décision d'origine** : D56 (adoptée le 2026-12-07) ; formulaire 2033-SD 2026 (2033-B ligne 254 ; 2033-C cadre II case 572) ; le formulaire n'imprime aucune égalité entre ces deux cases.
+- **Doute** : la dotation de la 2033-B comprend en principe celles du cadre II de la 2033-C, mais elles peuvent légitimement différer (par exemple une dotation étalée sur des frais hors immobilisation, un amortissement dérogatoire). Un écart est-il une erreur de lecture ?
+- **Foyer fictif** : G4, liasse dont la 2033-B porte 254 = 1 500 (dotation comptable de 1 440 sur la construction et 60 d'étalement de frais d'acquisition) et la 2033-C 572 = 1 440 ; saisie dans le module : dotation de l'année 1 440, frais d'acquisition hors champ.
+- **Lecture retenue** : contrôle **informatif** : son échec met les postes 254 et 572 « à vérifier » (motif « contrôle informatif en échec »), sans autre effet ; un contrôle informatif non évaluable est ignoré ; le poste cible 522 (dotation 1 440, `lmnp.construction.dotationAnneePleine`) reste « lu ». Résultat du module avec la dotation 1 440 : **3 240**.
+- **Lecture alternative** : aucun contrôle entre 572 et 254 : tous les postes restent « lu », l'écart de 60 n'est pas signalé ; résultat du module **3 240**.
+- **Statut (2026-12-07, J37 2a)** : **ouvert** ; aucune source admise ne fixe l'égalité ; l'écart est signalé sans bloquer.
+- **Test** : `LiasseLectureTests.Le_controle_informatif_en_echec_met_les_deux_postes_a_verifier_sans_autre_effet`, `Le_controle_informatif_non_evaluable_est_ignore`.
+
+### V154 — Contrôles d'égalité de la liasse non imprimés par le formulaire, avec tolérance d'arrondi ⌊(n + 1) / 2⌋ euros (J37, descripteur `liasse-2033-2026`)
+- **Décision d'origine** : D56 (adoptée le 2026-12-07) ; formulaire 2033-SD 2026 : seules les égalités « 1 - Résultat d'exploitation (I - II) » (270) et « 2 - Bénéfice ou perte : produits (I + III + IV) - charges (II + V + VI + VII) » (310) sont imprimées ; les autres (232, 264, 570, 572, 576, 526) sont des lectures retenues.
+- **Doute** : les montants d'une liasse sont arrondis à l'euro ; une somme de n termes arrondis peut différer du total arrondi d'au plus (n + 1) / 2 euros (chaque terme et le total sont à ± 0,5 €). Faut-il tolérer cet écart, et ces égalités valent-elles pour tous les cabinets ?
+- **Foyer fictif** : G4, compte de résultat 218 = 7 200, 242 = 920, 244 = 700, 254 = 1 440, 294 = 900 ; total des charges 264 imprimé 3 061 (somme des onze termes : 3 060, écart 1) ; saisie dans le module : mêmes charges, résultat **3 240**.
+- **Lecture retenue** : écart toléré ⌊(n + 1) / 2⌋ euros, n étant le nombre de termes (264 : onze termes, 6 € ; 270 : deux termes, 1 € ; 576 et 526 : trois termes, 2 €) ; écart de 1 sur 264 : contrôle réussi, postes « lu » ; écart de 7 : échec, les lignes du contrôle passent « à vérifier ».
+- **Lecture alternative** : égalité stricte : écart de 1 = échec, les onze termes et le total passent « à vérifier ».
+- **Statut (2026-12-07, J37 2a)** : **ouvert** ; aucune source admise ne fixe cette tolérance ; aucun effet sur un montant d'impôt (résultat **3 240** dans les deux lectures), seulement sur le niveau de confiance.
+- **Test** : `LiasseLectureTests.L_ecart_d_arrondi_est_tolere_jusqu_a_la_moitie_du_nombre_de_termes_plus_un_arrondi_a_l_entier_inferieur`, `Le_controle_de_difference_a_deux_termes_tolere_un_euro`, `Tous_les_controles_de_la_liasse_sont_evaluables_et_reussis_avec_leur_tolerance_d_arrondi`.
+
+### V155 — Case vide d'une ligne de la 2033-B (code de ligne sans montant) : valeur 0 ou valeur absente (J37, descripteur `liasse-2033-2026`)
+- **Décision d'origine** : D56 (adoptée le 2026-12-07) ; formulaire 2033-SD 2026, 2033-B : une ligne sans montant ne porte que son code ; notice 2033-NOT-SD 2026 (une case non servie est laissée vide).
+- **Doute** : une case vide de la 2033-B vaut-elle 0 (convention de la liasse) ou une valeur inconnue ? La lecture en dépend pour tous les contrôles de somme (232, 264, 310), dont les termes sont en grande partie des cases vides.
+- **Foyer fictif** : G4, compte de résultat dont seules les lignes 218, 242, 244, 254, 294 et les totaux 232, 264, 270, 310 sont servies (7 200, 920, 700, 1 440, 900 ; totaux 7 200, 3 060, 4 140, 3 240) ; les 18 autres lignes (210, 214, 222…) portent seulement leur code ; résultat du module **3 240**.
+- **Lecture retenue** : un code lu, sans aucun montant après lui sur sa ligne, vaut 0 (« lu ») pour les postes qui le prévoient (2033-B seulement) ; les contrôles de somme sont évaluables. Un code lu suivi d'un jeton illisible reste illisible, jamais 0 ; dans la 2033-C (cases vides imprimées « 0 »), une case sans montant est non trouvée (jamais comblée par le code de la case voisine).
+- **Lecture alternative** : case vide = valeur absente : 18 postes de la 2033-B sans valeur, tous les contrôles « non évaluables », tous les postes de la 2033-B « à vérifier » ; résultat du module **3 240** (les postes cibles viennent de la 2033-C).
+- **Statut (2026-12-07, J37 2a)** : **ouvert** ; la convention « vide = 0 » est celle de la liasse mais aucune source admise ne l'écrit pour la lecture automatique.
+- **Test** : `LiasseLectureTests.Les_postes_de_controle_seul_sont_lus_sans_champ_cible_et_les_cases_vides_de_la_2033_B_valent_zero`, `Une_case_vide_de_la_2033_C_n_est_pas_comblee_par_le_code_de_la_colonne_suivante`.
+
+## Cas de D56, suite : import de la liasse 2033 dans le module Location meublée (J37, étape 2b)
+
+### V156 — Seule la liasse de l'exercice du module est acceptée, colonnes « début » : liasse N-1 avec colonnes « fin » non prise en charge (J37, import de la liasse dans le module)
+- **Décision d'origine** : D56 (adoptée le 2026-12-07) et complément de l'étape 2b ; formulaire 2033-SD 2026 (cadre II de la 2033-C : colonnes « début » et « fin » d'exercice).
+- **Doute** : le cumul des amortissements au 31/12/2024 se lit en colonne « début » de la liasse de l'exercice 2025 ou en colonne « fin » de la liasse de l'exercice 2024. Les deux donnent le même nombre ; quelle liasse accepter ?
+- **Foyer fictif** : G4, cumul du comptable 3 960 au 31/12/2024 (liasse 2025 : case 520 ou 570 en début = 3 960 ; liasse 2024 : case de fin = 3 960) ; saisi dans les champs « Cumul des amortissements du comptable au 31/12/2024 » du bien ; résultat **3 240** en 5NA.
+- **Lecture retenue** : seule la liasse du formulaire 2026 (exercice clos en 2025, descripteur `liasse-2033-2026`) est acceptée ; les colonnes « début » sont lues ; tout autre millésime est refusé (`MillesimeDifferent`, V152).
+- **Lecture alternative** : accepter aussi la liasse de l'exercice 2024 (formulaire 2025), colonnes « fin », par un second descripteur : même cumul 3 960, même résultat **3 240** ; **non faite** (codes de ligne et libellés du formulaire 2025 non vérifiés ; descripteur à rédiger).
+- **Statut (2026-12-07, J37 2b)** : **ouvert** ; aucun effet sur un montant d'impôt (le cumul est un contrôle).
+- **Test** : `ImportLiasseLmnpTests.La_liasse_d_un_autre_millesime_est_refusee`.
+
+### V157 — Amortissement de terrain lu dans la liasse (cases 510 ou 512 non nulles) : cumul « à vérifier », rien d'autre n'est écrit (J37, import de la liasse dans le module)
+- **Décision d'origine** : D56 et complément de l'étape 2b ; formulaire 2033-SD 2026 (2033-C, cadre II, ligne « Terrains »).
+- **Doute** : un terrain n'est pas amortissable (le module ne l'amortit jamais) ; une liasse qui en porte l'amortissement reflète une pratique du cabinet (provision, composant). Faut-il importer le cumul malgré tout ?
+- **Foyer fictif** : G4 avec 510 = 600, 520 = 3 360, 570 = 3 960 (somme cohérente), 522 = 1 440, 526 = 4 800 ; saisie dans le module : terrain 18 000, construction 72 000, cumul 3 960, durée 50.
+- **Lecture retenue** : le cumul 570 est proposé « à vérifier » avec un motif (« amortissement de terrain, ligne 510 ») ; seule la valeur d'origine du terrain est écrite pour le terrain ; écart de contrôle 4,93 € inchangé ; résultat **3 240**.
+- **Lecture alternative** : refuser tout l'import quand 510 ou 512 est non nul (message, saisie à la main) : rien n'est écrit ; une fois saisi à la main, résultat **3 240** (aucune différence de montant).
+- **Statut (2026-12-07, J37 2b)** : **ouvert** ; aucune source admise ne traite la liasse d'un terrain amorti ; effet limité au niveau de confiance.
+- **Test** : `ImportLiasseLmnpTests.Un_amortissement_de_terrain_lu_met_le_cumul_a_verifier_avec_son_motif`.
+
+### V158 — Liasse établie par entreprise, module par logement : un seul logement visé, confirmé par l'utilisateur, rien n'est réparti (J37, import de la liasse dans le module)
+- **Décision d'origine** : D56 et complément de l'étape 2b ; notice 2033-NOT-SD 2026, p. 4 (la liasse est établie par entreprise).
+- **Doute** : la liasse agrège tous les logements loués meublés de l'entreprise ; le module raisonne par logement. Comment reprendre une liasse à deux logements ?
+- **Foyer fictif** : G4 (« Studio rue des Acacias » : terrain 18 000, construction 72 000, cumul 3 960, dotation 1 440) et « Studio du port » (terrain 13 000, construction 52 000, durée 50, dotation 1 040, cumul 2 860 selon neuf mois de 30 jours en 2022) ; liasse agrégée : 420 = 31 000, 430 = 124 000, 522 = 2 480, 570 = 6 820.
+- **Lecture retenue** : la relecture demande le logement visé et la case « Cette liasse ne concerne que ce logement » (non cochée par défaut, retirée à chaque changement de logement) ; sans les deux, aucune ligne n'est cochable ; aucun logement : « Créez d'abord le logement dans l'onglet Biens ». Avec la liasse agrégée ci-dessus, la saisie manuelle de chaque logement donne **3 240** pour G4 ; confirmer à tort le Studio des Acacias y écrirait 31 000, 124 000 et 6 820 (dotation 2 480, résultat **2 200** au lieu de 3 240) : la confirmation est la seule garantie, l'application ne peut pas la déduire.
+- **Lecture alternative** : répartir les montants entre logements au prorata des valeurs brutes saisies : **rejetée** (aucune clé de répartition sourcée ; les valeurs de chaque logement sont déjà connues de l'utilisateur, l'import n'apporterait rien, une clé erronée donnerait un résultat faux sans alerte).
+- **Statut (2026-12-07, J37 2b)** : **ouvert** ; aucun simulateur ne tranche (le simulateur officiel ne reprend pas de liasse) ; lecture la plus prudente.
+- **Test** : `ImportLiasseLmnpTests.Sans_confirmation_du_logement_aucune_ligne_n_est_cochable_et_le_motif_le_dit`, `Appliquer_sans_logement_confirme_n_ecrit_rien_meme_si_l_ecran_repond_oui`, `Sans_aucun_logement_le_message_demande_de_le_creer_d_abord_et_rien_n_est_applicable`, `Avec_deux_logements_la_valeur_n_est_ecrite_que_dans_le_logement_choisi_et_confirme`, `Avec_deux_logements_la_preselection_est_le_logement_affiche_du_module_et_changer_de_logement_retire_la_confirmation`.
+
+### V159 — Dotation d'une année pleine tirée de la case 522 : conditions (524 = 0, 434 = 0, mise en service au plus tard le 01/01/2025), toujours « à vérifier » ; méthode des deux cumuls 520 / 526 écartée (J37, import de la liasse dans le module)
+- **Décision d'origine** : D46 (« Je n'ai pas la durée ») et D56 ; BOI-BIC-AMT-20-10-20120912 § 220 à 250 (dotation d'un exercice de 12 mois, première et dernière années) ; formulaire 2033-SD 2026 (2033-C, cadre II, ligne « Constructions », cases 520 à 526).
+- **Doute** : la dotation de l'exercice lue en case 522 n'est celle d'une année pleine que si l'exercice a 12 mois, n'est pas la dernière année du plan, et si la construction est en service depuis le début de l'exercice sans sortie ni diminution.
+- **Foyer fictif** : G4, liasse 2025 : 520 = 3 960, 522 = 1 440, 524 = 0, 526 = 5 400, 434 = 0 ; construction 72 000 mise en service le 01/04/2022 ; durée proposée 72 000 / 1 440 = **50** ans (bouton « Utiliser cette durée »), résultat **3 240**.
+- **Lecture retenue** : 522 est proposée seulement si 524 = 0, 434 = 0 et mise en service au plus tard le 01/01/2025 (sinon ligne non cochable, motif) ; toujours « à vérifier », jamais « lu », avec le rappel de l'exercice de 12 mois et de la dernière année du plan ; l'import n'écrit jamais la durée (le bouton existant reste le seul moyen).
+- **Lecture alternative** : méthode des deux cumuls (526 − 520 = 5 400 − 3 960 = 1 440) : même dotation 1 440, même durée 50, même résultat **3 240** ; **écartée** (elle repose sur les mêmes conditions et ne les dispense pas).
+- **Statut (2026-12-07, J37 2b)** : **ouvert** ; recoupement avec D46 : aucun écart de montant.
+- **Test** : `ImportLiasseLmnpTests.La_dotation_d_une_annee_pleine_est_toujours_a_verifier_jamais_lue_avec_le_rappel_de_l_exercice_de_12_mois`, `La_dotation_n_est_pas_proposee_si_une_diminution_est_lue`, `La_dotation_n_est_pas_proposee_si_la_construction_n_est_pas_en_service_depuis_le_debut_de_l_exercice`, `L_import_n_ecrit_jamais_la_duree_et_utiliser_cette_duree_reste_le_seul_moyen_de_la_remplir`, `GoldenImportLiasseG4Tests`.
+
+### V160 — Plusieurs composants sur la ligne Constructions : durée déduite non entière, message D46 existant ; cumul contrôlé sur le TOTAL du cadre II (J37, import de la liasse dans le module)
+- **Décision d'origine** : D46 et D56 ; BOI-BIC-AMT-10-30-20-20130923 § 70 (composants).
+- **Doute** : la ligne « Constructions » de la liasse cumule les composants (gros œuvre, toiture, agencements) amortis sur des durées différentes ; la durée déduite par « valeur brute / dotation » n'est alors pas entière.
+- **Foyer fictif** : construction 100 000 (case 430), dotation 2 380 (case 522) ; durée exacte 42,02 ; saisie dans le module : construction 100 000, durée 42 (entier le plus proche).
+- **Lecture retenue** : aucune règle nouvelle : la zone « Je n'ai pas la durée » affiche la durée exacte (42,02), propose l'entier le plus proche (42) et le message D46 (composants probables, écart lisible dans le contrôle du cumul) ; l'import n'écrit pas la durée ; le contrôle du cumul compare le total du logement (V162).
+- **Lecture alternative** : refuser la dotation quand la durée n'est pas entière : aucune durée proposée, saisie à la main d'un plan par composants ; **non retenue** (le message D46 existe déjà et la durée reste un choix de l'utilisateur).
+- **Statut (2026-12-07, J37 2b)** : **ouvert** ; résultat chiffré **à établir** par le verificateur-fiscal (il dépend de l'arrondi de la dotation par le moteur) ; aucun effet automatique.
+- **Résultat chiffré (ajout du 2026-12-07, orchestrateur)** : lecture retenue, durée 42 retenue par l'utilisateur : dotation d'une année pleine du module 100 000 / 42 = 2 380,95 € (avant
+  l'arrondi du résultat fiscal à l'euro), contre 2 380 € pour le comptable, soit 0,95 € de dotation en plus par an ; lecture alternative : aucune durée proposée par l'import, résultat
+  identique si l'utilisateur saisit 42 à la main, inconnu sinon (dépend de la durée saisie).
+- **Test** : couvert par les tests de D46 (`ModuleLmnpDureeDeduiteTests`) ; l'import n'ajoute aucun comportement propre.
+
+### V161 — Colonne de réévaluation du cadre I de la 2033-C : la valeur brute 420 / 430 est la base, la colonne « valeur d'origine » n'est pas lue (J37, import de la liasse dans le module)
+- **Décision d'origine** : D56 et complément de l'étape 2b ; formulaire 2033-SD 2026 (2033-C, cadre I : valeur brute en début d'exercice et colonne propre aux immobilisations réévaluées) ; BOI-BIC-AMT-20-10-20120912 § 190 (valeur d'origine brute).
+- **Doute** : pour une immobilisation réévaluée, la valeur d'origine saisie dans le module est-elle la valeur brute au bilan ou la valeur avant réévaluation ?
+- **Foyer fictif** : G4 avec un terrain réévalué : valeur brute 20 000 (case 420), valeur d'origine avant réévaluation 18 000 ; terrain non amorti : résultat **3 240** dans les deux lectures.
+- **Lecture retenue** : la valeur brute en début d'exercice (420, 430) est la base ; la colonne de réévaluation n'est pas lue ; une valeur brute 20 000 est importée (modifiable à la relecture).
+- **Lecture alternative** : lire la colonne « valeur d'origine » de réévaluation (18 000) : sans effet pour un terrain ; pour une construction réévaluée la base d'amortissement diffère (**non chiffré**, source à fournir).
+- **Statut (2026-12-07, J37 2b)** : **ouvert** ; cas hors G4, peu probable en location meublée de particulier.
+- **Test** : `ImportLiasseLmnpTests.La_liasse_seule_ecrit_terrain_construction_cumul_et_dotation_avec_la_marque` (420 et 430 lus en valeur brute).
+
+### V162 — Cumul du comptable contrôlé sur le TOTAL du cadre II (570), non sur la ligne Constructions (520) (J37, import de la liasse dans le module)
+- **Décision d'origine** : J23b (champ de contrôle « Cumul des amortissements du comptable au 31/12/N-1 », par bien, comparé à la somme des « Amort. début »), D56.
+- **Doute** : le champ de contrôle compare tout le logement, alors qu'un document ne montrant que Terrains et Constructions n'a qu'une ligne d'amortissement ; quelle case de la liasse l'alimente ?
+- **Foyer fictif** : G4 avec 520 = 3 560 et 540 (installations générales, aménagements divers) = 400 ; 570 = 3 960 ; le logement n'a qu'un terrain et une construction ; cumul calculé par le module 3 964,93 ; résultat **3 240**.
+- **Lecture retenue** : 570 (total) alimente le champ ; si 540 ou 560 est lu non nul alors que le logement n'a qu'un terrain et une construction, le cumul est « à vérifier » avec un motif ; écart de contrôle 4,93 € sur le total. Échec fermé : si l'un des postes 510, 512, 540 ou 560 n'est pas lu, le cumul est aussi « à vérifier » (`Un_amortissement_d_une_autre_ligne_non_lu_met_le_cumul_a_verifier_echec_ferme`).
+- **Lecture alternative** : ligne Constructions (520 = 3 560) : écart 404,93 € (important, note du module), résultat **3 240** (le cumul n'entre dans aucun calcul).
+- **Statut (2026-12-07, J37 2b)** : **ouvert** ; aucun effet sur un montant d'impôt.
+- **Test** : `ImportLiasseLmnpTests.Un_amortissement_d_autres_immobilisations_lu_met_le_cumul_a_verifier_si_le_logement_n_a_que_terrain_et_construction`, `Le_meme_amortissement_n_alerte_pas_quand_le_logement_a_aussi_des_agencements`, `Le_cumul_est_lu_sans_reserve_quand_le_logement_n_a_que_terrain_et_construction_et_qu_aucun_amortissement_de_terrain_n_est_lu`.
+
+## Cas de D57 : lecture de l'avis de taxe foncière (J38, étape 1)
+
+Foyer fictif commun (champs du module Taxe foncière, aucun simulateur officiel pour la taxe foncière : D47) : un seul bien, revenu net 1 250 ; commune 23,45 %, intercommunalité 11,10 %, GEMAPI 0,80 % ; cotisations imprimées 293, 139, 10 (total 442) ; frais de gestion imprimés 36 ; montant de votre impôt 478. Ces cas portent sur le **niveau de confiance** des valeurs lues, jamais sur un montant de taxe : l'import ne modifie pas le calcul du module.
+
+### V163 — Contrôle « cotisation ≈ base × taux » : tolérance de 1 euro (J38, descripteur `avis-taxe-fonciere-2026`)
+- **Décision d'origine** : D57 ; aucune source admise ne décrit l'arrondi de la cotisation imprimée ni la précision du taux affiché.
+- **Doute** : la cotisation est-elle l'arrondi à l'euro de base × taux, et le taux imprimé (deux décimales) est-il exact ? Quel écart tolérer entre la cotisation lue et base × taux ?
+- **Foyer fictif** : commune base 1 000, taux 20,00 : base × taux = 200 ; cotisation imprimée 201 (écart 1 €) ; autre cas : 202 (écart 2 €) ; avis simple : 1 250 × 23,45 % = 293,125 pour 293 imprimé.
+- **Lecture retenue** : écart toléré 1 € (cotisation arrondie à l'euro, ± 0,5 €, et taux à deux décimales, ± 0,005 point, soit au plus 0,5 € jusqu'à une base de 10 000 €) ; écart de 1 € : contrôle réussi, valeurs « lu » ; écart de 2 € : échec, taux, base et cotisation de cette colonne passent « à vérifier » ; colonne servie dont une des trois valeurs manque : non évaluable, valeurs lues « à vérifier » ; colonne vide : aucun contrôle.
+- **Lecture alternative** : égalité stricte à l'arrondi à l'euro près (écart d'au plus 0,5 €) : le cas 201 passe « à vérifier ».
+- **Statut (2026-12-08, J38 1)** : **ouvert** ; aucun effet sur un montant de taxe.
+- **Test** : `LectureAvisTaxeFonciereTests.Base_fois_taux_retrouve_la_cotisation_a_un_euro_pres_et_l_ecart_d_un_euro_est_tolere`, `Un_ecart_de_plus_d_un_euro_met_a_verifier_le_taux_la_base_et_la_cotisation_de_cette_colonne_seulement`, `Une_colonne_servie_sans_base_rend_son_controle_non_evaluable_et_met_ses_valeurs_a_verifier`.
+
+### V164 — Somme des cotisations des six colonnes égale au « Total des cotisations », colonnes vides pour zéro (J38, descripteur `avis-taxe-fonciere-2026`)
+- **Décision d'origine** : D57 ; aucune source admise ne dit si le total imprimé est la somme des cotisations imprimées (arrondies) ou l'arrondi de la somme exacte.
+- **Doute** : le total est-il exactement la somme des cotisations affichées par colonne ? Une colonne vide est-elle une cotisation nulle ?
+- **Foyer fictif** : avis simple, cotisations 293 + 139 + 10 = 442, total imprimé 442 ; cas d'échec : total imprimé 450.
+- **Lecture retenue** : égalité stricte, une colonne laissée vide compte pour 0 ; total différent : les cotisations lues et le total passent « à vérifier » (taux et bases inchangés) ; total non lu : contrôle non évaluable, cotisations « à vérifier ».
+- **Lecture alternative** : tolérance d'arrondi d'un euro par colonne (⌊(n + 1) / 2⌋ comme V154) : un total imprimé 443 passerait.
+- **Statut (2026-12-08, J38 1)** : **ouvert** ; aucun effet sur un montant de taxe.
+- **Test** : `AvisTaxeFonciereLectureTests.La_somme_des_cotisations_est_egale_au_total_les_colonnes_vides_comptent_pour_zero`, `Un_total_different_de_la_somme_met_les_cotisations_et_le_total_a_verifier_et_rien_d_autre`, `Un_total_non_lu_rend_le_controle_non_evaluable_et_met_les_cotisations_lues_a_verifier`, `LectureAvisTaxeFonciereTests.Un_avis_incoherent_dont_le_total_n_est_pas_la_somme_met_a_verifier_les_cotisations_et_le_total`.
+
+### V165 — Colonne « Taxes spéciales » toujours « à vérifier » (J38, descripteur `avis-taxe-fonciere-2026`)
+- **Décision d'origine** : D57 ; le module distingue les taxes spéciales d'équipement (TSE), la colonne de l'avis peut cumuler plusieurs TSE à frais de gestion différents ou la taxe additionnelle d'Île-de-France : non établi.
+- **Doute** : la colonne « Taxes spéciales » est-elle une seule TSE, au sens du module ?
+- **Foyer fictif** : avis simple plus une colonne « Taxes spéciales » : taux 0,60, base 1 250, cotisation 8 (total 450).
+- **Lecture retenue** : taux, base et cotisation de la colonne passent « à vérifier » avec un motif (cumul possible, taxe additionnelle d'Île-de-France) ; les autres colonnes restent « lu » ; une colonne vide reste « non trouvé » sans erreur.
+- **Lecture alternative** : lecture comme une TSE unique : valeurs « lu » si les contrôles réussissent.
+- **Statut (2026-12-08, J38 1)** : **ouvert** ; aucun effet sur un montant de taxe (rien n'est écrit sans relecture à l'étape 2).
+- **Test** : `LectureAvisTaxeFonciereTests.La_colonne_taxes_speciales_est_toujours_a_verifier_avec_son_motif_et_les_autres_colonnes_restent_lues`, `Une_colonne_taxes_speciales_vide_reste_non_trouvee_et_non_a_verifier`.
+
+### V166 — « Montant de votre impôt » toujours « à vérifier » ; une ligne de dégrèvement servie met aussi le montant à payer « à vérifier » (J38, descripteur `avis-taxe-fonciere-2026`)
+- **Décision d'origine** : D57 ; aucune source admise ne dit si le « Montant de votre impôt » est avant ou après les dégrèvements (ECF, jeunes agriculteurs État et collectivité), ni quel est son lien avec le « Montant à payer » de la page 1.
+- **Doute** : la nature du montant lu (total avant dégrèvement ou impôt dû) et la manière dont les dégrèvements s'y rapportent.
+- **Foyer fictif** : avis simple, montant de votre impôt 478 (frais 36 compris), montant à payer 478,00 ; cas : ligne « Dégrèvement ECF » portant 120.
+- **Lecture retenue** : « Montant de votre impôt » toujours « à vérifier » ; si l'une des trois lignes de dégrèvement porte un montant non nul, ou n'est pas lisible, le montant de l'impôt et le montant à payer sont « à vérifier » avec un rappel ; une ligne vide ou à zéro n'est pas un dégrèvement ; aucun refus.
+- **Lecture alternative** : montant de votre impôt « lu » (total des cotisations et des frais) tant qu'aucun dégrèvement n'est servi.
+- **Statut (2026-12-08, J38 1)** : **ouvert** ; le rapprochement avec le recalcul du module est l'étape 2.
+- **Test** : `LectureAvisTaxeFonciereTests.Le_montant_de_votre_impot_est_toujours_a_verifier_et_le_montant_a_payer_est_lu_sans_degrevement`, `Une_ligne_de_degrevement_servie_met_le_montant_de_l_impot_et_le_montant_a_payer_a_verifier_avec_un_rappel`, `Une_ligne_de_degrevement_illisible_met_le_montant_a_payer_a_verifier`, `Une_ligne_de_degrevement_a_zero_n_est_pas_un_degrevement`.
+
+### V167 — Un seul bien par import ; le total des frais de gestion n'est pas réparti (J38, descripteur `avis-taxe-fonciere-2026`)
+- **Décision d'origine** : D57 ; le module raisonne par avis d'un bien et possède quatre frais par catégorie, l'avis un seul total.
+- **Doute** : peut-on répartir les bases et cotisations d'un avis à plusieurs biens, ou le total des frais entre les quatre catégories ?
+- **Foyer fictif** : l'avis simple avec un second bloc « Adresse / Base / Cotisation » servi (base 800, cotisations 188, 89, 6).
+- **Lecture retenue** : plus d'un bloc servi : import refusé, renvoi à la saisie manuelle, rien n'est lu ni réparti ; un second bloc sans aucune valeur est ignoré ; le total des frais est un poste de contrôle seul et les quatre champs de frais restent à la saisie.
+- **Lecture alternative** : addition des biens en une seule ligne par collectivité (bases et cotisations sommées).
+- **Statut (2026-12-08, J38 1)** : **ouvert** ; aucun effet sur un montant de taxe.
+- **Test** : `AvisTaxeFonciereLectureTests.Deux_blocs_adresse_portant_des_valeurs_font_refuser_l_avis_sans_rien_lire`, `Un_second_bloc_adresse_sans_aucune_valeur_n_empeche_pas_la_lecture_du_premier`, `LectureAvisTaxeFonciereTests.Un_avis_de_plusieurs_biens_est_refuse_avec_un_renvoi_a_la_saisie_manuelle_et_sans_valeur`, `Le_total_des_cotisations_et_les_frais_sont_des_valeurs_de_controle_seul_jamais_applicables`.
+
+### V168 — Libellés de l'avis relevés hors dépôt et attribution des nombres aux colonnes par leur position (J38, descripteur `avis-taxe-fonciere-2026`)
+- **Décision d'origine** : D57 ; aucune notice officielle lisible (D53 : aucune source admise ne décrit la mise en page de l'avis) ; intitulés relevés par le propriétaire d'un avis réel, hors dépôt, le 2026-12-08.
+- **Doute** : les intitulés (en-têtes de colonne, « Taux 2026 », « Base », « Cotisation », lignes du pied de page) et leur disposition sont-ils ceux de tous les avis ? Les en-têtes sont-ils coupés sur deux lignes ? Une colonne vide laisse-t-elle un blanc ?
+- **Foyer fictif** : commune, ordures ménagères et GEMAPI servies, intercommunalité vide (trois nombres sur la ligne au lieu de six).
+- **Lecture retenue** : chaque nombre est attribué à la colonne dont la zone (frontières à mi-chemin des centres des en-têtes) contient son centre ; à moins de 3 points d'une frontière : ambigu pour les deux colonnes ; un en-tête introuvable ou présent deux fois rend tout le tableau « non trouvé » ; la ligne « Base » ou « Cotisation » doit porter ce libellé **entier** (« Cotisation 2026 » n'est jamais lue pour « Cotisation ») ; la partie « Propriétés non bâties », le paragraphe de la page 1 et les montants de compensation à gauche du pied de page ne sont jamais lus.
+- **Lecture alternative** : attribution des nombres par leur rang (le deuxième nombre à la deuxième colonne) : l'ordures ménagères serait lue dans l'intercommunalité.
+- **Statut (2026-12-08, J38 1)** : **ouvert** ; à confirmer sur un avis réel de Broly (relevé de formes sans aucun montant : en-têtes sur une ou deux lignes, position du libellé « Base », ligne « Montant à payer »).
+- **Test** : `AvisTaxeFonciereLectureTests.Une_colonne_vide_au_milieu_n_est_pas_comblee_par_la_suivante_car_les_nombres_sont_attribues_par_leur_position`, `Un_nombre_entre_deux_colonnes_est_ambigu_pour_les_deux_et_aucun_n_est_retenu`, `Seule_la_ligne_dont_le_libelle_est_exactement_Cotisation_est_lue_jamais_Cotisation_2026`, `La_partie_non_batie_est_ignoree_et_ses_valeurs_pieges_ne_sont_jamais_lues`, `Un_en_tete_introuvable_rend_tout_le_tableau_illisible_rien_n_est_devine`.
+
+## Cas de D57, suite : import de l'avis dans le module Taxe foncière (J38, étape 2)
+
+### V169 — « Montant de votre impôt » comparé au total du module avec la situation saisie ; « Montant à payer » comparé au montant à payer du module (J38 2)
+- **Décision d'origine** : D57 (le comparatif avec le recalcul du module est l'étape 2) ; aucune source admise ne dit si le « Montant de votre impôt » est avant ou après les dégrèvements et exonérations personnels (V166).
+- **Doute** : le total du module (après les dispositifs de la zone « Ma situation » saisie) est-il celui que l'avis imprime ?
+- **Foyer fictif** : avis du golden `golden-import-avis-taxe-fonciere-2026.json` (revenu net 3 500, total 1 584, montant à payer 1 584,00), situation vide ; cas : montant de votre impôt imprimé 1 600.
+- **Lecture retenue** : copie du module avec la saisie courante (situation comprise) et les valeurs lues ; comparaison du total et du montant à payer du module aux montants lus, égalité stricte ; écart : contrôle « en écart de n € », lignes « montant de votre impôt » et « montant à payer » « à vérifier » (motif « montant différent du recalcul du module »), écart jamais enregistré ; montant non lu : « non vérifiable, 1 ligne non lue ».
+- **Lecture alternative** : comparer au total avant dispositifs personnels (`TotalAvantDispositifs`) : un avis d'un foyer à situation saisie aurait un écart de la valeur des dispositifs.
+- **Statut (2026-12-08, J38 2)** : **ouvert** ; aucun effet sur un montant de taxe (rien n'est corrigé ni enregistré).
+- **Test** : `ImportAvisTaxeFonciereTests.Un_ecart_est_affiche_met_le_total_et_le_montant_a_payer_a_verifier_et_n_est_jamais_enregistre`, `Avec_le_revenu_net_saisi_le_recalcul_est_evalue_et_confirme_le_total_le_montant_a_payer_et_les_frais`.
+
+### V170 — Écart d'un euro : lecture alternative des frais (V132) affichée, sans trancher (J38 2)
+- **Décision d'origine** : D52 et V132 (niveau d'arrondi des frais non sourcé) ; consigne J38 : afficher la lecture alternative si le module la donne.
+- **Doute** : un total imprimé inférieur d'un euro au recalcul provient-il de l'autre niveau d'arrondi des frais ?
+- **Foyer fictif** : avis du golden (total recalculé 1 584) avec montant de votre impôt imprimé 1 583 et montant à payer 1 583,00 (total de la lecture alternative : 1 583).
+- **Lecture retenue** : le contrôle est « en écart de 1 € » (lecture principale de V132, tolérance 0) et son détail reprend la phrase du module : « selon l'autre lecture, le total serait de 1 583 €, à titre d'information » ; aucune des deux lectures n'est choisie, aucun montant n'est modifié.
+- **Lecture alternative** : tolérer 1 € sur le total (écart « réussi ») dès que l'autre lecture le retrouve.
+- **Statut (2026-12-08, J38 2)** : **ouvert** ; en attente du simulateur officiel (V132).
+- **Test** : `ImportAvisTaxeFonciereTests.L_ecart_d_un_euro_affiche_la_lecture_alternative_de_V132_a_titre_d_information_sans_trancher`.
+
+### V171 — Total des frais de gestion lu comparé au total des frais recalculé, en contrôle seul (J38 2)
+- **Décision d'origine** : D57 (le total des frais n'est pas réparti entre les quatre catégories du module).
+- **Doute** : le « Frais de gestion de la fiscalité directe locale » imprimé est-il la somme des quatre catégories du module, ou comprend-il aussi des frais d'une colonne non importée (taxe additionnelle d'Île-de-France) ?
+- **Foyer fictif** : avis du golden (frais 59 imprimés, recalculés 38 + 4 + 1 + 16 = 59) ; cas : frais imprimés 40 (écart de 19 €).
+- **Lecture retenue** : contrôle informatif seul : « Informatif : Total des frais de gestion comparé au recalcul du module : en écart de 19 € » ; aucune ligne n'est rétrogradée ; les quatre champs de frais ne sont jamais écrits.
+- **Lecture alternative** : écrire le total des frais dans la catégorie unique d'un avis à une seule catégorie.
+- **Statut (2026-12-08, J38 2)** : **ouvert** ; aucun effet sur un montant de taxe.
+- **Test** : `ImportAvisTaxeFonciereTests.Le_total_des_frais_lu_est_compare_en_controle_seul_un_ecart_n_abaisse_aucune_ligne`.
+
+### V172 — Revenu net non importé : recalcul « non évaluable » tant qu'il est absent (J38 2)
+- **Décision d'origine** : D57 (le revenu net de l'art. 1388 n'est jamais importé : la base affichée par colonne peut en différer) ; le moteur l'exige (validation « base ≤ revenu net », base de la TEOM).
+- **Doute** : sans TEOM, le revenu net ne sert que de borne aux bases : le recalcul des cotisations pourrait se faire sans lui.
+- **Foyer fictif** : avis du golden, module sans revenu net, puis avec revenu net 3 500.
+- **Lecture retenue** : revenu net absent : les trois contrôles de recalcul sont « non évaluables, saisissez le revenu net », aucune valeur n'est déduite (ni la plus grande base, ni la base de la TEOM), aucune ligne n'est rétrogradée ; revenu net saisi (avant l'ouverture de la relecture) : évalués.
+- **Lecture alternative** : recalculer sans revenu net quand l'avis n'a pas de TEOM, en posant le revenu net égal à la plus grande base lue (le résultat ne dépend alors pas de lui).
+- **Statut (2026-12-08, J38 2)** : **ouvert** ; aucun effet sur un montant de taxe.
+- **Test** : `ImportAvisTaxeFonciereTests.Sans_revenu_net_le_recalcul_est_non_evaluable_avec_la_consigne_de_le_saisir_et_aucune_valeur_n_est_devinee`, `Quand_le_module_refuse_le_recalcul_le_controle_est_non_evaluable_avec_le_message_du_module`.
+- **Ajout daté (2026-12-10, J54 étape 3, voir V253)** : statut **ouvert, amendé par V253** : le revenu net est désormais proposé d'après les bases quand elles sont toutes égales ; la lecture retenue ci-dessus ne vaut plus que lorsqu'il n'est ni saisi ni proposé. Tests renommés : `Sans_revenu_net_le_recalcul_…` devient `Sans_revenu_net_saisi_ni_propose_le_recalcul_est_non_evaluable_avec_la_consigne_de_le_saisir_et_aucune_valeur_n_est_devinee` ; `Quand_le_module_refuse_le_recalcul_…` utilise un avis à bases inégales.
+
+### V173 — Le comparatif porte sur les valeurs lues à l'ouverture de la relecture et sur le foyer ouvert pour le reste (J38 2)
+- **Décision d'origine** : D53 (l'import complète le foyer ouvert) ; D57.
+- **Doute** : le comparatif doit-il suivre les modifications faites dans la fenêtre (valeur corrigée, ligne décochée) et ignorer les champs déjà saisis ?
+- **Foyer fictif** : foyer avec une base de commune saisie 1 000, avis du golden (base 3 500 pour la commune).
+- **Lecture retenue** : copie du module = saisie courante, puis écriture de toutes les valeurs lues non vides (niveau « lu » ou « à vérifier ») ; une valeur absente de l'avis (colonne vide) laisse le champ du foyer tel quel dans la copie ; le comparatif est calculé une fois, à l'ouverture, et n'est pas recalculé quand l'utilisateur modifie une valeur ou décoche une ligne.
+- **Lecture alternative** : recalcul à chaque modification de la fenêtre, sur les seules lignes cochées.
+- **Statut (2026-12-08, J38 2)** : **ouvert** ; aucun effet sur un montant de taxe.
+- **Test** : `ImportAvisTaxeFonciereTests.Le_recalcul_se_fait_sur_une_copie_le_module_et_son_resultat_ne_changent_pas_pendant_la_relecture`, `ModuleTaxeFonciereImportTests.La_copie_de_travail_reproduit_la_saisie_sans_les_marques_et_n_a_aucun_lien_avec_le_module`.
+
+### V174 — Valeur déjà présente : comparaison numérique, ni confirmée ni réécrite (J38 2)
+- **Décision d'origine** : D53, arbitrage 8 (confirmation de chaque remplacement) ; une valeur identique n'est ni confirmée ni écrite.
+- **Doute** : « 0,8 » (saisi) et « 0,80 » (lu) sont-ils la même valeur ?
+- **Foyer fictif** : taux GEMAPI saisi « 0,8 », base de commune saisie « 1 250 », avis simple (GEMAPI 0,80 ; commune base 1 250).
+- **Lecture retenue** : même nombre (virgule ou point décimal, espaces ignorés) : aucune demande, aucune écriture, aucune marque ; le texte du foyer reste tel que saisi ; nombre différent : confirmation « Remplacer <ancienne> par <nouvelle> pour <champ> ? ».
+- **Lecture alternative** : comparer les textes : « 0,8 » remplacé par « 0,80 » après confirmation.
+- **Statut (2026-12-08, J38 2)** : **ouvert** ; aucun effet sur un montant de taxe.
+- **Test** : `ImportAvisTaxeFonciereTests.Une_valeur_deja_presente_est_ni_confirmee_ni_marquee_meme_ecrite_autrement_0_8_et_0_80`.
+
+
+### V175 — Contrôle « cotisation ≈ base × taux » : tolérance proportionnelle à la base, déduite de la précision du taux imprimé (J38b ; amende V163)
+- **Décision d'origine** : D57, ajouts du 2026-12-08 (J38b) ; aucune source admise ne décrit l'arrondi de la cotisation imprimée ni la précision du taux affiché.
+- **Doute** : la tolérance fixe de 1 € de V163 est trop étroite pour une grosse base (le taux imprimé est arrondi) et trop large pour une petite. La cotisation est-elle bien l'arrondi à l'euro de base × taux exact ?
+- **Foyer fictif** : commune, taux imprimé « 23,45 », base 100 000, cotisation 23 455 (taux exact 23,4549) ; autre cas : cotisation 23 520 ; base 1 000, taux « 20,00 », cotisation 201 ; base 10 000, taux « 20,00 » et « 20,0 », cotisation 2 004.
+- **Lecture retenue** : tolérance = 0,5 + base × 0,5 × 10^(−d) / 100 (d = décimales du texte lu du taux), borne incluse. 23 455 : écart 5 € ≤ 50,50 € : réussi ; 23 520 : écart 70 € > 50,50 € : échec ; base 1 000 à 2 décimales : borne 0,55 € : 200 réussi, 201 (écart 1 €) **échec** (verdict changé par rapport à V163 : « 201 toléré »), 202 échec ; base 10 000 : 2 001 (écart 1,00 = borne) réussi, 2 002 échec ; 2 004 réussi avec « 20,0 » (borne 5,50 €), échec avec « 20,00 » (borne 1,00 €).
+- **Lecture alternative** : tolérance fixe de 1 € (V163) : 201 sur 1 000 toléré, 23 455 sur 100 000 signalé à tort ; ou égalité stricte à l'arrondi à l'euro (écart d'au plus 0,5 €) : 23 455 signalé.
+- **Statut (2026-12-08, J38b 3)** : **ouvert** ; aucun effet sur un montant de taxe (contrôle affiché seulement).
+- **Test** : `ToleranceEtMotifsAvisTaxeFonciereTests` (`Une_grosse_base_coherente_n_est_pas_signalee_a_tort_l_ecart_vient_de_l_arrondi_du_taux_affiche`, `Un_vrai_ecart_reste_signale_aussi_sur_une_grosse_base`, `Un_ecart_egal_a_la_tolerance_reussit_et_un_ecart_superieur_echoue`, `La_precision_est_celle_du_texte_lu_du_taux_20_0_tolere_plus_que_20_00`, `Sur_une_base_de_1000_a_deux_decimales_la_borne_est_de_0_55_euro_V163_amende`, `L_avis_simple_a_1250_et_23_45_reste_coherent_sur_toutes_ses_colonnes`).
+- **Hypothèse ajoutée (2026-12-08, J39 étape 0)** : le taux imprimé est un **arrondi** du taux exact, et non une **troncature**. Si c'était une troncature à d décimales, l'écart entre taux exact et taux imprimé irait jusqu'à 10^(−d) (et non 0,5 × 10^(−d)) et la borne deviendrait 0,5 + base × 10^(−d) / 100 (base 100 000, taux « 23,45 » : 10,50 € au lieu de 5,50 €). Cette lecture alternative n'est **pas retenue** : aucune source admise ne décrit la façon dont le taux est affiché (ni arrondi ni troncature), et l'arrondi est la lecture la plus stricte, donc la plus prudente pour un contrôle de cohérence (elle signale davantage qu'elle ne tait). Reste à confirmer sur un avis réel (recette de Broly) ; aucun effet sur un montant de taxe.
+- **Correction (2026-12-08, J39 étape 0)** : la borne de la lecture retenue pour base 100 000 à deux décimales vaut 0,5 + 100 000 × 0,5 × 0,01 / 100 = **5,50 €** (et non 50,50 € comme écrit plus haut, erreur d'un facteur 10). Verdicts inchangés : 23 455 (écart 5 € ≤ 5,50 €) réussi ; 23 520 (écart 70 € > 5,50 €) échec. Les tests assertaient déjà ces verdicts.
+
+## Cas de D58 : lecture de l'avis d'impôt sur le revenu (J39, étape 1, passe A)
+
+Aucune source admise ne décrit la mise en page de l'avis d'impôt sur le revenu : les libellés et positions viennent de l'empreinte anonymisée d'un avis des revenus 2025, relevée le 2026-12-08 (hors dépôt, mots masqués non reproduits). Ces cas portent sur le **niveau de confiance** et la **case visée** des valeurs lues, jamais sur un montant d'impôt : la passe A ne branche aucun module. Les foyers fictifs ci-dessous sont saisissables en cases de la déclaration ; les montants sont inventés.
+
+### V176 — Plafond « pour les cotisations versées en 2025 » de l'avis des revenus 2024 = plafond de déduction 6PS / 6PT (J39 1A)
+- **Décision d'origine** : D58 (règle du verificateur-fiscal du 2026-12-08 : l'avis des revenus 2024 porte le plafond des cotisations versées en 2025, report applicable à la déclaration des revenus 2025).
+- **Doute** : la ligne « = Plafond pour les cotisations … en 2025 » de l'avis est-elle bien le montant que la déclaration des revenus 2025 attend en 6PS (déclarant 1) et 6PT (déclarant 2) ? Ou est-ce « Plafond total de 2025 » (avant déduction des plafonds non utilisés) ?
+- **Foyer fictif** : déclarant 1 : 1AJ 50 000, 6NS 2 000 ; déclarant 2 : 1BJ 30 000 ; plafonds imprimés sur l'avis des revenus 2024 : colonne 1 « Plafond total » 12 000, « = Plafond pour les cotisations … en 2025 » 10 000 ; colonne 2 : 11 000 et 7 000.
+- **Lecture retenue** : la ligne « = Plafond pour les cotisations … en 2025 » est 6PS (colonne 1) et 6PT (colonne 2), toujours « à vérifier » ; le « Plafond total » est montré en contrôle seul. Pour l'avis des revenus 2025, les mêmes lignes concernent la déclaration des revenus 2026 : montrées, jamais applicables.
+- **Lecture alternative** : 6PS / 6PT = « Plafond total de 2025 » (12 000 / 11 000), ou le plafond est celui de la déclaration préremplie 2042 K et non celui de l'avis.
+- **Statut (2026-12-08, J39 1A)** : **ouvert** ; aucun effet sur un montant d'impôt (aucun module branché).
+- **Test** : `LectureAvisImpotRevenuTests.Le_plafond_des_cotisations_versees_en_2025_d_un_avis_2024_vise_6PS_et_6PT_toujours_a_verifier`, `Les_plafonds_d_un_avis_2025_sont_lus_par_declarant_sans_jamais_etre_applicables`.
+
+### V177 — Déficits « de l'année Y » → case 5G(A + Y − 2015) et en-tête « en AAAA à … en AAAA » (J39 1A)
+- **Décision d'origine** : D58 ; `Catalogue` : 5GA = année d'origine 2015 … 5GJ = 2024 pour les revenus 2025 (D42 R5).
+- **Doute** : sur l'avis des revenus 2024, la ligne « déficits … de l'année Y » est-elle bien le report de l'année d'origine Y, à porter en 5G(A + Y − 2015) de la déclaration des revenus 2025 ? La première année de l'en-tête « en AAAA à … en AAAA » est-elle l'année des revenus de la déclaration visée (année de l'avis + 1), la seconde l'année de dépôt ?
+- **Foyer fictif** : 5NA 12 000 ; 5GA 100 (année d'origine 2015), 5GD 400 (2018), 5GJ 1 000 (2024) ; avis des revenus 2024 : lignes « de l'année 2015 » 100, « de l'année 2018 » 400, « de l'année 2024 » 1 000, en-tête « en 2025 à … en 2026 ».
+- **Lecture retenue** : année d'origine 2015 à 2024 → 5GA à 5GJ, toujours « à vérifier » ; année antérieure à 2015 : ignorée (délai de dix ans expiré) ; postérieure à 2024 : ignorée (hors millésime) ; une année en double : les deux lignes « ambigu » ; en-tête dont la première année n'est pas l'année de l'avis + 1, absent ou en double : tous les déficits « à vérifier » avec motif ; aucun déficit n'est réparti ni deviné.
+- **Lecture alternative** : les lignes sont rangées par ancienneté depuis la plus récente (5GJ = année la plus ancienne), ou le report est l'année de dépôt et non l'année d'origine.
+- **Statut (2026-12-08, J39 1A)** : **ouvert** ; aucun effet sur un montant d'impôt.
+- **Test** : `LectureAvisImpotRevenuTests.Les_deficits_d_un_avis_2024_de_2015_a_2024_visent_les_cases_5GA_a_5GJ_toujours_a_verifier`, `Une_annee_d_origine_anterieure_a_2015_est_ignoree_pour_delai_de_dix_ans_expire`, `Une_annee_d_origine_posterieure_a_2024_est_ignoree_comme_hors_millesime`, `ReglesAvisImpotRevenuTests.Un_en_tete_dont_la_premiere_annee_n_est_pas_l_annee_de_l_avis_plus_un_met_tous_les_deficits_a_verifier`, `Une_annee_d_origine_en_double_rend_les_deux_lignes_ambigues_sans_valeur`.
+
+### V178 — Mise en page de l'avis des revenus 2024 supposée identique à celle des revenus 2025 (J39 1A)
+- **Décision d'origine** : D58 ; l'empreinte ne porte que sur un avis des revenus 2025.
+- **Doute** : les libellés, positions, blocs et colonnes de l'avis des revenus 2024 sont-ils ceux de l'avis des revenus 2025 ?
+- **Foyer fictif** : celui de V177 et V176 (avis des revenus 2024 : titre « Impôt sur les revenus de 2024 »).
+- **Lecture retenue** : même descripteur, millésime décalé d'un an en mémoire ; toute valeur applicable est « à vérifier » (motif « mise en page constatée sur un avis des revenus 2025 seulement ») ; le revenu fiscal de référence, l'impôt et les taux de cet avis ne sont pas ceux des revenus 2025 (non applicables).
+- **Lecture alternative** : un descripteur propre à l'avis des revenus 2024, établi sur une empreinte de cet avis.
+- **Statut (2026-12-08, J39 1A)** : **ouvert** ; à lever sur une empreinte d'un avis des revenus 2024.
+- **Test** : `LectureAvisImpotRevenuTests.Un_avis_2024_est_reconnu_comme_celui_des_revenus_precedents`, `Le_revenu_fiscal_de_reference_et_les_taux_d_un_avis_2024_ne_sont_pas_applicables`, `RefusEtAiguillageAvisImpotRevenuTests.L_import_de_document_lit_un_avis_2025_et_un_avis_2024_par_l_aiguillage`.
+
+### V179 — Ordre des deux taux imprimés : moyen puis marginal (J39 1A)
+- **Décision d'origine** : D58 ; la FAQ de impots.gouv.fr « À quoi correspondent le taux moyen et le taux marginal d'imposition affichés sur l'avis d'impôt sur le revenu ? » (https://www.impots.gouv.fr/particulier/questions/quoi-correspondent-le-taux-moyen-et-le-taux-marginal-dimposition-affiches-sur, consultée le 2026-12-08) contredit l'explication imprimée sur l'avis ; le mot qui distingue les deux lignes est masqué dans l'empreinte.
+- **Doute** : la première ligne « Taux … d'imposition » de la section « AUTRES » est-elle le taux moyen et la seconde le taux marginal ?
+- **Foyer fictif** : 1AJ 40 000, 1BJ 25 000 (couple, 2 parts) ; taux imprimés « 12,5% » puis « 30% » (inventés).
+- **Lecture retenue** : première ligne = taux moyen (imprimé), seconde = taux marginal (imprimé), lus en contrôle seul, toujours « à vérifier » ; jamais comparés entre eux ni au recalcul, jamais saisis ; un nombre de lignes de taux différent de deux : les deux « ambigu » ; le taux de prélèvement à la source n'est pas imprimé sur l'avis : aucun poste.
+- **Lecture alternative** : ordre inverse (marginal puis moyen), ou la définition de l'avis diffère de celle de la FAQ.
+- **Statut (2026-12-08, J39 1A)** : **ouvert** ; à lever sur le simulateur officiel (taux affichés pour le foyer fictif).
+- **Test** : `LectureAvisImpotRevenuTests.Les_deux_taux_imprimes_sont_lus_dans_l_ordre_en_controle_seul_toujours_a_verifier`, `ReglesAvisImpotRevenuTests.Une_troisieme_ligne_de_taux_rend_les_deux_valeurs_ambigues_car_l_ordre_n_est_plus_etabli`, `Les_taux_ne_sont_jamais_compares_aucun_controle_ne_les_porte`.
+
+### V180 — Renvoi surélevé (petit entier à 3 points au-dessus de la ligne de base d'un libellé) jamais lu comme un montant (J39 1A)
+- **Décision d'origine** : D58 ; l'empreinte montre des renvois surélevés de 3 points (page 2 : « 1 » au-dessus d'« Impôt sur les revenus soumis au barème » ; page 3 : « N » au-dessus de « Revenu fiscal de référence »).
+- **Doute** : le regroupement en lignes du moteur (tolérance de 2 points) suffit-il à écarter un renvoi à 3 points ? Une règle générale (« entier d'au plus deux chiffres dont la ligne de base est 2 à 4 points au-dessus de celle du libellé n'est jamais un montant ») est-elle nécessaire ?
+- **Foyer fictif** : 1AJ 40 000 ; avis des revenus 2025, revenu fiscal de référence 45 678 avec un renvoi « 1 » à 3 points au-dessus de sa ligne.
+- **Lecture retenue** : aucune règle ajoutée : à 3 points, le renvoi forme sa propre ligne (tolérance de 2 points) et n'est pas sur la ligne du libellé ; test de garde (rouge par mutation de la tolérance à 4 points). Un renvoi à 2 points ou moins serait sur la même ligne : le revenu fiscal de référence serait alors « ambigu » (jamais deviné).
+- **Lecture alternative** : règle générale du verificateur-fiscal (entier d'au plus deux chiffres, 2 à 4 points au-dessus) ; non ajoutée, car sans objet à 3 points.
+- **Statut (2026-12-08, J39 1A)** : **ouvert** ; à lever sur un avis réel (hauteur réelle des renvois).
+- **Test** : `LectureAvisImpotRevenuTests.Le_renvoi_surelevee_de_trois_points_au_dessus_de_la_ligne_du_revenu_fiscal_de_reference_n_est_pas_un_montant`.
+
+### V181 — Foyer d'un seul déclarant : en-tête de la seconde colonne du plafond (J39 1A)
+- **Décision d'origine** : D58 (colonne 2 vide : « non trouvé », sans erreur).
+- **Doute** : sur l'avis d'un célibataire, l'en-tête de la seconde colonne du bloc plafond est-il imprimé (cases vides) ou absent ?
+- **Foyer fictif** : célibataire, 1AJ 50 000, 6NS 2 000 ; bloc plafond à une seule colonne.
+- **Lecture retenue** : en-tête présent et cases vides : seconde valeur « non trouvé » (vide) ; en-tête absent : tableau de repli à une colonne, première colonne lue, seconde « non trouvé » ; tout autre défaut d'en-tête (ambigu, première colonne absente) : plafond non lu, rien n'est deviné.
+- **Lecture alternative** : un seul tableau à deux colonnes, bloc plafond non lu dès qu'un en-tête manque.
+- **Statut (2026-12-08, J39 1A)** : **ouvert** ; à lever sur l'avis d'un célibataire.
+- **Test** : `ReglesAvisImpotRevenuTests.Un_foyer_d_un_declarant_sans_en_tete_de_seconde_colonne_lit_la_premiere_et_laisse_la_seconde_non_trouvee`, `Une_seconde_colonne_vide_donne_non_trouve_sans_erreur_et_sans_controle`, `LectureLibreSectionTests.Le_tableau_a_une_seule_colonne_lit_un_foyer_d_un_declarant`.
+
+### V182 — Contrôle arithmétique du plafond par colonne : trois plafonds non utilisés + plafond sur les revenus = plafond pour les cotisations (J39 1A)
+- **Décision d'origine** : D58.
+- **Doute** : la ligne « = Plafond pour les cotisations … » est-elle exactement la somme des trois lignes « Plafond non … pour les revenus de … » et de la ligne « Plafond … sur les revenus de … » (les montants imprimés étant entiers) ? « Plafond total de AAAA » entre-t-il dans la somme ?
+- **Foyer fictif** : 6PS : 1 000 + 2 000 + 3 000 + 4 000 = 10 000 imprimé ; cas d'échec : 10 001 ; cas de terme manquant : une des trois lignes non utilisées sans montant.
+- **Lecture retenue** : égalité stricte par colonne ; « Plafond total de AAAA » hors du contrôle (montré en contrôle seul) ; écart ou terme manquant : la ligne « = » passe « à vérifier » (l'autre colonne n'est pas touchée) ; colonne sans aucun montant : aucun contrôle.
+- **Lecture alternative** : tolérance d'arrondi d'un euro par terme (comme V154), ou « Plafond total » = somme des quatre lignes.
+- **Statut (2026-12-08, J39 1A)** : **ouvert** ; aucun effet sur un montant d'impôt.
+- **Test** : `ReglesAvisImpotRevenuTests.Une_somme_qui_ne_retrouve_pas_le_plafond_met_la_ligne_a_verifier_avec_la_somme_lue_dans_le_motif`, `Un_terme_manquant_met_la_ligne_a_verifier_et_le_controle_non_evaluable`, `Le_plafond_total_est_montre_en_controle_seul_et_n_entre_pas_dans_la_somme`.
+
+#### Compléments datés du 2026-12-08 (J39 1A, retour du reviewer)
+- **V176** : sur un avis des revenus 2024, si l'année « Plafond pour les cotisations … en AAAA » lue n'est pas 2025 (ou est introuvable), le plafond ne vise ni 6PS ni 6PT (contrôle seul, motif « non applicable ») ; l'échec du contrôle de somme reste « à vérifier » applicable. Un montant isolé sur la ligne « = » sans autre montant de la colonne n'est jamais retenu (chiffre parasite). Tests : `ReglesAvisImpotRevenuTests.Sur_un_avis_2024_une_annee_de_cotisations_*`, `Un_chiffre_isole_sur_la_ligne_du_plafond_*`.
+- **V177** : sur un avis des revenus 2024, un en-tête « en AAAA à … en AAAA » dont la première année n'est pas 2025 (différente, absente ou en double) : aucune case 5G visée (contrôle seul). Motif des années antérieures à 2015 : « année antérieure à 2015 : hors des cases 5GA à 5GJ ». Tests : `Sur_un_avis_2024_un_en_tete_*`.
+- **V181** : repli à une colonne refusé si des montants figurent à droite de la colonne 1 (« seconde colonne non repérée alors que des montants y figurent » : les deux plafonds « non trouvé »). Un « 2 » parasite dans la zone des en-têtes ne propose aucune valeur en 6PT (constaté). Tests : `Des_montants_en_seconde_colonne_sans_en_tete_reperable_*`, `Un_deux_parasite_*`.
+
+#### Cas de D58, passe B (J39, 2026-12-08)
+
+### V183 — Revenu fiscal de référence de l'avis = revenu fiscal de référence calculé par le module Impôt sur le revenu, comparé à l'euro (J39 1B)
+- **Décision d'origine** : D58 (comparaison au recalcul du foyer ouvert, avis des revenus 2025 seulement) ; D49 (RFR du module IR, contrat `ValeursIrPourTaxeFonciere`).
+- **Doute** : le « Revenu fiscal de référence » imprimé sur l'avis est-il la grandeur que calcule le module (ligne « Rfr », REVKIRE du simulateur officiel), au même arrondi ? L'égalité exacte en euros entiers est-elle la bonne règle de comparaison, sans tolérance ?
+- **Foyer fictif** : 0DA 1980, 1AJ 50 000 (célibataire) : RFR calculé 45 000 (50 000 − 10 % de déduction) ; avis fictif des revenus 2025 portant 45 100 : écart de 100 ; avis portant 45 000 : réussi.
+- **Lecture retenue** : égalité stricte du RFR lu et du RFR calculé (montants entiers) ; un écart met la ligne « à vérifier » (motif « RFR différent du recalcul du module Impôt sur le revenu (calculé … €, lu … €) ») et le contrôle « en écart » ; module sans résultat ou RFR non lu : « non évaluable » ; calcul sur l'état courant du foyer, jamais enregistré ; rien d'autre n'est comparé (impôt net et parts non lus, taux imprimés jamais comparés).
+- **Lecture alternative** : tolérance de 1 € (RFR imprimé arrondi autrement que le calcul), ou RFR de l'avis calculé sur des revenus que le foyer saisi n'a pas encore (déclaration différente de l'avis).
+- **Statut (2026-12-08, J39 1B)** : **ouvert** ; aucun effet sur un montant d'impôt (la comparaison est un contrôle affiché).
+- **Test** : `ComparaisonRfrAvisImpotRevenuTests.Un_revenu_fiscal_de_reference_egal_au_recalcul_reussit_et_la_ligne_reste_lue`, `Un_ecart_met_la_ligne_a_verifier_avec_le_motif_du_recalcul_et_la_valeur_lue_reste_celle_qui_est_ecrite`.
+
+### V184 — Revenu fiscal de référence d'un avis des revenus 2025 proposé au champ « Revenu fiscal de référence (revenus 2025) » de la zone « Ma situation » (J39 1B)
+- **Décision d'origine** : D58 (clé provisoire `tf.situation.rfr`), D49 (zone « Ma situation » du module Taxe foncière).
+- **Doute** : le RFR de l'avis des revenus 2025 est-il bien celui que le champ « Revenu fiscal de référence (revenus 2025) » du module attend ? La taxe foncière d'une année N s'apprécie sur le RFR de l'année N − 1 ou N − 2 selon le dispositif : l'année du RFR à saisir est-elle celle du millésime de l'application ?
+- **Foyer fictif** : avis des revenus 2025 portant 45 678 : proposé au champ, marque « importé, à vérifier », confirmation si une valeur différente est déjà saisie ; le nombre de parts n'est jamais écrit (non lu).
+- **Lecture retenue** : le champ du module porte le millésime de l'application (revenus 2025) et reçoit le RFR de l'avis des mêmes revenus ; la ligne est cochable et écrite seulement sur « Appliquer ». L'avis des revenus 2024 n'écrit jamais ce champ (son RFR est un contrôle seul).
+- **Lecture alternative** : pour une taxe foncière 2026, le dispositif appliqué se fonde sur le RFR des revenus 2024 (avis de l'année précédente) : l'avis des revenus 2024 devrait alors le proposer.
+- **Statut (2026-12-08, J39 1B)** : **ouvert** ; aucun effet sur le calcul de l'impôt sur le revenu, effet possible sur un dispositif de la taxe foncière selon la valeur saisie (toujours « à vérifier »).
+- **Test** : `ImportAvisImpotRevenuTests.Un_avis_2025_propose_le_revenu_fiscal_de_reference_au_champ_de_la_zone_Ma_situation_de_la_taxe_fonciere_avec_la_marque`, `Un_avis_2024_ecrit_les_deficits_dans_5GA_a_5GJ_et_les_plafonds_dans_6PS_et_6PT_avec_la_marque` (aucune écriture du RFR).
+
+### V185 — En cas d'écart de comparaison, la valeur proposée reste celle de l'avis, jamais le calcul du module (J39 1B)
+- **Décision d'origine** : D58 (l'import complète le foyer avec ce que le document porte ; rien n'est corrigé).
+- **Doute** : quand le RFR lu diffère du RFR calculé, faut-il proposer la valeur lue (avis) ou la valeur calculée ?
+- **Foyer fictif** : celui de V183 (calculé 45 000, lu 45 100).
+- **Lecture retenue** : la ligne propose 45 100 (lu), « à vérifier » avec le motif de l'écart ; le RFR calculé n'est jamais écrit par cet import (le bouton « Reprendre de l'impôt sur le revenu » de D49 reste le seul chemin du RFR calculé).
+- **Lecture alternative** : proposer le RFR calculé, l'avis pouvant être périmé.
+- **Statut (2026-12-08, J39 1B)** : **ouvert** ; aucun effet sur un montant d'impôt.
+- **Test** : `ComparaisonRfrAvisImpotRevenuTests.Un_ecart_met_la_ligne_a_verifier_avec_le_motif_du_recalcul_et_la_valeur_lue_reste_celle_qui_est_ecrite`.
+
+### V186 — Montant lu au récapitulatif de la déclaration sous le code 6PS (ou 6PT) = plafond de la case (J39, étape 2)
+- **Décision d'origine** : D53 choix 9 (l'import de la déclaration lit les cases du catalogue au récapitulatif) ; D42 (cases 5G, 6PS et 6PT au catalogue).
+- **Doute** : la déclaration constatée ne porte pas 6PS ni 6PT ; si le récapitulatif en imprime une ligne « 6PS … : N », le nombre N est-il le plafond d'épargne retraite de la case (lecture retenue) ou une autre grandeur (montant déjà déduit, montant versé) ?
+- **Foyer fictif** : 0DA 1980, 1AJ 30 000, 6NS 2 000, 6PS 12 345, situation C (PDF fictif de l'outil `tools/pdf-fictif`, ligne « 6PS … : 12345 ») ; saisissable en cases de la déclaration.
+- **Lecture retenue** : 12 345 est écrit dans la case 6PS du module Impôt sur le revenu, marque « à vérifier » ; jamais « repris » ; aucune écriture dans un autre module.
+- **Lecture alternative** : ne pas lire 6PS et 6PT à la déclaration (case laissée vide) tant que la forme réelle de la ligne n'est pas constatée.
+- **Statut (2026-12-08, J39 étape 2)** : **ouvert** ; effet possible sur la déduction d'épargne retraite (toujours « à vérifier »). À confirmer sur une déclaration portant ces cases.
+- **Test** : `ImportDeclarationLocationMeubleeTests.Les_cases_6PS_et_6PT_d_un_pdf_fictif_sont_lues_dans_leur_case_a_verifier_sans_rien_ecrire_ailleurs`, `AnalyseDeclarationFormeReelleTests.Les_cases_6PS_et_6PT_du_recapitulatif_sont_lues_a_verifier_par_le_mecanisme_commun`.
+
+## Cas de D58, J39b (parties 1 et 2) — nombre de parts, impôt net, impôt dû de l'avis (2026-12-08)
+
+### V187 — « Total de l'impôt sur le revenu net » et « Impôt sur le revenu AAAA dû » de l'avis : valeurs affichées seules, jamais comparées au recalcul (J39b)
+- **Décision d'origine** : D58 (décision 4 : ligne comparable non établie), D53 choix 7 ; fiche du verificateur-fiscal du 2026-12-08 : composition des deux lignes (avant ou après retenue à la source, contribution exceptionnelle sur les hauts revenus, contribution différentielle, prélèvement forfaitaire unique, 2CK, prélèvements sociaux), traitement sous 61 € ou négatif, égalité par construction : **non établis par une source admise** ; seuls établis : CGI art. 204 A 3 (le prélèvement s'impute sur l'impôt dû), 1657 1 bis, 1663 B 1.
+- **Doute** : l'impôt net imprimé (colonne « Total » du détail des revenus) et l'impôt « dû » (récapitulatif de la page 3) sont-ils comparables à `ImpotNet` (ou à `MontantMisEnRecouvrement`) du module Impôt sur le revenu ? Broly constate (copie, non sourcée officiellement) que les deux lignes sont égales sur son avis ; la ligne « IMPOT NET » est un titre sans montant.
+- **Foyer fictif** : 0DA 1980, 1AJ 50 000 (célibataire sans autre case ; saisissable en cases de la déclaration) ; avis fictif portant la même valeur sur les deux lignes (valeurs inventées des tests).
+- **Lecture retenue** : les deux lignes sont lues par position (colonne « Total » repérée par l'en-tête de la ligne « Détail des revenus » ; montant à droite de « dû »), affichées « à vérifier » en contrôle seul avec la réserve « périmètre non établi par une source admise ; non comparé au recalcul » ; seule leur égalité stricte est contrôlée (écart : les deux lignes montrent l'écart) ; **aucune comparaison au recalcul**, jamais écrites.
+- **Lecture alternative** : comparer l'impôt net de l'avis à `ImpotNet` (ou à `MontantMisEnRecouvrement`) du module, à l'euro près, une fois le périmètre de l'avis établi par une source admise.
+- **Statut (2026-12-08, J39b)** : **ouvert** ; aucun effet sur un montant d'impôt calculé.
+- **Test** : `PartsEtImpotNetAvisImpotRevenuTests` (impôt net, impôt dû, cohérence), `ImportPartsAvisImpotRevenuTests.Le_nombre_d_enfants_et_l_impot_ne_sont_jamais_compares_au_recalcul`.
+
+### V188 — Nombre de parts de l'avis : nombre à virgule de la rangée de valeurs sous « NOMBRE DE PARTS », colonne reconnue par sa seule position (J39b)
+- **Décision d'origine** : D53 choix 7 (parts proposées au module Taxe foncière et comparées au recalcul), D58 (décision 4, écart à D53 choix 7 levé pour les parts) ; page impots.gouv.fr « Avis d'impôt sur le revenu » (l'avis comporte le nombre de parts) ; **format décimal et sens des colonnes du cadre : non établis par une source admise** (fiche du verificateur-fiscal du 2026-12-08).
+- **Doute** : aucun intitulé du cadre de la situation n'est lisible dans le PDF ; seules deux positions horizontales (copie de Broly sur un seul avis : un entier à x ≈ 153, un nombre à virgule à x ≈ 497) sont connues. Le nombre à virgule à x ≈ 497 est-il toujours le nombre de parts, et l'entier à x ≈ 153 le nombre d'enfants mineurs ou handicapés en résidence exclusive ? Une part entière s'imprime-t-elle toujours « 2,00 » ?
+- **Foyer fictif** : 0DA 1980, 1AJ 50 000 (parts calculées par le module : 1 ; saisissable en cases de la déclaration) ; avis fictif portant « 2,50 » sous « NOMBRE DE PARTS » (valeur inventée).
+- **Lecture retenue** : le seul nombre à virgule de la seule ligne à décimales du cadre, dans la zone centrée sur x ≈ 497 (±20 points, constante `AbscisseDesParts`, calibrée sur un seul avis, réserve), est proposé au champ « Nombre de parts » de « Ma situation » de la Taxe foncière (clé `tf.situation.parts`), « à vérifier », comparé aux parts calculées (égalité stricte ; écart affiché, valeur proposée = valeur lue, jamais enregistrée) ; plusieurs lignes ou plusieurs nombres dans la zone, ou nombre hors zone : « non trouvé » ; un entier sans virgule n'est jamais pris pour les parts ; l'entier à x ≈ 153 (±12) est « enfants mineurs ou handicapés (résidence exclusive) », tout autre entier « colonne non déterminée » ; ni écrits ni comparés (le module Impôt sur le revenu ne calcule pas le nombre d'enfants) ; avis des revenus précédents : non applicable.
+- **Lecture alternative** : ne pas lire les parts tant que les intitulés du cadre ne sont pas établis par une source admise ; ou lire l'entier de la rangée et le comparer au nombre d'enfants une fois la colonne établie.
+- **Statut (2026-12-08, J39b)** : **ouvert** ; aucun effet sur un montant d'impôt (le champ « Nombre de parts » de la Taxe foncière est proposé, jamais enregistré comme importé).
+- **Test** : `PartsEtImpotNetAvisImpotRevenuTests`, `ImportPartsAvisImpotRevenuTests`.
+
+### Ajouts datés du 2026-12-08 (J39b, partie 2)
+
+#### V178 — ajout du 2026-12-08 : mise en page de l'avis des revenus 2024 reconstituée d'après les positions relevées par Broly
+- **Constat** (PDF fictif `AvisImpotRevenu2024Fictif`, montants et mots inventés, positions relevées par Broly sur son avis des revenus 2024, copie non sourcée officiellement) : même descripteur, mêmes sections et mêmes valeurs que la mise en page des revenus 2025 : déficits (trois années, points collés à l'année, en-tête « en 2025 à … en 2026 ») → 5GH, 5GI, 5GJ à vérifier ; plafonds des deux déclarants à signe collé au montant dans un même segment → 6PS et 6PT à vérifier, sommes concordantes ; RFR, taux, parts, impôt net et impôt dû de contrôle seul avec le motif « revenus 2024 : ne sont pas ceux des revenus 2025 ». **Un seul écart** : la phrase d'explication d'un taux (« … du taux de prélèvement à la … ») reprend les mots du repère de fin du bloc du plafond : version 2 du descripteur, plafonds illisibles ; corrigé par la version 3 (`finPremiere`).
+- **Statut** : constaté sur fictif d'après la copie de Broly ; **pas officiel** ; reste **ouvert** (aucune empreinte d'un avis des revenus 2024 : les positions relevées ne couvrent que quelques lignes ; texte exact, marges et hauteur des lignes inventés).
+- **Test** : `AvisImpotRevenu2024Tests` (13), `LectureLibreSectionTests.Avec_fin_premiere_…`.
+
+#### V179 — ajout du 2026-12-08 : ordre des taux confirmé par Broly
+- **Constat** : Broly confirme l'ordre « Taux moyen d'imposition » puis « Taux marginal d'imposition » (copie non sourcée officiellement ; le mot du milieu est masqué dans le PDF, le repère de la lecture reste « Taux … d'imposition », sans mot deviné) ; le repère « supposé d'après les explications » est remplacé par cette confirmation. Les lignes d'explication (« Il correspond au taux auquel l'ensemble des revenus de votre foyer fiscal déclarés pour … est taxé… », « Le taux marginal correspond au taux de la tranche la plus élevée du barème… ») sont ignorées, y compris leurs nombres ; une phrase qui contient « d'imposition » sans commencer par « Taux » n'est pas une ligne de taux.
+- **Réserve** (écrite dans le motif de chaque valeur) : « libellés copiés par Broly, non sourcés officiellement ; définition du taux moyen contradictoire entre FAQ et avis : jamais comparé ni saisi : à vérifier ». Niveau « à vérifier », contrôle seul.
+- **Statut** : **ouvert** (non officiel) ; la contradiction de définition du taux moyen entre la FAQ et l'avis n'est pas levée.
+- **Test** : `LectureAvisImpotRevenuTests.Les_deux_taux_imprimes_sont_lus_dans_l_ordre_…`, `Les_explications_des_taux_a_nombres_sont_ignorees_…`, `AvisImpotRevenu2024Tests.Une_phrase_d_explication_qui_cite_le_taux_d_imposition_…`.
+
+## Cas de D59 : bilan de cabinet (J40)
+
+Aucune source admise ne décrit la mise en page d'un bilan « de cabinet » : les libellés et positions viennent de l'empreinte anonymisée d'un bilan réel de 33 pages (formes seulement, hors dépôt, mots masqués non reproduits) et de la fiche du verificateur-fiscal du 2026-12-09 (formulaires 2050-SD à 2053-SD 2026, cerfa 15949*08, 2033-SD 2026). Ces cas portent sur le **niveau de confiance** et la **colonne** des valeurs lues, jamais sur un montant d'impôt : l'étape 1 de J40 n'applique rien au module Location meublée (toute valeur du cabinet est de contrôle seul). Foyer fictif commun, saisissable en cases de la déclaration (location meublée au régime réel : 5NA, 5NY… ; montants inventés du foyer fictif G4) : terrain 18 000, construction 72 000, amortissements de la construction 7 920, loyers 7 200, dotation 1 440, résultat **3 240**.
+
+### V189 — Colonne des amortissements du bilan actif repérée par le seul signe « & » de son en-tête (J40, descripteur `bilan-cabinet-2026`)
+- **Décision d'origine** : D59 ; fiche du verificateur-fiscal du 2026-12-09 (colonnes officielles « Brut / Amortissements, provisions / Net » ; la colonne des amortissements donne le cumul à la clôture N, non au 31/12/N-1).
+- **Doute** : sur l'empreinte, l'en-tête de la colonne des amortissements est masqué sur deux lignes et seule la partie « & » est lisible ; ce signe désigne-t-il toujours la colonne des amortissements, et le cumul qu'elle porte est-il celui de la clôture N ?
+- **Foyer fictif** : bilan actif fictif ; « Constructions » : brut 72 000, colonne « & » 7 920, net 64 080 ; en-tête « X. & » (mot masqué remplacé par « X. »).
+- **Lecture retenue** : la colonne de l'en-tête « & » est la colonne des amortissements (position horizontale de l'en-tête, jamais le rang) ; valeur « à vérifier », de contrôle seul, réserve générale du descripteur (« mise en page d'un seul cabinet, non sourcée … colonne des amortissements repérée par le seul signe « & » ») ; non lue si « & » est absent ou ambigu.
+- **Lecture alternative** : ne pas lire les amortissements tant que l'en-tête complet n'est pas lisible ; ou les lire par rang (deuxième nombre de la ligne), ce qui donne le net quand l'amortissement est vide.
+- **Statut (2026-12-09, J40 1)** : **ouvert** ; aucun effet sur un montant d'impôt.
+- **Test** : `BilanCabinetLectureTests.Chaque_poste_est_lu_a_verifier_…`, `Une_cellule_d_amortissement_vide_n_est_jamais_remplacee_par_le_nombre_suivant_de_la_ligne`, `DescripteurBilanCabinetTests.Le_tableau_du_bilan_actif_a_quatre_colonnes_…`.
+
+### V190 — Libellés à mot masqué repérés par leur partie lisible, restreinte à leur page (J40)
+- **Décision d'origine** : D59, D53 (aucun mot masqué n'est deviné) ; fiche du verificateur-fiscal du 2026-12-09.
+- **Doute** : « TOTAL DES PRODUITS … (I) », « TOTAL DES CHARGES … (II) » (page du compte de résultat) et « RÉSULTAT DE … » (page de suite) sont-ils les seuls libellés de leur page qui commencent par ces mots lisibles, et le mot masqué est-il celui de la fiche (« d'exploitation » ; « de l'exercice ») ?
+- **Foyer fictif** : compte de résultat fictif : total des produits d'exploitation 7 200, total des charges d'exploitation 3 060 ; suite : résultat de l'exercice 3 240.
+- **Lecture retenue** : « Total des produits », « Total des charges » (page du compte de résultat) et « Résultat de » (page de suite) repèrent la ligne ; la même suite de mots sur une autre page (« TOTAL DES PRODUITS (I + … ) » de la suite) n'est jamais lue pour le poste de l'autre page ; partie lisible absente : « libellé non trouvé », rien n'est deviné ; valeur « à vérifier ».
+- **Lecture alternative** : exiger le libellé complet (aucun poste lu tant que le mot masqué n'est pas connu) ; ou repérer ces lignes par leur rang dans la page.
+- **Statut (2026-12-09, J40 1)** : **ouvert** ; aucun effet sur un montant d'impôt.
+- **Test** : `BilanCabinetLectureTests.Un_libelle_dont_un_mot_est_remplace_est_repere_par_sa_partie_lisible`, `Un_libelle_dont_la_partie_lisible_manque_n_est_pas_trouve_et_rien_n_est_devine`, `Le_libelle_sans_ses_mots_lisibles_n_est_pas_cherche_sur_une_autre_page`.
+
+### V191 — « Impôts, taxes, et versements assimilés » : forme constatée avec virgule après « taxes », forme officielle sans virgule (J40)
+- **Décision d'origine** : D59 ; fiche du verificateur-fiscal du 2026-12-09 (libellé officiel du cerfa 2052-SD sans virgule après « taxes »).
+- **Doute** : la virgule après « taxes » est-elle propre à ce cabinet ? Un autre cabinet imprime-t-il la forme officielle, ou une troisième forme (« Impôts et taxes ») ?
+- **Foyer fictif** : charges du foyer fictif : impôts et taxes 700.
+- **Lecture retenue** : les deux formes (avec et sans virgule après « taxes ») sont des synonymes du poste ; toute autre variante n'est pas lue (rien n'est deviné) ; valeur « à vérifier ».
+- **Lecture alternative** : ne lire que la forme officielle sans virgule ; ou ajouter « Impôts et taxes » par une version 2 du descripteur si une empreinte le montre.
+- **Statut (2026-12-09, J40 1)** : **ouvert** ; aucun effet sur un montant d'impôt.
+- **Test** : `BilanCabinetLectureTests.Les_deux_formes_du_libelle_des_impots_et_taxes_sont_lues`, `DescripteurBilanCabinetTests.Les_libelles_a_mot_masque_sont_reperes_par_leur_partie_lisible_et_les_impots_ont_les_deux_formes`.
+
+### V192 — Tolérance de 1 € des contrôles croisés entre le cabinet et la liasse (J40)
+- **Décision d'origine** : D59 ; fiche du verificateur-fiscal du 2026-12-09 (montants de la liasse sans centimes, arrondi ou troncature non dit).
+- **Doute** : la liasse arrondit-elle ou tronque-t-elle à l'euro ? Un cabinet qui imprime des centimes peut donc différer de la liasse de moins de 1 € sans écart réel ; la tolérance de 1 € est-elle suffisante pour un total de plusieurs lignes arrondies une à une ?
+- **Foyer fictif** : résultat du cabinet 3 240 ; ligne 310 de la liasse 3 240 ; variantes du cabinet : 3 239, 3 241 (écart 1 : réussi), 3 241,01 et 3 238,99 (écart 1,01 : en écart).
+- **Lecture retenue** : |écart| ≤ 1 € : « réussi » ; au-delà : « en écart de n € » ; terme absent : « non vérifiable » ; jamais enregistré, ne rétrograde aucune valeur de la liasse.
+- **Lecture alternative** : tolérance de 0,5 € (arrondi à l'euro d'un seul terme), ou ⌊(n + 1) / 2⌋ € comme les contrôles de somme de la liasse (V154).
+- **Statut (2026-12-09, J40 1)** : **ouvert** ; aucun effet sur un montant d'impôt.
+- **Test** : `LectureBilanLmnpTests.La_tolerance_est_d_un_euro_bornes_incluses`, `Le_resultat_du_cabinet_en_ecart_de_la_ligne_310_est_dit_en_ecart_de_n_euros_sans_toucher_la_liasse`, `Un_terme_absent_rend_le_controle_non_verifiable`.
+
+### V193 — Correspondances cabinet / liasse : résultat = ligne 310 (égalité attendue) ; produits, charges, dotations = lignes 232, 264, 254 (égalité « en principe ») (J40)
+- **Décision d'origine** : D59 ; fiche du verificateur-fiscal du 2026-12-09 (résultat du compte de résultat, ligne HN du 2053 = 2033-B 310 par construction ; total des produits d'exploitation FR ↔ 232, total des charges d'exploitation GF ↔ 264, dotations aux amortissements GA ↔ 254 : égalité « en principe » seulement, classements possibles différents).
+- **Doute** : un écart sur 232, 264 ou 254 vient-il d'un classement différent des comptes (produits financiers ou exceptionnels dans l'exploitation, dotations aux provisions) ou d'une erreur de lecture ?
+- **Foyer fictif** : cabinet 7 200 / 3 060 / 1 440 / 3 240 ; liasse 232 = 7 200, 264 = 3 060, 254 = 1 440, 310 = 3 240.
+- **Lecture retenue** : quatre contrôles croisés affichés dans le bloc replié des contrôles de la relecture ; un écart sur 232, 264 ou 254 dit qu'« un classement différent des comptes peut l'expliquer » (préfixe « Informatif ») ; un écart sur 310 est dit simplement ; aucun n'est enregistré.
+- **Lecture alternative** : ne contrôler que le résultat (310) ; ou considérer tout écart sur 232, 264, 254 comme une erreur de lecture.
+- **Statut (2026-12-09, J40 1)** : **ouvert** ; aucun effet sur un montant d'impôt.
+- **Test** : `LectureBilanLmnpTests.Les_quatre_controles_croises_reussissent_quand_le_cabinet_et_la_liasse_concordent`, `Un_ecart_sur_un_controle_en_principe_dit_qu_un_classement_different_peut_l_expliquer`, `Le_controle_d_egalite_du_resultat_ne_parle_pas_de_classement`.
+
+### V194 — Colonnes de l'exercice N lues par position ; exercice précédent jamais lu ; bilan actif lu seulement pour une clôture au 31/12/2025 (J40)
+- **Décision d'origine** : D59, D56 (millésime) ; fiche du verificateur-fiscal du 2026-12-09 (aucune colonne N-1 sur les formulaires officiels : aucun repère officiel pour la lire).
+- **Doute** : la colonne « Net » de l'exercice précédent n'a aucun repère officiel ; les en-têtes de colonnes du bilan actif sont repérés par la date de clôture imprimée dessous (« 31/12/2025 », « 31/12/2024 »), les colonnes du compte de résultat par l'année (« 2025 », « 2024 »). Un exercice clos à une autre date, ou un premier exercice sans colonne N-1, rend-il le bilan actif illisible ?
+- **Foyer fictif** : bilan actif : terrains net 18 000 (N) et 17 500 (N-1) ; compte de résultat : production 7 200 (2025) et 6 900 (2024).
+- **Lecture retenue** : les nombres sont attribués à la colonne par leur position horizontale (jamais par leur rang) ; seules les colonnes de l'exercice N sont lues ; une clôture autre que le 31/12/2025 ou un bilan sans colonne N-1 rend les postes du tableau « non trouvés » (jamais une valeur fausse) ; seule l'année 2025 de clôture est acceptée (comme V156 pour la liasse).
+- **Lecture alternative** : repérer la colonne N par le premier « Net » (les deux « Net » identiques ne se distinguent pas par le libellé) ; ou lire aussi N-1 pour contrôler le report.
+- **Statut (2026-12-09, J40 1)** : **ouvert** ; aucun effet sur un montant d'impôt.
+- **Test** : `BilanCabinetLectureTests.L_exercice_precedent_et_les_pages_detaillees_ne_sont_jamais_lus`, `Un_bilan_clos_en_2024_est_refuse_sans_lecture_partielle`, `Une_date_de_cloture_illisible_sous_le_Net_fait_refuser_le_millesime`.
+
+### V195 — Contrôle informatif « brut − amortissements = net » de la ligne Constructions, égalité stricte (J40)
+- **Décision d'origine** : D59 ; fiche du verificateur-fiscal du 2026-12-09 (la ligne « Constructions » d'un bilan peut comprendre les agencements des constructions : non tranché).
+- **Doute** : un cabinet qui arrondit chaque colonne à l'euro peut imprimer un net qui diffère d'un euro de brut − amortissements ; l'égalité stricte est-elle trop sévère ?
+- **Foyer fictif** : brut 72 000, amortissements 7 920, net 64 080 (égalité) ; variante : net 64 000.
+- **Lecture retenue** : égalité stricte, contrôle informatif : un échec met les trois valeurs « à vérifier » avec le motif du contrôle, sans autre effet ; contrôle non évaluable ignoré.
+- **Lecture alternative** : tolérance d'arrondi comme la liasse (⌊(n + 1) / 2⌋ = 2 €).
+- **Statut (2026-12-09, J40 1)** : **ouvert** ; aucun effet sur un montant d'impôt.
+- **Test** : `BilanCabinetLectureTests.Le_controle_brut_moins_amortissements_egale_net_reussit_sur_les_valeurs_du_bilan`, `Un_net_qui_n_est_pas_brut_moins_amortissements_met_les_trois_valeurs_a_verifier_avec_le_motif_du_controle`.
+
+### V196 — Page de garde du cabinet : période de l'exercice, date de fin = année de clôture, garde facultative (J40)
+- **Décision d'origine** : D59 ; D56 (millésime) ; consigne J40 de Broly (période exposée pour la dotation d'une année pleine de l'étape 2).
+- **Doute** : « Exercice du jj/mm/aaaa au jj/mm/aaaa » est-il imprimé ainsi par tous les cabinets ; une période autre que l'exercice civil de 12 mois (premier exercice, exercice décalé) change-t-elle la dotation proposée à l'étape 2 ?
+- **Foyer fictif** : exercice du 01/01/2025 au 31/12/2025 (civil, 12 mois) ; variantes : 01/03/2025 au 31/12/2025 (autre), garde absente, deux périodes sur la même page, dates illisibles ou inversées.
+- **Lecture retenue** : une seule occurrence lisible : période « civile de 12 mois » (du 1er janvier au 31 décembre de la même année) ou « autre » ; absente, ambiguë, illisible, inversée : « non lue », sans refus ; si la date de fin est lue et d'une autre année que la clôture 2025 : refus « millésime » sans lecture partielle ; la période est exposée au résultat de la lecture, jamais enregistrée.
+- **Lecture alternative** : refuser tout cabinet dont la garde est illisible ; ou comparer la date de fin à la date de clôture complète lue sous « Net ».
+- **Statut (2026-12-09, J40 1)** : **ouvert** ; aucun effet sur un montant d'impôt à l'étape 1.
+- **Test** : `LectureBilanLmnpTests.La_periode_de_la_garde_dit_si_l_exercice_est_civil_de_douze_mois`, `Une_garde_dont_la_date_de_fin_est_d_une_autre_annee_fait_refuser_le_cabinet_sans_lecture_partielle`, `Une_garde_absente_est_acceptee_et_la_periode_n_est_pas_lue`, `Une_garde_aux_dates_illisibles_ou_inversees_…`, `Deux_periodes_sur_la_meme_page_de_garde_…`.
+
+### V197 — Liasse et pages du cabinet dans le même PDF : le document reste la liasse ; une liasse présente mais refusée n'est pas remplacée par le cabinet (J40)
+- **Décision d'origine** : D56 (la liasse est la seule source des valeurs applicables) ; D59 ; consigne J40 de Broly (quatre issues). Le second point est une décision de l'étape 1 hors consigne.
+- **Doute** : pour un PDF dont la liasse est reconnue mais refusée (édition d'un autre millésime, chiffres illisibles) alors que les pages du cabinet sont lisibles, faut-il lire le cabinet seul ? Une liasse et un bilan de millésimes différents dans un même PDF sont improbables.
+- **Foyer fictif** : liasse du foyer fictif G4 et bilan du cabinet de mêmes montants ; variante : édition 2025 du formulaire 2033-B avec un bilan 2025.
+- **Lecture retenue** : liasse reconnue et cabinet reconnu : document de la liasse, valeurs du cabinet en lignes de contrôle seul (identifiants préfixés « cabinet- »), quatre contrôles croisés ; liasse reconnue et cabinet refusé : liasse seule et rappel « Les pages du cabinet n'ont pas pu être lues (motif) : aucun contrôle croisé. » ; liasse présente mais refusée : refus de la liasse (comportement de J37) même si le cabinet est lisible.
+- **Lecture alternative** : lire le cabinet seul quand la liasse est refusée.
+- **Statut (2026-12-09, J40 1)** : **ouvert** ; aucun effet sur un montant d'impôt.
+- **Test** : `LectureBilanLmnpTests.Liasse_et_cabinet_reconnus_le_document_est_la_liasse_…`, `Liasse_reconnue_et_chiffres_du_cabinet_illisibles_la_liasse_est_lue_avec_un_rappel_…`, `Une_liasse_presente_mais_refusee_est_refusee_meme_si_le_cabinet_est_lisible`, `AiguillageBilanLmnpTests`.
+
+### V198 — Montant dont le premier groupe de chiffres déborde à gauche de la zone des valeurs d'un tableau (J40, moteur de lecture)
+- **Décision d'origine** : D59 (positions constatées sur l'empreinte : « Constructions » brut à x = 371, « Terrains » brut à x = 376 ; frontière de la première colonne calculée à mi-chemin des centres des en-têtes).
+- **Doute** : avec un séparateur de milliers qui coupe les montants en mots (« 172 » puis « 000 »), le premier groupe d'un montant de six chiffres est centré avant la frontière de la colonne « Brut » ; il serait alors pris pour un mot du libellé (« Constructions 172 ») et la ligne ne serait pas reconnue.
+- **Foyer fictif** : construction brute 172 000 (puis 123 456, 972 000), amortissements 7 920, net 164 080.
+- **Lecture retenue** : un groupe de **1 à 3 chiffres** seuls immédiatement contigu (écart ≤ 5 points) au premier mot de la zone des valeurs (premier groupe d'un nombre à milliers) appartient aux valeurs, jamais au libellé ; un groupe de quatre chiffres ou plus (une année : « Taux 2026 » collé à un montant) reste dans le libellé ; aucun autre changement de la lecture des tableaux (correction du 2026-12-09 après relecture : la première forme, tout groupe de chiffres, retirait l'année du libellé de l'avis de taxe foncière).
+- **Lecture alternative** : ne pas étendre la zone des valeurs (la ligne est « introuvable dans le tableau », poste non lu).
+- **Statut (2026-12-09, J40 1)** : **ouvert** ; aucun effet sur un montant d'impôt ; les tests de l'avis de taxe foncière (même moteur) sont inchangés.
+- **Test** : `BilanCabinetLectureTests.Un_montant_dont_le_premier_groupe_deborde_a_gauche_de_la_zone_des_valeurs_n_entre_pas_dans_le_libelle`, `GroupeDebordantTableauTests` (année collée au montant, « 172 000 », « 1 072 000 »).
+
+### V199 — Résultat du cabinet et ligne 310 : perte imprimée avec un signe d'un côté seulement (J40)
+- **Décision d'origine** : D59 ; fiche du verificateur-fiscal du 2026-12-09 (égalité résultat du compte de résultat = 2033-B 310 par construction ; forme imprimée d'une perte sur la 2033-B non établie).
+- **Doute** : une perte est-elle imprimée « -3 240 », « (3 240) » ou en valeur absolue sous l'intitulé « Bénéfice ou perte » ? Le cabinet et la liasse suivent-ils la même convention ?
+- **Foyer fictif** : exercice déficitaire de 3 240 ; liasse « -3 240 », cabinet « -3 240 » ou « 3 240 ».
+- **Lecture retenue** : deux valeurs de même signe : comparées normalement (tolérance 1 €) ; signes différents : **non vérifiable** (échec fermé), jamais un faux écart.
+- **Lecture alternative** : comparer les valeurs absolues.
+- **Statut (2026-12-09, J40 1)** : **ouvert** ; aucun effet sur un montant d'impôt.
+- **Test** : `LectureBilanLmnpTests.Une_perte_au_signe_different_des_deux_cotes_est_non_verifiable_jamais_un_faux_ecart`, `Une_perte_imprimee_avec_le_meme_signe_des_deux_cotes_est_comparee_normalement`.
+
+### V200 — Ligne « Constructions » du bilan de cabinet reprise comme valeur d'origine de la seule Construction, seulement sans agencements (J40, étape 2)
+- **Décision d'origine** : D59 (structure de la 2054-SD : la ligne « Constructions » comprend, par la structure du formulaire, les installations générales, agencements et aménagements des constructions, ligne KP ; **non tranché** pour un cabinet donné) ; consigne J40 étape 2 de Broly.
+- **Doute** : la valeur brute de la ligne « Constructions » d'un bilan est-elle celle de la seule construction, ou la somme de la construction et de ses agencements ? Le bilan ne les sépare pas.
+- **Foyer fictif** : studio du guide G4, saisissable en cases de la déclaration (loyers 7 200 en 5ND, charges au réel) ; bilan fictif avec Constructions 72 000 ; logement A : une ligne Terrain, une ligne Construction ; logement B : les mêmes plus une ligne « Agencements, installations, travaux ».
+- **Lecture retenue** : logement A : la valeur 72 000 est proposée en valeur d'origine de la Construction, **toujours « à vérifier »** avec le rappel du regroupement possible (jamais « lu ») ; logement B : la ligne n'est **pas cochable** (« La ligne Constructions d'un bilan peut regrouper la construction et ses agencements : le bilan ne les sépare pas ; saisissez les valeurs d'après le tableau des immobilisations. ») ; une valeur déjà saisie n'est remplacée qu'après confirmation.
+- **Lecture alternative** : reprendre la valeur dans tous les cas (risque : valeur de la Construction majorée des agencements, donc dotation et durée faussées) ; ou ne jamais la reprendre sans le tableau des immobilisations.
+- **Résultat** : sans effet sur un montant d'impôt tant que l'utilisateur relit la valeur ; la valeur d'origine pilote la dotation (valeur / durée) et donc le résultat en 5NA.
+- **Statut (2026-12-09, J40 2)** : **ouvert** ; à confronter à un bilan de cabinet réel avec agencements (hors dépôt).
+- **Test** : `ImportBilanCabinetLmnpTests.Sans_agencement_la_ligne_Constructions_est_cochable_…`, `Avec_un_agencement_la_ligne_Constructions_n_est_pas_cochable_…`.
+
+### V201 — Dotation aux amortissements du compte de résultat du cabinet reprise comme « Dotation d'une année pleine » sous conditions (J40, étape 2)
+- **Décision d'origine** : D59 (2052-SD, ligne GA « Sur immobilisations : dotations aux amortissements », porte sur **toutes** les immobilisations amorties) ; BOI-BIC-AMT-20-10-20120912 § 220 à 250 (même réserve que la case 522 de la liasse, V-E) ; consigne J40 étape 2 de Broly.
+- **Doute** : la ligne est-elle la dotation de la construction ? Seulement si c'est la seule immobilisation amortie, si l'exercice dure 12 mois, s'il n'est ni la dernière année du plan ni marqué par une cession.
+- **Foyer fictif** : studio du guide G4 (construction 72 000 en service le 01/04/2022) ; bilan fictif : dotation 1 440, exercice du 01/01/2025 au 31/12/2025 ; variantes : période non lue, du 01/04/2025 au 31/12/2025, mise en service le 02/01/2025, logement avec agencements ou mobilier, un cumul de la zone saisi.
+- **Lecture retenue** : proposée **seulement si** la période de la page de garde est lue et civile de 12 mois, la construction est en service au plus tard le 01/01/2025, le logement n'a qu'**une** immobilisation amortissable (la Construction, ni agencements ni mobilier) et aucun des deux cumuls de la zone « Je n'ai pas la durée » n'est saisi ; toujours « à vérifier » avec le motif de la ligne GA ; sinon non cochable avec le motif. L'import n'écrit jamais la durée (D46) : « Utiliser cette durée » reste le seul moyen (72 000 / 1 440 = 50 ans).
+- **Lecture alternative** : ne jamais reprendre la dotation d'un bilan (seule la liasse, case 522, la propose) ; ou la proposer sans condition de période.
+- **Résultat** : foyer G4 : dotation 1 440, limite 4 680, résultat 3 240 en 5NA (golden `golden-import-bilan-cabinet-g4.json`, identique à la saisie à la main) ; avec une dotation de cabinet qui porterait sur plusieurs immobilisations, la durée proposée serait trop courte.
+- **Statut (2026-12-09, J40 2)** : **ouvert** ; la page de garde d'un autre cabinet peut ne pas être lue (période « non lue » : dotation non proposée, échec fermé).
+- **Test** : `ImportBilanCabinetLmnpTests.La_dotation_du_cabinet_porte_le_motif_…`, `La_periode_non_lue_ou_autre_…`, `La_dotation_n_est_pas_proposee_…`, `La_dotation_est_proposee_…`, `GoldenImportBilanCabinetG4Tests`.
+
+### V202 — Cumul des amortissements : jamais tiré du bilan de l'exercice (J40, étape 2)
+- **Décision d'origine** : D59 (la colonne « Amortissements, provisions » du bilan donne le cumul à la **clôture N**, jamais au 31/12/N-1 ; les formulaires n'ont aucune colonne N-1 sourcée) ; consigne J40 étape 2 de Broly.
+- **Doute** : le cumul du bilan 2025 (au 31/12/2025) pourrait être converti en cumul au 31/12/2024 en retranchant la dotation de l'exercice ; mais la dotation de la ligne GA porte sur toutes les immobilisations (V201) et la conversion mêlerait deux lectures non établies.
+- **Foyer fictif** : studio du guide G4 ; bilan fictif : amortissements des constructions 7 920 à fin 2025 (valeur inventée, sans cohérence recherchée avec 3 960 : le test vérifie que **rien** n'est repris) ; cumul 3 960 saisi à la main.
+- **Lecture retenue** : le champ « Cumul des amortissements du comptable au 31/12/2024 » n'est **jamais** un champ cible d'un bilan de cabinet ; un rappel dit : « Le bilan donne le cumul au 31/12/2025 ; le champ attend celui du 31/12/2024 : saisissez-le d'après le bilan de l'exercice précédent ou la liasse. » ; la liasse (case 570) reste la seule source importable du cumul.
+- **Lecture alternative** : proposer cumul du bilan − dotation, toujours « à vérifier ».
+- **Statut (2026-12-09, J40 2)** : **ouvert** ; aucun effet sur un montant d'impôt (le cumul est un contrôle sans effet sur le calcul).
+- **Test** : `ImportBilanCabinetLmnpTests.Le_cumul_du_logement_n_est_jamais_tire_du_bilan_…`, `Les_rappels_du_bilan_disent_ce_qui_n_est_jamais_importe`.
+
+### V203 — Ligne « Terrains » du bilan de cabinet reprise comme valeur d'origine du seul Terrain (J40, étape 2)
+- **Décision d'origine** : D59 ; BOI-BIC-AMT-20-10-20120912 § 190 (valeur d'origine = montant brut) ; consigne J40 étape 2 de Broly.
+- **Doute** : la valeur brute de la ligne « Terrains » à la clôture 2025 est-elle la valeur d'origine du terrain du logement (une acquisition en 2025, ou un terrain de plusieurs logements, la ferait différer) ?
+- **Foyer fictif** : studio du guide G4, terrain 18 000 ; bilan fictif : Terrains brut 18 000 ; variante : terrain déjà saisi à 10 000 (confirmation « Remplacer 10000 par 18000 », Non par défaut).
+- **Lecture retenue** : valeur proposée dans la seule immobilisation « Terrain (non amorti) » du logement choisi et confirmé (sinon ligne non cochable avec le motif), toujours « à vérifier » avec la réserve du descripteur ; remplacement confirmé champ par champ.
+- **Lecture alternative** : ne pas reprendre les valeurs d'un bilan (seule la liasse, case 420).
+- **Statut (2026-12-09, J40 2)** : **ouvert** ; aucun effet sur un montant d'impôt (un terrain n'est pas amorti ; il n'intervient que dans la ventilation de la valeur).
+- **Test** : `ImportBilanCabinetLmnpTests.Le_bilan_seul_ecrit_terrain_construction_et_dotation_…`, `Une_valeur_deja_saisie_est_remplacee_…`.
+
+### V204 — Création du logement depuis l'import : nom saisi par l'utilisateur, aucune immobilisation créée, seul le cumul de la liasse applicable (J40, étape 2)
+- **Décision d'origine** : D59 (ni la liasse ni les pages du cabinet ne listent les immobilisations une à une avec leur nature : la nature n'est jamais devinée) ; D56 (une liasse par entreprise : la confirmation « ne concerne que ce logement » reste exigée) ; consigne J40 étape 2 de Broly.
+- **Doute** : un logement créé sans immobilisation est-il un état utile ? La saisie du cumul est possible sans immobilisation ; le calcul du module n'a toutefois rien à amortir tant que les immobilisations manquent.
+- **Foyer fictif** : foyer sans logement ; liasse fictive G4 (cumul 3 960) ; « Nouveau logement » nommé « Studio du port ».
+- **Lecture retenue** : le logement n'est créé qu'au clic sur « Appliquer » (jamais en « Annuler »), avec la fabrique du bouton « Ajouter un bien » ; seul le cumul (case 570) est écrit, marqué « importé, à vérifier » ; les lignes Terrain, Construction et dotation sont non cochables (« Après l'import, ajoutez dans l'onglet Biens vos immobilisations en choisissant leur nature (…), puis relancez l'import pour reprendre leurs valeurs. ») ; un bilan de cabinet seul n'a aucune ligne applicable à un nouveau logement : « Appliquer » reste gris, aucun logement vide n'est créé.
+- **Lecture alternative** : créer un terrain et une construction d'office (nature supposée) pour y écrire les valeurs ; ou créer le logement sans condition.
+- **Statut (2026-12-09, J40 2)** : **ouvert** ; aucun effet sur un montant d'impôt.
+- **Test** : `CreationLogementImportTests` (14 tests), `GoldenImportBilanCabinetG4Tests.Une_liasse_fictive_dans_un_foyer_sans_logement_…`.
+
+## Cas de J51 (D61) : rattachement d'un enfant majeur, cases J et N (2026-12-09)
+
+Sources : brochure IR 2026 (SF = « Situation du foyer » p. 75-84, CI = « Calcul de l'impôt » p. 369-382), CGI art. 6-3, 194, 196, 196 B, BOFiP BOI-IR-LIQ-10-10-10-20-20140502 § 160 et BOI-IR-LIQ-10-10-20-20160229 § 100 et 420 ; simulateur officiel, consulté le 2026-12-09 (golden `simulateur-j51-*.json`). Foyers fictifs saisissables en cases de la déclaration. Dans la saisie du simulateur, un enfant J n'a pas d'âge (cases 0DJ et 0DN) : le golden porte sur les parts, l'abattement, l'impôt et le revenu fiscal de référence.
+
+### V205 — Rang de l'enfant rattaché (J) après les enfants à charge exclusive
+- **Foyer fictif** : couple (0DA 1975, 0DB 1977), 1AJ 50 000, 1BJ 40 000, 0CF 2, 0DJ 1 (R05).
+- **Lecture retenue** : l'enfant J est de rang 3 comme un enfant à charge (une part entière) : 4 parts, impôt 3 806 (simulateur : NBPT 4).
+- **Lecture alternative** : lecture littérale de l'art. 196 B (demi-part seulement) : 3,5 parts, écartée par le simulateur.
+- **Statut (2026-12-09, J51)** : **fermé** (R05).
+
+### V206 — Ordre des enfants J et en résidence alternée
+- **Foyer fictif** : couple, 1AJ 50 000, 1BJ 40 000, 0CF 1, 0DJ 1, 0CH 1 (R06).
+- **Lecture retenue** : à charge exclusive, puis J, puis résidence alternée (SF p. 81) : 0,5 + 0,5 + 0,25 × 2 = 3,5 parts, impôt 5 087 (simulateur : NBPT 3,5).
+- **Lecture alternative** : résidence alternée avant J : 2 + 0,5 + 0,25 + 1 = 3,75 parts.
+- **Statut (2026-12-09, J51)** : **fermé** (R06).
+
+### V207 — Abattement de 6 855 € par personne rattachée en case N, conjoint et petit-enfant compris
+- **Foyer fictif** : couple, 1AJ 40 000, 1BJ 30 000, 0DN 2 puis 0DN 3, 1CJ 6 000, 1DJ 3 000 (R03, R03b).
+- **Lecture retenue** : 6 855 € par personne (enfant, conjoint, petit-enfant), aucune part : N = 2 : abattement 13 710, revenu net imposable 57 181, impôt 3 738 ; N = 3 : 20 565, 50 326, impôt 2 851 (simulateur égal, ABSRE 13 710 et 20 565).
+- **Lecture alternative** : abattement du seul enfant (6 855) : revenu imposable 64 036 pour N = 2.
+- **Statut (2026-12-09, J51)** : **fermé** (R03, R03b) pour l'impôt et le RFR (RFR = revenu imposable après abattement).
+
+### V208 — Case T ouverte par un enfant J, pas par un enfant N
+- **Foyer fictif** : célibataire 0DA 1975, 1AJ 35 000, 0BT cochée, 0DJ 1 (R04) ; sans case T (R04b).
+- **Lecture retenue** : T + J : 2 parts, impôt avant décote 913 (impôt 429) ; sans T : 1,5 part (impôt 1 356). Un enfant N seul ne l'ouvre pas : saisie refusée (« la case T suppose au moins un enfant »).
+- **Lecture alternative** : case T ouverte par N.
+- **Statut (2026-12-09, J51)** : **fermé** pour J (R04, R04b) ; N non éprouvé au simulateur (même lecture que SF p. 79).
+
+### V209 — Veuf avec un enfant J : quotient conjugal maintenu
+- **Foyer fictif** : veuf (V), 0DA 1975, 1AJ 35 000, 0DJ 1 (R07).
+- **Lecture retenue** : 2,5 parts (1 + 0,5 + 1), impôt avant décote 275 (simulateur : NBPT 2,5).
+- **Lecture alternative** : 1,5 part.
+- **Statut (2026-12-09, J51)** : **fermé** (R07).
+
+### V210 — Pension alimentaire perçue (1AO) par un enfant imposé seul
+- **Foyer fictif** : célibataire 0DA 2004, 1AJ 8 000, 1AO 6 855 (R12b) ; 1AO 4 000 (R12c) ; 1AJ 24 000 et 1AO 6 855 (R13).
+- **Lecture retenue** : catégorie pensions, abattement de 10 % comme 1AS (BOI-IR-BASE-20-30-20-20-20200529 § 270) : R12b : revenu net global 13 369, impôt avant décote 195, RFR 13 369 ; le moteur égale le simulateur sur ces montants.
+- **Lecture alternative** : 1AO sans abattement : 7 200 + 6 855 = 14 055.
+- **Prélèvement à la source (corrigé le 2026-12-09, fiche du verificateur-fiscal : CGI 204 C, 204 G 2-5°, BOI-IR-PAS-10-10-20-20230706 § 80, BOI-IR-PAS-20-20-10-20260407 § 10, 30, 60)** : champ distinct `RevenusPersonne.PensionsAlimentairesPercues` ; pour l'impôt, comme une pension (abattement de 10 %) ; dans le PAS, hors retenue (hors TSRASF et TSTAUXRAS), acompte d'impôt sur le net après abattement (R13 : 6 169 × 5,6 % / 12 = 29 € par mois, RASTSPEFM1), dénominateur F = retenue déclarée + net (R13 : 24 000 + 6 169 = 30 169, taux 5,6 %), aucun prélèvement social.
+- **Statut (2026-12-09, J51)** : **fermé** (R12a, R12b, R12c, R13 égaux sur tous les champs). Cas dérivés ouverts : V218, V219, V220.
+
+### V211 — Bornes d'âge du rattachement
+- **Foyer fictif** : couple (0DA 1975, 0DB 1977), 1AJ 40 000, 1BJ 30 000, un enfant J né en 2003 ou 2004 ; étudiant né en 1999 ou 2000 ; né en 2007.
+- **Lecture retenue** (brochure SF p. 82 ; CGI art. 6-3) : sans études nés de 2004 à 2006 (21 ans au plus au 1er janvier 2025 ; né en 2003 refusé) ; avec études nés de 2000 à 2006 (1999 refusé) ; né en 2007 : mineur, case F ; infirmité : célibataire refusé en J (case F ou G), marié ou chargé de famille rattachable à tout âge ; pour un couple, l'âge de l'un des deux suffit. Les golden J51 reposent sur un enfant né en 2004 (borne la plus ancienne).
+- **Lecture alternative** : âge au 31 décembre de l'année des revenus.
+- **Statut (2026-12-09, J51)** : **ouvert** : le simulateur n'a pas de champ d'âge en J et N, la borne ne peut pas être éprouvée ; lecture de la brochure seule.
+
+### V212 — Abattement des personnes rattachées supérieur au revenu
+- **Foyer fictif** : célibataire 0DA 1975, 1AJ 8 000, 0DN 4 (enfant marié, conjoint, deux petits-enfants), 1CJ 0.
+- **Lecture retenue** : abattement 27 420 ramené au revenu net global restant (7 200) : revenu imposable 0, jamais négatif (plancher existant ; trace « ramené au revenu net global restant »).
+- **Lecture alternative** : revenu déficitaire non reporté, ou abattement non limité (RFR négatif ramené à 0).
+- **Statut (2026-12-09, J51)** : **ouvert** ; foyer fictif proposé au simulateur ; sans effet sur l'impôt (0 dans les deux lectures), possible effet sur le RFR.
+
+### V213 — Petit-enfant en résidence alternée d'un enfant rattaché en case N
+- **Foyer fictif** : couple, 1AJ 40 000, 1BJ 30 000, un enfant marié rattaché (0DN) dont un enfant en résidence alternée.
+- **Lecture retenue** : refusé avec le motif « non pris en charge » (demi-abattement 6 855 / 2 : arrondi non établi).
+- **Lecture alternative** : demi-abattement de 3 427,50 ou 3 428.
+- **Statut (2026-12-09, J51)** : **hors périmètre** ; refus explicite du moteur.
+
+### V214 — CDHR et personnes rattachées
+- **Foyer fictif** : couple (0DA 1975, 0DB 1977), 1AJ 400 000, 1BJ 300 000, 0DJ 1.
+- **Lecture retenue** : chaque personne rattachée (J : l'enfant ; N : l'enfant, son conjoint, leurs enfants) compte pour une personne à charge de la majoration de 1 500 € de la CDHR : le montant intermédiaire B (IMPCDHR) du simulateur égale le moteur en R01, R03, R03b (14 000 ; 15 500 ; 17 000 hors impôt).
+- **Lecture alternative** : aucune majoration pour les rattachés.
+- **Statut (2026-12-09, J51)** : **ouvert** : B est vérifié sous le seuil de la contribution, la contribution elle-même ne l'est pas (revenus de référence élevés non soumis).
+
+### V215 — Enfant né le 1er janvier de l'année limite (21 ans pile)
+- **Lecture retenue** : l'âge est lu à l'année de naissance près ; né en 2004 est rattachable (la brochure inclut « nés du 1.1.2004 »).
+- **Lecture alternative** : exclure celui qui a 21 ans révolus au 1er janvier.
+- **Statut (2026-12-09, J51)** : **ouvert** (même raison que V211).
+
+### V216 — Taux individualisés du prélèvement à la source d'un couple avec revenus de personnes à charge ou rattachées
+- **Foyer fictif** : couple (0DA 1975, 0DB 1977), 1AJ 40 000, 1BJ 30 000, 0DJ 1, 1CJ 8 000 (R02) ; R02b, R03, R03b, R14.
+- **Règle (fiche du verificateur-fiscal du 2026-12-09 : CGI 204 M, 2 et 3, LEGIARTI000048806572 ; BOI-IR-PAS-20-20-20-20250507 § 30, § 60 et ses deux remarques, exemple 3 § 140)** : « les revenus des personnes à charge ou rattachées au sens de l'article 196, de l'article 196 A bis et de l'article 196 B sont considérés comme des revenus communs et retenus pour la moitié de leur montant ». Conjoint faible : base = revenus propres + ½ des revenus nets des personnes à charge et rattachées − ½ (charges + abattement 157 bis + abattement 196 B) ; B et C + ½ des mêmes revenus nets ; F + ½ des montants déclarés ; désignation du conjoint faible inchangée (personnes à charge exclues) ; autre conjoint inchangé.
+- **Résultat** : R02 : 8,6 % et 4,9 % ; R14 : 11,9 % et 8,4 % ; R03 : 5,9 % et 3,2 % ; R03b : 5,1 % et 1,6 % (simulateur égal).
+- **Statut (2026-12-09, J51)** : **fermé** (R02, R02b, R03, R03b, R14).
+
+### V217 — Enfant mineur à charge avec revenus (1CJ) chez un couple : même règle des revenus communs retenus pour moitié (défaut antérieur à J51)
+- **Foyer fictif** : couple, 1AJ 40 000, 1BJ 30 000, 0CF 1, 1CJ 8 000 (mêmes montants que R02, enfant mineur au lieu d'un rattaché J).
+- **Lecture retenue** : la règle de V216 vaut pour les personnes à charge au sens de l'art. 196 : taux 8,6 % et 4,9 % (test `TauxIndividualiseRevenusCommunsTests`) ; avant correction, le moteur excluait ces revenus du calcul du conjoint faible (9,5 % et 3,7 %).
+- **Lecture alternative** : revenus des personnes à charge exclus du conjoint faible (comportement antérieur).
+- **Statut (2026-12-09, J51)** : **fermé par R02 et R03** (équivalents pour un rattaché) ; défaut antérieur, millésime publié : correction tracée au CHANGELOG fiscal, D61. Aucun golden existant n'en est modifié (suite complète verte).
+
+### V218 — 1AO chez un couple : revenu personnel du bénéficiaire dans les taux individualisés
+- **Foyer fictif** : couple, 1AJ 15 000, 1BJ 5 000, pension perçue 12 000 par le déclarant 2 (colonne 1BO).
+- **Lecture retenue** : revenu personnel du bénéficiaire, net après abattement, dans ses revenus propres (désignation du conjoint faible : le déclarant 1 passe faible) et dans F propre pour son montant net.
+- **Lecture alternative** : revenu commun, retenu pour moitié.
+- **Statut (2026-12-09, J51)** : **ouvert** (aucun golden de couple avec 1AO).
+
+### V219 — Plafond de l'abattement de 10 % du foyer atteint avec une pension alimentaire perçue
+- **Foyer fictif** : célibataire, 1AS 20 000, 1AO 30 000 (abattement individuel 5 000 > plafond 4 439).
+- **Lecture retenue** : refus avec le motif « cas non pris en charge » (ventilation du plafond entre 1AO et pensions non établie) ; avec 1AS et 1AO chez une même personne sous le plafond, l'abattement individuel est réparti au prorata des montants (non sourcé).
+- **Lecture alternative** : ventilation proportionnelle du plafond.
+- **Statut (2026-12-09, J51)** : **ouvert**, refus explicite.
+
+### V220 — Prélèvements sociaux sur une pension alimentaire perçue
+- **Lecture retenue** : aucun (golden R13 : prélèvements sociaux 0) ; non sourcé par le code de la sécurité sociale.
+- **Lecture alternative** : prélèvements sociaux comme un revenu du patrimoine.
+- **Statut (2026-12-09, J51)** : **ouvert** ; arrondi d'une moitié impaire des revenus communs (V216) laissé en decimal sans arrondi intermédiaire, non établi.
+
+### V221 — Ancien combattant (case W) avec un enfant rattaché J ou N : refusé
+- **Source** : brochure IR 2026, « Situation du foyer » p. 77 et 79 (cases W et G exclues « si vous avez des enfants à charge ou rattachés ») ; fiche du verificateur-fiscal du 2026-12-09, règle R10 ; CGI art. 195-1 f.
+- **Foyer fictif** : célibataire, 0DA 1940, 1AS 20 000, case W cochée, 0DJ 1 (ou 0DN 2).
+- **Lecture retenue** : saisie refusée avec motif (ancien combattant exclu avec un enfant à charge ou rattaché) : J dans `SituationFoyer`, N dans `Foyer`.
+- **Lecture alternative** : si le simulateur accepte la saisie W avec 0DJ, la demi-part de l'ancien combattant s'ajouterait à celle de l'enfant J.
+- **Statut (2026-12-09, J51)** : **sourcé, non soumis au simulateur**.
+- **Test** : `RattachementTests.Ancien_combattant_celibataire_avec_un_enfant_J_est_refuse`, `…_N_est_refuse`.
+
+### V222 — Enfant marié ou pacsé imposé seul : pension perçue portée par le déclarant 1 (optimiseur, J51 passe B)
+- **Foyer fictif** : couple d'enfants (enfant né en 2004 et conjoint né en 2003), 1AJ 8 000 (enfant), 1BJ 3 000 (conjoint), pension perçue 13 710 saisie en 1AO du déclarant 1 ; parents : couple, 1AJ 40 000, 1BJ 30 000, 6EL 13 710 avec plafond doublé.
+- **Lecture retenue** : la pension perçue est portée par le déclarant 1 de l'enfant (l'impôt du couple est le même quelle que soit la personne qui la perçoit ; seuls les taux individualisés du prélèvement à la source, hors total payé, peuvent différer : voir V218).
+- **Lecture alternative** : pension portée par le conjoint, ou répartie par moitié.
+- **Statut (2026-12-09, J51 passe B)** : **ouvert** ; sans effet sur le total payé comparé (impôt du couple identique).
+- **Test** : `ComparaisonRattachementTests.Enfant_marie__foyer_propre_en_couple_pension_percue_portee_par_le_declarant_1_…`.
+
+### V223 — Enfant célibataire chargé de famille imposé seul : case T et enfants à charge exclusive (optimiseur, J51 passe B)
+- **Foyer fictif** : enfant né en 2004, célibataire, 2 enfants à charge exclusive, 1AJ 30 000, pension perçue 13 710 (1AO) ; situation C.
+- **Lecture retenue** : case T cochée (parent isolé), 2 enfants à charge exclusive : total payé 754 (calcul du moteur, pas un résultat officiel).
+- **Lecture alternative** : sans case T : total payé 1 681.
+- **Statut (2026-12-09, J51 passe B)** : **ouvert**, non soumis au simulateur ; les conditions de la case T (vivre seul, enfants à sa charge exclusive) sont supposées remplies par l'enfant.
+- **Test** : `ComparaisonRattachementTests.Enfant_charge_de_famille__foyer_propre_celibataire_case_T_…`.
+
+### V224 — Forfait d'hébergement d'un enfant majeur : année entière, sans prorata mensuel (optimiseur, J51 passe B)
+- **Source** : brochure IR 2026, « Charges déductibles » p. 228 ; BOFiP BOI-IR-BASE-20-30-20-20-20200529 § 220-250 (forfait de 4 075 €, doublé si l'enfant est marié ou pacsé) ; le prorata au nombre de mois n'est pas modélisé (hypothèse année entière).
+- **Foyer fictif** : parents 1AJ 40 000 et 1BJ 30 000 ; enfant né en 2004, 1AJ 30 000.
+- **Lecture retenue** : forfait de 4 075 pour l'année entière : parents 3 930, enfant 2 290, total 6 220 (calcul du moteur, pas un résultat officiel).
+- **Lecture alternative** : enfant hébergé 6 mois, forfait proratisé (2 037,50 arrondi à 2 038 ; règle d'arrondi non établie) : parents 4 497, enfant 1 816, total 6 313.
+- **Statut (2026-12-09, J51 passe B)** : **ouvert** ; hypothèse facultative de l'optimiseur, nommée « hypothèse : forfait d'hébergement ». Le doublement du forfait pour un enfant marié ou pacsé est borné par le plafond de pension du moteur (13 710 seulement si le parent participe seul à l'entretien du ménage).
+- **Doublement pour un enfant célibataire chargé de famille : non établi.** Lecture retenue : forfait non doublé (la brochure p. 228 ne vise que « marié ou pacsé » ; `ParametresRattachement.ForfaitHebergement`). Lecture alternative : doublé par analogie avec le plafond de pension (BOFiP BOI-IR-BASE-20-30-20-20-20200529 § 170).
+- **Test** : `ComparaisonRattachementTests.Hypothese_forfait_d_hebergement__…`, `Le_forfait_est_double_pour_un_enfant_marie_ou_pacse_…`.
+
+### V221 — Ajout daté (2026-12-09, J52) : requalification
+- **Statut** : **fermé (2026-12-09, J52) : soumis au simulateur, le refus est remplacé par le calcul.** Jeu `tools/simulateur/foyers/reprise-j52-casew.json` (10 foyers fictifs, personne seule née en 1940, 1AS 60 000), golden `simulateur-j52w-*`.
+- **Lecture retenue (nouvelle)** : le foyer est accepté ; la case W est sans effet (ni demi-part, ni réduction complémentaire) avec un enfant F, H ou J (W1b, W2b, W4b : même résultat que le témoin sans W) ; W seul : 1,5 part, RECOMP 1 641, impôt 6 324 (W0b). La lecture initiale (« saisie refusée ») est abandonnée : le simulateur ne refuse pas, la brochure p. 79 exclut la demi-part, non le foyer.
+- **Test** : `RattachementTests.Ancien_combattant_celibataire_avec_un_enfant_F_H_ou_J_est_accepte_sans_demi_part_ni_reduction`, `SituationFoyerTests.Ancien_combattant_seul_avec_enfant_a_charge_accepte_sans_effet_sur_la_demi_part`, `GoldenCampagneJ52CaseWTests`.
+
+### V225 — Case W avec un enfant marié rattaché (N) seul : demi-part accordée (simulateur) contre BOFiP § 420
+- **Source** : simulateur officiel 2026, cas W3b, consulté le 2026-12-09 ; BOFiP BOI-IR-LIQ-10-10-10-20-20140502 § 420 (les personnes rattachées de la case N « ont la qualité d'enfant à charge mais n'ouvrent pas droit à une majoration du quotient familial »).
+- **Foyer fictif W3b** : célibataire, 0DA 1940, 1AS 60 000, 0AW cochée, 0DN 2.
+- **Lecture retenue** : le simulateur : demi-part W et réduction complémentaire accordées (1,5 part, RECOMP 1 162), impôt 2 690.
+- **Lecture alternative** : BOFiP § 420 : l'enfant marié rattaché est un enfant à charge, W sans effet (1 part) : impôt 5 659 (témoin sans W).
+- **Statut (2026-12-09, J52)** : **vérifié au simulateur, divergence doctrinale consignée D61** (le moteur suit le simulateur).
+- **Test** : `RattachementTests.Ancien_combattant_celibataire_avec_un_enfant_marie_N_seul_a_la_demi_part_et_la_reduction_complementaire`, golden `simulateur-j52w-W3b.json`.
+
+### V226 — Taux individualisé du prélèvement à la source : impôt du conjoint inférieur au seuil de 61 € ramené à 0 avant le calcul du taux (J52, passe 2b)
+- **Source** : aucun texte ; simulateur officiel des revenus 2024 (cas ATA 1BJ 19 166 : impôt calculé du conjoint faible 30 €, taux 0,0 ; ATB 1BJ 19 443 : impôt 70 €, taux 0,4 ; ATC) et des revenus 2025 (cas BTA25 1BJ 19 336 : taux 0,0), consultés le 2026-12-09 ; golden `simulateur-j52-ATA`, `ATB`, `ATC`, `AT04`, `simulateur-j52d-BTA25`. Constat de passe 2b sur `AT04` (moteur 0,1 contre 0,0).
+- **Foyers fictifs** : ATA M, 1AJ 40 000, 1BJ 19 166 ; ATB 1BJ 19 443 ; BTA25 (2025) 1AJ 40 000, 1BJ 19 336.
+- **Lecture retenue** : l'impôt (après décote) du conjoint faible, inférieur au seuil de mise en recouvrement de 61 € (`seuilMiseEnRecouvrement`, même seuil que pour le taux de foyer, D22), est ramené à 0 avant le calcul de son taux ; le taux de l'autre conjoint s'en déduit.
+- **Lecture alternative** : aucun seuil sur l'impôt du conjoint (lecture antérieure : taux 0,1 pour 26 € dans `AT04`).
+- **Statut (2026-12-09, J52)** : **constaté au simulateur 2024 et 2026, sans texte** ; moteur aligné pour les deux millésimes.
+- **Test** : `GoldenMillesime2024Tests` (ATA, ATB, ATC, AT04), `GoldenCampagneJ52DivergencesTests` (BTA25).
+
+### V227 — Location meublée, revenus 2024 : cumul des seuils de 188 700 € (chambres d'hôtes et tourisme classé) et de 77 700 € (cas général) non modélisé (J52, passe 2a)
+- **Source** : CGI art. 50-0 dans sa rédaction antérieure à la loi n° 2023-1322 (LEGIARTI000047622490) ; loi n° 2024-1039 art. 7 III ; BOI-BIC-CHAMP-40-20 § 55.
+- **Lecture retenue** : deux alertes indépendantes, par personne (recettes classées au-delà de 188 700 € ; recettes hors classées au-delà de 77 700 €), sans effet de calcul ; le cumul des deux seuils (recettes totales plafonnées) n'est pas modélisé.
+- **Lecture alternative** : alerte sur un seuil combiné.
+- **Statut (2026-12-09, J52)** : **ouvert** (alerte seule, aucun effet sur l'impôt ; aucun golden ne dépasse un seuil en 2024).
+- **Test** : `Millesime2024Tests` (alertes de la location meublée).
+- **Ajout daté (2026-12-09, J53 étape 0)** : la mention « aucun golden ne dépasse un seuil en 2024 » du statut est inexacte : `AL04` (5ND 80 000, 5OD 16 000) dépasse le seuil de 77 700 € du cas général ; le simulateur des revenus 2024 conserve l'abattement (alerte seule, conforme à la lecture retenue). Aucun golden ne dépasse le seuil de 188 700 € ni les deux seuils à la fois : le cumul reste non vérifié ; statut inchangé (**ouvert**).
+
+### V228 — Seuil de 12 € du solde à payer : assiette = total net impôt + prélèvements sociaux après PAS, acomptes, crédits et avance 8EA (J52, passe 2b)
+- **Source** : seuil : CGI art. 1657, 2 (LEGIARTI000051219510) ; BOFiP BOI-IR-LIQ-20-20-40 § 60 (version du 04/07/2018), citation reçue du verificateur-fiscal (fiche non conservée dans `~/bofip/j52`) : « Si le montant des cotisations d'impôts directs perçues au profit du budget de l'État est supérieur ou égal au seuil de recouvrement, avant imputation des crédits d'impôt, mais devient inférieur à ce seuil après cette imputation, ce montant est mis en recouvrement sous réserve qu'il excède le montant indiqué au 2 de l'article 1657 du CGI, soit 12 € ». Assiette : simulateur officiel des revenus 2024 (consulté le 2026-12-09) et 2025.
+- **Foyers fictifs** (cases ; C, 0DA 1980, 1AJ 30 000, impôt 1 588 en 2024) : AS7a 8HV 1 582 (reste 6) ; AS12a 7DB 3 164 (crédit, reste 6) ; AS12b 4BE 1 000, 8HV 1 693 (IR net 6 + PS 121 = 127) ; AS12c 8HV 1 709 (IR net −10 + PS 121 = 111) ; AS12d 8HV 1 588, 8EA 6 ; AS12e 4BE 1 000, 8HV 1 699, 8HW 115 (IR net 0, PS net 6) ; AS12f 8HV 1 577 (reste 11) ; AS12g 8HV 1 576 (reste 12) ; BS7 (2025) 1AJ 30 000, 8HV 1 558 (impôt 1 564, reste 6).
+- **Lecture retenue** : le seuil porte sur le total net (impôt + prélèvements sociaux, après PAS, acomptes, crédits et avance 8EA, après compensation) strictement compris entre 0 et 12 € : non recouvré (`IINET` 0, solde de l'impôt `NAPTIRNET` inchangé) ; 11 € → 0, 12 € → 12 ; restitutions sans seuil (S7b : 6 € remboursés).
+- **Lectures alternatives** : seuil sur l'impôt seul, sans les prélèvements sociaux (infirmée : AS12b donne 127 pour un IR net de 6) ; seuil par article de rôle (cf. V133).
+- **Statut (2026-12-09, J52)** : **seuil sourcé (CGI art. 1657, 2 ; BOI-IR-LIQ-20-20-40 § 60), assiette constatée au simulateur 2024 et 2026.**
+- **Test** : `SeuilRecouvrementSoldeTests`, `RecouvrementParametresTests`, golden `simulateur-j52-AS7a`, `AS12a` à `AS12g`, `simulateur-j52d-BS7`.
+
+### V228 — Ajout daté (2026-12-09, J52, passe 2b) : lecture alternative et source conservée
+- **Lecture alternative écartée** : 12 € exactement non recouvré (BOFiP § 60 : « sous réserve qu'il excède … 12 € »). **Infirmée par AS12g** (simulateur des revenus 2024 : reste net 12 €, `IINET` 12) ; la lecture retenue est conforme au CGI art. 1657, 2 (« inférieur à 12 € ») et au simulateur.
+- **Source** : la mention « fiche non conservée dans `~/bofip/j52` » est corrigée : la fiche est conservée hors dépôt, BOI-IR-LIQ-20-20-40-20180704 (`/home/impotsource/bofip/j52/ir/BOI-IR-LIQ-20-20-40.txt`).
+
+### V229 — Colonnes de la grille de l'avis de taxe foncière lues par l'abscisse de début du nombre : intervalles [84 ; 150[, [150 ; 217[, [217 ; 284[, [284 ; 351[, [351 ; 418[, [418 ; 485[, total [485 ; 552[ (J53, étape 1)
+- **Décision d'origine** : D57 (ajout du 2026-12-09), D53 ; empreinte anonymisée du PDF officiel réel de l'avis (2026-12-09), mise en page seulement.
+- **Doute** : les nombres du PDF réel commencent vers 115, 182, 249, 316, 383, 450 et 517 (pas régulier d'environ 67 points) ; les intervalles sont-ils les mêmes sur tout avis (autre commune, nombre à plus de chiffres, nombres alignés à droite) ? L'abscisse de **début** du nombre est-elle stable quand le nombre est plus long ?
+- **Foyer fictif** : avis fictif, une seule collectivité servie par colonne ; base 1 250 en commune (115 ; début du nombre 118), syndicat (183), intercommunalité (249), ordures ménagères (382), GEMAPI (448) ; taux 23,45 ; 0,64 ; 11,10 ; 5,30 ; 0,80 ; cotisations 293, 8, 139, 66, 10 (total 516), frais 36, impôt 552.
+- **Lecture retenue** : début du nombre dans l'intervalle de la colonne ; à 3 points ou moins d'une frontière : ambigu pour les deux colonnes, aucune n'est choisie ; hors des colonnes : jamais attribué (valeur « à vérifier »).
+- **Lecture alternative** : attribution par le centre du nombre (comme la version 1, D38) ; intervalles à déduire des en-têtes (absents du PDF réel).
+- **Statut (2026-12-09, J53)** : **ouvert** (à confirmer sur un second avis réel, nombres à six chiffres compris) ; aucun effet sur un montant d'impôt (valeurs « à vérifier » proposées à l'écran).
+- **Test** : `LectureAvisTaxeFonciereSansIntituleTests.Un_nombre_a_moins_de_trois_points_d_une_frontiere_est_ambigu_et_un_nombre_au_dela_est_attribue`, `DescripteurAvisTaxeFonciereVersion2Tests.La_grille_declare_sept_colonnes_contigues_en_decimal_avec_le_total_en_dernier_et_une_marge_de_3_points`.
+
+### V230 — Quatrième emplacement de la grille (vers 316) vide sur l'avis réel : lu comme « Taxes spéciales » sans valeur ; une colonne vide ne décale jamais les suivantes (J53, étape 1)
+- **Décision d'origine** : D57 (ajout du 2026-12-09), ordre des colonnes transcrit par Broly le 2026-12-08 (commune, syndicat de communes, intercommunalité, taxes spéciales, ordures ménagères, GEMAPI, total).
+- **Doute** : le quatrième emplacement est-il toujours « Taxes spéciales » (jamais un autre) ? Une colonne servie ailleurs (syndicat vide) laisse-t-elle les autres à leur abscisse ?
+- **Foyer fictif** : celui de V229 ; variante : syndicat vide (aucun nombre à 180-188) : intercommunalité reste à 249, ordures ménagères à 382.
+- **Lecture retenue** : attribution par position ; emplacement vide : « sans valeur, sans erreur » ; jamais de décalage.
+- **Lecture alternative** : attribution par rang (infirmée par principe : un décalage ferait lire une collectivité pour une autre).
+- **Statut (2026-12-09, J53)** : **ouvert** (la correspondance emplacement ↔ collectivité repose sur l'ordre transcrit, pas sur un intitulé lisible).
+- **Test** : `Une_colonne_vide_ne_decale_jamais_les_suivantes`, `Le_quatrieme_emplacement_est_lu_s_il_est_servi`, `La_colonne_vide_est_sans_valeur_et_sans_erreur`.
+
+### V231 — Ordre vertical des rangées de la grille : taux de l'année précédente, taux de l'année, adresse, bases, cotisations, comparatif de trois rangées (J53, étape 1)
+- **Décision d'origine** : D57 (ajout du 2026-12-09) ; empreinte (taux 2025 puis 2026 à 14 points d'écart, adresse, base, cotisation, puis cotisation 2025, 2026, variation).
+- **Doute** : l'ordre est-il le même sur tous les avis ? Un avis à plusieurs biens répète-t-il bien (adresse, bases, cotisations) avant le comparatif ? Le comparatif compte-t-il toujours trois rangées ? Les rangées de taux sont-elles toujours les deux seules rangées de nombres à virgule consécutives suivies de l'adresse ?
+- **Foyer fictif** : celui de V229 ; variante à deux biens (second bien : base 800, cotisation 188).
+- **Lecture retenue** : deux rangées de taux (nombres à virgule, sans lettre) puis une ligne à lettres ; blocs (adresse, bases, cotisations) ; trois rangées de comparatif ; toute autre suite : grille illisible, rien n'est deviné ; plusieurs biens avec valeurs : refus ; bien sans valeur : ignoré.
+- **Lecture alternative** : repérer les rangées par un intitulé (absent du PDF réel) ; lire les rangées par leur rang dans la page.
+- **Statut (2026-12-09, J53)** : **ouvert**.
+- **Test** : `Un_avis_a_plusieurs_biens_est_refuse_avec_le_motif_exact`, `Un_second_bien_sans_valeur_est_ignore`, `Une_page_1_d_avis_sans_grille_n_est_pas_un_avis_lisible`.
+
+### V232 — Frais de gestion et « Montant de votre impôt » : les deux nombres isolés de la colonne du total sous le comparatif (J53, étape 1)
+- **Décision d'origine** : D57 (ajout du 2026-12-09) ; empreinte (nombres seuls vers 524, puis 521, sous une phrase de gauche).
+- **Doute** : y a-t-il toujours exactement deux nombres isolés dans cette colonne sous le comparatif (premier = frais, second = montant de l'impôt) ? Les lignes de dégrèvement, si elles existent, y impriment-elles un nombre (alors l'un et l'autre ne seraient plus lus) ?
+- **Foyer fictif** : frais 36, impôt 552 (cotisations 516) ; phrase piège « … transfert de taxe foncière de 2 345 € … » à gauche.
+- **Lecture retenue** : deux nombres exactement, sans mot à moins de 15 points à leur gauche ; sinon aucun des deux n'est lu (valeur absente) ; jamais le montant de la phrase.
+- **Lecture alternative** : lire le dernier nombre de la colonne comme montant de l'impôt quel que soit leur nombre.
+- **Statut (2026-12-09, J53)** : **ouvert**.
+- **Test** : `Faute_de_deux_nombres_isoles_sous_la_grille_les_frais_et_le_montant_de_l_impot_ne_sont_pas_lus`, `Les_pieges_de_la_page_1_et_de_la_phrase_de_la_page_2_ne_sont_jamais_lus`.
+
+### V233 — Identité de l'avis lue dans le texte de la page 1 (« taxes foncières », « à payer », « montant de votre impôt »), millésime lu dans la date « Date … : jj/mm/aaaa » (J53, étape 1)
+- **Décision d'origine** : D57 (ajout du 2026-12-09), D59 / V190 (partie lisible d'un libellé à mot masqué).
+- **Doute** : les trois repères sont-ils présents sur toute page 1 d'avis 2026 ? La première ligne « Date … : jj/mm/aaaa » de la page est-elle bien la date limite de paiement (année 2026) ? Un avis d'une autre année porte-t-il une autre année dans cette date ?
+- **Foyer fictif** : date limite de paiement 15/10/2026 ; variante 15/10/2025 (refus qui cite 2025).
+- **Lecture retenue** : voir D57 ; la phrase de compensation de la taxe d'habitation de la page 2 n'est pas un repère (présence non établie sur tous les avis).
+- **Lecture alternative** : année lue dans un intitulé « Taxes foncières AAAA » (absent du PDF réel) ; repère « taxe d'habitation » en page 2.
+- **Statut (2026-12-09, J53)** : **ouvert**.
+- **Test** : `Avis_sans_intitule_dans_la_couche_texte_est_reconnu`, `Une_autre_annee_est_refusee_par_une_phrase_qui_cite_l_annee_lue`, `Une_annee_illisible_est_refusee`.
+- **Ajout daté (2026-12-09, J53 étape 1, après revue)** : avec l'ancrage sous « à payer » (D57, ajout du même jour), une date sur la même ligne que « à payer » ou au-dessus n'est pas lue (refus « année illisible », échec fermé) ; une ligne « Date » leurre placée **entre** « à payer » et la date limite décide du millésime : refus si son année diffère de 2026, acceptation à tort d'un avis d'une autre année seulement si le leurre porte 2026 (non testé : aucun avis réel connu ne porte une telle ligne).
+
+### V234 — Proposition par défaut d'un avis lu par positions : cotisations + frais de gestion = montant de votre impôt (égalité stricte), montant à payer = montant de l'impôt ; sinon non cochée (J53, étape 1)
+- **Décision d'origine** : D57 (ajout du 2026-12-09), charte C5 / C7 (une phrase qui dit quoi faire).
+- **Doute** : le montant de votre impôt est-il toujours la somme des cotisations et des frais de gestion (avant tout dégrèvement) ? Le montant à payer est-il toujours égal au montant de l'impôt (sinon la valeur n'est jamais cochée) ?
+- **Foyer fictif** : cotisations 293 + 8 + 139 + 66 + 10 = 516, frais 36, impôt 552, à payer 552 ; variantes : impôt 560 (non coché), à payer 500 (non coché).
+- **Lecture retenue** : contrôle en échec ou non évaluable : valeur montrée, non cochée, raison et geste (« vérifiez sur l'avis, puis cochez la valeur ou saisissez-la à la main ») ; égalité stricte en euros.
+- **Lecture alternative** : proposer les valeurs « à vérifier » cochées (comportement de la version 1) ; tolérer un écart d'arrondi.
+- **Statut (2026-12-09, J53)** : **ouvert** ; aucun effet sur un montant d'impôt.
+- **Test** : `Un_montant_de_l_impot_different_des_cotisations_et_des_frais_est_montre_sans_etre_propose`, `Un_montant_a_payer_different_du_montant_de_l_impot_n_est_pas_propose`, `La_relecture_coche_ce_qui_est_propose_et_laisse_decoche_ce_qui_ne_l_est_pas`.
+
+### V235 — Glyphes sans correspondance Unicode d'un bloc de la page 1 : comptés et signalés sans refus s'ils ne touchent aucune ligne lue (J53, étape 1)
+- **Décision d'origine** : D55 (ajout du 2026-12-09), D57 (ajout du 2026-12-09).
+- **Doute** : le bloc de quatre lignes de la page 1 réelle (police sans ToUnicode, 25 glyphes non résolus) est-il toujours à l'écart des lignes « à payer », de son montant et de la date ? La bande de 30 points sous « à payer » (comptée lue) ne touche-t-elle jamais ce bloc ?
+- **Foyer fictif** : bloc de quatre lignes à droite de la ligne « (C) : nombre », y 646 à 622 ; variantes : glyphe sur la ligne de la date (refus), montant à payer aux glyphes non résolus (refus), glyphe sur la page 2 (refus).
+- **Lecture retenue** : voir D55 (ajout du 2026-12-09).
+- **Lecture alternative** : refuser tout avis dont une page porte un glyphe non résolu (comportement de D55 d'origine : l'avis réel serait refusé).
+- **Statut (2026-12-09, J53)** : **ouvert**.
+- **Test** : `Les_glyphes_non_resolus_hors_des_lignes_lues_sont_comptes_et_signales_sans_refus`, `Un_glyphe_non_resolu_sur_la_ligne_de_la_date_fait_refuser_l_avis`, `Un_montant_a_payer_aux_glyphes_non_resolus_fait_refuser_l_avis_et_n_est_jamais_une_valeur`, `Un_glyphe_non_resolu_sur_la_grille_fait_refuser_l_avis`.
+
+#### Ajout du 2026-12-09 (J53, étape 1, retouche après revue) : V233 et V235
+- **V233, lecture de la page de l'avis non vérifiée contre le bâti seul** : la version 2 ne vérifie plus « Propriétés bâties » (absent du texte réel). **Doute** : un avis de propriétés non bâties 2026 de même mise en page (mêmes repères « taxes foncières », « à payer », « montant de votre impôt », grille de sept emplacements) serait lu comme du bâti. **Lecture retenue** : acceptée, chaque valeur reste « à vérifier » et non cochée si un contrôle de cohérence échoue ; **lecture alternative** : exiger un repère propre au bâti (aucun n'est présent dans la couche texte réelle). **Statut** : ouvert. Aucune contrainte d'ordre ni de proximité entre la page de l'avis et la page de la grille (les deux sont retenues séparément par leurs repères) : un PDF dont les pages seraient permutées serait lu de même ; **statut** : ouvert.
+- **V233, millésime** : la date est désormais ancrée par « apres » = « à payer » : seules les lignes situées plus bas que la ligne la plus haute portant « à payer » sont cherchées, la première ligne « Date » de cette zone décide. Une ligne « Date … : jj/mm/aaaa » d'une autre année placée plus haut est ignorée ; limite : un leurre placé entre « à payer » et la vraie date l'emporterait (refus du millésime, échec fermé). Foyer fictif : ligne leurre « Date de référence : 01/01/2025 » au-dessus de « à payer ». Test : `Une_ligne_date_leurre_d_une_autre_annee_placee_plus_haut_ne_fait_pas_refuser_l_avis`.
+- **V235, état exact du mot devant « à payer »** : sur l'empreinte du vrai avis, le mot qui précède « à payer » est un **X, mot lisible masqué par l'anonymisation** (non admis au vocabulaire, non deviné), et **non** un glyphe non résolu ; seules quatre lignes vers x = 286, y = 646 à 622 sortent en « ? ». Lecture retenue : le synonyme « à payer » ne dépend d'aucun mot précédent ; si la ligne du libellé portait un glyphe non résolu, l'avis est refusé (GlyphesIllisibles, échec fermé). Tests : `Le_mot_qui_precede_a_payer_est_quelconque_et_le_montant_est_lu`, `Un_glyphe_non_resolu_sur_la_ligne_du_libelle_a_payer_fait_refuser_l_avis`. Statut : ouvert.
+- **V232, nombres isolés** : un nombre parasite isolé dans la colonne du total (sans mot à moins de 15 points à gauche) porte à trois les nombres isolés : frais de gestion et montant de l'impôt ne sont pas lus (motif « plus de deux nombres isolés… »), le montant à payer l'est. Un nombre collé à un mot à gauche (moins de 15 points) n'est pas isolé. Tests : `Un_nombre_parasite_isole_dans_la_colonne_du_total_fait_que_les_frais_et_l_impot_ne_sont_pas_lus`, `Un_nombre_colle_a_un_mot_a_gauche_dans_la_colonne_du_total_n_est_pas_isole`. Statut : ouvert.
+- **V230/V231, frontières et hors grille** : frontière inclusive à exactement 3 points (ambigu), attribué à 3,01 points ; nombre de six chiffres lu par son début : reste dans sa colonne ; un nombre hors des colonnes sur une rangée dont la cellule est vide porte aussi le motif « nombre hors grille ». Statut : ouvert.
+- **Ajout daté (2026-12-09, J53 étape 1, après revue)** : le motif « nombre hors des colonnes » est compté par rangée : un nombre hors des colonnes met le motif sur toutes les cellules de sa rangée (vides ou lues) ; prudent, sans effet sur les valeurs, peut-être bruyant sur un avis réel (à observer à la contre-recette).
+
+### Cas de J53 étape 2a (création des immobilisations à l'import de la liasse, 2026-12-09)
+
+### V236 — Création du terrain et de la construction sur un logement neuf depuis la 2033-C, sans date ni durée (J53, étape 2a)
+- **Décision d'origine** : D59 (ajout du 2026-12-09), D60 point 5 (arbitrage de Broly), fiche du verificateur-fiscal du 2026-12-09.
+- **Doute** : sur un logement sans immobilisation, une valeur de la 2033-C (420 terrain, 430 construction) peut-elle devenir une immobilisation créée sans date de mise en service ni durée, que l'utilisateur complète ensuite, sans changer le résultat par rapport à la même saisie faite à la main ?
+- **Foyer fictif G4** (case « Créer le terrain » et case « Créer la construction » cochées) : 420 = 18 000, 430 = 72 000, 432 = 434 = 0, 520 = 3 960, 522 = 1 440, 524 = 0, 526 = 5 400, 510 = 540 = 560 = 0, 570 = 3 960 ; une fois saisis la mise en service du 01/04/2022 et la durée de 50 ans : résultat 3 240 (5NA), écart de contrôle du cumul 4,93 € (liasse sans centimes).
+- **Lecture retenue** : immobilisations créées au clic sur « Appliquer » seulement (cases jamais cochées par défaut), libellés « Terrain » et « Constructions », valeur lue, **rien d'autre** (ni date, ni durée, ni composants) ; la saisie du module est incomplète tant que date et durée sont vides, et l'écran le dit.
+- **Lecture alternative** : aucune création ; l'utilisateur crée les immobilisations à la main puis relance l'import : même résultat après saisie manuelle (le fichier du foyer est identique, test d'équivalence).
+- **Statut (2026-12-09, J53)** : ouvert ; aucun effet sur un montant d'impôt (aucun calcul nouveau).
+- **Test** : `Appliquer_avec_les_deux_cases_cree_le_logement_le_terrain_et_la_construction_sans_date_ni_duree_et_le_module_dit_ce_qui_manque`, `Le_fichier_du_foyer_apres_import_avec_creation_est_identique_a_la_meme_saisie_faite_a_la_main` (`ImportLiasseCreationImmobilisationsTests`).
+- **Ajout daté (2026-12-09, J53 étape 2a, retouche après revue)** : (a) la reprise du cumul 570 (V239 : motif « à vérifier » sur 495, 500, 530, 550, 510, 512) est évaluée sur les immobilisations **existantes** du logement ; les brouillons à créer ne comptent pas (le motif « terrain et construction seulement » ne voit pas un terrain ou une construction qui ne sera créé qu'à « Appliquer ») ; (b) « sera créée » = case cochée **et** ligne de valeur retenue (420 pour le terrain, 430 pour la construction) : une case cochée dont la ligne est décochée ne crée rien et n'affiche ni phrase « à compléter » ni effet « Tant que ces champs sont vides » ; la dotation 522 d'une construction à créer n'est cochable que si la case est cochée et la ligne 430 retenue ; (c) chiffres de V236 et V237 vérifiés contre la fixture `LiasseFictive` (420 = 18 000, 430 = 72 000, 436 = 72 000, 520 = 3 960, 522 = 1 440, 526 = 5 400, 570 = 3 960) : concordants, aucune correction.
+
+### V237 — Dotation 522 d'une construction créée dont la date de mise en service est inconnue (J53, étape 2a)
+- **Décision d'origine** : D59 (ajout du 2026-12-09, point 4) ; D46 (la durée n'est jamais écrite par l'import).
+- **Doute** : sans date de mise en service, la dotation 522 d'une construction créée peut-elle être proposée comme « dotation d'une année pleine » ?
+- **Foyer fictif G4** : construction créée ; 520 = 3 960 > 0, 526 = 5 400 < 436 = 72 000, 432 = 434 = 524 = 0 : 522 = 1 440 proposée ; variantes : 520 = 0, 526 = 80 000, 524 = 700 : non proposée.
+- **Lecture retenue** : proposée **non cochée**, « à vérifier », seulement si 520 > 0 (amortissements au début de l'exercice : mise en service antérieure), 526 < 436, 432 = 434 = 524 = 0 ; elle ouvre « Je n'ai pas la durée » (jamais la durée) et n'est pas enregistrée tant que « Utiliser cette durée » n'est pas cliqué ; sinon non proposée avec le motif « la date de mise en service de la construction créée n'est pas connue… ».
+- **Lecture alternative** : ne jamais proposer 522 sur une construction créée.
+- **Statut (2026-12-09, J53)** : ouvert ; aucun effet sur un montant d'impôt.
+- **Test** : `La_dotation_d_une_construction_creee_ecrite_sur_demande_ouvre_Je_n_ai_pas_la_duree_sans_inventer_la_duree`, `La_dotation_d_une_construction_creee_n_est_pas_proposee_et_dit_que_la_date_est_inconnue`, `Cocher_les_cases_rend_les_lignes_420_et_430_cochables_et_cochees_et_la_dotation_proposee_non_cochee`.
+
+### V238 — Augmentations 432 non nulles : dotation 522 non proposée (J53, étape 2a)
+- **Décision d'origine** : D56 (ajout du 2026-12-09) ; fiche du verificateur-fiscal du 2026-12-09.
+- **Doute** : si la valeur brute des constructions a augmenté en cours d'exercice (432 ≠ 0), la dotation 522 est-elle encore une dotation d'année pleine reliée à une seule durée ?
+- **Foyer fictif** : G4 avec 430 = 72 000, 432 = 10 120 (augmentation en cours d'exercice, amortie sur 20 ans : 506 de dotation), 434 = 0, 436 = 82 120, 520 = 3 960, 522 = 1 440 + 506 = 1 946.
+- **Lecture retenue** : rien n'est proposé (432 non nul ou non lu : « Dotation non proposée : la ligne 432… ») ; la durée se saisit à la main.
+- **Lecture alternative** : 522 proposée « à vérifier » ; une durée de 37 ans (72 000 / 1 946 ≈ 37,0) serait déduite au lieu des 50 ans de la construction d'origine (72 000 / 1 440), la dotation mêlant deux durées.
+- **Statut (2026-12-09, J53)** : ouvert ; défaut de J37 corrigé (432 n'était pas contrôlé), aucun effet sur un montant d'impôt.
+- **Test** : `La_dotation_n_est_pas_proposee_si_les_augmentations_de_la_valeur_brute_des_constructions_ne_sont_pas_lues_a_zero`.
+
+### V239 — Cumul 570 : amortissements 495, 500, 530, 550 pris en compte dans le motif « à vérifier » (J53, étape 2a)
+- **Décision d'origine** : D56 (ajout du 2026-12-09) ; fiche du verificateur-fiscal du 2026-12-09 (défaut constaté aussi pour un logement existant).
+- **Doute** : le total 570 comprend le fonds commercial (495), les autres immobilisations incorporelles (500), les installations techniques (530) et le matériel de transport (550) ; le cumul d'un logement qui n'a qu'un terrain et une construction est-il alors comparable ?
+- **Foyer fictif** : G4 avec 495 (ou 500, 530, 550) = 400, 520 = 3 560, 526 = 5 000, 570 = 3 960.
+- **Lecture retenue** : non nul → cumul « à vérifier » (« Ligne 495 non nulle alors que le logement n'a qu'un terrain et une construction… ») ; non lu → « à vérifier » (échec fermé) ; comme 540 et 560.
+- **Lecture alternative** : ne regarder que 510, 512, 540 et 560 (comportement de J37).
+- **Statut (2026-12-09, J53)** : ouvert ; le cumul reste un champ de contrôle seul : **aucun effet sur l'impôt**.
+- **Test** : `Un_amortissement_de_fonds_commercial_incorporel_installations_ou_transport_lu_met_le_cumul_a_verifier`, `Un_amortissement_de_ces_lignes_non_lu_met_le_cumul_a_verifier_echec_ferme`.
+
+### V240 — Une autre ligne d'immobilisation renseignée empêche la création de la construction seule (J53, étape 2a)
+- **Décision d'origine** : D59 (ajout du 2026-12-09, point 2) ; **consigne de Broly**, plus stricte que la fiche du verificateur-fiscal.
+- **Doute** : quand la 2033-C porte aussi des installations, du matériel ou un fonds commercial, la ligne « Constructions » (430) peut-elle être créée seule sans faire croire que le logement n'a qu'une construction ?
+- **Foyer fictif** : G4 avec 540 (ou 495, 497, 500, 502, 530, 532, 542, 550, 552, 560, 562) = 400.
+- **Lecture retenue** : la case « Créer la construction » n'est pas proposée ; le message nomme la ligne par son intitulé, dit de créer ces immobilisations dans l'onglet Biens avec leur nature puis de relancer l'import (ou de saisir à la main) ; limite écrite : les lignes 400 à 416 et 440 à 486 du cadre I ne sont pas lues par le descripteur v1.
+- **Lecture alternative (fiche)** : pas de blocage, le formulaire sépare déjà les lignes de la 2033-C.
+- **Statut (2026-12-09, J53)** : ouvert ; aucun effet sur un montant d'impôt.
+- **Test** : `Une_autre_ligne_d_immobilisation_renseignee_empeche_la_creation_de_la_construction_seule_et_nomme_la_ligne`, `Une_autre_ligne_d_immobilisation_non_lue_empeche_aussi_la_creation_de_la_construction_echec_ferme`.
+
+### V241 — Code de ligne sur une ligne voisine du libellé : 0 « à vérifier » (J53, étape 2b)
+- **Décision d'origine** : D56 (ajout du 2026-12-09, J53 étape 2b) ; cause établie par le debugger sur l'empreinte anonymisée de la page 20 d'un bilan de cabinet.
+- **Doute** : quand le libellé « Autres charges » est seul sur sa ligne et que le code 262 figure sur la sous-ligne « Dont » à 6 points au-dessus, sans aucun montant, la case 262 est-elle vide (0) ou non lue ?
+- **Foyer fictif** : 2033-B avec 232 = 7 200, 254 = 1 440, 242 = 920, 244 = 700, 262 imprimé sans montant sur la sous-ligne haute, 264 = 3 060, 270 = 4 140 (cases 1AJ… sans objet : liasse, régime réel).
+- **Lecture retenue** : 262 = 0, confiance « à vérifier » (motif « code de ligne sur une ligne voisine du libellé ») ; un montant imprimé sur cette sous-ligne est lu « à vérifier » ; plusieurs lignes voisines ou plusieurs montants : ambigu.
+- **Lecture alternative** : 262 non trouvé (contrôle du total des charges non évaluable).
+- **Statut (2026-12-09, J53)** : ouvert, à confirmer par Broly sur son bilan réel ; aucun effet sur un montant d'impôt (la ligne ne sert qu'au contrôle 264).
+- **Test** : `La_ligne_262_dont_le_code_est_sur_la_sous_ligne_Dont_au_dessus_du_libelle_et_sans_montant_est_une_case_vide_lue_0`, `Le_zero_de_case_vide_lu_sur_une_ligne_voisine_est_toujours_a_verifier_avec_son_motif`, `Un_code_a_exactement_sept_points_du_libelle_est_encore_voisin`.
+- **Ajout (2026-12-09, retouche après revue)** : la lecture sur la sous-ligne voisine s'arrête au prochain code du formulaire (« 262 260 1 234 » : 1 234 est la case 260, jamais 262 ; « 77 260 1 234 » : 262 = 77 à vérifier). Un montant égal au code (262) sur la sous-ligne est indiscernable d'un code répété : ambigu, échec fermé (limite connue, test `Un_montant_egal_au_code_262_sur_la_sous_ligne_sans_libelle_n_est_jamais_lu_0_sans_reserve_ni_pris_pour_le_montant`). Un montant non rattaché sur la ligne du libellé à gauche du code : pas de 0, repli par la colonne. Le test du 0 porte désormais le nom `Le_zero_de_case_vide_de_la_voie_voisine_porte_toujours_la_reserve_a_verifier_et_son_motif`.
+- **Ajout daté (2026-12-09, J53 étape 2b, après revue)** : le test cité plus haut sous le nom `Le_zero_de_case_vide_lu_sur_une_ligne_voisine_est_toujours_a_verifier_avec_son_motif` s'appelle désormais `Le_zero_de_case_vide_de_la_voie_voisine_porte_toujours_la_reserve_a_verifier_et_son_motif` (`LiasseCodeSurLigneVoisineTests`).
+
+### V242 — Pages du cabinet aux chiffres rejetés (« ? » à la place des montants) : rien n'est deviné, message fixe (J53, étape 3)
+- **Décision d'origine** : D59 (ajout du 2026-12-09, J53 étape 3) ; D54 et D55 (empreinte format 6). Constat de la recette : pages 4 à 17 du bilan réel, polices Type3 avec ToUnicode, 0 glyphe non résolu, chiffres, parenthèses, « + » et trait d'union rendus « ? ».
+- **Doute** : quels points de code la ToUnicode de ces polices renvoie-t-elle pour les chiffres ? Si c'est une zone d'usage privé, une correspondance « zone privée vers chiffres » serait-elle sûre ?
+- **Foyer fictif** : bilan de cabinet fictif (montants inventés, voir `BilanCabinetFictif`) dont les montants des pages 4, 7 et 8 sont écrits avec une police Type3 envoyant les chiffres vers U+F730 à U+F739 ; liasse fictive du foyer G4 (revenus 1AJ… sans objet : liasse, régime réel) à côté ou sans elle.
+- **Lecture retenue** : aucun montant du cabinet n'est lu ; avec la liasse, ses valeurs sont inchangées, aucun contrôle croisé n'est fait et la phrase « Montants des pages du cabinet non lisibles dans ce PDF : les contrôles croisés avec le cabinet ne sont pas faits. Pour nous aider, produisez une empreinte anonymisée (menu Aide) et transmettez-la. » est affichée ; cabinet seul : refus par une phrase fixe équivalente.
+- **Lecture alternative** : appliquer une correspondance « zone d'usage privé vers chiffres » (U+F730 + n pour n de 0 à 9, par exemple) et lire les montants « à vérifier » ; contrôles croisés faits normalement. Non retenue : points de code réels inconnus, aucune source ne la fonde.
+- **Statut (2026-12-09, J53)** : **ouvert**, en attente d'une empreinte format 6 du vrai bilan (bloc « Polices » : catégories et blocs des caractères rejetés) ; aucun effet sur un montant d'impôt.
+- **Test** : `CabinetChiffresRejetesTests` (reproduction, cabinet seul, liasse et cabinet, caractère isolé, une seule page), `EmpreinteRejetsTests` (format 6, plafonds, NFKC).
+- **Ajout du 2026-12-09 (J53 étape 3, retouche après revue)** : (a) la phrase affichée dit désormais quoi faire : « … ne sont pas faits ; contrôlez à la main les montants du bilan du cabinet. Pour nous aider, produisez une empreinte anonymisée (menu Aide) et transmettez-la. » ; (b) le déclencheur exige un jeton de montant aux caractères rejetés (mot sans lettre, au moins deux caractères, dont un rejeté) : un « ® » ou « ☐ » isolé sur une page sans valeur lue ne déclenche plus rien ; limite : un montant d'un seul chiffre rejeté, seul dans son jeton, n'est pas reconnu ; (c) un résultat négatif dont les parenthèses ou le « - » sont rejetés (zone privée) n'est jamais lu positif (test, deux signes ; aucune valeur positive lue).
+
+### V243 — Ligne « Salaires » du détail des revenus de l'avis → cases 1AJ / 1BJ, proposées non cochées (J54, étape 2a)
+- **Décision d'origine** : D58 (ajout daté du 2026-12-10) et D73 partie 2 ; consigne de Broly (l'avis du millésime pré-remplit la saisie de l'impôt sur le revenu). **Aucune source admise ne décrit la mise en page de l'avis** : la correspondance ligne de l'avis ↔ case est **non sourcée**.
+- **Sources consultées pour l'ensemble de V243 à V252 (fiche du verificateur-fiscal, consultées le 2026-12-10)** : BOFiP BOI-RSA-BASE-30-50-10 § 170, 200, 210 ; BOI-RSA-BASE-30-50-20 § 40, 80, 90, 210 ; BOI-BAREME-000035 § 70 ; BOI-BIC-CHAMP-40-20 § 240 à 250 ; simulateur officiel 2026 (libellés des cases) ; elles fondent les règles de calcul (forfait de 10 %, micro-BIC, quotient familial), jamais la lecture de l'avis. Les attributions paragraphe par règle sont celles de la fiche ; le développeur ne les a pas revérifiées.
+- **Doute** : la ligne « Salaires » de la page 2 (colonnes Décl. 1 et Décl. 2) est-elle la case 1AJ (1BJ), ou le total de plusieurs cases de salaires (1AJ, 1AP, 1AA, 1GB, 1GF, 1AG, 1AF) ?
+- **Foyer fictif** (saisissable en cases) : situation M, 0DA 1980, 0DB 1982, 0CF 2 ; 1AJ 45 000 ; 1BJ 30 000 ; 1BK 4 000 ; 5NI 5 000 ; 5GJ 1 000 ; 7EA 1 ; 7EC 1 ; 8HV 1 800 ; 8IV 1 200.
+- **Lecture retenue** : 1AJ = 45 000 et 1BJ = 30 000, **proposées non cochées** (motif fixe : « Ce montant peut regrouper plusieurs cases de salaires (…) ; vérifiez la case 1AJ sur votre déclaration. » ; pour le déclarant 2, la phrase ne cite que 1BJ, aucun code de case voisine n'étant sourcé). Colonne lue par la position de son en-tête (« Décl. 1 », « Décl. 2 »), jamais par le rang ; libellé en double, cellule à deux nombres ou illisible : rien n'est proposé (ligne d'ambiguïté montrée).
+- **Lecture alternative** : ne rien proposer pour les salaires (l'avis ne dit pas quelles cases il totalise). Non retenue : le cas simple (une seule case de salaires) est le plus fréquent, l'utilisateur coche après vérification.
+- **Statut (2026-12-10, J54)** : ouvert ; aucun effet sur un montant d'impôt tant que la case n'est pas cochée.
+- **Test** : `DetailDesRevenusAvisImpotRevenuTests` (`Le_foyer_fictif_propose_exactement_ces_cases_…`, `Les_phrases_de_motif_sont_fixes_et_sans_montant`, `Un_libelle_de_salaires_en_double_est_ambigu_…`, `Une_colonne_declarant_2_absente_…`), `ImportDetailRevenusAvisImpotRevenuTests`.
+- **Ajout daté (2026-12-10, J55 étape 1, D74)** : colonnes **ancrées sur le jeton qui précède le « 1 » (ou le « 2 »)** de la ligne « Détail des revenus », quel que soit son texte (le mot de l'en-tête est masqué dans l'empreinte de l'avis réel : il n'est plus jamais lu ; « Total » reste lu) ; la lecture de la case 1AJ / 1BJ est inchangée. Un montant absent ou illisible, un intitulé absent ou double donnent une ligne visible « non lue : … » (jamais de silence) ; une colonne du déclarant 2 absente est dite par une seule phrase.
+
+### V244 — Déduction « 10 % ou frais réels » différente du forfait recalculé → cases 1AK / 1BK, proposées non cochées (J54, étape 2a)
+- **Décision d'origine** : D73 partie 2. Sources : voir V243 (BOI-RSA-BASE-30-50-10 et 30-50-20 pour le forfait et les frais réels).
+- **Doute** : une déduction imprimée différente du forfait de 10 % des salaires lus est-elle toujours le montant des frais réels (1AK) ?
+- **Foyer fictif** : 1AJ 45 000 (forfait 4 500 = déduction lue : rien à saisir) ; 1BJ 30 000 et 1BK 4 000 (forfait 3 000, déduction lue 4 000).
+- **Lecture retenue** : forfait recalculé par `DeductionSalaires` de Core avec les paramètres du millésime (taux, arrondi, minimum limité aux salaires, plafond) ; égal : contrôle seul « forfait de 10 % », aucune case ; différent : 1AK / 1BK = valeur absolue de la déduction, non cochée. Un montant imprimé positif, une cellule illisible ou des salaires non lus : rien.
+- **Lecture alternative** : proposer 1AK dès que la déduction n'est pas arrondie à 10 % exact (sans recalcul du minimum et du plafond). Non retenue : fausse pour les salaires faibles ou très élevés.
+- **Statut (2026-12-10, J54)** : ouvert ; le module ignore de toute façon des frais réels inférieurs au forfait (D19, V55).
+- **Test** : `Une_deduction_egale_au_forfait_…`, `Une_deduction_superieure_au_forfait_propose_1AK_…`, `Le_minimum_et_le_plafond_du_forfait_viennent_des_parametres_du_millesime`, `Une_deduction_imprimee_positive_…`.
+- **Ajout daté (2026-12-10, J55 étape 1, D74)** : la ligne est reconnue par ses seuls mots visibles, « 10% » (collé) ou « 10 » « % » (séparés) suivi de « ou frais réels » ; « Déduction » n'est plus exigé. Une déduction égale au forfait donne une ligne visible, sans montant : « non proposée : déduction égale au forfait de 10 %, aucune case à saisir » (le contrôle avec montant reste derrière « Afficher les postes de contrôle seul »). Les autres cas sans case (déduction non négative, salaires non lus) sont dits de la même façon.
+
+### V245 — « Salaires, pensions, rentes nettes » : contrôle seul, aucune case (J54, étape 2a)
+- **Décision d'origine** : D73 partie 2. Sources : voir V243.
+- **Doute** : la ligne nette est-elle exactement salaires moins déduction, ou inclut-elle des pensions et rentes que l'avis ne détaille pas à cet endroit ?
+- **Foyer fictif** : salaires 45 000 / 30 000, déductions 4 500 / 4 000, nets 40 500 / 26 000, total 66 500 (1AS et 1BS vides).
+- **Lecture retenue** : trois valeurs de contrôle seul (déclarant 1, déclarant 2, total) et trois contrôles (salaires − déduction = net, par déclarant ; somme des colonnes = total) ; un écart signale d'autres revenus à saisir soi-même (motif fixe) ; jamais 1AS ni 1BS.
+- **Lecture alternative** : proposer l'écart comme pensions (1AS). Non retenue : l'écart peut aussi être un abattement ou des rentes d'une autre nature.
+- **Statut (2026-12-10, J54)** : ouvert.
+- **Test** : `Les_salaires_nets_sont_un_controle_seul_…`, `Un_ecart_sur_les_salaires_nets_met_le_controle_en_echec_…`.
+- **Ajout daté (2026-12-10, J55 étape 1, D74)** : la ligne est reconnue par « Salaires » « pensions » … « nettes » ; « rentes » (masqué) n'est plus exigé. Elle reste un contrôle seul derrière « Afficher les postes de contrôle seul » (contrôles purs : aucune ligne visible supplémentaire).
+
+### V246 — Locations meublées du détail des revenus → cases 5NI / 5NH (5OI / 5OH), proposées non cochées (J54, étape 2a)
+- **Décision d'origine** : D73 partie 2. Sources : voir V243 (BOI-BIC-CHAMP-40-20 § 240 à 250 pour l'abattement du micro-BIC) ; **les libellés des lignes de location meublée de l'avis sont inventés dans le fichier fictif** (aucune source), les mots de repère codés sont « abattement » + « meublé… » et « imposables » + « meublé… » ; à calibrer sur un avis réel hors dépôt.
+- **Doute** : recettes = revenu imposable + valeur absolue de l'abattement ; 50 % ou 30 % de ces recettes désigne-t-il la catégorie (autres, non classé) alors que l'avis ne la nomme pas (et que 5NG, classé, a aussi 50 %) ?
+- **Foyer fictif** : 5NI 5 000 (abattement lu 2 500, imposable 2 500) ; variante 5NH 5 000 (abattement 1 500, imposable 3 500).
+- **Lecture retenue** : abattement recalculé par `CalculLmnp` de Core (taux, arrondi et minimum du millésime) ; égal à la valeur absolue lue et supérieur au minimum : 5NI (50 %) ou 5NH (30 %), 5OI / 5OH pour le déclarant 2, non coché ; minimum, taux mixte ou autre : contrôle seul « recettes » avec motif, aucune case. **Jamais proposée si le module Location meublée contient au moins un logement** (la ligne est non cochable, motif « Vos logements sont suivis dans le module Location meublée : … »).
+- **Lecture alternative** : proposer 5NG (classé, 50 %) à la place de 5NI. Non retenue : « autres locations meublées » est le cas général ; le motif fixe demande de vérifier.
+- **Statut (2026-12-10, J54)** : ouvert ; à confirmer sur un avis réel (libellés).
+- **Test** : `Un_abattement_de_30_pour_cent_propose_5NH_…`, `Le_taux_mixte_le_minimum_ou_l_absence_de_ligne_d_abattement_…`, `Un_logement_dans_le_module_Location_meublee_empeche_de_proposer_5NI`.
+- **Ajout daté (2026-12-10, J55 étape 1, D74)** : un résultat déficitaire du réel (le cas relevé sur l'avis réel) ou un rapport de montants sans correspondance donne désormais une ligne visible « non proposée : la nature de cette ligne (abattement ou déficit) n'est pas lisible… » (en plus du contrôle seul) ; un logement déjà suivi dans la Location meublée donne « non proposée : un logement existe déjà dans la Location meublée ». Des intitulés de location meublée absents ou sans montant sont dits dans une seule phrase.
+
+### V247 — Déficits de location meublée de l'avis : contrôle seul, jamais 5GA à 5GJ (J54, étape 2a)
+- **Décision d'origine** : D73 partie 2 ; D58 (déficits par année d'origine : avis 2024 seulement). Sources : voir V243.
+- **Doute** : les lignes « déficits antérieurs » et « déficits imputés » du détail peuvent-elles servir à remplir 5GA à 5GJ ?
+- **Foyer fictif** : 5GJ 1 000 ; l'avis porte « déficits antérieurs 1 000 » et « déficits imputés 1 000 ».
+- **Lecture retenue** : valeurs de contrôle seul avec le motif fixe (l'avis donne le total, pas l'année d'origine) ; jamais écrites, jamais 5GA à 5GJ.
+- **Lecture alternative** : répartir le total sur l'année la plus ancienne. Non retenue : l'imputation se fait de la plus ancienne à la plus récente, le reste ne se déduit pas du total.
+- **Statut (2026-12-10, J54)** : ouvert.
+- **Test** : `Les_deficits_de_location_meublee_sont_un_controle_seul_et_ne_visent_jamais_5GA_a_5GJ`.
+- **Ajout daté (2026-12-10, J55 étape 1, D74)** : inchangé (contrôle seul) ; colonnes ancrées comme V243. Les déficits restent derrière « Afficher les postes de contrôle seul ».
+
+### V248 — Forfait de scolarité : nombre d'enfants et montant → cases 7EA / 7EC / 7EF, proposées non cochées (J54, étape 2a)
+- **Décision d'origine** : D73 partie 2. Sources : voir V243 ; montants du forfait : fichier `reductions-credits.json` du millésime (61, 153, 183).
+- **Doute** : le niveau d'études (collège, lycée, supérieur) se déduit-il du seul montant de la réduction, sachant que l'avis ne le nomme pas ?
+- **Foyer fictif** : 7EA 1, 7EC 1 ; avis : nombre d'enfants 1 + 1 (une cellule par déclarant, additionnées), montant 214, impôt avant réductions 3 652, total des réductions 214.
+- **Lecture retenue** : décomposition **unique** de 61 a + 153 b + 183 c avec a + b + c = nombre lu (somme des colonnes ; au plus 60 enfants) ; conditions : la ligne « Montant de la réduction d'impôt » suit immédiatement la ligne du nombre, « Total des réductions » strictement inférieur à « Impôt avant réductions » (sinon la réduction a pu être plafonnée), aucun enfant en résidence alternée saisi (0CH vide ou 0 : sinon les cases sont non cochables avec un motif). Seules les cases non nulles sont proposées, non cochées.
+- **Lecture alternative** : proposer tous les enfants au collège (7EA). Non retenue : fausse dès qu'un enfant est au lycée.
+- **Statut (2026-12-10, J54)** : ouvert.
+- **Test** : `Le_forfait_de_scolarite_se_decompose_par_les_montants_du_millesime`, `Un_montant_sans_decomposition_ou_une_reduction_plafonnee_…`, `Le_forfait_de_scolarite_n_est_propose_que_si_le_montant_suit_immediatement_le_nombre`, `Une_residence_alternee_saisie_empeche_de_proposer_la_scolarite`.
+- **Ajout daté (2026-12-10, J55 étape 1, D74)** : chaque raison pour laquelle aucune case de scolarité n'est proposée est dite sur une ligne visible : montant ou nombre d'enfants non trouvé (« non lue »), montant qui ne suit pas le nombre, contrôle des réductions non concordant, total annoncé différent, décomposition non unique, résidence alternée saisie (« non proposée »). Un forfait de scolarité absent de l'avis est dit dans la phrase unique des lignes absentes.
+
+### V249 — Situation de famille et nombre d'enfants (0CF) proposés par les parts recalculées (J54, étape 2a)
+- **Décision d'origine** : D73 partie 2 ; D58 (parts et entier de la résidence exclusive, lus par position, V188). Sources : voir V243 (BOI-BAREME-000035 § 70 pour les parts).
+- **Doute** : la lettre seule du cadre de la situation est-elle la situation de famille (C, M, O, D, V) ? L'entier lu à la position de la résidence exclusive est-il le nombre d'enfants à charge exclusive (0CF) ?
+- **Foyer fictif** : situation M, 0CF 2, parts 3,00 (2 + 0,5 + 0,5).
+- **Lecture retenue** : la lettre est proposée à « Situation », non cochée ; l'entier devient 0CF, non coché, **seulement si** les parts recalculées par `Parts.Calculer` de Core (situation lue, enfants lus, aucun autre élément) égalent les parts lues ; sinon l'entier reste un contrôle seul et le motif dit que les parts ne se retrouvent pas. Les années de naissance (0DA, 0DB) ne figurent pas sur l'avis : rappel fixe, jamais proposées. Un foyer neuf à la situation initiale « C » n'est pas confirmé avant remplacement.
+- **Lecture alternative** : proposer 0CF sans le contrôle des parts. Non retenue : l'entier est lu par position sur un seul avis (V188).
+- **Statut (2026-12-10, J54)** : ouvert. Limite : parent isolé (0BT), invalidités ou résidence alternée dans la saisie ne sont pas prises en compte par le recalcul : les parts ne se retrouvent pas, 0CF n'est alors pas proposée.
+- **Test** : `Les_enfants_ne_sont_proposes_que_si_les_parts_recalculees_egalent_les_parts_lues`, `Un_celibataire_avec_deux_enfants_…`, `Cochees_et_appliquees_les_cases_sont_ecrites_avec_la_marque_importe_a_verifier`.
+- **Ajout daté (2026-12-10, J55 étape 1, D74)** : la situation et la case 0CF donnent toujours une ligne visible : proposition non cochée, ou « non lue » (cadre ou lettre introuvable, entier introuvable ou ambigu), ou « non proposée » (parts recalculées différentes, parts non lues, aucun enfant).
+
+### V250 — Contrôle de bouclage du détail des revenus (revenu brut global, revenu imposable, impôt avant réductions) : passe b (J54)
+- **Décision d'origine** : D73 partie 2. Sources : voir V243.
+- **Doute** : peut-on boucler les lignes du détail (salaires nets + location meublée imposable = revenu brut global, puis revenu imposable, impôt avant réductions) sans source de l'enchaînement exact des lignes de l'avis ?
+- **Foyer fictif** : 66 500 + 1 500 = 68 000 (revenu brut global et revenu imposable), impôt au barème 3 652, impôt avant réductions 3 652, impôt net 3 438.
+- **Lecture retenue** : **non codé à l'étape 2a** (lignes lues seulement pour les conditions de la scolarité : « Impôt avant réductions » et « Total des réductions » en colonne Total) ; le bouclage est la passe b de J54.
+- **Lecture alternative** : comparer le revenu brut global lu au recalcul du module. Non retenue en 2a : périmètre non établi (D58).
+- **Statut (2026-12-10, J54)** : ouvert, à traiter en passe b.
+- **Test** : aucun à ce stade.
+- **Ajout daté (2026-12-10, J55 étape 1, D74)** : inchangé ; les deux lectures du bouclage (revenu imposable, impôt avant réductions) utilisent la colonne Total, repérée par « Total » comme avant.
+
+### V251 — Avance sur réductions et crédits → 8EA ; retenue à la source du foyer : contrôle seul (J54, étape 2a)
+- **Décision d'origine** : D73 partie 2. Sources : voir V243.
+- **Doute** : la ligne d'avance de l'avis est-elle exactement la case 8EA ? La retenue à la source du foyer peut-elle se répartir en 8HV / 8IV ?
+- **Foyer fictif** : 8HV 1 800 et 8IV 1 200 (retenue du foyer 3 000) ; variante : avance 300.
+- **Lecture retenue** : 8EA = valeur absolue de l'avance (colonne Total), non cochée, motif fixe ; la retenue à la source est un contrôle seul (« montant du foyer, sans répartition par déclarant »), jamais 8HV ni 8IV.
+- **Lecture alternative** : répartir la retenue au prorata des salaires. Non retenue : le prélèvement individualisé n'est pas proportionnel aux salaires.
+- **Statut (2026-12-10, J54)** : ouvert.
+- **Test** : `L_avance_sur_reductions_et_credits_propose_8EA_non_cochee`, `La_retenue_a_la_source_du_foyer_est_un_controle_seul_jamais_8HV_ni_8IV`.
+- **Ajout daté (2026-12-10, J55 étape 1, D74)** : la retenue à la source est reconnue par « Retenue à la » (le mot « source » masqué n'est plus exigé) ; l'avance par « sur (les) réductions et crédits d'impôt » (ses deux premiers mots, masqués, ne sont plus exigés), distincte de « Total des réductions d'impôt » et de « Montant de la réduction d'impôt ». L'avance donne une ligne « non lue » (montant introuvable) ou « non proposée » (montant nul) ; absente de l'avis, elle est dite dans la phrase unique. La retenue reste un contrôle seul.
+
+### V252 — Foyer fictif de J54 à passer au simulateur officiel avant tout gel de golden (J54, étape 2a)
+- **Décision d'origine** : D73 partie 2 ; règle « simulateur officiel = source d'un golden fictif » (CLAUDE.md).
+- **Doute** : l'impôt de l'avis fictif (3 652 avant réductions, 214 de réduction, 3 438 net, retenue 3 000) est-il celui du simulateur officiel pour la saisie du foyer fictif de V243 ?
+- **Foyer fictif** : celui de V243 (saisissable en cases : Situation M, 0DA 1980, 0DB 1982, 0CF 2, 1AJ 45 000, 1BJ 30 000, 1BK 4 000, 5NI 5 000, 5GJ 1 000, 7EA 1, 7EC 1, 8HV 1 800, 8IV 1 200).
+- **Lecture retenue** : les montants de l'avis fictif ne sont **pas** des résultats officiels : aucun golden n'est créé ni gelé à partir d'eux ; ils servent seulement aux tests de lecture.
+- **Lecture alternative** : geler un golden de lecture sur ces valeurs. Non retenue tant que le simulateur officiel (https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm) n'a pas été interrogé sur ce foyer.
+- **Statut (2026-12-10, J54)** : ouvert.
+- **Test** : aucun (pas de golden).
+
+- **Ajout daté (2026-12-10, J54 étape 2a, retouche d'après l'empreinte de l'avis réel) — V246** : les libellés inventés (« Locations meublées : abattement », etc.) sont **supprimés** ; le PDF fictif reprend les libellés de l'empreinte, sur deux lignes (le montant est sur la seconde) : « Revenus des locations meublées / non professionnelles X », « Déficits des locations meublées non / professionnelles antérieurs X par le foyer » (montant en colonne intermédiaire), « … / non professionnelles imposables », « … / professionnelles antérieurs imputés en 2025 » (colonne intermédiaire), « Revenus des locations meublées non X imposables du foyer » (Total). La lecture joint au libellé d'une ligne celui de la ligne précédente **sans montant** et ne s'appuie que sur les mots visibles (« locations », « meublées », « imposables », « déficits », « antérieurs », « imputés », « du foyer ») : un test remplace le mot masqué par un autre. **Le mot de la première ligne est masqué dans l'empreinte** : elle peut être un abattement (micro) ou un résultat déficitaire (réel). La règle repose donc sur le **rapport des montants** : 5NI (50 %) ou 5NH (30 %) seulement si l'imposable est positif et si la valeur absolue de la première ligne égale l'abattement recalculé sur (imposable + valeur absolue) au-delà du minimum ; sinon contrôle seul « recettes » avec le motif « La nature de cette ligne (abattement ou déficit) n'est pas lisible sur l'avis : aucune case n'est proposée ; saisissez vos locations meublées dans le module Location meublée. » (test : première ligne négative et imposable négatif, rien proposé).
+- **Ajout daté (2026-12-10, J54 étape 2a, retouche d'après l'empreinte de l'avis réel) — V248** : sur l'avis réel le tableau des réductions a deux lignes d'en-têtes de colonnes (« Montant » / « X » au-dessus de Décl. 1 et Décl. 2, « Montant » / « réduction » au-dessus de la colonne intermédiaire) ; « Montant de la réduction d'impôt » est dans la colonne **intermédiaire** (x ≈ 413 à 430, repérée par l'en-tête « réduction », sinon par l'intervalle entre Décl. 2 et Total), « Total des réductions d'impôt » (« -  N ») dans Total. Le PDF fictif suit cette disposition (214 en colonne intermédiaire). Un montant préfixé « * » (« Impôt sur les revenus soumis au barème », « *     3652 ») est lu (test).
+- **Ajout daté (2026-12-10, J54 étape 2a, dernière retouche) — V246** : la ligne « Revenus des locations meublées non X. imposables du foyer » tient sur une seule ligne dont les derniers mots (« imposables du foyer ») tombent vers x ≈ 250 à 300, au-delà du début de la colonne Décl. 1 ; le libellé d'une ligne est donc **tous ses mots non numériques, quel que soit leur x** (un montant est un mot numérique d'une colonne, éventuellement précédé de « - » ou « * ») ; une ligne dont le libellé contient « foyer » n'est jamais la ligne des imposables du déclarant (le fictif place « imposables du foyer » à x = 262, test `Le_foyer_fictif_propose_exactement_ces_cases_…`).
+
+- **Ajout daté (2026-12-10, J54 étape 2, passe b) — V250 : contrôle de bouclage codé** : après « Appliquer » d'un avis du millésime, le module compare (égalité stricte, en euros) le **revenu imposable** recalculé avec la saisie (`ResultatImpotFoyer.RevenuImposable`) au « Revenu imposable » lu (colonne Total), et l'**impôt après quotient familial et décote, avant réductions et crédits** (`ResultatImpotBrut.ImpotApresDecote`, trace du moteur) à « Impôt avant réductions d'impôt » lu. **« Total de l'impôt sur le revenu net » et « impôt dû » ne sont jamais comparés : V187 reste ouvert (périmètre non établi par une source admise).** Trois phrases fixes sans montant (égal, écart, non évaluable). Le contrôle est une aide : il ne bloque rien. Foyer fictif de V243 : avec Situation M, 0DA 1980, 0DB 1982, les cases importées **et 5GJ 1 000 saisi** (le report des déficits n'est jamais proposé par l'avis), le recalcul donne revenu imposable 68 000 et impôt avant réductions 3 652 : égalité. **Sans 5GJ, le revenu imposable recalculé est 69 000 : écart** (test dédié) ; la grandeur de l'avis tient donc compte des déficits imputés (V247).
+
+- **Ajout daté (2026-12-10, J54 étape 2, passe b, après validation) — V250 : statut** : le contrôle de bouclage est **codé** (revenu imposable et impôt après quotient familial et décote, avant réductions et crédits) ; « Total de l'impôt net » et « impôt dû » ne sont jamais comparés : **V187 reste ouvert** ; V250 reste ouvert tant que l'enchaînement exact des lignes de l'avis n'est pas sourcé.
+- **Ajout daté (2026-12-10, J54 étape 2, après validation) — V248** : la borne de 60 enfants du forfait de scolarité (dérivée des montants, écrite en dur) est supprimée : toutes les décompositions de somme égale au nombre lu sont énumérées avec les montants du millésime, et rien n'est proposé s'il n'y en a pas exactement une (tests : 70 collégiens proposés ; 61 enfants et le montant de 15 collégiens + 46 étudiants = 61 lycéens : aucune case).
+- **Ajout daté (2026-12-10, J55 étape 1, D74)** : inchangé ; constat : le PDF fictif de J54 ne reproduisait pas la disposition réelle (voir V254), ses résultats chiffrés restent ceux du foyer fictif de V243.
+
+### V253 — Revenu net cadastral proposé d'après les bases par colonne de l'avis de taxe foncière (J54, étape 3)
+- **Décision d'origine** : D73 partie 3 ; amende D57 (décision 3) et V172. Fiche du verificateur-fiscal du 2026-12-10 (sources : CGI art. 1388 et 1522 I et II ; BOI-IF-AUT-90-10-20240703 § 80, 320, 330 ; BOI-IF-TFB-10-60-20211220 ; BOI-IF-AUT-70 § 80, 160, 170 ; BOI-IF-TFB-10-55-30 § 20 ; BOI-IF-TFB-20-30 § 20 ; Légifrance non relu ce jour, 403). Aucun simulateur officiel pour la taxe foncière (D47) : deux calculs indépendants établis par le verificateur-fiscal (taux des frais 3 % commune / EPCI / GEMAPI, 8 % syndicat / TEOM, 9 % TSE ; ordre commune, syndicat, EPCI, TSE, TEOM, GEMAPI).
+- **Doute** : l'avis réel n'imprime pas le revenu net cadastral ; seule la base de chaque colonne est imprimée. Elle peut être réduite colonne par colonne (exonération, abattement, plafonnement de la base de la TEOM).
+  - **Ajout (2026-12-10, retouche après revue)** : « page 2, ligne des bases » (textes d'aide de la question et du champ) décrit la mise en page relevée par Broly sur son avis ; elle n'est décrite par aucune source admise.
+- **Foyers fictifs (saisie de l'avis, aucune donnée réelle)** :
+  - **A** (bases égales, TEOM lue, coché) : valeur locative 2 000, revenu net 1 000 ; bases 1 000 partout, taxes spéciales vides ; taux 20 / 1 / 10 / — / 5 / 0,50 % (commune, syndicat, intercommunalité, taxes spéciales, ordures ménagères, GEMAPI) ; cotisations 200, 10, 100, 50, 5 = 365 ; frais 9 + 1 + 4 = 14 ; montant 379. **Lecture retenue** : revenu net 1 000 proposé, coché, « importé, à vérifier » ; le recalcul donne 379 (test). **Lecture alternative** : ne rien proposer (D57 d'origine).
+  - **B** (bases différentes) : valeur locative 3 000, revenu net 1 500 ; bases commune 900, intercommunalité 1 500, taxes spéciales 900, ordures ménagères 1 500 ; taux 20 %, 10 %, 0,40 %, 6 % ; cotisations 180, 150, 4, 90 = 424 ; frais 10 + 0 + 7 = 17 ; montant 441. **Lecture retenue** : rien proposé (la plus grande base, 1 500, est le bon revenu net mais rien ne le garantit : une base réduite et une base pleine sont indiscernables d'une base pleine). **Lecture alternative** : proposer la plus grande base, non cochée.
+  - **C** (ordures ménagères plafonnée) : commune 5 000, intercommunalité 5 000, ordures ménagères 2 000. **Lecture retenue** : rien proposé (bases différentes). **Lecture alternative** : proposer 5 000 en ignorant la TEOM.
+  - **(i-b)** : A sans colonne des ordures ménagères : 1 000 proposé **non coché**. **Bases toutes à 0** : rien. **Contrôle base × taux en échec** (A, cotisation de la commune 250) : proposé non coché.
+- **Lecture retenue** : règle du tableau de D73 partie 3 ; jamais cochée sans la base des ordures ménagères (établie d'après le revenu net, art. 1522) ni sans réussite des contrôles base × taux.
+- **Point d'attention (non vérifié, hors étape)** : un abattement de maintien (D49) appliqué à une base **imprimée déjà abattue** serait compté deux fois par le recalcul du module si le revenu net proposé vient de bases déjà réduites ; le comparatif au recalcul le révélerait par un écart, sans qu'il soit tranché ici.
+- **Statut (2026-12-10, J54 étape 3)** : **ouvert** ; aucun effet sur un montant de taxe (la valeur proposée est relue par l'utilisateur et remplit seulement la saisie).
+- **Test** : `ImportAvisTaxeFonciereBaseDuBienTests` (cas A, B, C, (i-b), bases à 0, contrôle en échec, comparatif, remplacement, message du module, aides), `ImportAvisTaxeFonciereTests` (amendés).
+- **Ajout daté (2026-12-10, J55 étape 1, D74)** : non concerné par J55 étape 1 (avis de taxe foncière).
+
+### V254 — Lecture du détail des revenus sur la disposition réelle de l'avis ; relecture jamais muette (J55, étape 1)
+- **Décision d'origine** : D74 (J55 étape 1), qui amende D73 partie 2. Sources : voir V243 (aucune source admise ne décrit la mise en page de l'avis ; la lecture reste non sourcée, relevée sur un seul avis hors dépôt).
+- **Doute** : sur l'avis réel, le mot de l'en-tête des colonnes (« Décl. 1 » du PDF fictif de J54), « Déduction », « rentes », « source » et les deux premiers mots de l'avance sont **masqués** dans l'empreinte ; la lecture ne doit dépendre d'aucun. Les colonnes, les libellés et les raisons d'absence de proposition sont-ils bien ceux retenus ci-dessous ?
+- **Foyer fictif** (saisissable en cases, identique à V243 pour les montants) : situation M, 0DA 1980, 0DB 1982, 0CF 2 ; 1AJ 45 000 ; 1BJ 30 000 ; 1BK 4 000 ; 7EA 1 ; 7EC 1 ; 8EA 128 ; location meublée du déclarant 1 au résultat déficitaire (aucune case proposée) ; retenue à la source 3 000. PDF fictif de J55 : `AvisImpotRevenuDispositionReelleFictif` (mots masqués écrits « zorg »).
+- **Lecture retenue** : (1) colonne d'un déclarant ancrée sur le jeton qui précède le « 1 » (ou le « 2 ») après « revenus », zone de 15 points avant et 40 après ; (2) libellés reconnus par leurs mots visibles seulement : « 10% » / « 10 % » + « ou frais réels » ; « Retenue à la » ; « sur (les) réductions et crédits d'impôt » ; « Salaires » « pensions » … « nettes » ; (3) chaque ligne attendue qui peut donner une case est proposée (non cochée) ou dite sur une ligne visible « non lue : … » ou « non proposée : … », sans montant ; une ligne facultative absente (location meublée, scolarité, avance) ou la colonne du déclarant 2 absente est dite en **une seule phrase** ; (4) colonnes non repérées : un rappel fixe et deux lignes « non lue » (1AJ, 1AK).
+- **Lecture alternative** : ancrer la colonne sur le « 1 » lui-même (écartée : le « 1 » est imprimé 20 points à droite du début des montants, les montants seraient hors zone) ; ou exiger « prélevée » pour la retenue (écartée : tolérance plus étroite, aucun gain, l'unicité de la ligne suffit).
+- **Statut (2026-12-10, J55 étape 1)** : ouvert ; aucun effet sur un montant d'impôt tant que la case n'est pas cochée ; à confirmer sur un avis réel à la recette Windows (version 0.52.0).
+- **Test** : `DispositionReelleAvisImpotRevenuTests` (27 tests), `DetailDesRevenusAvisImpotRevenuTests`, `ImportDetailRevenusAvisImpotRevenuTests`, `ImportAvisImpotRevenuTests`.
+
+### V255 — Durée d'amortissement proposée sans la date de mise en service, d'après la liasse (J55, étape 2)
+- **Décision d'origine** : D74 partie 2 ; amende la lecture « V-E » de D56 (date exigée) et V237 (construction créée). Fiche du verificateur-fiscal du 2026-12-10 (sources : BOI-BIC-AMT-20-10 § 120, 140, 190, 210, 220 à 250, 330 ; BOI-BIC-AMT-10-40-10 § 70, 80, 130 ; BOI-BIC-AMT-20-40-10-20 § 20, 80, 90 ; BOI-BIC-CHAMP-40-20 § 58 ; 2033-SD et notice 2033-NOT-SD 2026). Aucun exemple chiffré officiel n'établit la durée d'après une liasse : le quotient est celui de D46 appliqué à des lignes lues.
+- **Doute** : sans date, une dotation lue (522) est-elle celle d'une année pleine ? Elle l'est si des amortissements existaient au début de l'exercice (520 > 0), si rien n'a modifié la ligne (432, 434, 524 à 0), si ce n'est pas la dernière année (526 < 436), pour un exercice de douze mois (2033-A non lue) et sans composants ni réévaluation (non lus : réserves écrites).
+- **Foyer fictif** (saisissable en cases de la 2033-C ; exercice 2025, aucune donnée réelle) : 420 = 18 000 ; 426 = 18 000 ; 430 = 72 000 ; 436 = 72 000 ; 432 = 434 = 0 ; 510 = 512 = 0 ; 520 = 3 960 ; 522 = 1 440 ; 524 = 0 ; 526 = 5 400 ; logement sans date de mise en service saisie.
+- **Lecture retenue** : la ligne 522 est proposée (non cochée d'office sans date) ; cochée, la durée proposée est **50 ans** (72 000 ÷ 1 440), avec réserves (composants, douze mois, réévaluation) et la marque « importé, à vérifier ». Variantes du même foyer : 520 = 0 : rien (« aucun amortissement n'existait au début de l'exercice ») ; 526 = 72 000 : rien (« entièrement amortie ») ; 432 = 1 000 : rien (« une entrée, une sortie ou une reprise ») ; 420 = 0 : rien (terrain non séparé) ; 510 non lue : 50 ans avec la réserve du terrain ; date saisie 01/04/2025 : 50 ans avec la phrase de contradiction.
+- **Lecture alternative** : exiger la date de mise en service au plus tard le 01/01/2025 pour proposer la ligne (comportement de la version 0.51.0) : sur le même foyer, aucune durée proposée sans date ; avec la date 01/04/2022, 50 ans comme ci-dessus.
+- **Date approchée (non codée)** : 01/01/2025 − 3 960 ÷ 1 440 ans ≈ 01/04/2022 ; écartée (D74 partie 2, décision 9).
+- **Statut (2026-12-10, J55 étape 2)** : **ouvert** ; aucun effet sur un montant d'impôt (la durée n'est remplie que par « Utiliser cette durée ») ; à confirmer sur une liasse réelle à la recette Windows (0.52.0).
+- **Test** : `ImportDureeProposeeLiasseTests`, `ImportLiasseLmnpTests`, `ImportLiasseCreationImmobilisationsTests`, `MessageDateMiseEnServiceTests`.
+
+- **Ajout daté (2026-12-10, J55 étape 2, retouche, voir V237 et D74)** : sur le foyer fictif ci-dessus, la ligne 522 est **cochée d'office** sans date (la durée 50 ans est proposée sans geste, « Utiliser cette durée » reste le seul moyen de la remplir) ; non cochée seulement avec une date postérieure au 01/01/2025 (contradiction). Lecture alternative inchangée (date exigée). Bilan sans date : phrase « Saisissez d'abord la date de mise en service … ».
+- **Ajout daté (2026-12-10, J55 étape 2, retouche après la revue, voir D74)** : une ligne 520, 522, 432, 434, 524 ou 526 non lue donne « Aucune durée proposée : la ligne n de la liasse n'a pas été lue. » (même refus qu'avant, autre raison). Bilan sans date, seule cause : « Saisissez d'abord la date de mise en service, puis importez de nouveau le bilan : la durée sera alors proposée. »

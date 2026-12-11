@@ -17,7 +17,7 @@ public class ImportAppTests
         var xaml = Source("MainWindow.xaml");
 
         Assert.Matches(
-            @"<MenuItem\b[^>]*Command=""ApplicationCommands\.SaveAs""[^>]*/>\s*<Separator\s*/>\s*<MenuItem\b(?=[^>]*Header=""[^""]*Importer une _?d_?éclaration PDF…"")(?=[^>]*Command=""\{StaticResource ImporterDeclaration\}"")[^>]*/>",
+            @"<MenuItem\b[^>]*Command=""ApplicationCommands\.SaveAs""[^>]*/>\s*<Separator\s*/>\s*<MenuItem\b(?=[^>]*Header=""[^""]*Importer une _?d_?éclaration ou un avis d'impôt \(PDF\)…"")(?=[^>]*Command=""\{StaticResource ImporterDeclaration\}"")[^>]*/>",
             xaml);
     }
 
@@ -60,31 +60,38 @@ public class ImportAppTests
     [Fact]
     public void La_fenetre_de_revue_est_en_lecture_seule_avec_les_cinq_colonnes_et_les_deux_boutons()
     {
+        // J39b : la grille de données est remplacée par une liste sélectionnable dans la zone défilante unique (voir FenetreRevueImportStructureTests) ; les cinq colonnes, les liaisons en lecture seule et les boutons sont inchangés.
         var xaml = Source("FenetreRevueImport.xaml");
 
-        Assert.Matches(@"<DataGrid\b[^>]*ItemsSource=""\{Binding Lignes\}""[^>]*IsReadOnly=""True""|<DataGrid\b[^>]*IsReadOnly=""True""[^>]*ItemsSource=""\{Binding Lignes\}""", xaml);
+        Assert.Matches(@"<ListBox\b[^>]*ItemsSource=""\{Binding Lignes\}""", xaml);
+        Assert.DoesNotMatch(@"<DataGrid|<TextBox|<CheckBox|<ComboBox|<RadioButton", xaml);
         foreach (var (en_tete, propriete) in new[] { ("Case", "Code"), ("Libellé", "Libelle"), ("Valeur", "Valeur"), ("Statut", "Statut"), ("Motif", "Motif") })
         {
-            Assert.Matches(@"<DataGridTextColumn\b(?=[^>]*Header=""" + en_tete + @""")(?=[^>]*Binding=""\{Binding " + propriete + @", Mode=OneWay\}"")[^>]*/>", xaml);
+            Assert.Matches(@"<TextBlock\b(?=[^>]*Text=""" + en_tete + @""")[^>]*/>", xaml);
+            Assert.Matches(@"<TextBlock\b(?=[^>]*Text=""\{Binding " + propriete + @", Mode=OneWay\}"")[^>]*/>", xaml);
         }
 
-        Assert.Equal(5, Regex.Matches(xaml, @"<DataGridTextColumn\b").Count);
-        Assert.DoesNotMatch(@"<DataGridCheckBoxColumn|<DataGridComboBoxColumn|<DataGridTemplateColumn", xaml);
+        Assert.Equal(5, Regex.Matches(xaml, @"Text=""\{Binding (Code|Libelle|Valeur|Statut|Motif), Mode=OneWay\}""").Count);
         Assert.Contains("{Binding Titre}", xaml, StringComparison.Ordinal);
         Assert.Contains("{Binding Compteurs}", xaml, StringComparison.Ordinal);
         Assert.Contains("{Binding Avertissement}", xaml, StringComparison.Ordinal);
         Assert.Matches(@"<Button\b(?=[^>]*Content=""Appliquer"")(?![^>]*IsDefault=""True"")(?![^>]*IsCancel=""True"")(?=[^>]*Click=""SurAppliquer"")[^>]*/>", xaml);
-        Assert.Matches(@"<Button\b(?=[^>]*Content=""Annuler"")(?=[^>]*IsDefault=""True"")(?=[^>]*IsCancel=""True"")[^>]*/>", xaml);
+        Assert.Matches(@"<Button\b(?=[^>]*Content=""Annuler"")(?![^>]*IsDefault=""True"")(?=[^>]*IsCancel=""True"")[^>]*/>", xaml);
     }
 
     [Fact]
-    public void Le_code_behind_de_la_revue_ne_fait_que_fermer_sur_Appliquer()
+    public void Le_code_behind_de_la_revue_ferme_sur_Appliquer_et_ne_touche_au_presse_papiers_que_pour_Copier()
     {
         var cs = Source("FenetreRevueImport.xaml.cs");
 
         Assert.Matches(@"InitializeComponent\(\)\s*;", cs);
         Assert.Matches(@"void\s+SurAppliquer\(object\s+\w+,\s*RoutedEventArgs\s+\w+\)\s*=>\s*DialogResult\s*=\s*true\s*;", cs);
-        Assert.Single(Regex.Matches(cs, @"=>"));
+        Assert.DoesNotContain("DialogResult = false", cs, StringComparison.Ordinal);
+        // J40 : borne sur le code-behind (comme « un seul => » avant J39b) : toute déclaration de méthode (modificateurs, type de retour quelconque, nom, parenthèse), constructeur exclu ;
+        // exactement les quatre méthodes attendues, dans n'importe quel ordre. Limite : une méthode sans aucun modificateur (privée implicite) n'est pas vue.
+        var methodes = Regex.Matches(cs, @"^[ \t]*(?:(?:private|public|internal|protected|static|async|override|virtual|sealed|new|partial|extern|unsafe)\s+)+[\w<>\[\]?,. ]+?\s+(?<nom>\w+)\s*\(", RegexOptions.Multiline | RegexOptions.CultureInvariant)
+            .Select(m => m.Groups["nom"].Value).ToList();
+        Assert.Equal(["PeutCopier", "SurAppliquer", "SurCopier", "SurMolette"], methodes.Order());
     }
 
     [Fact]

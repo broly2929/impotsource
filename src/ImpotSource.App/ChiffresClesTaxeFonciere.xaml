@@ -1,0 +1,52 @@
+<UserControl x:Class="ImpotSource.App.ChiffresClesTaxeFonciere"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="clr-namespace:ImpotSource.Presentation;assembly=ImpotSource.Presentation">
+    <!-- Chiffres clés de la taxe foncière (J45, C13) : total recalculé et montant à payer, hors de tout défilement, en tête de la colonne de droite. DataContext : ModuleTaxeFonciere.
+         Rien n'est affiché comme montant tant que rien n'est calculé : la phrase d'état dit quoi faire. -->
+    <Border BorderBrush="#C5CAD3" BorderThickness="1,0,0,1">
+        <StackPanel Margin="14,10">
+            <TextBlock Text="{x:Static p:Libelles.ChiffresClesTitre}" Style="{StaticResource TitreSection}" AutomationProperties.Name="{x:Static p:Libelles.ChiffresClesTitre}" />
+            <TextBlock AutomationProperties.LiveSetting="Polite" Text="{Binding MessageChiffresCles}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,6" AutomationProperties.Name="{Binding MessageChiffresCles}">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding MessageChiffresCles}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <StackPanel Visibility="{Binding EstCalcule, Converter={StaticResource BooleenVersVisibilite}}">
+                <Grid Margin="0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="{x:Static p:Libelles.ChiffresClesTaxeFonciereTotal}" TextWrapping="Wrap" Margin="0,0,8,0" />
+                    <TextBlock Grid.Column="1" Text="{Binding TotalAffiche}" FontWeight="Bold" HorizontalAlignment="Right" TextAlignment="Right" />
+                </Grid>
+                <Grid Margin="0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="{x:Static p:Libelles.ChiffresClesTaxeFonciereMontantAPayer}" TextWrapping="Wrap" Margin="0,0,8,0" />
+                    <TextBlock Grid.Column="1" Text="{Binding MontantAPayerAffiche}" FontWeight="Bold" HorizontalAlignment="Right" TextAlignment="Right" />
+                </Grid>
+                <TextBlock AutomationProperties.LiveSetting="Polite" Text="{Binding MessageNonMisEnRecouvrement}" TextWrapping="Wrap" Margin="0,2,0,0">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding MessageNonMisEnRecouvrement}" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

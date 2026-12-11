@@ -6,12 +6,12 @@ using ImpotSource.Presentation.Import.Empreinte;
 namespace ImpotSource.Presentation.Tests.Import.Empreinte;
 
 /// <summary>
-/// Contrôle indépendant d'une sortie anonymisée (D34), partagé par les tests : chaque mot est « X » ou un élément du vocabulaire admis, chaque chiffre est « 9 » ou fait partie d'un
-/// code de case admis, aucun caractère hors de l'ensemble admis (hors « ? » et « {U+XXXX} »).
+/// Contrôle indépendant d'une sortie anonymisée (D34), partagé par les tests : chaque mot est « X » ou un élément du vocabulaire admis, aucun chiffre n'apparaît hors d'un
+/// code de case admis (les nombres sont le jeton « {N} », format 4), aucun caractère hors de l'ensemble admis (hors « ? » et « {U+XXXX} »).
 /// </summary>
 internal static class ControleSortie
 {
-    private static readonly Regex EspaceVisible = new(@"\{U\+[0-9A-F]{4,6}\}", RegexOptions.CultureInvariant);
+    private static readonly Regex EspaceVisible = new(@"\{U\+[0-9A-F]{4,6}\}|\{N\}", RegexOptions.CultureInvariant);
 
     /// <summary>Violations trouvées dans <paramref name="sortie"/> (texte anonymisé, sans « [y=…] » ni titres de page) ; liste vide si la sortie est conforme.</summary>
     internal static IReadOnlyList<string> Violations(string sortie)
@@ -60,51 +60,30 @@ internal static class ControleSortie
 
     private static void ControlerJeton(List<Rune> jeton, List<string> violations)
     {
+        var texte = Texte(jeton);
+
         // Amendement 3 de D34 : « marie » et « maries » sans accent final sont des prénoms, jamais conservés.
-        if (Texte(jeton).ToLowerInvariant() is "marie" or "maries")
+        if (texte.ToLowerInvariant() is "marie" or "maries")
         {
-            violations.Add("« marie » sans accent conservé : " + Texte(jeton));
+            violations.Add("« marie » sans accent conservé : " + texte);
             return;
         }
 
-        if (VocabulaireEmpreinte.Complet.Contains(VocabulaireEmpreinte.Cle(Texte(jeton))))
+        var cle = VocabulaireEmpreinte.Cle(texte);
+        if (jeton.Any(r => Rune.IsNumber(r)))
         {
+            // Format 4 (D54) : un chiffre ne survit que dans un code de case alphanumérique admis (« 1AJ », « ØDA ») ; jamais seul, jamais dans un jeton mixte non admis.
+            if (!VocabulaireEmpreinte.Codes.Contains(cle))
+            {
+                violations.Add("chiffre dans la sortie hors code de case : " + texte);
+            }
+
             return;
         }
 
-        var i = 0;
-        while (i < jeton.Count)
+        if (texte != "X" && !VocabulaireEmpreinte.Complet.Contains(cle))
         {
-            if (jeton.Count > 1 && jeton.Any(r => Rune.IsNumber(r)) && jeton.Any(r => Rune.IsLetter(r)) && jeton.Any(r => Rune.IsLetter(r) && r.Value != 'X'))
-            {
-                violations.Add("lettre conservée dans un mot mixte non admis : " + Texte(jeton));
-                return;
-            }
-
-            if (Rune.IsNumber(jeton[i]))
-            {
-                if (jeton[i].Value != '9')
-                {
-                    violations.Add("chiffre autre que 9 : U+" + jeton[i].Value.ToString("X4", CultureInfo.InvariantCulture));
-                }
-
-                i++;
-                continue;
-            }
-
-            var fin = i;
-            while (fin < jeton.Count && !Rune.IsNumber(jeton[fin]))
-            {
-                fin++;
-            }
-
-            var mot = Texte(jeton.GetRange(i, fin - i));
-            if (mot != "X" && !VocabulaireEmpreinte.Complet.Contains(VocabulaireEmpreinte.Cle(mot)))
-            {
-                violations.Add("mot conservé hors vocabulaire : " + mot);
-            }
-
-            i = fin;
+            violations.Add("mot conservé hors vocabulaire : " + texte);
         }
     }
 }

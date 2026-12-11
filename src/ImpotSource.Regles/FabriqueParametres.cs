@@ -129,7 +129,19 @@ public static class FabriqueParametres
 
     /// <summary>Tous les paramètres du calcul de l'impôt d'un foyer (impôt, revenu imposable, CEHR, CDHR, revenus catégoriels, réductions et crédits, prélèvement à la source).</summary>
     public static ParametresFoyer Foyer(int millesime)
-        => new(Impot(millesime), RevenuImposable(millesime), Cehr(millesime), Cdhr(millesime), Categories(millesime), ReductionsCredits(millesime), Pas(millesime));
+        => new(Impot(millesime), RevenuImposable(millesime), Cehr(millesime), Cdhr(millesime), Categories(millesime), ReductionsCredits(millesime), Pas(millesime), Rattachement(millesime), Recouvrement(millesime));
+
+    /// <summary>Rattachement d'un enfant majeur (CGI art. 6-3, 196 B) : limites d'âge, majorité, abattement par personne rattachée (J51, complément au millésime publié).</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Millésime sans paramètres.</exception>
+    /// <exception cref="InvalidDataException">Fichier de paramètres invalide.</exception>
+    public static ParametresRattachement Rattachement(int millesime)
+        => ChargerRattachement(LireRessource(millesime, "rattachement", "Aucun paramètre de rattachement pour ce millésime."), millesime);
+
+    /// <summary>Seuil de recouvrement du solde à payer (CGI art. 1657, 2 : 12 €) (J52, complément au millésime publié).</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Millésime sans paramètres.</exception>
+    /// <exception cref="InvalidDataException">Fichier de paramètres invalide.</exception>
+    public static ParametresRecouvrement Recouvrement(int millesime)
+        => ChargerRecouvrement(LireRessource(millesime, "recouvrement", "Aucun paramètre de recouvrement pour ce millésime."), millesime);
 
     private static string LireRessource(int millesime, string fichier, string messageAbsent)
     {
@@ -179,6 +191,12 @@ public static class FabriqueParametres
         "dureeReportDeficits", "seuilCotisationsSocialesLoueursMeubles",
     };
 
+    private static readonly string[] ClesLmnpDeuxGroupes =
+    {
+        "seuilMicroBic", "seuilMicroTourismeClasse", "tauxAbattementMicroBic71", "tauxAbattementMicroBic50", "minimumAbattementMicroBic", "seuilLmp",
+        "dureeReportDeficits", "seuilCotisationsSocialesLoueursMeubles",
+    };
+
     private static readonly string[] ClesTaxeFonciere =
     {
         "fraisTfpbDegrevement", "fraisTfpbAssiette", "fraisTfpbTotal", "fraisGemapiDegrevement", "fraisGemapiAssiette", "fraisGemapiTotal",
@@ -211,6 +229,14 @@ public static class FabriqueParametres
         "tauxDeductionSalaires", "minimumDeductionSalaires", "plafondDeductionSalaires", "tauxAbattementPensions", "minimumAbattementPensions",
         "plafondAbattementPensions", "abattementSpecialMontant1", "abattementSpecialSeuil1", "abattementSpecialMontant2", "abattementSpecialSeuil2",
         "arrondiRevenuImposable",
+    };
+
+    private static readonly string[] ClesRecouvrement = { "seuilRecouvrementSolde" };
+
+    private static readonly string[] ClesRattachement =
+    {
+        "ageLimiteRattachement", "ageLimiteRattachementEtudes", "ageMajorite", "abattementRattachementParPersonne",
+        "forfaitHebergementEnfantMajeur", "coefficientForfaitHebergementEnfantMarie",
     };
 
     private static readonly string[] ClesDeductions = { "plafondPensionEnfantMajeur", "coefficientPlafondEnfantMarieOuChargeDeFamille" };
@@ -300,8 +326,22 @@ public static class FabriqueParametres
         }
     }
 
+    /// <summary>Clé de déclaration « sans objet » de cdhr.json : présente, le fichier est du schéma « CDHR sans objet » (revenus 2024) et ne porte que cette clé.</summary>
+    private const string CleCdhrSansObjet = "applicable";
+
     internal static ParametresCdhr ChargerCdhr(string json, int millesime, ParametreArrondi arrondi)
     {
+        if (ContientCle(json, CleCdhrSansObjet))
+        {
+            var sansObjet = LireParametres(json, "cdhr", millesime, new[] { CleCdhrSansObjet })(CleCdhrSansObjet);
+            if (sansObjet.Valeur != 0m)
+            {
+                throw new InvalidDataException($"cdhr.json : « {CleCdhrSansObjet} » ne peut valoir que 0 (CDHR sans objet pour le millésime).");
+            }
+
+            return ParametresCdhr.SansObjet(sansObjet.Source, arrondi);
+        }
+
         var lire = LireParametres(json, "cdhr", millesime, ClesCdhr);
         try
         {
@@ -312,6 +352,19 @@ public static class FabriqueParametres
         catch (ArgumentException ex)
         {
             throw new InvalidDataException("Paramètres de CDHR incohérents : " + ex.Message, ex);
+        }
+    }
+
+    /// <summary>Vrai si le JSON est un objet portant la clé (sans tenir compte de la casse) ; faux si le JSON est illisible (l'erreur est alors levée par la lecture stricte).</summary>
+    private static bool ContientCle(string json, string cle)
+    {
+        try
+        {
+            return JsonNode.Parse(json) is JsonObject racine && racine.Any(kv => string.Equals(kv.Key, cle, StringComparison.OrdinalIgnoreCase));
+        }
+        catch (JsonException)
+        {
+            return false;
         }
     }
 
@@ -371,11 +424,31 @@ public static class FabriqueParametres
 
     internal static ParametresLmnp ChargerLmnp(string json, int millesime)
     {
+        if (ContientCle(json, ClesLmnpDeuxGroupes[1]))
+        {
+            return ChargerLmnpDeuxGroupes(json, millesime);
+        }
+
         var lire = LireParametres(json, "lmnp", millesime, ClesLmnp);
         try
         {
             return new ParametresLmnp(
                 millesime, lire(ClesLmnp[0]), lire(ClesLmnp[1]), lire(ClesLmnp[2]), lire(ClesLmnp[3]), lire(ClesLmnp[4]), lire(ClesLmnp[5]), lire(ClesLmnp[6]), lire(ClesLmnp[7]));
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidDataException("Paramètres de location meublée incohérents : " + ex.Message, ex);
+        }
+    }
+
+    /// <summary>Schéma des revenus 2024 : deux groupes de taux (cas général 50 %, chambres d'hôtes et meublés de tourisme classés 71 %), sans seuil ni taux du tourisme non classé.</summary>
+    private static ParametresLmnp ChargerLmnpDeuxGroupes(string json, int millesime)
+    {
+        var c = ClesLmnpDeuxGroupes;
+        var lire = LireParametres(json, "lmnp", millesime, c);
+        try
+        {
+            return ParametresLmnp.DeuxGroupes(millesime, lire(c[0]), lire(c[1]), lire(c[2]), lire(c[3]), lire(c[4]), lire(c[5]), lire(c[6]), lire(c[7]));
         }
         catch (ArgumentException ex)
         {
@@ -429,15 +502,30 @@ public static class FabriqueParametres
         }
     }
 
+    /// <summary>Clé du schéma des revenus 2024 de reductions-credits.json : déclare la case 7UQ sans objet (valeur 0) ; remplace la clé du plafond cumulé 7UD + 7UQ.</summary>
+    private const string CleCase7UqExiste = "case7UqExiste";
+
+    private const string ClePlafond7Uq = "donsPlafondAidePersonnes7UQ";
+
+    private const string ClePlafond7Ud = "donsPlafondAidePersonnes7UD";
+
     internal static ParametresReductionsCredits ChargerReductionsCredits(string json, int millesime, ParametreArrondi arrondi)
     {
-        var lire = LireParametres(json, "reductions-credits", millesime, ClesReductionsCredits);
-        var p = ClesReductionsCredits.Select(lire).ToArray();
+        var sans7Uq = ContientCle(json, CleCase7UqExiste);
+        var cles = sans7Uq ? ClesReductionsCredits.Where(k => k != ClePlafond7Uq).Append(CleCase7UqExiste).ToArray() : ClesReductionsCredits;
+        var lire = LireParametres(json, "reductions-credits", millesime, cles);
+        if (sans7Uq && lire(CleCase7UqExiste).Valeur != 0m)
+        {
+            throw new InvalidDataException($"reductions-credits.json : « {CleCase7UqExiste} » ne peut valoir que 0 (case 7UQ sans objet pour le millésime).");
+        }
+
+        // Sans 7UQ, le plafond cumulé est celui de 7UD seul.
+        var p = ClesReductionsCredits.Select(k => lire(sans7Uq && k == ClePlafond7Uq ? ClePlafond7Ud : k)).ToArray();
         try
         {
             return new ParametresReductionsCredits(
                 p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8], p[9], p[10], p[11], p[12], p[13], p[14], p[15], p[16], p[17], p[18], p[19], p[20],
-                p[21], p[22], p[23], p[24], p[25], arrondi, millesime);
+                p[21], p[22], p[23], p[24], p[25], arrondi, millesime, !sans7Uq);
         }
         catch (ArgumentException ex)
         {
@@ -570,6 +658,32 @@ public static class FabriqueParametres
     {
         public decimal? Borne { get; set; }
         public decimal? Taux { get; set; }
+    }
+
+    internal static ParametresRecouvrement ChargerRecouvrement(string json, int millesime)
+    {
+        var lire = LireParametres(json, "recouvrement", millesime, ClesRecouvrement);
+        try
+        {
+            return new ParametresRecouvrement(lire(ClesRecouvrement[0]));
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidDataException("Paramètres de recouvrement incohérents : " + ex.Message, ex);
+        }
+    }
+
+    internal static ParametresRattachement ChargerRattachement(string json, int millesime)
+    {
+        var lire = LireParametres(json, "rattachement", millesime, ClesRattachement);
+        try
+        {
+            return new ParametresRattachement(lire(ClesRattachement[0]), lire(ClesRattachement[1]), lire(ClesRattachement[2]), lire(ClesRattachement[3]), lire(ClesRattachement[4]), lire(ClesRattachement[5]), millesime);
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidDataException("Paramètres de rattachement incohérents : " + ex.Message, ex);
+        }
     }
 
     internal static ParametresRevenuImposable ChargerRevenuImposable(string jsonAbattements, string jsonDeductions, int millesime)

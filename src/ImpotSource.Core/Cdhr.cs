@@ -57,6 +57,17 @@ public static class Cdhr
             throw new ArgumentOutOfRangeException(nameof(entree), entree.PersonnesACharge, "Le nombre de personnes à charge ne peut pas être négatif.");
         }
 
+        if (!parametres.Applicable)
+        {
+            // Millésime sans CDHR (revenus 2024) : aucune contribution, aucun calcul des éléments A et B.
+            var source = parametres.SourceSansObjet!;
+            var traceSansObjet = new List<LigneTrace>
+            {
+                new("Contribution différentielle sur les hauts revenus non applicable pour ce millésime : aucune CDHR", entree.Revenu, 0m, 0m, source.Reference),
+            };
+            return new ResultatCdhr(false, 0m, false, 0m, 0m, 0m, 0m, traceSansObjet);
+        }
+
         var commune = entree.ImpositionCommune;
         var revenu = entree.Revenu;
         var seuil = commune ? parametres.SeuilImpositionCommune : parametres.SeuilPersonneSeule;

@@ -1,8 +1,8 @@
 <Window x:Class="ImpotSource.App.FenetreEmpreinte"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Empreinte anonymisée d'un PDF de déclaration"
-        Width="1000" Height="680" MinWidth="720" MinHeight="420" ShowInTaskbar="False"
+        Title="Empreinte anonymisée d'un document PDF"
+        Width="960" Height="580" MinWidth="720" MinHeight="420" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" FontSize="14">
     <!-- DataContext : ApercuEmpreinte (Presentation), posé par DialoguesWindows. Le texte est en lecture seule ; rien n'est copié ni enregistré sans clic sur Copier ou Enregistrer…. Fermer est le bouton par défaut et Échap. -->
     <DockPanel Margin="16">
@@ -20,7 +20,7 @@
         </StackPanel>
 
         <TextBox Text="{Binding Texte, Mode=OneWay}" IsReadOnly="True" IsReadOnlyCaretVisible="True" FontFamily="Consolas, Courier New" FontSize="13"
-                 TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                 TextWrapping="Wrap" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
                  AutomationProperties.Name="Empreinte anonymisée du PDF" />
     </DockPanel>
 </Window>

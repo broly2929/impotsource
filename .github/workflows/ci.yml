@@ -53,6 +53,15 @@ jobs:
         shell: pwsh
         run: ./tools/publier-exe.ps1
 
+      # --- Captures d'écran (J42) : produites par tools/publier-exe.ps1 dans artifacts/captures ; un échec ou l'absence de fichiers ne fait jamais échouer le job. ---
+      - name: Captures d'écran (artefact du run, foyers fictifs)
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: captures-ecran-${{ steps.version.outputs.version }}
+          path: artifacts/captures
+          if-no-files-found: warn
+
       - name: Vérification des licences NuGet (paquets runtime compris)
         run: bash tools/verif-licences.sh
 

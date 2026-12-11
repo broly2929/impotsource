@@ -63,7 +63,7 @@ public static class ImpotFoyer
         }
 
         var categories = parametres.Categories;
-        var revenu = RevenuImposable.Calculer(foyer, parametres.RevenuImposable, categories);
+        var revenu = RevenuImposable.Calculer(foyer, parametres.RevenuImposable, categories, parametres.Rattachement);
         var rcm = revenu.Rcm!;
         var plusValues = revenu.PlusValues!;
         var impot = ImpotBrut.Calculer(revenu.RevenuImposable, foyer.Situation, parametres.Impot);
@@ -75,7 +75,8 @@ public static class ImpotFoyer
         var cehr = Cehr.Calculer(rfrRetenu, foyer.Situation, parametres.Cehr, lissage);
         var commune = foyer.Situation.Situation == SituationFamiliale.Marie;
         var abattementDividendes = Montants.Euro(categories.Rfr.CoefficientReintegrationAbattements.Valeur * rcm.Abattement);
-        var revenuCdhr = Math.Max(0m, rfrRetenu - abattementDividendes);
+        // Revenus 2024 : la CDHR n'existe pas (loi n° 2025-127, art. 10 IV A) ; son revenu de référence n'est pas calculé (le simulateur officiel n'affiche aucun champ de CDHR).
+        var revenuCdhr = parametres.Cdhr.Applicable ? Math.Max(0m, rfrRetenu - abattementDividendes) : 0m;
         var cehrRetraitee = Bareme.ArrondirImpot(cehr.ContributionDroitCommun, parametres.Cehr.Arrondi).Montant;
         var reductionsCredits = ReductionsCredits.Calculer(foyer, revenu, impot.ImpotApresDecote, parametres.ReductionsCredits);
         // V62a, V62b : B de la CDHR est calculé après les réductions et après les crédits J6 (le 2CK reste hors de B, V39).
@@ -84,7 +85,7 @@ public static class ImpotFoyer
         var impotRetenuDansB = reductionsCredits.ImpotApresReductions - reductionsCredits.TotalCredits + reductionsCredits.ExcedentPlafonnement;
         var cdhr = Cdhr.Calculer(
             new EntreeCdhr(
-                revenuCdhr, commune, foyer.Situation.EnfantsExclusifs + foyer.Situation.EnfantsResidenceAlternee,
+                revenuCdhr, commune, foyer.Situation.EnfantsExclusifs + foyer.Situation.EnfantsResidenceAlternee + foyer.NombrePersonnesRattachees,
                 impotRetenuDansB, cehrRetraitee, 0m, pfu.Montant),
             parametres.Cdhr);
 
@@ -109,13 +110,13 @@ public static class ImpotFoyer
         }
 
         trace.AddRange(Montants.Prefixer(cehr.Trace, "CEHR — "));
-        if (abattementDividendes > 0m)
+        if (parametres.Cdhr.Applicable && abattementDividendes > 0m)
         {
             trace.Add(new LigneTrace(
                 "CDHR — Revenu R = RFR − abattement de 40 % sur les dividendes (art. 224 II 1°)", rfrRetenu, 0m, revenuCdhr, parametres.Cdhr.SeuilPersonneSeule.Source.Reference));
         }
 
-        if (impotRetenuDansB != impot.ImpotApresDecote)
+        if (parametres.Cdhr.Applicable && impotRetenuDansB != impot.ImpotApresDecote)
         {
             trace.Add(new LigneTrace(
                 "CDHR — Impôt retenu dans B : barème après décote, réductions et crédits J6, plus l'excédent du plafonnement global des avantages fiscaux (non plafonné à 0 : cas V71, D22 ; excédent inclus : cas D8a, B33, D23)", impot.ImpotApresDecote, 0m, impotRetenuDansB,

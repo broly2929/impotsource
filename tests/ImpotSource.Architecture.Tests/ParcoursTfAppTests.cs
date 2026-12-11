@@ -17,7 +17,7 @@ public class ParcoursTfAppTests
 
     internal static readonly string[] Vues = ["VueCadreTaxeFonciere.xaml", "VueParcoursTaxeFonciere.xaml"];
 
-    private static readonly Regex Controle = new(@"<(?<type>TextBox|Button|ComboBox|CheckBox|Expander)(?=[\s/>])(?<attrs>[^>]*)>", RegexOptions.CultureInvariant);
+    private static readonly Regex Controle = new(@"<(?<type>TextBox|Button|ToggleButton|ComboBox|CheckBox|Expander)(?=[\s/>])(?<attrs>[^>]*)>", RegexOptions.CultureInvariant);
 
     private static int Position(string xaml, string morceau)
     {
@@ -55,10 +55,14 @@ public class ParcoursTfAppTests
     public void Le_cadre_porte_un_bouton_de_bascule_toujours_visible_et_deux_vues_exclusives_dont_la_vue_experte_existante()
     {
         var xaml = Source("VueCadreTaxeFonciere.xaml");
-        var bouton = Assert.Single(Controle.Matches(xaml), m => m.Groups["type"].Value == "Button").Value;
+        var bouton = Assert.Single(Controle.Matches(xaml), m => m.Groups["type"].Value == "Button" && m.Value.Contains("Click=\"SurBasculer\"", StringComparison.Ordinal)).Value;
         Assert.Contains("Content=\"{Binding LibelleBascule}\"", bouton, StringComparison.Ordinal);
         Assert.Contains("Click=\"SurBasculer\"", bouton, StringComparison.Ordinal);
-        Assert.Contains("AutomationProperties.Name=\"{Binding LibelleBascule}\"", bouton, StringComparison.Ordinal);
+        // J49 : nom accessible sans « _ » (NomBascule), infobulle et texte d'aide au nom de la vue (InfobulleBascule).
+        Assert.Contains("AutomationProperties.Name=\"{Binding NomBascule}\"", bouton, StringComparison.Ordinal);
+        Assert.DoesNotContain("AutomationProperties.Name=\"{Binding LibelleBascule}\"", bouton, StringComparison.Ordinal);
+        Assert.Contains("ToolTip=\"{Binding InfobulleBascule}\"", bouton, StringComparison.Ordinal);
+        Assert.Contains("AutomationProperties.HelpText=\"{Binding InfobulleBascule}\"", bouton, StringComparison.Ordinal);
         Assert.DoesNotContain("Visibility", bouton, StringComparison.Ordinal);
         Assert.DoesNotContain("IsEnabled", bouton, StringComparison.Ordinal);
         Assert.True(xaml.IndexOf("<Button", StringComparison.Ordinal) < xaml.IndexOf("<v:VueParcoursTaxeFonciere", StringComparison.Ordinal));
@@ -187,15 +191,20 @@ public class ParcoursTfAppTests
         Assert.Contains("ToolTip=\"{Binding InfobulleReprise}\"", bouton, StringComparison.Ordinal);
         Assert.Contains("ToolTipService.ShowOnDisabled=\"True\"", bouton, StringComparison.Ordinal);
         Assert.Contains("ReprendreDeLIr()", Source("VueParcoursTaxeFonciere.xaml.cs"), StringComparison.Ordinal);
-        Assert.Contains("Parcours.BasculerAideIntroduction()", Source("VueParcoursTaxeFonciere.xaml.cs"), StringComparison.Ordinal);
+        Assert.DoesNotContain("BasculerAideIntroduction", Source("VueParcoursTaxeFonciere.xaml.cs"), StringComparison.Ordinal);
     }
 
     [Fact]
     public void L_introduction_a_son_aide_repliable_par_un_bouton_point_d_interrogation_nomme()
     {
         var xaml = Source("VueParcoursTaxeFonciere.xaml");
-        var bouton = Controle.Matches(xaml).Single(c => c.Groups["type"].Value == "Button" && c.Value.Contains("SurAideIntroduction", StringComparison.Ordinal)).Value;
-        Assert.Contains("Content=\"?\"", bouton, StringComparison.Ordinal);
+        // J49 : ToggleButton du style commun lié à l'état du parcours (plus de Click ni de Content en dur).
+        var bouton = Controle.Matches(xaml).Single(c => c.Groups["type"].Value == "ToggleButton" && c.Value.Contains("AideIntroductionDepliee", StringComparison.Ordinal)).Value;
+        Assert.Contains("Style=\"{StaticResource BoutonAideChamp}\"", bouton, StringComparison.Ordinal);
+        Assert.Contains("IsChecked=\"{Binding Parcours.AideIntroductionDepliee, Mode=TwoWay}\"", bouton, StringComparison.Ordinal);
+        Assert.DoesNotContain("Click=", bouton, StringComparison.Ordinal);
+        Assert.DoesNotContain("Content=\"?\"", bouton, StringComparison.Ordinal);
+        Assert.DoesNotContain("SurAideIntroduction", xaml, StringComparison.Ordinal);
         Assert.Contains("AutomationProperties.Name=\"{Binding Parcours.NomAccessibleAideIntroduction}\"", bouton, StringComparison.Ordinal);
         Assert.Contains("{Binding Parcours.AideIntroductionDepliee, Converter={StaticResource BooleenVersVisibilite}}", xaml, StringComparison.Ordinal);
         Assert.DoesNotContain("Focusable=\"False\"", bouton, StringComparison.Ordinal);
@@ -340,7 +349,7 @@ public class ParcoursTfAppTests
             }
         }
 
-        Assert.Contains("BasculerAide()", Source("VueParcoursTaxeFonciere.xaml.cs"), StringComparison.Ordinal);
+        Assert.DoesNotContain("SurAide", Source("VueParcoursTaxeFonciere.xaml.cs"), StringComparison.Ordinal);
     }
 
     [Fact]

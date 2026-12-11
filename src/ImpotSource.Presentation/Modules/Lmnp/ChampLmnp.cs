@@ -48,9 +48,13 @@ public sealed class ChampLmnp : INotifyPropertyChanged
 
     private bool _obligatoire;
     private readonly bool _sansMention;
+    private string? _libelleAVerifier;
+    private readonly string _messageObligatoire;
 
-    internal ChampLmnp(string libelle, TypeChampLmnp type, string aide, bool obligatoire = false, int minimum = 0, int maximum = 9999, bool sansMention = false)
+    /// <param name="messageObligatoire">Message d'un champ obligatoire laissé vide (J55, D74 partie 2) : « Champ obligatoire. » par défaut ; propre au champ quand la saisie ne se devine pas (date de mise en service).</param>
+    internal ChampLmnp(string libelle, TypeChampLmnp type, string aide, bool obligatoire = false, int minimum = 0, int maximum = 9999, bool sansMention = false, string? messageObligatoire = null)
     {
+        _messageObligatoire = messageObligatoire ?? "Champ obligatoire.";
         _sansMention = sansMention;
         ArgumentException.ThrowIfNullOrWhiteSpace(aide);
         Libelle = libelle;
@@ -121,6 +125,7 @@ public sealed class ChampLmnp : INotifyPropertyChanged
             }
 
             _texte = value;
+            DefinirAVerifier(null);
             Valider();
             Notifier(nameof(Texte));
             Valide?.Invoke();
@@ -146,9 +151,42 @@ public sealed class ChampLmnp : INotifyPropertyChanged
     internal void Definir(string texte)
     {
         _texte = texte ?? string.Empty;
+        DefinirAVerifier(null);
         Valider();
         Notifier(nameof(Texte));
         Valide?.Invoke();
+    }
+
+    /// <summary>Vrai si la valeur vient d'un import de document et n'a pas encore été modifiée (J37, D56) ; jamais enregistré dans le fichier.</summary>
+    public bool AVerifier => _libelleAVerifier is not null;
+
+    /// <summary>« importé, à vérifier » tant que <see cref="AVerifier"/> est vrai ; vide sinon.</summary>
+    public string LibelleAVerifier => _libelleAVerifier ?? string.Empty;
+
+    /// <summary>Pose (libellé non nul) ou lève (null) la marque d'un import ; notifiée, sans revalidation ni effet sur le texte ni signal de modification, jamais enregistrée. Levée d'elle-même à la première modification du texte.</summary>
+    internal void DefinirAVerifier(string? libelle)
+    {
+        if (string.Equals(_libelleAVerifier, libelle, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        var etait = AVerifier;
+        _libelleAVerifier = libelle;
+        if (etait != AVerifier)
+        {
+            Notifier(nameof(AVerifier));
+        }
+
+        Notifier(nameof(LibelleAVerifier));
+    }
+
+    /// <summary>Message d'erreur que la saisie de ce texte donnerait (mêmes règles, champ essayé sur une copie) ; null si le texte serait accepté. N'écrit rien dans ce champ.</summary>
+    internal string? Verifier(string texte)
+    {
+        var essai = new ChampLmnp(Libelle, Type, Aide, _obligatoire, _minimum, _maximum, messageObligatoire: _messageObligatoire);
+        essai.Definir(texte);
+        return essai.Erreur;
     }
 
     /// <summary>Revalide après un changement d'obligation.</summary>
@@ -173,7 +211,7 @@ public sealed class ChampLmnp : INotifyPropertyChanged
 
         if (t.Length == 0)
         {
-            _erreur = Obligatoire ? "Champ obligatoire." : null;
+            _erreur = Obligatoire ? _messageObligatoire : null;
         }
         else
         {

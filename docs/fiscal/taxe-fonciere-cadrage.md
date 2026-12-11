@@ -461,3 +461,9 @@ Ce paragraphe complète les § 2.5, 2.9 et 2.10 sans les modifier ; il remplace,
 - **Codés en J27** : 1390 I (ASPA, ASI) ; extension AAH (BOFiP) ; 1391 I ; maintien 1390 II et 1391 II ; 1391 B ; seuils 1417 I métropole ; seuils 1417 II métropole pour une **mention** seulement.
 - **Reportés** : 1391 B ter (calcul) ; 1417 I bis ; seuils d'outre-mer ; veuvage (10-55-20 § 30) ; indivision successorale (10-55-10 § 140) ; 1391 B bis ; 1389 ; 1383.
 - Cas non sourcés ouverts : V138 à V144 (`a-verifier-simulateur.md`).
+
+## 12. Ajout du 2026-12-08 (J38) : correction de l'attribution des sources du § 6
+Le § 6 ci-dessus (écrit le 2026-12-02) reste en place ; il est complété sans être réécrit.
+- **Lignes « NON COUVERT » (base, taux, TEOM, frais, total à payer)** : la correspondance avec l'avis, annoncée comme « à établir sur un avis réel de Broly hors dépôt », a été établie en J38 sur le relevé des intitulés de l'avis 2026 par son propriétaire (aucun chiffre ; D57). Elle n'est toujours **pas sourcée** par une source admise (notice officielle introuvable le 2026-12-08) : ces lignes sont des faits de mise en page, pas des règles fiscales.
+- **RFR N-1 et nombre de parts** : le tableau les attribue à « art. 1417 IV, 194 » comme **source de lecture** ; ces articles fondent la règle (seuils, quotient familial), pas l'endroit où le contribuable lit la donnée. Ces deux données ne figurent **pas** sur l'avis de taxe foncière : elles se lisent sur l'**avis d'impôt sur le revenu** (import prévu en J39) ou se reprennent du module Impôt sur le revenu ; l'import de l'avis de taxe foncière (J38) ne les écrit jamais.
+- **Revenu net (article 1388)** : il n'a pas de ligne propre sur l'avis ; la base affichée par colonne peut différer du revenu net (exonération partielle, abattements, maintien). Il reste à la saisie (verificateur-fiscal, 2026-12-08).

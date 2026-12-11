@@ -18,6 +18,9 @@ public partial class VueModuleLmnp : UserControl
     private static T? Element<T>(object sender)
         where T : class => (sender as FrameworkElement)?.DataContext as T;
 
+    /// <summary>J50 : lien « module Impôt sur le revenu » du message de reprise, relayé à la commande du module.</summary>
+    private void SurLienReprise(object sender, RoutedEventArgs e) => Module?.AllerAuModuleIr();
+
     private void SurAjouterBien(object sender, RoutedEventArgs e) => Module?.AjouterBien();
 
     private void SurSupprimerBien(object sender, RoutedEventArgs e)
@@ -103,10 +106,13 @@ public partial class VueModuleLmnp : UserControl
     private static Window? _proprietaireAide;
     private static readonly OuvertureAide Ouverture = new(() => new FenetreAide { DataContext = _moduleAide, Owner = _proprietaireAide });
 
-    private void SurOuvrirAide(object sender, RoutedEventArgs e)
+    private void SurOuvrirAide(object sender, RoutedEventArgs e) => OuvrirAide(Module, Window.GetWindow(this));
+
+    /// <summary>Ouvre la fenêtre d'aide (J23c, D45), aussi depuis le bouton « Ouvrir le guide » de la barre du module (J49) : la même instance unique.</summary>
+    internal static void OuvrirAide(ModuleLmnp? module, Window? proprietaire)
     {
-        _moduleAide = Module;
-        _proprietaireAide = Window.GetWindow(this);
+        _moduleAide = module;
+        _proprietaireAide = proprietaire;
         Ouverture.Ouvrir();
     }
 }

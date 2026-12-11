@@ -49,9 +49,9 @@ public abstract class ElementSaisie : INotifyPropertyChanged
     /// <summary>Champs de l'élément, avec leur contexte d'erreur.</summary>
     internal abstract IEnumerable<(string Contexte, ChampLmnp Champ)> Champs { get; }
 
-    internal ChampLmnp Nouveau(string libelle, TypeChampLmnp type, string aide, bool obligatoire = false, int minimum = 0, int maximum = 9999, bool sansMention = false)
+    internal ChampLmnp Nouveau(string libelle, TypeChampLmnp type, string aide, bool obligatoire = false, int minimum = 0, int maximum = 9999, bool sansMention = false, string? messageObligatoire = null)
     {
-        var champ = new ChampLmnp(libelle, type, aide, obligatoire, minimum, maximum, sansMention);
+        var champ = new ChampLmnp(libelle, type, aide, obligatoire, minimum, maximum, sansMention, messageObligatoire);
         champ.Modifie += Signaler;
         return champ;
     }
@@ -113,7 +113,7 @@ public sealed class ImmobilisationSaisie : ElementSaisie
         Libelle = Nouveau("Libellé", TypeChampLmnp.Texte, AideChampsLmnp.LibelleImmobilisation, obligatoire: true);
         Valeur = Nouveau(LibelleValeur, TypeChampLmnp.Montant, AideChampsLmnp.ValeurOrigine, obligatoire: true);
         DureeAnnees = Nouveau("Durée d'amortissement (années)", TypeChampLmnp.Entier, AideChampsLmnp.DureeAmortissement, obligatoire: true, minimum: 1);
-        MiseEnService = Nouveau("Date de mise en service", TypeChampLmnp.Date, AideChampsLmnp.MiseEnService, obligatoire: true);
+        MiseEnService = Nouveau("Date de mise en service", TypeChampLmnp.Date, AideChampsLmnp.MiseEnService, obligatoire: true, messageObligatoire: AideChampsLmnp.MessageDateMiseEnServiceObligatoire);
         Sortie = Nouveau("Date de sortie", TypeChampLmnp.Date, AideChampsLmnp.DateSortie);
         DeductionDuree = new DeductionDuree(this);
     }
@@ -256,6 +256,7 @@ public sealed class TitulaireSaisie : ElementSaisie
     {
         Titulaire = titulaire;
         ChargesNonAfferentes = Liste<ChargeSaisie>();
+        ChargesNonAfferentes.CollectionChanged += (_, _) => Notifier(nameof(AucuneChargeNonAfferente));
     }
 
     public TitulaireLmnp Titulaire { get; }
@@ -274,6 +275,12 @@ public sealed class TitulaireSaisie : ElementSaisie
 
     /// <summary>Charges de l'activité non afférentes aux biens (comptabilité, honoraires, domiciliation) : déductibles hors limite de l'art. 39 C.</summary>
     public ObservableCollection<ChargeSaisie> ChargesNonAfferentes { get; }
+
+    /// <summary>Vrai tant qu'aucune charge non afférente n'est saisie (J46, C6).</summary>
+    public bool AucuneChargeNonAfferente => ChargesNonAfferentes.Count == 0;
+
+    /// <summary>Texte de l'état vide de la liste des charges non afférentes.</summary>
+    public string TexteAucuneChargeNonAfferente => TextesEtatsVidesLmnp.AucuneChargeNonAfferente;
 
     public ChargeSaisie AjouterCharge()
     {
@@ -300,7 +307,7 @@ public sealed class BienSaisie : ElementSaisie
     internal BienSaisie(int exercice)
     {
         _exercice = exercice;
-        Libelle = Nouveau("Libellé du bien", TypeChampLmnp.Texte, AideChampsLmnp.LibelleBien, obligatoire: true);
+        Libelle = Nouveau("Libellé du logement", TypeChampLmnp.Texte, AideChampsLmnp.LibelleBien, obligatoire: true);
         DateAcquisition = Nouveau("Date d'acquisition", TypeChampLmnp.Date, AideChampsLmnp.DateAcquisition);
         FraisAcquisition = Nouveau("Frais d'acquisition", TypeChampLmnp.Montant, AideChampsLmnp.FraisAcquisition);
         DebutLocation = Nouveau("Début de la période de location", TypeChampLmnp.Date, AideChampsLmnp.DebutLocation);
@@ -322,12 +329,15 @@ public sealed class BienSaisie : ElementSaisie
             }
 
             ActualiserCasParticuliers();
+            Notifier(nameof(AucuneImmobilisation));
         };
         DateCession.Valide += RevaliderMisesEnService;
         DateCession.Valide += ActualiserCasParticuliers;
         ValeurLocative.Valide += ActualiserCasParticuliers;
         Charges = Liste<ChargeSaisie>();
+        Charges.CollectionChanged += (_, _) => Notifier(nameof(AucuneCharge));
         Differes = Liste<DiffereSaisie>();
+        Differes.CollectionChanged += (_, _) => Notifier(nameof(AucunDiffere));
     }
 
     public ChampLmnp Libelle { get; }
@@ -440,13 +450,13 @@ public sealed class BienSaisie : ElementSaisie
     /// </summary>
     public string NoteImmobilisations =>
         "La valeur d'origine comprend la TVA, sauf la part que vous avez le droit de déduire (BOI-BIC-AMT-10-30-30-10 § 20, 60, 90). " +
-        "Si vous possédiez le bien avant de le louer en meublé : saisir la valeur réelle à la date d'inscription à l'actif, ventilée entre terrain et construction à cette date " +
-        "(BOI-BIC-AMT-10-30-30-10 § 480 à 500 ; cas V131), et non une valeur restante (VNC).";
+        "Si vous possédiez le logement avant de le louer en meublé : saisir la valeur réelle à la date d'inscription à l'actif, ventilée entre terrain et construction à cette date " +
+        "(BOI-BIC-AMT-10-30-30-10 § 480 à 500 ; cas V131), et non la valeur nette comptable (VNC).";
 
     /// <summary>V130 : une immobilisation ne peut pas être mise en service le jour de la cession du bien ni après (la veille est admise).</summary>
     private string? ControleMiseEnService(DateOnly miseEnService) =>
         DateCession.Date is { } cession && miseEnService >= cession
-            ? "La mise en service doit être antérieure à la date de cession du bien (" + cession.ToString("dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture) + ")."
+            ? "La mise en service doit être antérieure à la date de cession du logement (" + cession.ToString("dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture) + ")."
             : null;
 
     private void RevaliderMisesEnService()
@@ -457,7 +467,33 @@ public sealed class BienSaisie : ElementSaisie
         }
     }
 
+    /// <summary>Immobilisation nommée dans un message d'erreur : son rang et, s'il est saisi, son libellé (« Immobilisation 2 « Constructions » »).</summary>
+    private static string NomImmobilisation(int rang, ImmobilisationSaisie immobilisation)
+    {
+        var libelle = immobilisation.Libelle.Texte.Trim();
+        var base_ = $"Immobilisation {rang + 1}";
+        return libelle.Length == 0 ? base_ : $"{base_} « {libelle} »";
+    }
+
     public ObservableCollection<ChargeSaisie> Charges { get; }
+
+    /// <summary>Vrai tant que le logement n'a aucune immobilisation (J46, C6).</summary>
+    public bool AucuneImmobilisation => Immobilisations.Count == 0;
+
+    /// <summary>Vrai tant que le logement n'a aucune charge (J46, C6).</summary>
+    public bool AucuneCharge => Charges.Count == 0;
+
+    /// <summary>Vrai tant que le logement n'a aucun stock différé (J46, C6).</summary>
+    public bool AucunDiffere => Differes.Count == 0;
+
+    /// <summary>Texte de l'état vide des immobilisations.</summary>
+    public string TexteAucuneImmobilisation => TextesEtatsVidesLmnp.AucuneImmobilisation;
+
+    /// <summary>Texte de l'état vide des charges.</summary>
+    public string TexteAucuneCharge => TextesEtatsVidesLmnp.AucuneCharge;
+
+    /// <summary>Texte de l'état vide des stocks différés.</summary>
+    public string TexteAucunDiffere => TextesEtatsVidesLmnp.AucunDiffere;
 
     /// <summary>Stock d'amortissements différés repris au début de l'exercice, par année d'origine.</summary>
     public ObservableCollection<DiffereSaisie> Differes { get; }
@@ -468,6 +504,9 @@ public sealed class BienSaisie : ElementSaisie
         Immobilisations.Add(immobilisation);
         return immobilisation;
     }
+
+    /// <summary>Ajoute une immobilisation fabriquée par <see cref="ModuleLmnp.CreerImmobilisation"/> (import d'une liasse : créée seulement au clic sur « Appliquer »).</summary>
+    internal void AjouterImmobilisationCreee(ImmobilisationSaisie immobilisation) => Immobilisations.Add(immobilisation);
 
     public bool SupprimerImmobilisation(ImmobilisationSaisie immobilisation) => Immobilisations.Remove(immobilisation);
 
@@ -496,7 +535,7 @@ public sealed class BienSaisie : ElementSaisie
             ("Date de cession", DateCession), ("Loyers de l'année", Loyers), ("Valeur locative", ValeurLocative),
             ("Cumul du comptable", CumulComptable),
         }
-        .Concat(Sous("Immobilisation", Immobilisations))
+        .Concat(Immobilisations.SelectMany((e, i) => e.Champs.Select(c => ($"{NomImmobilisation(i, e)} — {c.Contexte}", c.Champ))))
         .Concat(Sous("Charge", Charges))
         .Concat(Sous("Différé repris", Differes));
 }

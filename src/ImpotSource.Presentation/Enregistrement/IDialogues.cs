@@ -1,6 +1,7 @@
 using System.Text;
 using ImpotSource.Presentation.Import;
 using ImpotSource.Presentation.Import.Empreinte;
+using ImpotSource.Presentation.Import.Relecture;
 
 namespace ImpotSource.Presentation.Enregistrement;
 
@@ -44,6 +45,18 @@ public interface IDialogues
     /// choisit « Appliquer » ; faux pour « Annuler » (rien n'est appliqué).
     /// </summary>
     bool AfficherRevueImport(RevueImport revue);
+
+    /// <summary>
+    /// Écran de relecture d'un document importé (J36, D53) : en-tête, une ligne par poste avec valeur modifiable et case « retenir » (<see cref="RelectureImport"/>). Vrai seulement si l'utilisateur
+    /// choisit « Appliquer » (désactivé tant que rien n'est coché) ; faux pour « Annuler » : rien n'est écrit.
+    /// </summary>
+    bool AfficherRelectureImport(RelectureImport relecture);
+
+    /// <summary>
+    /// Confirmation du remplacement d'une valeur non vide par une valeur importée différente (J36) : champ (libellé de la vue experte), ancienne et nouvelle valeur ; vrai seulement si l'utilisateur accepte
+    /// (refus : ce champ n'est pas écrit).
+    /// </summary>
+    bool ConfirmerRemplacement(string libelleChamp, string ancienne, string nouvelle);
 
     /// <summary>
     /// Choix du fichier <c>.txt</c> où enregistrer l'empreinte anonymisée (D34), dialogue ouvert dans <paramref name="dossierInitial"/> (D31) avec <paramref name="nomSuggere"/> ; null si annulé.

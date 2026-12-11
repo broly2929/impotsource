@@ -63,6 +63,15 @@ public sealed class ParcoursIr : ParcoursBase
     /// <summary>Renvoi affiché quand la réponse à la question sur la location meublée est « oui » ; vide sinon.</summary>
     public string RenvoiLocationMeublee => this[nameof(IdQuestionIr.M1)].Reponse == "oui" ? DefinitionsParcoursIr.RenvoiLocationMeublee : string.Empty;
 
+    /// <summary>Renvoi de la location meublée en cinq segments (J50) : texte, lien vers le module, texte, lien vers l'onglet de la vue experte, point ; remis bout à bout ils redonnent le renvoi.</summary>
+    public TexteAvecLiens SegmentsRenvoiLocationMeublee { get; } = TexteAvecLiens.Decouper(DefinitionsParcoursIr.RenvoiLocationMeublee, DefinitionsParcoursIr.LienModuleLocationMeublee, DefinitionsParcoursIr.LienOngletLocationMeublee);
+
+    /// <summary>Premier lien du renvoi : le parcours du module Location meublée.</summary>
+    public DestinationRenvoi DestinationModuleLocationMeublee { get; } = new(Modules.Lmnp.ModuleLmnp.IdentifiantLmnp, VueRenvoi.Parcours);
+
+    /// <summary>Second lien du renvoi : la vue experte de l'IR, onglet « Location meublée ».</summary>
+    public DestinationRenvoi DestinationOngletLocationMeublee { get; } = new(Modules.Ir.ModuleIr.IdentifiantIr, VueRenvoi.Experte, MainViewModel.OngletLocationMeublee);
+
     /// <summary>Section « Prélèvement à la source » : retenue, puis acomptes.</summary>
     public SectionParcours SectionPas => Section(nameof(IdSectionIr.Pas));
 

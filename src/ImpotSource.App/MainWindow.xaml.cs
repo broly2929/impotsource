@@ -21,6 +21,12 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        // Taille d'ouverture (J43) : 90 % de la zone de travail de l'écran principal, calculée par Presentation ; l'outil de captures impose ensuite sa propre taille.
+        var taille = TailleOuverture.Calculer(SystemParameters.WorkArea.Width, SystemParameters.WorkArea.Height);
+        MinWidth = taille.LargeurMinimale;
+        MinHeight = taille.HauteurMinimale;
+        Width = taille.Largeur;
+        Height = taille.Hauteur;
         var coquille = new Coquille();
         _coquille = coquille;
         _document = coquille.AttacherDocument(new StockageLocal(DossierDocuments()), new ProtectionDpapi(), new DialoguesWindows(this), new PressePapiersWindows());

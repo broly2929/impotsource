@@ -35,7 +35,7 @@ public class ModuleIrParcoursTests
         var m = Module(out _);
         Assert.True(m.VueParcoursActive);
         Assert.False(m.VueExperteActive);
-        Assert.Equal("Vue experte", m.LibelleBascule);
+        Assert.Equal("Afficher _toutes les cases", m.LibelleBascule);
     }
 
     [Fact]
@@ -51,7 +51,7 @@ public class ModuleIrParcoursTests
         m.BasculerVersVueExperte();
         Assert.False(m.VueParcoursActive);
         Assert.True(m.VueExperteActive);
-        Assert.Equal("Parcours par questions", m.LibelleBascule);
+        Assert.Equal("Revenir aux _questions", m.LibelleBascule);
         Assert.Contains(nameof(ModuleIr.VueParcoursActive), noms);
         Assert.Contains(nameof(ModuleIr.LibelleBascule), noms);
         noms.Clear();
@@ -60,7 +60,7 @@ public class ModuleIrParcoursTests
 
         m.BasculerVersParcours();
         Assert.True(m.VueParcoursActive);
-        Assert.Equal("Vue experte", m.LibelleBascule);
+        Assert.Equal("Afficher _toutes les cases", m.LibelleBascule);
         Assert.Contains(nameof(ModuleIr.VueExperteActive), noms);
         Assert.Equal(avant, OutilsParcours.Textes(vm.Formulaire));
         Assert.Same(lignes, vm.Lignes);

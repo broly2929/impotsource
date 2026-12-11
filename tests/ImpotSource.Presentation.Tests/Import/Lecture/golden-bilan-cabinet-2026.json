@@ -1,0 +1,31 @@
+{
+  "FoyerFictif": true,
+  "Descripteur": "bilan-cabinet-2026",
+  "Version": 1,
+  "Millesime": 2025,
+  "Source": "PDF fictif de 18 pages généré en mémoire par BilanCabinetFictif.Pdf() (positions, titres, intercalaires, sommaire, pages détaillées et glyphe Type3 relevés sur la forme d'une empreinte ; noms, libellés et montants inventés, foyer fictif du guide G4 ; aucun texte copié d'un document réel)",
+  "Pages": {
+    "garde": 1,
+    "bilan-actif": 4,
+    "compte-resultat": 7,
+    "compte-resultat-suite": 8
+  },
+  "Valeurs": [
+    { "Poste": "terrains-brut", "Champ": "lmnp.cabinet.terrainBrut", "Valeur": 18000, "Confiance": "AVerifier", "Page": 4 },
+    { "Poste": "terrains-net", "Champ": null, "Valeur": 18000, "Confiance": "AVerifier", "Page": 4 },
+    { "Poste": "constructions-brut", "Champ": "lmnp.cabinet.constructionsBrut", "Valeur": 72000, "Confiance": "AVerifier", "Page": 4 },
+    { "Poste": "constructions-amortissements", "Champ": null, "Valeur": 7920, "Confiance": "AVerifier", "Page": 4 },
+    { "Poste": "constructions-net", "Champ": null, "Valeur": 64080, "Confiance": "AVerifier", "Page": 4 },
+    { "Poste": "production-vendue-services", "Champ": null, "Valeur": 7200, "Confiance": "AVerifier", "Page": 7 },
+    { "Poste": "total-produits-exploitation", "Champ": null, "Valeur": 7200, "Confiance": "AVerifier", "Page": 7 },
+    { "Poste": "impots-taxes", "Champ": null, "Valeur": 700, "Confiance": "AVerifier", "Page": 7 },
+    { "Poste": "dotations-amortissements", "Champ": "lmnp.cabinet.dotationAmortissements", "Valeur": 1440, "Confiance": "AVerifier", "Page": 7 },
+    { "Poste": "autres-charges", "Champ": null, "Valeur": 410, "Confiance": "AVerifier", "Page": 7 },
+    { "Poste": "total-charges-exploitation", "Champ": null, "Valeur": 3060, "Confiance": "AVerifier", "Page": 7 },
+    { "Poste": "total-charges-financieres", "Champ": null, "Valeur": 125, "Confiance": "AVerifier", "Page": 7 },
+    { "Poste": "resultat-exercice", "Champ": null, "Valeur": 3240, "Confiance": "AVerifier", "Page": 8 }
+  ],
+  "Controles": [
+    { "Id": "constructions-brut-moins-amortissements", "Evaluable": true, "Reussi": true, "SommeTermes": 64080, "Tolerance": 0, "Informatif": true }
+  ]
+}

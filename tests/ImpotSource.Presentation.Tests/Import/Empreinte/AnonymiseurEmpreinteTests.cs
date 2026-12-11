@@ -12,21 +12,38 @@ public class AnonymiseurEmpreinteTests
     private static string A(string ligne) => AnonymiseurEmpreinte.Anonymiser(D(ligne));
 
     [Theory]
-    [InlineData("12 345", "99 999")]
-    [InlineData("0123456789", "9999999999")]
-    [InlineData("<U+0661><U+0662><U+0663>", "999")]            // chiffres arabes (Nd)
-    [InlineData("<U+0967><U+0968>", "99")]                    // chiffres devanagari (Nd)
-    [InlineData("<U+FF11><U+FF12>", "99")]                    // chiffres pleine chasse (Nd)
-    [InlineData("<U+00B2><U+00B3>", "99")]                    // exposants (No)
-    [InlineData("<U+00BD>", "9")]                           // fraction (No)
-    [InlineData("<U+216B>", "9")]                           // chiffre romain (Nl)
-    [InlineData("12,50", "99,99")]
-    public void Tout_chiffre_Unicode_devient_9_et_la_ponctuation_est_conservee(string entree, string attendu) => Assert.Equal(D(attendu), A(entree));
+    [InlineData("12 345", "{N}")]
+    [InlineData("0123456789", "{N}")]
+    [InlineData("7", "{N}")]
+    [InlineData("<U+0661><U+0662><U+0663>", "{N}")]            // chiffres arabes (Nd)
+    [InlineData("<U+0967><U+0968>", "{N}")]                    // chiffres devanagari (Nd)
+    [InlineData("<U+FF11><U+FF12>", "{N}")]                    // chiffres pleine chasse (Nd)
+    [InlineData("<U+00B2><U+00B3>", "{N}")]                    // exposants (No)
+    [InlineData("<U+00BD>", "{N}")]                           // fraction (No)
+    [InlineData("<U+216B>", "{N}")]                           // chiffre romain (Nl)
+    [InlineData("12,50", "{N},{N}")]
+    [InlineData("1 234,56", "{N},{N}")]
+    [InlineData("(1 234,56) €", "({N},{N}) €")]
+    [InlineData("-1234", "-{N}")]
+    [InlineData("+12", "+{N}")]
+    [InlineData("31/07/2026", "{N}/{N}/{N}")]
+    [InlineData("31.07.2026", "{N}")]
+    [InlineData("1.234.567", "{N}")]
+    [InlineData("1<U+00A0>234<U+202F>567", "{N}")]
+    [InlineData("1<U+2009>234<U+2003>567<U+3000>8", "{N}")]
+    [InlineData("12 3A", "{N} X")]
+    [InlineData("12 345 rue", "{N} X")]
+    [InlineData("12, 345", "{N}, {N}")]
+    [InlineData("12 .", "{N} .")]
+    [InlineData("12 - 34", "{N} - {N}")]
+    [InlineData("1AJ 12 345", "1AJ {N}")]
+    [InlineData("06 12 34 56 78", "{N}")]
+    public void Toute_suite_de_chiffres_devient_le_jeton_N_et_la_virgule_decimale_reste_visible(string entree, string attendu) => Assert.Equal(D(attendu), A(entree));
 
     [Fact]
     public void Une_ligne_de_case_garde_le_code_et_les_mots_du_referentiel_et_masque_le_montant()
     {
-        Assert.Equal("1AJ Salaires - Déclarant 9 : 99 999", A("1AJ Salaires - Déclarant 1 : 12 345"));
+        Assert.Equal("1AJ Salaires - Déclarant {N} : {N}", A("1AJ Salaires - Déclarant 1 : 12 345"));
     }
 
     [Theory]
@@ -40,27 +57,28 @@ public class AnonymiseurEmpreinteTests
     [Theory]
     [InlineData("Dupont Jean", "X X")]
     [InlineData("Jean-Pierre", "X-X")]
-    [InlineData("1 rue des Lilas", "9 X des X")]
+    [InlineData("1 rue des Lilas", "{N} X des X")]
     [InlineData("abcdefghijklmnopqrstuvwxyz", "X")]
     [InlineData("ÉLODIE", "X")]
     [InlineData("<U+0414><U+043C><U+0438><U+0442><U+0440><U+0438><U+0439>", "X")]   // cyrillique
     [InlineData("<U+5C71><U+7530>", "X")]                                  // CJK
     [InlineData("jean.dupont@exemple.invalid", "X.X@X.X")]
-    [InlineData("06 12 34 56 78", "99 99 99 99 99")]
-    [InlineData("12/03/1980", "99/99/9999")]
+    [InlineData("12/03/1980", "{N}/{N}/{N}")]
     public void Tout_mot_hors_liste_blanche_devient_un_seul_X(string entree, string attendu) => Assert.Equal(D(attendu), A(entree));
 
     [Theory]
-    [InlineData("AB12CD", "X99X")]
-    [InlineData("le12", "X99")]
-    [InlineData("12le", "99X")]
-    [InlineData("1AJ12", "9X99")]
-    [InlineData("K1Q2", "X9X9")]
-    [InlineData("2A004", "9X999")]
-    [InlineData("A1B2C3", "X9X9X9")]
+    [InlineData("AB12CD", "X")]
+    [InlineData("le12", "X")]
+    [InlineData("12le", "X")]
+    [InlineData("1AJ12", "X")]
+    [InlineData("K1Q2", "X")]
+    [InlineData("2A004", "X")]
+    [InlineData("A1B2C3", "X")]
+    [InlineData("FR76", "X")]
+    [InlineData("FR76 3000 6000", "X {N}")]
     [InlineData("J.", "J.")]
-    [InlineData("J.2", "J.9")]
-    public void Un_mot_mixte_non_admis_ne_garde_aucune_lettre(string entree, string attendu) => Assert.Equal(D(attendu), A(entree));
+    [InlineData("J.2", "J.{N}")]
+    public void Un_jeton_mixte_non_admis_devient_un_seul_X(string entree, string attendu) => Assert.Equal(D(attendu), A(entree));
 
     [Fact]
     public void La_ponctuation_et_les_symboles_admis_sont_recopies()
@@ -71,8 +89,8 @@ public class AnonymiseurEmpreinteTests
     }
 
     [Theory]
-    [InlineData("12<U+00A0>345", "99{U+00A0}999")]
-    [InlineData("12<U+202F>345", "99{U+202F}999")]
+    [InlineData("k<U+00A0>q", "X{U+00A0}X")]
+    [InlineData("k<U+202F>q", "X{U+202F}X")]
     [InlineData("k\tq", "X{U+0009}X")]
     [InlineData("k<U+2003>q", "X{U+2003}X")]
     [InlineData("k<U+3000>q", "X{U+3000}X")]
@@ -83,8 +101,9 @@ public class AnonymiseurEmpreinteTests
     [InlineData("\U0001F600", "?")]               // émoji : une paire de substitution, un seul « ? »
     [InlineData("k\U0001F600q", "X?X")]
     [InlineData("\U0001F600\U0001F600", "??")]
-    [InlineData("[x=12]", "?X=99?")]
-    [InlineData("{U+00A0}", "?X+99X9?")]
+    [InlineData("[x=12]", "?X={N}?")]
+    [InlineData("{U+00A0}", "?X+X?")]
+    [InlineData("{N}", "?N?")]
     [InlineData("k<U+200B>q", "X?X")]               // espace de largeur nulle (Cf)
     [InlineData("k\u0000q", "X?X")]
     [InlineData("k\nq", "X?X")]
@@ -101,12 +120,12 @@ public class AnonymiseurEmpreinteTests
     }
 
     [Theory]
-    [InlineData("<U+00D8>DA 1980", "<U+00D8>DA 9999")]
+    [InlineData("<U+00D8>DA 1980", "<U+00D8>DA {N}")]
     [InlineData("<U+00F8>da", "<U+00F8>da")]
     [InlineData("<U+00D8>AL", "<U+00D8>AL")]
     [InlineData("<U+00D8>XYZW", "X")]
     [InlineData("<U+00D8>", "X")]
-    [InlineData("<U+00D8>IF 12", "X 99")]
+    [InlineData("<U+00D8>IF 12", "X {N}")]
     public void O_barre_vaut_zero_pour_la_seule_comparaison_avec_les_codes_admis_D34(string entree, string attendu) => Assert.Equal(D(attendu), A(entree));
 
     [Fact]
@@ -141,6 +160,8 @@ public class AnonymiseurEmpreinteTests
             "janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre",
             "rue", "avenue", "boulevard", "chemin", "allee", "impasse", "place", "route", "quai", "cours", "square", "lotissement", "batiment", "appartement", "etage", "escalier",
             "avance", "plan", "garde", "source", "direct", "general", "page", "pages",
+            // J36 : mots retirés de la liste MotsAvisEtBilans (nom de lieu) et mots de lieu ou de voie qui ne doivent jamais entrer.
+            "somme", "hauts", "france", "paris", "monsieur", "madame", "mademoiselle", "cite", "residences", "zone", "hameau", "villa", "passage", "ruelle", "chaussee", "cedex",
         ];
         foreach (var mot in exclus)
         {
@@ -148,6 +169,19 @@ public class AnonymiseurEmpreinteTests
         }
 
         Assert.Contains("residence", VocabulaireEmpreinte.Complet);
+    }
+
+    [Fact]
+    public void Les_mots_d_avis_et_de_bilans_forment_une_liste_separee_versionnee_et_sans_doublon_ni_mot_exclu()
+    {
+        Assert.Equal(1, VocabulaireEmpreinte.VersionMotsAvisEtBilans);
+        Assert.Equal(VocabulaireEmpreinte.MotsAvisEtBilans.Count, VocabulaireEmpreinte.MotsAvisEtBilans.Select(VocabulaireEmpreinte.Cle).Distinct().Count());
+        foreach (var mot in new[] { "Taxe", "foncière", "Terrains", "Constructions", "bilan", "amortissements", "GEMAPI", "TEOM" })
+        {
+            Assert.Contains(VocabulaireEmpreinte.Cle(mot), VocabulaireEmpreinte.Complet);
+        }
+
+        Assert.All(VocabulaireEmpreinte.MotsAvisEtBilans, m => Assert.DoesNotContain(VocabulaireEmpreinte.Cle(m), VocabulaireEmpreinte.MotsDeStructure.Select(VocabulaireEmpreinte.Cle)));
     }
 
     [Fact]
@@ -185,7 +219,7 @@ public class AnonymiseurEmpreinteTests
     [Fact]
     public void Une_ligne_ordinaire_de_page_ne_conserve_plus_page_ni_pages()
     {
-        Assert.Equal("X X 9", A("Page Pages 1"));
+        Assert.Equal("X X {N}", A("Page Pages 1"));
     }
 
     [Fact]

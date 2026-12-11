@@ -9,7 +9,7 @@ public class OngletsLmnpTests
     public void Les_groupes_sont_Saisie_Resultats_Aide_dans_cet_ordre()
     {
         Assert.Equal(["Saisie", "Résultats", "Aide"], OngletsLmnp.Groupes.Select(g => g.Nom));
-        Assert.Equal(["Biens", "Titulaires", "Reprise de l'année précédente"], OngletsLmnp.Groupes[0].Onglets);
+        Assert.Equal(["Logements", "Titulaires", "Reprise de l'année précédente"], OngletsLmnp.Groupes[0].Onglets);
         Assert.Equal(["Résultat", "Cumul des amortissements et 2033-C", "Suivi des différés", "Reprise pour l'année suivante", "Trace", "Mentions"], OngletsLmnp.Groupes[1].Onglets);
         Assert.Equal(["Aide"], OngletsLmnp.Groupes[2].Onglets);
         Assert.True(OngletsLmnp.Groupes[0].AvecRepere);
@@ -30,7 +30,7 @@ public class OngletsLmnpTests
     public void L_ordre_complet_avec_reperes_de_groupe_est_celui_de_l_ecran()
     {
         Assert.Equal(
-            ["Saisie", "Biens", "Titulaires", "Reprise de l'année précédente", "Résultats", "Résultat", "Cumul des amortissements et 2033-C", "Suivi des différés", "Reprise pour l'année suivante", "Trace", "Mentions", "Aide"],
+            ["Saisie", "Logements", "Titulaires", "Reprise de l'année précédente", "Résultats", "Résultat", "Cumul des amortissements et 2033-C", "Suivi des différés", "Reprise pour l'année suivante", "Trace", "Mentions", "Aide"],
             OngletsLmnp.EnTetesDansLOrdre());
     }
 

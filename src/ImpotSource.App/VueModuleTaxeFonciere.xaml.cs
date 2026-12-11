@@ -27,17 +27,15 @@ public partial class VueModuleTaxeFonciere : UserControl
     private static Window? _proprietaireAide;
     private static readonly OuvertureAide Ouverture = new(() => new FenetreAideTaxeFonciere { DataContext = _moduleAide, Owner = _proprietaireAide });
 
-    private void Ouvrir(IChampAvecAide? champ)
+    /// <summary>Bouton « Ouvrir l'aide dans une fenêtre » : aide générale, aucun élément mis en évidence (les « ? » des champs déplient leur texte sous le champ et n'ouvrent plus de fenêtre, J49).</summary>
+    private void SurOuvrirAideGenerale(object sender, RoutedEventArgs e) => OuvrirAideGenerale(Module, Window.GetWindow(this));
+
+    /// <summary>Ouvre la fenêtre d'aide avec l'aide générale, aussi depuis le bouton « Ouvrir le guide » de la barre du module (J49) : la même instance unique.</summary>
+    internal static void OuvrirAideGenerale(ModuleTaxeFonciere? module, Window? proprietaire)
     {
-        _moduleAide = Module;
-        _proprietaireAide = Window.GetWindow(this);
-        Module?.SelectionnerAide(champ);
+        _moduleAide = module;
+        _proprietaireAide = proprietaire;
+        module?.SelectionnerAide(null);
         Ouverture.Ouvrir();
     }
-
-    /// <summary>Bouton « ? » d'un champ ou d'une case : ouvre la fenêtre d'aide avec cet élément mis en évidence.</summary>
-    private void SurAide(object sender, RoutedEventArgs e) => Ouvrir((sender as FrameworkElement)?.DataContext as IChampAvecAide);
-
-    /// <summary>Bouton « Ouvrir l'aide dans une fenêtre » : aide générale, aucun élément mis en évidence.</summary>
-    private void SurOuvrirAideGenerale(object sender, RoutedEventArgs e) => Ouvrir(null);
 }

@@ -1,6 +1,8 @@
 <UserControl x:Class="ImpotSource.App.VueParcoursLmnp"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:ImpotSource.App"
+             xmlns:ma="clr-namespace:ImpotSource.Presentation.Modules.Accueil;assembly=ImpotSource.Presentation"
              xmlns:ml="clr-namespace:ImpotSource.Presentation.Modules.Lmnp;assembly=ImpotSource.Presentation"
              xmlns:pg="clr-namespace:ImpotSource.Presentation.Parcours;assembly=ImpotSource.Presentation"
              xmlns:pl="clr-namespace:ImpotSource.Presentation.Modules.Lmnp.Parcours;assembly=ImpotSource.Presentation"
@@ -27,13 +29,24 @@
         </DataTemplate>
 
         <!-- Zone « Je n'ai pas la durée » (D46) : complément des questions de durée ; rien n'est enregistré, la durée n'est remplie que par le bouton. -->
+        <!-- J55 (D74 partie 2) : la durée proposée (marque « importé, à vérifier », message, bouton) est hors du repli, sous le champ ; le repli ne garde que la saisie des montants. -->
         <DataTemplate DataType="{x:Type ml:DeductionDuree}">
+            <StackPanel>
+            <StackPanel Margin="0,4,0,0" Visibility="{Binding AfficherHorsZone, Converter={StaticResource BooleenVersVisibilite}}">
+                <TextBlock Text="{Binding LibelleAVerifier}" Visibility="{Binding AVerifier, Converter={StaticResource BooleenVersVisibilite}}" Background="{StaticResource FondAVerifier}"
+                           FontSize="12" FontWeight="SemiBold" Padding="6,1" Margin="0,0,0,2" HorizontalAlignment="Left" />
+                <TextBlock AutomationProperties.LiveSetting="Polite" Text="{Binding Message}" TextWrapping="Wrap" Margin="0,2,0,4" AutomationProperties.Name="{Binding Message}" />
+                <Button Content="{x:Static ml:DeductionDuree.TexteUtiliser}" AutomationProperties.Name="{x:Static ml:DeductionDuree.TexteUtiliser}" IsEnabled="{Binding PeutUtiliser}" ToolTip="{Binding InfobulleUtiliser}" ToolTipService.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding InfobulleUtiliser}"
+                        Click="SurUtiliserDuree" HorizontalAlignment="Left" Padding="10,3" />
+            </StackPanel>
             <Expander Header="{Binding Titre}" IsExpanded="{Binding Ouverte, Mode=TwoWay}" Margin="0,4,0,0" FontSize="13" AutomationProperties.Name="{Binding Titre}">
                 <StackPanel Margin="8,2,0,2">
                     <TextBlock Text="{Binding Consignes}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource CouleurSecondaire}" />
                     <TextBlock Text="{Binding Dotation.Libelle}" TextWrapping="Wrap" Margin="0,6,0,0" />
                     <TextBox Width="160" HorizontalAlignment="Left" HorizontalContentAlignment="Right" AutomationProperties.Name="{Binding Dotation.Libelle}"
                              Text="{Binding Dotation.Texte, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="{Binding Dotation.LibelleAVerifier}" Visibility="{Binding Dotation.AVerifier, Converter={StaticResource BooleenVersVisibilite}}" Background="{StaticResource FondAVerifier}"
+                               FontSize="12" FontWeight="SemiBold" Padding="6,1" Margin="0,2,0,0" HorizontalAlignment="Left" />
                     <TextBlock Text="{Binding Dotation.Erreur}" Style="{StaticResource TexteErreur}" />
                     <TextBlock Text="{Binding CumulPremiereAnnee.Libelle}" TextWrapping="Wrap" Margin="0,6,0,0" />
                     <TextBox Width="160" HorizontalAlignment="Left" HorizontalContentAlignment="Right" AutomationProperties.Name="{Binding CumulPremiereAnnee.Libelle}"
@@ -43,17 +56,15 @@
                     <TextBox Width="160" HorizontalAlignment="Left" HorizontalContentAlignment="Right" AutomationProperties.Name="{Binding CumulAnneeSuivante.Libelle}"
                              Text="{Binding CumulAnneeSuivante.Texte, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                     <TextBlock Text="{Binding CumulAnneeSuivante.Erreur}" Style="{StaticResource TexteErreur}" />
-                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,6,0,4" AutomationProperties.Name="{Binding Message}" />
-                    <Button Content="{x:Static ml:DeductionDuree.TexteUtiliser}" AutomationProperties.Name="{x:Static ml:DeductionDuree.TexteUtiliser}" IsEnabled="{Binding PeutUtiliser}"
-                            Click="SurUtiliserDuree" HorizontalAlignment="Left" Padding="10,3" />
                 </StackPanel>
             </Expander>
+            </StackPanel>
         </DataTemplate>
 
         <DataTemplate x:Key="QuestionGabarit">
             <StackPanel Margin="0,10,0,0" Visibility="{Binding Visible, Converter={StaticResource BooleenVersVisibilite}}">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="?" Width="28" Margin="8,0,0,0" VerticalAlignment="Top" Click="SurAide"
+                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource BoutonAideChamp}" VerticalAlignment="Top" IsChecked="{Binding AideDepliee, Mode=TwoWay}"
                             AutomationProperties.Name="{Binding NomAccessibleAide}" ToolTip="{Binding Infobulle}" />
                     <TextBlock Text="{Binding Texte}" TextWrapping="Wrap" FontWeight="SemiBold" />
                 </DockPanel>
@@ -75,6 +86,9 @@
                     </ContentControl.Style>
                 </ContentControl>
                 <TextBlock Text="{Binding CodesAffiches}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource CouleurSecondaire}" Margin="0,2,0,0" />
+                <!-- Marque d'un import de document (J36, J37), la même que dans la vue experte : texte « importé, à vérifier » (jamais la couleur seule), levée dès que la réponse est modifiée. -->
+                <TextBlock Text="{Binding LibelleAVerifier}" Visibility="{Binding AVerifier, Converter={StaticResource BooleenVersVisibilite}}" Background="{StaticResource FondAVerifier}"
+                           FontSize="12" FontWeight="SemiBold" Padding="6,1" Margin="0,2,0,0" HorizontalAlignment="Left" />
                 <TextBlock Margin="0,2,0,0" Text="{Binding Erreur}">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock" BasedOn="{StaticResource TexteErreur}">
@@ -103,6 +117,7 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                <TextBlock Text="{Binding TexteAucuneLigne}" TextWrapping="Wrap" FontSize="13" Foreground="{StaticResource CouleurSecondaire}" Margin="0,4,0,0" AutomationProperties.LiveSetting="Polite" Visibility="{Binding AucuneLigne, Converter={StaticResource BooleenVersVisibilite}}" />
                 <Button Content="{Binding LibelleAjouter}" AutomationProperties.Name="{Binding LibelleAjouter}" Click="SurAjouterLigne" HorizontalAlignment="Left" Padding="10,3" Margin="0,6,0,0" />
             </StackPanel>
         </DataTemplate>
@@ -118,9 +133,17 @@
     </UserControl.Resources>
 
     <DockPanel>
-        <Grid DockPanel.Dock="Right" Width="320">
+        <Grid DockPanel.Dock="Right" Width="320" Background="{StaticResource FondPanneau}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Chiffres clés (J45, C13) : hors de tout défilement, en tête de la colonne ; dessous, UN SEUL ScrollViewer pour les phrases. -->
+            <v:ChiffresClesLmnp Grid.Row="0" />
+
             <!-- Résultat en phrases : chaque phrase cite un montant lu dans le résultat ; « d'où vient ce montant » donne la ligne et, s'il y en a une, la trace. Mentions en pied. Défilement vertical seul. -->
-            <Border Background="{StaticResource FondPanneau}" BorderBrush="#C5CAD3" BorderThickness="1,0,0,0">
+            <Border Grid.Row="1" BorderBrush="#C5CAD3" BorderThickness="1,0,0,0">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel DataContext="{Binding Phrases}" Margin="14,10">
                         <TextBlock Text="{Binding Titre}" Style="{StaticResource TitreSection}" AutomationProperties.Name="{Binding Titre}" />
@@ -152,7 +175,7 @@
             <StackPanel MaxWidth="450" HorizontalAlignment="Left" Margin="16,8,8,24">
                 <!-- Introduction et son aide. -->
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="?" Width="28" Margin="8,0,0,0" VerticalAlignment="Top" Click="SurAideIntroduction"
+                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource BoutonAideChamp}" VerticalAlignment="Top" IsChecked="{Binding Parcours.AideIntroductionDepliee, Mode=TwoWay}"
                             AutomationProperties.Name="{Binding Parcours.NomAccessibleAideIntroduction}" />
                     <TextBlock Text="{Binding Parcours.Introduction}" TextWrapping="Wrap" AutomationProperties.Name="{Binding Parcours.Introduction}" />
                 </DockPanel>
@@ -185,11 +208,23 @@
                         <Button Content="{Binding Parcours.LibelleAjouterLogement}" AutomationProperties.Name="{Binding Parcours.LibelleAjouterLogement}" Click="SurAjouterLogement" Padding="10,3" />
                         <Button Content="{Binding Parcours.LibelleSupprimerLogement}" AutomationProperties.Name="{Binding Parcours.LibelleSupprimerLogement}" Click="SurSupprimerLogement" Padding="10,3" Margin="8,0,0,0" />
                     </StackPanel>
-                    <TextBlock Text="{Binding Parcours.MessageSansLogement}" TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" AutomationProperties.Name="{Binding Parcours.MessageSansLogement}">
+                    <TextBlock AutomationProperties.LiveSetting="Polite" Text="{Binding Parcours.MessageSansLogement}" TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" AutomationProperties.Name="{Binding Parcours.MessageSansLogement}">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Parcours.MessageSansLogement}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <!-- J46 : sous le message sans logement, renvoi au bouton d'import de la barre du module ; même visibilité que le message. -->
+                    <TextBlock AutomationProperties.LiveSetting="Polite" Text="{Binding Parcours.PhraseImportSansLogement}" TextWrapping="Wrap" FontSize="13" Margin="0,4,0,0" AutomationProperties.Name="{Binding Parcours.PhraseImportSansLogement}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Parcours.PhraseImportSansLogement}" Value="">
                                         <Setter Property="Visibility" Value="Collapsed" />
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -228,14 +263,25 @@
                     <TextBlock Text="{Binding Parcours.TexteReprise}" TextWrapping="Wrap" FontSize="13" AutomationProperties.Name="{Binding Parcours.TexteReprise}" />
                     <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                         <Button Content="{x:Static pl:ParcoursLmnp.LibelleReprise}" AutomationProperties.Name="{x:Static pl:ParcoursLmnp.LibelleReprise}" Click="SurReprendreDansIr"
-                                IsEnabled="{Binding PeutReprendreDansIr}" Padding="10,3" />
+                                IsEnabled="{Binding PeutReprendreDansIr}" ToolTip="{Binding InfobulleReprendreDansIr}" ToolTipService.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding InfobulleReprendreDansIr}" Padding="10,3" />
                     </StackPanel>
-                    <TextBlock Text="{Binding MessageReprise}" TextWrapping="Wrap" FontSize="13" Foreground="{StaticResource CouleurSecondaire}" Margin="0,6,0,0" />
+                    <TextBlock Text="{Binding MessageBlocageReprise}" TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" AutomationProperties.Name="{Binding MessageBlocageReprise}" AutomationProperties.LiveSetting="Polite">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding MessageBlocageReprise}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" FontSize="13" Foreground="{StaticResource CouleurSecondaire}" Margin="0,6,0,0"><Run Text="{Binding SegmentsMessageReprise.Segments[0], Mode=OneWay}" /><Hyperlink Click="SurLienReprise" IsEnabled="{Binding LienRepriseActif}" AutomationProperties.Name="{x:Static ma:TextesAccueil.AllerModuleIr}"><Run Text="{Binding SegmentsMessageReprise.Segments[1], Mode=OneWay}" /></Hyperlink><Run Text="{Binding SegmentsMessageReprise.Segments[2], Mode=OneWay}" /></TextBlock>
                 </StackPanel>
 
                 <!-- Ce que ce parcours ne demande pas : un paragraphe, à saisir dans la vue experte. -->
                 <TextBlock Text="{x:Static pl:ParcoursLmnp.TitreRenvoi}" Style="{StaticResource TitreSection}" Margin="0,24,0,6" AutomationProperties.Name="{x:Static pl:ParcoursLmnp.TitreRenvoi}" />
-                <TextBlock Text="{Binding Parcours.Renvoi}" TextWrapping="Wrap" FontSize="13" AutomationProperties.Name="{Binding Parcours.Renvoi}" />
+                <TextBlock TextWrapping="Wrap" FontSize="13" AutomationProperties.Name="{Binding Parcours.Renvoi}"><Run Text="{Binding Parcours.SegmentsRenvoi.Segments[0], Mode=OneWay}" /><Hyperlink Click="SurRenvoiVueExperte" AutomationProperties.Name="{Binding Parcours.Renvoi}"><Run Text="{Binding Parcours.SegmentsRenvoi.Segments[1], Mode=OneWay}" /></Hyperlink><Run Text="{Binding Parcours.SegmentsRenvoi.Segments[2], Mode=OneWay}" /></TextBlock>
 
                 <!-- Saisies faites dans la vue experte : lecture seule, jamais effacées. -->
                 <StackPanel Margin="0,24,0,0">

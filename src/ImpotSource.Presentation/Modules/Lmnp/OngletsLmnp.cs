@@ -15,7 +15,7 @@ public static class OngletsLmnp
 {
     public static IReadOnlyList<GroupeOngletsLmnp> Groupes { get; } =
     [
-        new("Saisie", ["Biens", "Titulaires", "Reprise de l'année précédente"], true),
+        new("Saisie", ["Logements", "Titulaires", "Reprise de l'année précédente"], true),
         new("Résultats", ["Résultat", "Cumul des amortissements et 2033-C", "Suivi des différés", "Reprise pour l'année suivante", "Trace", "Mentions"], true),
         new("Aide", ["Aide"], false),
     ];

@@ -18,6 +18,9 @@ public partial class App : Application
 
     public App()
     {
+        // C7 (J44) : annonce au lecteur d'écran des phrases à LiveSetting quand leur texte change.
+        AnnonceChangementTexte.Brancher();
+
         // Exception du thread de l'interface : traitée, l'application continue et la saisie peut être enregistrée.
         DispatcherUnhandledException += (sender, e) =>
         {

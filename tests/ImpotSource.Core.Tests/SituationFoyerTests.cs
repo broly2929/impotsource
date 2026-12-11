@@ -69,10 +69,13 @@ public class SituationFoyerTests
     [InlineData(SituationFamiliale.Celibataire)]
     [InlineData(SituationFamiliale.Divorce)]
     [InlineData(SituationFamiliale.Veuf)]
-    public void Ancien_combattant_seul_avec_enfant_a_charge_rejete(SituationFamiliale situation)
+    public void Ancien_combattant_seul_avec_enfant_a_charge_accepte_sans_effet_sur_la_demi_part(SituationFamiliale situation)
     {
-        Assert.ThrowsAny<ArgumentException>(() => new SituationFoyer(situation, enfantsExclusifs: 1, conditionDeclarant: ConditionPersonnelle.AncienCombattant));
-        Assert.ThrowsAny<ArgumentException>(() => new SituationFoyer(situation, enfantsResidenceAlternee: 1, conditionDeclarant: ConditionPersonnelle.AncienCombattant));
+        // J52, reprise de V221 : le foyer est accepté (la demi-part de la case W est seule exclue, CGI art. 195-1 f et 195-5 ; brochure IR 2026 SF p. 79).
+        var exclusif = new SituationFoyer(situation, enfantsExclusifs: 1, conditionDeclarant: ConditionPersonnelle.AncienCombattant);
+        var alterne = new SituationFoyer(situation, enfantsResidenceAlternee: 1, conditionDeclarant: ConditionPersonnelle.AncienCombattant);
+        Assert.Equal(ConditionPersonnelle.AncienCombattant, exclusif.ConditionDeclarant);
+        Assert.Equal(ConditionPersonnelle.AncienCombattant, alterne.ConditionDeclarant);
         _ = new SituationFoyer(situation, enfantsExclusifs: 1, conditionDeclarant: ConditionPersonnelle.Invalidite);
     }
 

@@ -1,7 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
 using ImpotSource.Presentation.Modules.TaxeFonciere;
-using ImpotSource.Presentation.Parcours;
 
 namespace ImpotSource.App;
 
@@ -14,17 +13,14 @@ public partial class VueParcoursTaxeFonciere : UserControl
 
     private ModuleTaxeFonciere? Module => DataContext as ModuleTaxeFonciere;
 
-    /// <summary>Bouton « ? » d'une question.</summary>
-    private void SurAide(object sender, RoutedEventArgs e)
+    /// <summary>J50 : renvoi « la vue experte » du parcours, relayé à la commande unique de navigation (les zones ne sont pas modifiées).</summary>
+    private void SurRenvoiVueExperte(object sender, RoutedEventArgs e)
     {
-        if (sender is FrameworkElement { DataContext: Question question })
+        if (Module is { } module)
         {
-            question.BasculerAide();
+            module.Parcours.Naviguer(module.Parcours.DestinationVueExperte);
         }
     }
-
-    /// <summary>Bouton « ? » de l'introduction de « Votre situation ».</summary>
-    private void SurAideIntroduction(object sender, RoutedEventArgs e) => Module?.Parcours.BasculerAideIntroduction();
 
     /// <summary>« Reprendre de l'impôt sur le revenu » : la commande du module, au clic seulement.</summary>
     private void SurReprendreDeLIr(object sender, RoutedEventArgs e) => Module?.ReprendreDeLIr();

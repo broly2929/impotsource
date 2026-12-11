@@ -15,7 +15,7 @@ public class ModulesAppTests
         Assert.Contains("new Coquille()", Source("MainWindow.xaml.cs"), StringComparison.Ordinal);
         Assert.Contains("((Coquille)DataContext).APropos", Source("MainWindow.xaml.cs"), StringComparison.Ordinal);
         var xaml = Source("MainWindow.xaml");
-        Assert.Matches(@"<ListBox\b(?=[^>]*DockPanel\.Dock=""Left"")(?=[^>]*ItemsSource=""\{Binding Modules\}"")(?=[^>]*SelectedItem=""\{Binding ModuleActif\}"")[^>]*>", xaml);
+        Assert.Matches(@"<ListBox\b(?=[^>]*DockPanel\.Dock=""Left"")(?=[^>]*ItemsSource=""\{Binding ElementsBarre\}"")(?=[^>]*SelectedItem=""\{Binding ModuleActif\}"")[^>]*>", xaml);
         Assert.Matches(@"<ContentControl\b[^>]*Content=""\{Binding ModuleActif\}""", xaml);
     }
 
@@ -52,7 +52,7 @@ public class ModulesAppTests
     private static readonly string[] LiaisonsLmnpAttendues =
     [
         "MentionNeConseillePas", "MentionHorsPerimetre", "MentionFaibleValeur", "MentionCessionHorsPerimetre", "ACessionSaisie", "AlertesCotisations", "MessageEtat", "MessageRefus", "Erreurs", "EstCalcule",
-        "EstIncomplet", "EstRefuse", "PeutReprendreDansIr", "MessageReprise", "Biens", "Titulaires", "Deficits", "OptionFrais", "ComptabiliteSuperSimplifiee", "Immobilisations",
+        "EstIncomplet", "EstRefuse", "PeutReprendreDansIr", "SegmentsMessageReprise", "Biens", "Titulaires", "Deficits", "OptionFrais", "ComptabiliteSuperSimplifiee", "Immobilisations",
         "Charges", "Differes", "ChargesNonAfferentes", "NonLoueSurExercice", "RecettesSoumisesCotisations", "DureeApplicable", "ResultatsBiens", "ResultatsTitulaires",
         "CaseAffectation", "MontantAffecte", "Suivi", "Immobilisations2033C", "CumulPratiqueTotal", "CumulAdmisTotal", "Reprise", "Stocks", "Trace", "Texte", "Erreur", "HasErreur", "Aide",
         "NoteImmobilisations", "CumulComptable", "ControleCumulComptable", "AControleCumulComptable",
@@ -68,7 +68,7 @@ public class ModulesAppTests
             Assert.True(Regex.IsMatch(xaml, @"\{Binding (Path=)?" + nom + @"\b|ItemsSource=""\{Binding " + nom + @"\b"), "Liaison absente de VueModuleLmnp.xaml : " + nom);
         }
 
-        foreach (var texte in new[] { "Biens", "Immobilisations du bien", "Recettes", "Charges", "Titulaires", "Reprise de l'année précédente", "Résultat", "Cumul des amortissements", "2033-C", "Suivi des différés", "Reprise pour l'année suivante", "Trace", "Mentions", "Aide", "Reprendre dans le module IR" })
+        foreach (var texte in new[] { "Logements", "Immobilisations du logement", "Recettes", "Charges", "Titulaires", "Reprise de l'année précédente", "Résultat", "Cumul des amortissements", "2033-C", "Suivi des différés", "Reprise pour l'année suivante", "Trace", "Mentions", "Aide", "Reprendre dans l'impôt sur le revenu" })
         {
             Assert.Contains(texte, xaml, StringComparison.Ordinal);
         }
@@ -97,7 +97,7 @@ public class ModulesAppTests
         var gabarits = Source("GabaritsAide.xaml");
         foreach (var type in new[] { "BlocTitre", "BlocParagraphe", "BlocListe", "BlocTableau", "BlocCitation" })
         {
-            Assert.Contains($"DataType=\"{{x:Type ml:{type}}}\"", gabarits, StringComparison.Ordinal);
+            Assert.Contains($"DataType=\"{{x:Type mo:{type}}}\"", gabarits, StringComparison.Ordinal);
         }
 
         foreach (var niveau in new[] { "Level1", "Level2", "Level3" })

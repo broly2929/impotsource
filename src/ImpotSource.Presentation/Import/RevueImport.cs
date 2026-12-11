@@ -46,7 +46,31 @@ public sealed class RevueImport
         ? string.Create(CultureInfo.InvariantCulture, $"Ce PDF est celui des revenus {Millesime}, année précédente : vérifiez chaque valeur avant de vous y fier.")
         : null;
 
+    /// <summary>
+    /// Consigne fixe de la fenêtre (J54, D73 ; la vue n'écrit aucun texte) : la déclaration complète le foyer ouvert et ne modifie pas les cases qu'elle ne contient pas. Aucun montant.
+    /// </summary>
+    public string Consigne => "Vérifiez la liste ci-dessous avant d'appliquer. Rien n'est enregistré : les cases lues complètent votre foyer ouvert, à enregistrer ensuite. Les cases que cette déclaration ne contient pas ne sont pas modifiées : relisez-les après l'import.";
+
     public IReadOnlyList<LigneRevue> Lignes { get; }
+
+    /// <summary>Message affiché par la vue quand le presse-papiers du système est occupé et que la copie échoue (J39b).</summary>
+    public const string MessageCopieImpossible = "La copie a échoué : le presse-papiers est occupé par une autre application. Réessayez dans un instant.";
+
+    /// <summary>
+    /// Texte copié pour les lignes sélectionnées (J39b) : une ligne de texte par ligne, cinq colonnes (case, libellé, valeur, statut, motif) séparées par des tabulations, sans en-tête, dans l'ordre reçu ;
+    /// lignes séparées par « \r\n » (presse-papiers Windows), sans fin de ligne finale ; vide si aucune ligne. Une tabulation ou un retour à la ligne dans un champ est remplacé par une espace,
+    /// de sorte qu'aucun séparateur n'apparaisse dans une valeur. Ensuite, un champ dont le premier caractère est « = », « + », « - » ou « @ » est préfixé d'une apostrophe (« ' »)
+    /// pour neutraliser l'injection de formule dans un tableur ; seul le premier caractère compte (un champ qui commence par une espace suivie d'un de ces caractères est inchangé), un champ vide est inchangé.
+    /// Choix assumé : un montant négatif (« -500 ») est lui aussi préfixé (« '-500 »). Fonction pure : le presse-papiers lui-même relève de la vue.
+    /// </summary>
+    public static string TexteCopie(IEnumerable<LigneRevue> lignes) =>
+        string.Join("\r\n", lignes.Select(l => string.Join('\t', Neutraliser(l.Code), Neutraliser(l.Libelle), Neutraliser(l.Valeur), Neutraliser(l.Statut), Neutraliser(l.Motif))));
+
+    private static string Neutraliser(string champ)
+    {
+        var propre = champ.Replace('\t', ' ').Replace('\r', ' ').Replace('\n', ' ');
+        return propre.Length > 0 && propre[0] is '=' or '+' or '-' or '@' ? "'" + propre : propre;
+    }
 
     public int NombreRepris { get; }
 

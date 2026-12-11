@@ -266,6 +266,18 @@ public sealed partial class ModuleTaxeFonciere : IModule, INotifyPropertyChanged
             return;
         }
 
+        // Le message « le revenu net cadastral reste à saisir » (après un import) disparaît dès que le champ est renseigné.
+        if (AMessageImport && !RevenuNet.EstVide)
+        {
+            DefinirMessageImport(string.Empty);
+        }
+
+        if (_groupes > 0)
+        {
+            _enAttente = true;
+            return;
+        }
+
         Recalculer();
         SaisieModifiee?.Invoke(this, EventArgs.Empty);
     }

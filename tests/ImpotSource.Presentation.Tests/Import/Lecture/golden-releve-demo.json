@@ -1,0 +1,15 @@
+{
+  "FoyerFictif": true,
+  "Descripteur": "releve-demo",
+  "Version": 1,
+  "Millesime": 2025,
+  "Source": "PDF fictif généré en mémoire par DocumentDemo.Pdf() (aucun montant réel)",
+  "Valeurs": [
+    { "Poste": "salaires", "Champ": "1AJ", "Valeur": 42000.00, "Confiance": "Lu", "Page": 1, "LibelleSource": "Salaires et traitements" },
+    { "Poste": "pensions", "Champ": "1AS", "Valeur": 12000, "Confiance": "AVerifier", "Page": 1, "LibelleSource": "Pensions et retraites" },
+    { "Poste": "salaires-conjoint", "Champ": "1BJ", "Valeur": 18500, "Confiance": "Lu", "Page": 1, "LibelleSource": "Salaires du conjoint" },
+    { "Poste": "total", "Champ": "2DC", "Valeur": 72500, "Confiance": "AVerifier", "Page": 1, "LibelleSource": "Total général" },
+    { "Poste": "frais-reels", "Champ": "1AK", "Valeur": null, "Confiance": "NonTrouveOuAmbigu", "Page": 0, "LibelleSource": "" }
+  ],
+  "Controles": [ { "Id": "total-egal-somme", "Evaluable": true, "Reussi": true, "SommeTermes": 72500 } ]
+}

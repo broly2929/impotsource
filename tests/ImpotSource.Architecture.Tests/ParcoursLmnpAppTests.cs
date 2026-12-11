@@ -17,7 +17,7 @@ public class ParcoursLmnpAppTests
 
     internal static readonly string[] Vues = ["VueCadreLmnp.xaml", "VueParcoursLmnp.xaml"];
 
-    private static readonly Regex Controle = new(@"<(?<type>TextBox|Button|ComboBox|CheckBox|Expander)(?=[\s/>])(?<attrs>[^>]*)>", RegexOptions.CultureInvariant);
+    private static readonly Regex Controle = new(@"<(?<type>TextBox|Button|ToggleButton|ComboBox|CheckBox|Expander)(?=[\s/>])(?<attrs>[^>]*)>", RegexOptions.CultureInvariant);
 
     private static int Position(string xaml, string morceau)
     {
@@ -55,10 +55,14 @@ public class ParcoursLmnpAppTests
     public void Le_cadre_porte_un_bouton_de_bascule_toujours_visible_et_deux_vues_exclusives_dont_la_vue_experte_existante()
     {
         var xaml = Source("VueCadreLmnp.xaml");
-        var bouton = Assert.Single(Controle.Matches(xaml), m => m.Groups["type"].Value == "Button").Value;
+        var bouton = Assert.Single(Controle.Matches(xaml), m => m.Groups["type"].Value == "Button" && m.Value.Contains("Click=\"SurBasculer\"", StringComparison.Ordinal)).Value;
         Assert.Contains("Content=\"{Binding LibelleBascule}\"", bouton, StringComparison.Ordinal);
         Assert.Contains("Click=\"SurBasculer\"", bouton, StringComparison.Ordinal);
-        Assert.Contains("AutomationProperties.Name=\"{Binding LibelleBascule}\"", bouton, StringComparison.Ordinal);
+        // J49 : nom accessible sans « _ » (NomBascule), infobulle et texte d'aide au nom de la vue (InfobulleBascule).
+        Assert.Contains("AutomationProperties.Name=\"{Binding NomBascule}\"", bouton, StringComparison.Ordinal);
+        Assert.DoesNotContain("AutomationProperties.Name=\"{Binding LibelleBascule}\"", bouton, StringComparison.Ordinal);
+        Assert.Contains("ToolTip=\"{Binding InfobulleBascule}\"", bouton, StringComparison.Ordinal);
+        Assert.Contains("AutomationProperties.HelpText=\"{Binding InfobulleBascule}\"", bouton, StringComparison.Ordinal);
         Assert.DoesNotContain("Visibility", bouton, StringComparison.Ordinal);
         Assert.DoesNotContain("IsEnabled", bouton, StringComparison.Ordinal);
         Assert.True(xaml.IndexOf("<Button", StringComparison.Ordinal) < xaml.IndexOf("<v:VueParcoursLmnp", StringComparison.Ordinal));
@@ -118,7 +122,7 @@ public class ParcoursLmnpAppTests
             "{Binding Parcours.SectionBien.Titre}", "{x:Static pl:ParcoursLmnp.MentionPourTousLesLogements}", "{Binding Parcours.SectionBien.Questions}",
             "{Binding Parcours.SectionFrais.Titre}", "{Binding Parcours.PartiesFrais}",
             "{Binding Parcours.SectionCasParticuliers.Titre}", "{Binding Parcours.QuestionsCasAvant}", "{Binding Parcours.QuestionsCasLogement}", "{Binding Parcours.Differes}", "{Binding Parcours.QuestionsCasApres}",
-            "{Binding Parcours.TexteReprise}", "{x:Static pl:ParcoursLmnp.LibelleReprise}", "{Binding MessageReprise}",
+            "{Binding Parcours.TexteReprise}", "{x:Static pl:ParcoursLmnp.LibelleReprise}", "{Binding SegmentsMessageReprise.Segments[0], Mode=OneWay}",
             "{x:Static pl:ParcoursLmnp.TitreRenvoi}", "{Binding Parcours.Renvoi}", "{x:Static pl:ParcoursLmnp.TitreLectureSeule}", "{Binding Parcours.ElementsLectureSeule}",
             "{x:Static pl:ParcoursLmnp.TitreGlossaire}", "{Binding Parcours.RechercheGlossaire.EntreesFiltrees}",
         };
@@ -233,6 +237,29 @@ public class ParcoursLmnpAppTests
     }
 
     [Fact]
+    public void J55_dans_le_parcours_le_message_la_marque_et_le_bouton_sont_hors_du_repli_Je_n_ai_pas_la_duree()
+    {
+        var xaml = Source("VueParcoursLmnp.xaml");
+        var gabarit = xaml.Substring(xaml.IndexOf("<DataTemplate DataType=\"{x:Type ml:DeductionDuree}\">", StringComparison.Ordinal));
+        gabarit = gabarit.Substring(0, gabarit.IndexOf("</DataTemplate>", StringComparison.Ordinal));
+        var debut = gabarit.IndexOf("<Expander", StringComparison.Ordinal);
+        var fin = gabarit.IndexOf("</Expander>", debut, StringComparison.Ordinal);
+        var repli = gabarit.Substring(debut, fin - debut);
+        var hors = gabarit.Remove(debut, fin - debut);
+
+        Assert.DoesNotContain("SurUtiliserDuree", repli, StringComparison.Ordinal);
+        Assert.DoesNotContain("{Binding Message}", repli, StringComparison.Ordinal);
+        Assert.Contains("{Binding Consignes}", repli, StringComparison.Ordinal);
+        Assert.Contains("Visibility=\"{Binding AfficherHorsZone,", hors, StringComparison.Ordinal);
+        Assert.Contains("Text=\"{Binding LibelleAVerifier}\"", hors, StringComparison.Ordinal);
+        Assert.Contains("Text=\"{Binding Message}\"", hors, StringComparison.Ordinal);
+        var bouton = Controle.Matches(hors).Single(c => c.Groups["type"].Value == "Button" && c.Value.Contains("SurUtiliserDuree", StringComparison.Ordinal)).Value;
+        Assert.Contains("Content=\"{x:Static ml:DeductionDuree.TexteUtiliser}\"", bouton, StringComparison.Ordinal);
+        Assert.Contains("ToolTipService.ShowOnDisabled=\"True\"", bouton, StringComparison.Ordinal);
+        Assert.True(hors.IndexOf("Visibility=\"{Binding AfficherHorsZone,", StringComparison.Ordinal) < hors.IndexOf("Text=\"{Binding Message}\"", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void La_zone_je_n_ai_pas_la_duree_est_un_complement_de_la_question_avec_son_bouton_et_ses_champs_nommes()
     {
         var xaml = Source("VueParcoursLmnp.xaml");
@@ -263,7 +290,7 @@ public class ParcoursLmnpAppTests
         Assert.Contains("AutomationProperties.Name=\"{x:Static pl:ParcoursLmnp.LibelleReprise}\"", bouton, StringComparison.Ordinal);
         Assert.Contains("IsEnabled=\"{Binding PeutReprendreDansIr}\"", bouton, StringComparison.Ordinal);
         Assert.Contains("ReprendreDansIr()", Source("VueParcoursLmnp.xaml.cs"), StringComparison.Ordinal);
-        Assert.Contains("Parcours.BasculerAideIntroduction()", Source("VueParcoursLmnp.xaml.cs"), StringComparison.Ordinal);
+        Assert.DoesNotContain("BasculerAideIntroduction", Source("VueParcoursLmnp.xaml.cs"), StringComparison.Ordinal);
         Assert.DoesNotContain("ReprendreDeLIr", xaml, StringComparison.Ordinal);
         Assert.DoesNotContain("ReprendreDeLaTaxe", xaml, StringComparison.Ordinal);
     }
@@ -272,8 +299,13 @@ public class ParcoursLmnpAppTests
     public void L_introduction_a_son_aide_repliable_par_un_bouton_point_d_interrogation_nomme()
     {
         var xaml = Source("VueParcoursLmnp.xaml");
-        var bouton = Controle.Matches(xaml).Single(c => c.Groups["type"].Value == "Button" && c.Value.Contains("SurAideIntroduction", StringComparison.Ordinal)).Value;
-        Assert.Contains("Content=\"?\"", bouton, StringComparison.Ordinal);
+        // J49 : ToggleButton du style commun lié à l'état du parcours (plus de Click ni de Content en dur).
+        var bouton = Controle.Matches(xaml).Single(c => c.Groups["type"].Value == "ToggleButton" && c.Value.Contains("AideIntroductionDepliee", StringComparison.Ordinal)).Value;
+        Assert.Contains("Style=\"{StaticResource BoutonAideChamp}\"", bouton, StringComparison.Ordinal);
+        Assert.Contains("IsChecked=\"{Binding Parcours.AideIntroductionDepliee, Mode=TwoWay}\"", bouton, StringComparison.Ordinal);
+        Assert.DoesNotContain("Click=", bouton, StringComparison.Ordinal);
+        Assert.DoesNotContain("Content=\"?\"", bouton, StringComparison.Ordinal);
+        Assert.DoesNotContain("SurAideIntroduction", xaml, StringComparison.Ordinal);
         Assert.Contains("AutomationProperties.Name=\"{Binding Parcours.NomAccessibleAideIntroduction}\"", bouton, StringComparison.Ordinal);
         Assert.Contains("{Binding Parcours.AideIntroductionDepliee, Converter={StaticResource BooleenVersVisibilite}}", xaml, StringComparison.Ordinal);
     }
@@ -362,7 +394,7 @@ public class ParcoursLmnpAppTests
             }
         }
 
-        Assert.Contains("BasculerAide()", Source("VueParcoursLmnp.xaml.cs"), StringComparison.Ordinal);
+        Assert.DoesNotContain("SurAide", Source("VueParcoursLmnp.xaml.cs"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -435,7 +467,7 @@ public class ParcoursLmnpAppTests
         Assert.Contains("Reprise pour l'année suivante", citations);
 
         var sourcesOnglets = File.ReadAllText(Path.Combine(SourcesAppTests.RacineDuDepot(), "src", "ImpotSource.Presentation", "Modules", "Lmnp", "OngletsLmnp.cs"));
-        var ecran = new List<string> { DeductionDuree.TexteTitre, ModuleLmnp.LibelleVueExperte, ModuleLmnp.LibelleParcours, ParcoursLmnp.LibelleReprise };
+        var ecran = new List<string> { DeductionDuree.TexteTitre, DeductionDuree.TexteUtiliser, ModuleLmnp.LibelleVueExperte, ModuleLmnp.LibelleParcours, ParcoursLmnp.LibelleReprise };
         ecran.AddRange(p.Sections.Select(s => s.Titre));
         ecran.AddRange(p.Questions.SelectMany(q => q.Options).Select(o => o.Libelle));
         ecran.AddRange(p.Questions.Select(q => q.Texte));

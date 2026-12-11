@@ -29,6 +29,8 @@
     <!-- Jeu de foyers soumis au simulateur officiel (campagne J9) : vérifié contre la sortie de l'optimiseur. -->
     <!-- Golden de la campagne J9 (simulateur officiel), lus sans être modifiés. -->
     <Content Include="..\ImpotSource.Core.Tests\Golden\2025\simulateur-j9-*.json" Link="Golden\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Golden du millésime revenus 2024 (campagne J52, simulateur officiel), cas AR (rattachement), lus sans être modifiés. -->
+    <Content Include="..\ImpotSource.Core.Tests\Golden\2024\simulateur-j52-AR*.json" Link="Golden2024\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\tools\simulateur\foyers\optimiseur.json" Link="Foyers\optimiseur.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

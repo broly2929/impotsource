@@ -10,7 +10,7 @@ namespace ImpotSource.Presentation.Tests.Modules;
 /// </summary>
 public class ModuleLmnpJ23bTests
 {
-    private const string Message = "La mise en service doit être antérieure à la date de cession du bien (15/03/2025).";
+    private const string Message = "La mise en service doit être antérieure à la date de cession du logement (15/03/2025).";
 
     private static (ModuleLmnp Module, BienSaisie Bien, ImmobilisationSaisie Immo) BienCede(string cession, string miseEnService)
     {
@@ -62,7 +62,7 @@ public class ModuleLmnpJ23bTests
         Assert.Null(i.MiseEnService.Erreur);
         Assert.True(m.EstCalcule);
         b.DateCession.Texte = "10/03/2025";
-        Assert.Equal("La mise en service doit être antérieure à la date de cession du bien (10/03/2025).", i.MiseEnService.Erreur);
+        Assert.Equal("La mise en service doit être antérieure à la date de cession du logement (10/03/2025).", i.MiseEnService.Erreur);
         b.DateCession.Texte = string.Empty;
         Assert.Null(i.MiseEnService.Erreur);
         Assert.True(m.EstCalcule);
@@ -92,7 +92,7 @@ public class ModuleLmnpJ23bTests
         Assert.Null(i.MiseEnService.Erreur);
         b.DateCession.Texte = "15/03/2025";
         i.MiseEnService.Texte = string.Empty;
-        Assert.Equal("Champ obligatoire.", i.MiseEnService.Erreur);
+        Assert.Equal("Champ obligatoire : date de mise en service du logement, point de départ de l'amortissement ; elle peut différer de la date d'achat. Demandez-la à votre comptable.", i.MiseEnService.Erreur);
     }
 
     [Fact]
@@ -123,7 +123,7 @@ public class ModuleLmnpJ23bTests
         var note = new BienSaisie(2025).NoteImmobilisations;
         Assert.Contains("La valeur d'origine comprend la TVA, sauf la part que vous avez le droit de déduire (BOI-BIC-AMT-10-30-30-10 § 20, 60, 90).", note, StringComparison.Ordinal);
         Assert.Contains("valeur réelle à la date d'inscription à l'actif, ventilée entre terrain et construction à cette date (BOI-BIC-AMT-10-30-30-10 § 480 à 500 ; cas V131)", note, StringComparison.Ordinal);
-        Assert.Contains("et non une valeur restante (VNC)", note, StringComparison.Ordinal);
+        Assert.Contains("et non la valeur nette comptable (VNC)", note, StringComparison.Ordinal);
         foreach (var mot in new[] { "devez", "recommand", "conseill", "avantageu", "optimis", "il faut", "nous vous" })
         {
             Assert.DoesNotContain(mot, note, StringComparison.OrdinalIgnoreCase);

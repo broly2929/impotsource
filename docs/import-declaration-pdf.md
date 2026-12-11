@@ -20,6 +20,7 @@ comparaison des mots-clés sans accents et sans casse.
 ## Reconnaissance du document
 - **Déclaration** : le texte contient « 2042 » et « DÉCLARATION DES REVENUS N » (N sur 4 chiffres). Sinon : « autre formulaire ».
 - **Avis d'impôt** (« AVIS D'IMPÔT ») : refusé, renvoi à D7. Avis de situation déclarative, accusé de réception, 2044 : refusés (« autre formulaire »).
+- **Amendement (J39, 2026-12-08)** : le refus d'un avis d'impôt renvoie désormais, dans son message, à la commande « Importer un avis d'impôt (PDF)… » du module Impôt sur le revenu (D58) et non plus à D7.
 - **Millésime** : N de « DÉCLARATION DES REVENUS N » ; admis si N = millésime du ViewModel ou N = millésime − 1 (D32).
 - **Sans texte** : aucun caractère imprimable sur aucune page (PDF scanné) → refus « PDF sans texte ».
 
@@ -130,6 +131,8 @@ Une ligne par case, marge gauche commune : « 1AJ Salaires - Déclarant 1 : 1234
   « : 12345 euros »), code inconnu → « code non reconnu ». Le type du catalogue valide l'entier (montant, entier ; une **case à cocher n'est pas reprise** : le format de sa valeur n'est pas connu).
 - **Code connu** (catalogue) : **à vérifier** ; PDF du millésime précédent : mêmes cases au sens changeant ignorées (D32). Code de la rubrique foyer (0DA, 0CF…) : ignoré (lu par la page 2).
 - **Code inconnu ou non géré** (série 5, non-résidents…) : listé **par son code seulement** (motif « code non reconnu (valeur ni affichée ni conservée) », valeur vide) ; la valeur n'est ni affichée ni conservée.
+- *Amendement (2026-12-08, J39 étape 2)* : les cases de la série 5 du catalogue (5NG à 5PL, 5NA/5OA/5PA, 5EY/5FY/5GY, 5NM/5OM/5PM, 5NY/5OY/5PY, 5WE/5XE/5YE, 5GA à 5GJ) sont reconnues depuis J15 (D42), lues « à vérifier » dans la case du module Impôt sur le revenu, jamais dans le module Location meublée (au réel). Restent « code non reconnu » : 5CD, 5DD, 5FD (durée de l'exercice en mois) et 5CF, 5CI, 5CM (cession ou cessation), non codées (D42). Forme réelle des lignes lue : « 5NA … - Déclarant 1 : N », « 5WE … - <mot quelconque> : N » (colonne déduite du code : 5WE déclarant 1, 5XE déclarant 2, 5YE personnes à charge), « 5GH … - Déficit de AAAA : N » (l'année du libellé n'est jamais la valeur : la valeur suit le dernier « : »). La ligne d'identification (« X X / N … ») et le bloc de détail (« 1AJ) … ») ne sont jamais des cases. 5GA à 5GJ sont ignorées pour un PDF de l'année précédente (sens changeant).
+- *Fenêtre de revue (J39 étape 2)* : une seule zone défilante verticale contient l'en-tête et les lignes (liste d'éléments à colonnes alignées, plus de grille de données) ; la barre des boutons « Appliquer » et « Annuler » est fixe en bas ; taille initiale 1000 × 620, minimum 720 × 380, redimensionnable.
 - **Jamais une case** (silencieux) : (a) blocs de détail « 1AJ) Salaires - Déclarant 1 » et leurs lignes « <SIRET 14 chiffres> - <employeur> : 12345 euros », « Retenue à la source déjà … : 1234 euros »,
   « Total : 12345 euros » (double compte) ; (b) « Déclarant 1 : 123 / Déclarant 2 : 123 » (avance de 60 %) ; (d) « Cadre … : NON » ; les intertitres (« Réductions et crédits d'impôt », « Prélèvement à la source »).
 - Doublons : même valeur → une ligne ; valeurs différentes → ignorée « présente plusieurs fois… » (D32).
@@ -241,3 +244,8 @@ Amende les sections D35 (« non importé en v1 ») et D38 ; ce qui n'est pas cit
 - **Fixtures** : `declaration-2025-pdf-reel.pdf` étendue (page 1 : « DÉCLARANT 1 » x = 90 et « DÉCLARANT 2 » x = 323 à y = 614, libellé x = 31, y = 564 en police du cerfa, dates Helvetica x = 96/117/138 et 334/355/377 à y = 566 écrites après
   le reste ; page 2 : libellé « Année de naissance » x = 307, y = 698, trois années x = 418/446/472, y = 687) → situation M, 0CF = 3, 0DA et 0DB repris, 3 années conformes signalées. Les fixtures à cadre C de `Page2` portent désormais le libellé
   sous la ligne de F et une année par enfant de F.
+
+**Ajout J36 (D54)** : l'empreinte accepte désormais tout PDF à couche texte (avis, liasse, bilan) ; la commande s'appelle « Empreinte anonymisée d'un PDF (déclaration, avis, liasse, bilan)… » ; chiffres et
+nombres sont remplacés par `{N}` (et non plus par `9`) ; voir `docs/state.md`, section « J36 — étape 1 ».
+
+- **Amendement (J54, 2026-12-10, D73)** : le bouton « Importer une déclaration ou un avis d'impôt (PDF)… » du module Impôt sur le revenu (et l'entrée du menu Fichier, même chemin) reconnaît le document ; la déclaration complète le foyer au lieu de le remplacer. Le refus d'un avis par l'analyse de la déclaration cite le nouveau libellé (il n'est plus atteint par ce bouton, qui lit l'avis).

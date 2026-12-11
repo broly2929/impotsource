@@ -258,6 +258,11 @@ public class OuvrirExempleTests
         var notifies = new List<string?>();
         ((INotifyPropertyChanged)banc.Document).PropertyChanged += (_, e) => notifies.Add(e.PropertyName);
         PreparerImport(banc, appliquer: true);
+        // J54 (D73) : la déclaration complète l'exemple au lieu de le remplacer ; chaque valeur renseignée remplacée est confirmée.
+        for (var i = 0; i < 30; i++)
+        {
+            banc.Dialogues.ConfirmationsRemplacement.Enqueue(true);
+        }
 
         Assert.True(await banc.Document.ImporterDeclarationAsync(), banc.Document.DerniereErreurImport?.Message);
 

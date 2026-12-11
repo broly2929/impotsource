@@ -25,16 +25,31 @@ internal static class ExtracteurPdf
     /// horizontal supérieur à <see cref="SeuilEspace"/> fois la taille de la police ; les points de conduite forment donc un mot.
     /// </summary>
     /// <exception cref="ImportException"><see cref="MotifImport.PdfChiffre"/> (mot de passe requis) ou <see cref="MotifImport.PasUnPdf"/> (format ou lecture en échec).</exception>
-    internal static IReadOnlyList<MotPositionne> ExtraireMots(byte[] octets) => Ouvrir(octets, document =>
+    internal static IReadOnlyList<MotPositionne> ExtraireMots(byte[] octets) => ExtraireMotsDiagnostiques(octets).Mots;
+
+    /// <summary>
+    /// Comme <see cref="ExtraireMots"/>, avec le repli de lecture des glyphes sans correspondance Unicode (D55) et les numéros des pages où des glyphes sont restés non résolus (U+FFFD dans le texte des
+    /// mots) : c'est le point d'entrée par page du refus d'un import (<see cref="MotifImport.GlyphesIllisibles"/>), que l'appelant limite aux pages utiles.
+    /// </summary>
+    internal static ExtractionMots ExtraireMotsDiagnostiques(byte[] octets) => Ouvrir(octets, document =>
     {
+        var polices = new PolicesDocument(document);
         var mots = new List<MotPositionne>();
         foreach (var page in document.GetPages())
         {
-            mots.AddRange(MotsDePage(page.Number, page.Letters));
+            mots.AddRange(MotsDePage(page.Number, Lettres(page, polices)));
         }
 
-        return (IReadOnlyList<MotPositionne>)mots.OrderBy(m => m.Page).ThenByDescending(m => m.Y).ThenBy(m => m.X).ToList();
+        return new ExtractionMots(mots.OrderBy(m => m.Page).ThenByDescending(m => m.Y).ThenBy(m => m.X).ToList(), polices.PagesNonResolues, polices.PagesCaracteresRejetes);
     });
+
+    private static IEnumerable<LettreLue> Lettres(Page page, PolicesDocument polices)
+    {
+        foreach (var lettre in page.Letters)
+        {
+            yield return polices.Lire(lettre, page.Number);
+        }
+    }
 
     /// <summary>
     /// Extraction avec positions pour l'empreinte (D34) : par page, les lettres dans l'ordre du contenu (<c>Page.Letters</c>), regroupées en lignes (nouvelle ligne quand la ligne de base
@@ -44,6 +59,7 @@ internal static class ExtracteurPdf
     /// </summary>
     internal static ExtractionPositionnee ExtrairePositions(byte[] octets, int maxLignes) => Ouvrir(octets, document =>
     {
+        var polices = new PolicesDocument(document);
         var pages = new List<PagePositionnee>();
         var total = 0;
         var tronquee = false;
@@ -52,7 +68,7 @@ internal static class ExtracteurPdf
             var lignes = new List<LignePositionnee>();
             if (!tronquee)
             {
-                foreach (var ligne in LignesPositionnees(page.Letters))
+                foreach (var ligne in LignesPositionnees(Lettres(page, polices)))
                 {
                     if (total >= maxLignes)
                     {
@@ -68,7 +84,7 @@ internal static class ExtracteurPdf
             pages.Add(new PagePositionnee(page.Number, lignes));
         }
 
-        return new ExtractionPositionnee(pages, tronquee);
+        return new ExtractionPositionnee(pages, tronquee, polices.Polices());
     });
 
     private static T Ouvrir<T>(byte[] octets, Func<PdfDocument, T> lire)
@@ -82,6 +98,11 @@ internal static class ExtracteurPdf
         catch (PdfDocumentEncryptedException)
         {
             throw new ImportException(MotifImport.PdfChiffre, "Ce PDF est protégé par un mot de passe : il ne peut pas être importé. Téléchargez de nouveau la déclaration depuis votre espace particulier.");
+        }
+        catch (ImportException)
+        {
+            // Refus à message fixe levé par l'extraction elle-même (plafonds, D55).
+            throw;
         }
         catch (Exception e) when (e is not OutOfMemoryException)
         {
@@ -106,12 +127,13 @@ internal static class ExtracteurPdf
     /// <summary>Écart horizontal, en fraction de la taille de la police, à partir duquel un nouveau segment commence.</summary>
     private const double SeuilSegment = 1.0;
 
-    private static IEnumerable<LignePositionnee> LignesPositionnees(IReadOnlyList<Letter> lettres)
+    private static IEnumerable<LignePositionnee> LignesPositionnees(IEnumerable<LettreLue> lettres)
     {
         var segments = new List<SegmentPositionne>();
         var texte = new StringBuilder();
         var debutSegment = 0.0;
         string? policeSegment = null;
+        var aliasSegment = string.Empty;
         var xGlyphe = 0.0;
         var yGlyphe = 0.0;
         var yLigne = 0.0;
@@ -120,7 +142,7 @@ internal static class ExtracteurPdf
 
         LignePositionnee? Vider()
         {
-            Terminer(segments, texte, debutSegment, policeSegment, xGlyphe, yGlyphe);
+            Terminer(segments, texte, debutSegment, policeSegment, aliasSegment, xGlyphe, yGlyphe);
             var ligne = segments.Count > 0 ? new LignePositionnee(Arrondir(yLigne), segments.ToArray()) : null;
             segments.Clear();
             return ligne;
@@ -128,14 +150,14 @@ internal static class ExtracteurPdf
 
         foreach (var lettre in lettres)
         {
-            if (string.IsNullOrEmpty(lettre.Value))
+            if (string.IsNullOrEmpty(lettre.Valeur))
             {
                 continue;
             }
 
-            var x = lettre.StartBaseLine.X;
-            var y = lettre.StartBaseLine.Y;
-            var taille = Math.Max(lettre.PointSize, 1.0);
+            var x = lettre.X;
+            var y = lettre.Y;
+            var taille = Math.Max(lettre.Taille, 1.0);
             if (enCours)
             {
                 var nouvelleLigne = Math.Abs(y - yLigne) > ToleranceBaseLine || x < finPrecedente - (ToleranceRecul * taille);
@@ -154,7 +176,7 @@ internal static class ExtracteurPdf
                     var ecart = x - finPrecedente;
                     if (ecart > SeuilSegment * taille)
                     {
-                        Terminer(segments, texte, debutSegment, policeSegment, xGlyphe, yGlyphe);
+                        Terminer(segments, texte, debutSegment, policeSegment, aliasSegment, xGlyphe, yGlyphe);
                         debutSegment = x;
                     }
                     else if (ecart > SeuilEspace * taille)
@@ -173,12 +195,13 @@ internal static class ExtracteurPdf
             if (texte.Length == 0)
             {
                 debutSegment = x;
-                policeSegment = string.IsNullOrWhiteSpace(lettre.FontName) ? null : lettre.FontName;
+                policeSegment = lettre.Police;
+                aliasSegment = lettre.Alias;
             }
 
-            texte.Append(lettre.Value);
-            finPrecedente = lettre.EndBaseLine.X;
-            if (!string.IsNullOrWhiteSpace(lettre.Value))
+            texte.Append(lettre.Valeur);
+            finPrecedente = lettre.XFin;
+            if (!string.IsNullOrWhiteSpace(lettre.Valeur))
             {
                 // Position exacte du dernier glyphe visible du segment (D37).
                 xGlyphe = x;
@@ -193,17 +216,17 @@ internal static class ExtracteurPdf
     }
 
     /// <summary>Clôt le segment en cours : espaces ASCII d'extrémité retirées, segment vide ignoré ; position exacte de son dernier glyphe visible conservée (D37).</summary>
-    private static void Terminer(List<SegmentPositionne> segments, StringBuilder texte, double debut, string? police, double xGlyphe, double yGlyphe)
+    private static void Terminer(List<SegmentPositionne> segments, StringBuilder texte, double debut, string? police, string alias, double xGlyphe, double yGlyphe)
     {
         var contenu = texte.ToString().Trim(' ');
         texte.Clear();
         if (contenu.Length > 0)
         {
-            segments.Add(new SegmentPositionne(Arrondir(debut), contenu, police, xGlyphe, yGlyphe));
+            segments.Add(new SegmentPositionne(Arrondir(debut), contenu, police, xGlyphe, yGlyphe, alias));
         }
     }
 
-    private static List<MotPositionne> MotsDePage(int page, IReadOnlyList<Letter> lettres)
+    private static List<MotPositionne> MotsDePage(int page, IEnumerable<LettreLue> lettres)
     {
         var mots = new List<MotPositionne>();
         var texte = new StringBuilder();
@@ -223,16 +246,16 @@ internal static class ExtracteurPdf
 
         foreach (var lettre in lettres)
         {
-            var valeur = lettre.Value;
+            var valeur = lettre.Valeur;
             if (string.IsNullOrWhiteSpace(valeur))
             {
                 Terminer();
                 continue;
             }
 
-            var x = lettre.StartBaseLine.X;
-            var yLettre = lettre.StartBaseLine.Y;
-            var taille = Math.Max(lettre.PointSize, 1.0);
+            var x = lettre.X;
+            var yLettre = lettre.Y;
+            var taille = Math.Max(lettre.Taille, 1.0);
             if (texte.Length > 0 && (Math.Abs(yLettre - y) > ToleranceBaseLine || x < fin - (ToleranceRecul * taille) || x - fin > SeuilEspace * taille))
             {
                 Terminer();
@@ -243,11 +266,11 @@ internal static class ExtracteurPdf
                 debut = x;
                 y = yLettre;
                 // Police de la première lettre du mot (D36) ; nom vide = inconnue.
-                police = string.IsNullOrWhiteSpace(lettre.FontName) ? null : lettre.FontName;
+                police = lettre.Police;
             }
 
             texte.Append(valeur);
-            fin = lettre.EndBaseLine.X;
+            fin = lettre.XFin;
         }
 
         Terminer();

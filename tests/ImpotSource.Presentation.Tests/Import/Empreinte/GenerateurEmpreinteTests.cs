@@ -16,9 +16,9 @@ public class GenerateurEmpreinteTests
 
         var empreinte = GenerateurEmpreinte.Produire(octets, "1.2.3");
 
-        Assert.StartsWith("# Empreinte anonymisée ImpotSource 1.2.3 (format 3)\n", empreinte, StringComparison.Ordinal);
+        Assert.StartsWith("# Empreinte anonymisée ImpotSource 1.2.3 (format 6)\n", empreinte, StringComparison.Ordinal);
         Assert.Contains("=== page 1 ===", empreinte, StringComparison.Ordinal);
-        Assert.Contains("1AJ Salaires - Declarant 9 : 99 999", empreinte, StringComparison.Ordinal);
+        Assert.Contains("1AJ Salaires - Declarant {N} : {N}", empreinte, StringComparison.Ordinal);
         Assert.DoesNotContain("Dupont", empreinte, StringComparison.Ordinal);
         Assert.DoesNotContain("12 345", empreinte, StringComparison.Ordinal);
         Assert.Matches(@"\[y=\d{3}\] \[x=040\] 1AJ", empreinte);
@@ -29,13 +29,13 @@ public class GenerateurEmpreinteTests
     [InlineData("coche", "[x=147] {U+2713} {police=Helvetica}")]
     [InlineData("carre", "[x=147] {U+25A0} {police=Helvetica}")]
     [InlineData("zapf", "[x=147] {U+2714} {police=ZapfDingbats}")]
-    [InlineData("wingdings", "[x=147] {U+00FC} {police=Wingdings}")]
+    [InlineData("wingdings", "[x=147] {U+00FC} {police=police 1}")]
     public void L_empreinte_d_une_marque_de_case_donne_son_point_de_code_et_sa_police(string marque, string attendu)
     {
         var empreinte = GenerateurEmpreinte.Produire(File.ReadAllBytes(Fixture($"declaration-2025-marque-{marque}.pdf")), "1.0.0");
 
         var page2 = empreinte[empreinte.IndexOf("=== page 2 ===", StringComparison.Ordinal)..empreinte.IndexOf("=== page 3 ===", StringComparison.Ordinal)];
-        Assert.Contains("[y=780] " + attendu, page2, StringComparison.Ordinal);
+        Assert.True(page2.Contains("[y=780] " + attendu, StringComparison.Ordinal), string.Join('\n', page2.Split('\n').Where(l => l.StartsWith("[y=780]", StringComparison.Ordinal))) + "\n" + empreinte[empreinte.IndexOf("=== polices ===", StringComparison.Ordinal)..]);
     }
 
     [Fact]
@@ -45,7 +45,8 @@ public class GenerateurEmpreinteTests
 
         var page2 = empreinte[empreinte.IndexOf("=== page 2 ===", StringComparison.Ordinal)..empreinte.IndexOf("=== page 3 ===", StringComparison.Ordinal)];
         Assert.Contains("[x=147] X {police=Helvetica} {x=147.0 y=780.4}", page2, StringComparison.Ordinal);
-        Assert.Contains("[x=557] 9 {x=557.0 y=709.4}", page2, StringComparison.Ordinal);
+        Assert.Contains("[x=557] {N}", page2, StringComparison.Ordinal);
+        Assert.DoesNotContain("[x=557] {N} {x=", page2, StringComparison.Ordinal);
         Assert.Contains("M {x=157.0 y=777.6}", page2, StringComparison.Ordinal);
         Assert.Contains("F {x=544.0 y=708.3}", page2, StringComparison.Ordinal);
         Assert.DoesNotContain("{x=", empreinte[empreinte.IndexOf("=== page 3 ===", StringComparison.Ordinal)..], StringComparison.Ordinal);

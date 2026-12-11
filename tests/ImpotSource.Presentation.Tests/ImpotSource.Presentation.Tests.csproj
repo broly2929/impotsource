@@ -43,4 +43,11 @@
     <Content Include="..\ImpotSource.Core.Tests\Golden\2025\tfp-*.json" Link="Golden\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- J36 : descripteur de démonstration et golden « PDF → valeurs » du socle de lecture (foyer fictif, aucun vrai format de document). -->
+    <Content Include="Import\Lecture\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- J37 : golden « PDF → valeurs → résultat LMNP » (foyer fictif G4, liasse fictive). -->
+    <Content Include="Import\Relecture\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

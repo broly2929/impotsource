@@ -1,0 +1,62 @@
+{
+  "FoyerFictif": true,
+  "Cas": "Avis de taxe foncière 2026 fictif cohérent (six colonnes servies) importé dans le module Taxe foncière",
+  "Source": "Avis fictif inventé (aucun avis réel, aucune commune réelle), dérivé du cas A1 du golden de la taxe foncière (revenu net 3 500, mêmes taux) sans la taxe additionnelle d'Île-de-France, que l'import n'écrit jamais ; PDF fictif généré en mémoire par AvisTaxeFonciereFictif (mise en page : intitulés seulement). Valeurs attendues écrites à la main à partir du calcul ci-dessous, jamais d'une sortie du moteur.",
+  "References": [
+    "CGI art. 1388 (revenu net saisi à la main, jamais importé)",
+    "CGI art. 1657, 1, al. 1, 2, 4 et 5 (arrondi à l'euro, 0,50 compté pour 1)",
+    "CGI art. 1641, I-A, I-B et II (frais de gestion)",
+    "CGI art. 1657, 2 (seuil de 12 €)",
+    "CGI art. 1522, I (base de la TEOM)",
+    "V132 (niveau d'arrondi des frais non sourcé, lecture alternative)"
+  ],
+  "Calcul": "Revenu net 3 500. Commune : 3 500 × 28,34 % = 991,9 -> 992. Syndicat : 3 500 × 1,47 % = 51,45 -> 51. EPCI : 3 500 × 7,65 % = 267,75 -> 268. TSE : 3 500 × 0,21 % = 7,35 -> 7. GEMAPI : 3 500 × 0,31 % = 10,85 -> 11. TEOM : base 3 500 (= revenu net) × 5,60 % = 196. Cotisations : 992 + 51 + 268 + 7 + 11 + 196 = 1 525. Frais commune, EPCI et GEMAPI : (992 + 268 + 11) = 1 271 × 3 % = 38,13 -> 38. Frais syndicat : 51 × 8 % = 4,08 -> 4. Frais TSE : 7 × 9 % = 0,63 -> 1. Frais TEOM : 196 × 8 % = 15,68 -> 16. Frais : 38 + 4 + 1 + 16 = 59. Total = 1 525 + 59 = 1 584 ; à payer 1 584. Lecture alternative de V132 : 1 271 × 2 % = 25,42 -> 25 + 1 271 × 1 % = 12,71 -> 13 = 38 ; 51 × 3,6 % = 1,836 -> 2 + 51 × 4,4 % = 2,244 -> 2 = 4 ; 7 × 3,6 % = 0,252 -> 0 + 7 × 5,4 % = 0,378 -> 0 = 0 ; 196 × 3,6 % = 7,056 -> 7 + 196 × 4,4 % = 8,624 -> 9 = 16 ; frais 58, total 1 583.",
+  "SecondCalcul": "Second calcul indépendant par le développeur, le 2026-12-08, hors du moteur et du module (arithmétique décimale en script, arrondi au demi supérieur, aucune réutilisation du code du dépôt) : cotisations 992, 51, 268, 7, 11, 196 (somme 1 525) ; frais 38, 4, 1, 16 (somme 59) ; total 1 584 ; alternative V132 : frais 38, 4, 0, 16 (58), total 1 583 ; identique au calcul ci-dessus.",
+  "RevenuNet": "3500",
+  "Import": {
+    "Commune": { "Base": "3500", "Taux": "28,34", "Cotisation": "992" },
+    "Syndicat": { "Base": "3500", "Taux": "1,47", "Cotisation": "51" },
+    "Epci": { "Base": "3500", "Taux": "7,65", "Cotisation": "268" },
+    "Tse": { "Base": "3500", "Taux": "0,21", "Cotisation": "7" },
+    "Gemapi": { "Base": "3500", "Taux": "0,31", "Cotisation": "11" },
+    "Teom": { "Base": "3500", "Taux": "5,60", "Cotisation": "196" },
+    "TotalAvis": "1584",
+    "MontantAPayerAvis": "1584"
+  },
+  "Attendu": {
+    "Lignes": {
+      "tf.cotisation.commune": 992,
+      "tf.cotisation.epci": 268,
+      "tf.cotisation.syndicat": 51,
+      "tf.cotisation.tse": 7,
+      "tf.cotisation.gemapi": 11,
+      "tf.base-teom": 3500,
+      "tf.cotisation.teom": 196,
+      "tf.frais.tfpb-gemapi": 38,
+      "tf.frais.syndicats-taxe-idf": 4,
+      "tf.frais.tse": 1,
+      "tf.frais.teom": 16,
+      "tf.total": 1584,
+      "tf.a-payer": 1584
+    },
+    "Ecarts": {
+      "tf.cotisation.commune": 0,
+      "tf.cotisation.epci": 0,
+      "tf.cotisation.syndicat": 0,
+      "tf.cotisation.tse": 0,
+      "tf.cotisation.gemapi": 0,
+      "tf.base-teom": 0,
+      "tf.cotisation.teom": 0,
+      "tf.total": 0,
+      "tf.a-payer": 0
+    },
+    "TotalCotisations": 1525,
+    "TotalFrais": 59,
+    "Total": 1584,
+    "MontantAPayer": 1584,
+    "TotalAlternatif": 1583,
+    "EcartGlobal": 0,
+    "Conforme": true,
+    "FraisLusSurLAvis": 59
+  }
+}

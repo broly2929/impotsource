@@ -1,13 +1,21 @@
 <UserControl x:Class="ImpotSource.App.VueCadreLmnp"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mo="clr-namespace:ImpotSource.Presentation.Modules;assembly=ImpotSource.Presentation"
+             xmlns:ml="clr-namespace:ImpotSource.Presentation.Modules.Lmnp;assembly=ImpotSource.Presentation"
              xmlns:v="clr-namespace:ImpotSource.App">
     <!-- Vue cadre du module Location meublée (J32, D50) : bouton de bascule toujours visible, puis le parcours par questions (vue d'ouverture) ou la vue experte existante, inchangée (une seule visible, les deux gardent leur état).
          DataContext : ModuleLmnp (posé par le DataTemplate de MainWindow), hérité par les deux vues : une seule saisie. -->
     <DockPanel>
         <Border DockPanel.Dock="Top" Background="{StaticResource FondPanneau}" BorderBrush="#C5CAD3" BorderThickness="0,0,0,1" Padding="10,6">
-            <Button HorizontalAlignment="Left" Padding="14,4" Content="{Binding LibelleBascule}" Click="SurBasculer"
-                    AutomationProperties.Name="{Binding LibelleBascule}" />
+            <WrapPanel Orientation="Horizontal">
+                <Button HorizontalAlignment="Left" Padding="14,4" Content="{Binding LibelleBascule}" Click="SurBasculer"
+                        AutomationProperties.Name="{Binding NomBascule}" ToolTip="{Binding InfobulleBascule}" AutomationProperties.HelpText="{Binding InfobulleBascule}" />
+                <!-- Import de la liasse ou du bilan (J37, D56 ; déplacé dans la barre en J46) : la relecture demande le logement visé ; toujours visible, grisé avec sa raison quand aucun foyer n'est ouvert. -->
+                <Button Style="{StaticResource ActionPrincipale}" Content="{x:Static ml:TextesImportLmnp.BoutonImporterLiasse}" AutomationProperties.Name="{x:Static ml:TextesImportLmnp.LibelleImporterLiasse}" Click="SurImporterLiasse" IsEnabled="{Binding PeutImporterLiasse}" ToolTip="{Binding InfobulleImporterLiasse}" ToolTipService.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding InfobulleImporterLiasse}" HorizontalAlignment="Left" Margin="12,0,0,0" Padding="14,4" />
+                <!-- Guide du module (J49, C12d) : ouvre la fenêtre d'aide du module, une seule à la fois ; Alt+G. -->
+                <Button Content="{x:Static mo:TextesGuide.LibelleGuide}" AutomationProperties.Name="{x:Static mo:TextesGuide.NomGuide}" Click="SurOuvrirGuide" HorizontalAlignment="Left" Margin="12,0,0,0" Padding="14,4" />
+            </WrapPanel>
         </Border>
         <Grid>
             <v:VueParcoursLmnp Visibility="{Binding VueParcoursActive, Converter={StaticResource BooleenVersVisibilite}}" />

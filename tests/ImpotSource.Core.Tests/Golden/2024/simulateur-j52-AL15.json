@@ -1,0 +1,20 @@
+{
+  "FoyerFictif": true,
+  "Millesime": "revenus 2024 / imposition 2025",
+  "Cas": "AL15",
+  "Campagne": "J52",
+  "Categorie": "lmnp",
+  "Description": "Même saisie que L15 (2025) (cases inchangées en 2024). 5EY (source étrangère, crédit égal à l'impôt français) : refus du simulateur",
+  "JeuDeFoyers": "tools/simulateur/foyers/millesime-2024.json",
+  "Saisie": {
+    "Situation": "C",
+    "0DA": 1980,
+    "1AJ": 30000,
+    "5EY": 10000
+  },
+  "Requete": "pre_situation_famille=C&pre_situation_residence=M&0DA=1980&1AJ=30000&5EY=10000",
+  "Refus": [
+    "Locations meublées ouvrant droit à crédit d'impôt égal à l'impôt français : merci de contacter votre SIP"
+  ],
+  "Source": "Simulateur officiel « Calcul de l'impôt 2025 sur les revenus 2024 », https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2025/complet/index.htm (requête https://simulateur-ir-ifi.impots.gouv.fr/cgi-bin/calc-2025.cgi ; fiche de calcul du taux : https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2025/taux/taux_pas.php), consulté le 2026-12-09 : saisie : situation C, 0DA 1980, 1AJ 30000, 5EY 10000 ; résultats : refus « Calcul impossible » : Locations meublées ouvrant droit à crédit d'impôt égal à l'impôt français : merci de contacter votre SIP (cas AL15, campagne J52, millésime revenus 2024)"
+}

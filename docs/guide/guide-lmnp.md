@@ -25,6 +25,8 @@ Le module ne remplit pas les formulaires comptables à votre place (la « liasse
 - **Module IR** : la partie de l'application qui calcule l'impôt sur le revenu du foyer (barre de gauche : « Impôt sur le revenu »).
 - **CGI** : le code général des impôts, le texte de loi. **BOFiP** : la documentation officielle de l'administration fiscale, qui explique la loi. Le guide les cite entre parenthèses pour que vous puissiez vérifier ; vous n'avez pas besoin de les lire pour suivre le guide.
 
+*Ajout du 2026-12-10 (version 0.48.0) : vocabulaire unifié. L'écran dit « logement » (avant « bien »), « impôt sur le revenu » (avant « module IR »), onglet « Logements » (avant « Biens »), « Prélèvement à la source » (avant « PAS »), « Relecture de l'import » pour la déclaration (avant « Revue de l'import »). Le texte du guide qui dit encore « bien » ou « module IR » désigne la même chose. De même, les titres d'étapes du guide qui disent encore « bien » ou « module IR » désignent le logement et l'impôt sur le revenu.*
+
 ### Les cases de la déclaration
 
 Le résultat de la location meublée au réel se déclare sur la **déclaration complémentaire 2042 C PRO**, que vous ajoutez à votre déclaration en ligne. Chaque personne a sa colonne.
@@ -46,22 +48,26 @@ Cette version calcule **uniquement l'exercice 2025**. La partie A montre aussi u
 
 ### Comment l'écran est organisé
 
-Les écrans décrits dans ce guide sont ceux de la **Vue experte**. Le bouton placé en haut du module, **Vue experte** ou **Parcours par questions** selon la vue affichée, fait passer de l'une à l'autre : le parcours pose les mêmes questions une à une et remplit les mêmes champs, donc les chiffres et les cases de ce guide valent pour les deux.
+Les écrans décrits dans ce guide sont ceux de la vue experte. Le bouton placé en haut du module, **Afficher toutes les cases** ou **Revenir aux questions** selon la vue affichée, fait passer de l'une à l'autre : le parcours pose les mêmes questions une à une et remplit les mêmes champs, donc les chiffres et les cases de ce guide valent pour les deux.
+
+*Ajout du 2026-12-10 (version 0.49.0) : le bouton du haut du module dit désormais ce qu'il fait. Dans le parcours par questions, il s'appelle **Afficher toutes les cases** (touche Alt+T) et mène à la vue experte ; dans la vue experte, il s'appelle **Revenir aux questions** (touche Alt+Q) et ramène au parcours. Son infobulle garde les noms « Vue experte » et « Parcours par questions », que ce guide emploie. Le petit bouton « ? » à côté d'un champ est le même dans tout le module : un clic, Entrée ou Espace quand il a le focus, déplie le texte d'aide sous le champ ; un second clic le replie.*
 
 - En haut : un rappel que l'application simule et ne conseille pas.
 - Au centre, les onglets, en trois groupes repérés par leur couleur et par un repère de groupe (**Saisie**, **Résultats**) qui n'est pas un onglet :
-  - **Saisie**, pour saisir : **Biens**, **Titulaires** et **Reprise de l'année précédente** ;
+  - **Saisie**, pour saisir : **Logements**, **Titulaires** et **Reprise de l'année précédente** ;
   - **Résultats**, pour lire les résultats : **Résultat**, **Cumul des amortissements et 2033-C**, **Suivi des différés**, **Reprise pour l'année suivante**, **Trace** (le détail de chaque calcul) et **Mentions** ;
   - **Aide** : ce guide.
-- À droite : l'état du calcul (« Calcul à jour », « Saisie incomplète » ou « Calcul refusé »), le bouton **Reprendre dans le module IR** et le bouton **Ouvrir l'aide dans une fenêtre**.
+- À droite : l'état du calcul (« Calcul à jour », « Saisie incomplète » ou « Calcul refusé »), le bouton **Reprendre dans l'impôt sur le revenu** et le bouton **Ouvrir l'aide dans une fenêtre**.
 
 Le calcul se refait à chaque frappe. Un champ marqué d'une étoile (*) est obligatoire ; un champ marqué « (facultatif) » peut rester vide. Un champ mal rempli affiche un message juste en dessous, et le panneau de droite indique lequel.
 
+*Ajout du 2026-12-10 (version 0.49.0) : le bouton **Ouvrir le guide** (touche Alt+G), dans la barre du haut du module, à côté du bouton d'import, ouvre ce guide dans la fenêtre d'aide, depuis le parcours par questions comme depuis la vue experte. Il s'agit de la même fenêtre que **Ouvrir l'aide dans une fenêtre** : une seule est ouverte à la fois.*
+
 Pour garder ce guide sous les yeux pendant la saisie, cliquez sur **Ouvrir l'aide dans une fenêtre** (en haut de l'onglet **Aide** ou dans le panneau de droite) : le guide s'ouvre dans une fenêtre séparée, que vous pouvez déplacer et redimensionner à côté de la saisie. Une seule fenêtre d'aide est ouverte à la fois ; un second clic la ramène au premier plan.
 
-À côté du libellé de chaque champ, un bouton **?** donne une aide courte : à quoi sert le champ, s'il est obligatoire, ce qui se passe s'il reste vide et où trouver le chiffre dans les documents de votre comptable. Le même texte s'affiche en infobulle quand vous survolez le champ. Au clavier, le bouton **?** s'atteint avec la touche Tab ; Entrée ou Espace affiche ou masque l'aide sous le champ.
+À côté du libellé de chaque champ, un bouton « ? » donne une aide courte : à quoi sert le champ, s'il est obligatoire, ce qui se passe s'il reste vide et où trouver le chiffre dans les documents de votre comptable. Le même texte s'affiche en infobulle quand vous survolez le champ. Au clavier, le bouton « ? » s'atteint avec la touche Tab ; Entrée ou Espace affiche ou masque l'aide sous le champ.
 
-Les situations rares sont regroupées dans une zone repliée **Cas particuliers** : date de cession, bien non loué sur tout l'exercice, valeur locative de l'occupation privée, date de sortie d'une immobilisation (dans chaque bien), et case « comptabilité super simplifiée » (en haut de l'onglet **Biens**). La zone se déplie d'elle-même dès qu'une valeur y est saisie ou lue dans un fichier ; son titre indique combien de valeurs elle contient. Si vous n'avez aucun de ces cas, vous n'avez pas à l'ouvrir.
+Les situations rares sont regroupées dans une zone repliée **Cas particuliers** : date de cession, bien non loué sur tout l'exercice, valeur locative de l'occupation privée, date de sortie d'une immobilisation (dans chaque bien), et case « comptabilité super simplifiée » (en haut de l'onglet **Logements**). La zone se déplie d'elle-même dès qu'une valeur y est saisie ou lue dans un fichier ; son titre indique combien de valeurs elle contient. Si vous n'avez aucun de ces cas, vous n'avez pas à l'ouvrir.
 
 Sous chaque immobilisation amortissable, une zone **Je n'ai pas la durée** se déplie à la demande : elle déduit la durée de la valeur d'origine et d'une dotation annuelle (ou de deux cumuls du comptable), et ne remplit le champ **Durée d'amortissement (années)** que si vous cliquez sur **Utiliser cette durée**. Rien de ce qui s'y saisit n'est enregistré. Elle n'existe pas pour un terrain. Voir la partie B, « Mon document ne montre que Terrains et Constructions ».
 
@@ -101,7 +107,7 @@ Attention : si le notaire vous remet aussi un décompte pour le prêt (par exemp
 
 ### Étape 2 — Choisir l'option des frais d'acquisition
 
-Onglet **Biens**, en haut : la liste **Option pour les frais d'acquisition (identique pour tous les biens)**.
+Onglet **Logements**, en haut : la liste **Option pour les frais d'acquisition (identique pour tous les logements)**.
 
 Les frais d'acquisition sont les frais liés à l'achat : droits d'enregistrement, rémunération du notaire, commissions. La règle fiscale laisse deux possibilités :
 
@@ -110,15 +116,15 @@ Les frais d'acquisition sont les frais liés à l'achat : droits d'enregistremen
 
 Ce choix vaut pour tous vos biens et ne peut plus être changé ensuite (BOI-BIC-AMT-10-30-30-10-20140908 § 50). L'exemple choisit l'incorporation. Ce n'est pas une recommandation : c'est à vous de choisir.
 
-La case **Comptabilité super simplifiée** (zone repliée **Cas particuliers**, en haut de l'onglet **Biens**) correspond à une façon simplifiée de tenir les comptes. Dans l'application, elle n'a aucun effet sur le calcul ; l'exemple la laisse décochée.
+La case **Comptabilité super simplifiée** (zone repliée **Cas particuliers**, en haut de l'onglet **Logements**) correspond à une façon simplifiée de tenir les comptes. Dans l'application, elle n'a aucun effet sur le calcul ; l'exemple la laisse décochée.
 
 ### Étape 3 — Créer le bien
 
-Cliquez sur **Ajouter un bien**, puis remplissez :
+Cliquez sur **Ajouter un logement**, puis remplissez :
 
 | Champ | Saisie de l'exemple | Où trouver le chiffre |
 |---|---|---|
-| Libellé du bien | Studio rue des Lilas | Un nom de votre choix |
+| Libellé du logement | Studio rue des Lilas | Un nom de votre choix |
 | Titulaire | Déclarant 1 | Voir ci-dessous |
 | Date d'acquisition | 03/02/2025 | Acte notarié |
 | Frais d'acquisition | 9 000 | Décompte du notaire pour l'achat |
@@ -231,7 +237,7 @@ Plus précisément, l'amortissement déduit dans l'année ne peut pas dépasser 
 
 Dans l'exemple :
 
-Les libellés entre guillemets sont ceux de l'onglet **Résultat**, partie **Par bien**.
+Les libellés entre guillemets sont ceux de l'onglet **Résultat**, partie **Par logement**.
 
 | Calcul | Montant |
 |---|---|
@@ -276,9 +282,11 @@ L'onglet **Cumul des amortissements et 2033-C** affiche aussi le cumul des amort
 
 ### Étape 11 — Reprendre le résultat dans le module IR
 
-Dans le panneau de droite, cliquez sur **Reprendre dans le module IR**. Le bouton est grisé tant que le calcul n'est pas à jour.
+Dans le panneau de droite, cliquez sur **Reprendre dans l'impôt sur le revenu**. Le bouton est grisé tant que le calcul n'est pas à jour : une phrase sous le bouton, reprise dans l'infobulle (survolez le bouton grisé), dit alors pourquoi et quoi faire (corriger les champs signalés en rouge, ajouter un logement, corriger la saisie qui fait refuser le calcul). Les boutons **Utiliser cette durée** et **Importer une liasse ou un bilan (PDF)…** grisés affichent de même leur raison en infobulle.
 
-Le module recopie dans le module IR, onglet **Location meublée (LMNP)** :
+La reprise n'est pas automatique au régime réel : tant que vous n'avez pas cliqué, les cases de l'onglet **Location meublée** du module IR ne changent pas, même si vous modifiez la saisie du module. Au micro-BIC, le parcours par questions écrit directement la case des loyers (5NI pour le déclarant 1, case des loyers du micro-BIC) : il n'y a rien à reprendre.
+
+Le module recopie dans le module IR, onglet **Location meublée** :
 
 - la case du résultat de l'année : ici 5NY = <!-- G1:montant-case -->300 € ;
 - les déficits des années passées que vous avez saisis dans l'onglet **Reprise de l'année précédente** (ici, aucun).
@@ -293,7 +301,7 @@ Menu **Fichier**, **Enregistrer sous…** : le fichier `.impotsource` garde tout
 
 Ouvrez ensuite l'onglet **Reprise pour l'année suivante**. Il affiche ce qu'il faudra saisir l'an prochain :
 
-- **Stocks différés par bien** : Studio rue des Lilas, <!-- G1:stock-reprise -->490,83 € d'origine 2025. L'an prochain, ce montant ira dans la partie **Amortissements différés repris de l'année précédente** du bloc du bien ;
+- **Stocks différés par logement** : Studio rue des Lilas, <!-- G1:stock-reprise -->490,83 € d'origine 2025. L'an prochain, ce montant ira dans la partie **Amortissements différés repris de l'année précédente** du bloc du bien ;
 - **Déficits antérieurs de l'année suivante** : 5GJ (année d'origine 2025) = <!-- G1:deficit-reprise -->300 €. L'an prochain, ce montant ira dans l'onglet **Reprise de l'année précédente**.
 
 Notez ces montants : ils ne sont pas recopiés automatiquement.
@@ -380,9 +388,9 @@ Le tableau des immobilisations (ou plan d'amortissement) liste chaque composant 
 
 ### La saisie de la bascule, pas à pas
 
-1. Onglet **Biens** : option **Frais d'acquisition déduits en charges**, comme le comptable.
-2. **Ajouter un bien** : libellé « T2 avenue des Tilleuls », titulaire **Déclarant 1**. Laissez **Date d'acquisition** et **Frais d'acquisition** vides : les frais ont déjà été déduits en 2019. Laissez aussi les dates de location vides : le bien est loué toute l'année 2025.
-3. Partie **Immobilisations du bien** : saisissez chaque composant exactement comme dans le tableau du comptable, avec sa **Valeur d'origine (ou valeur d'inscription à l'actif)**, sa **Durée d'amortissement (années)** et sa **Date de mise en service** d'origine, 01/07/2019.
+1. Onglet **Logements** : option **Frais d'acquisition déduits en charges**, comme le comptable.
+2. **Ajouter un logement** : libellé « T2 avenue des Tilleuls », titulaire **Déclarant 1**. Laissez **Date d'acquisition** et **Frais d'acquisition** vides : les frais ont déjà été déduits en 2019. Laissez aussi les dates de location vides : le bien est loué toute l'année 2025.
+3. Partie **Immobilisations du logement** : saisissez chaque composant exactement comme dans le tableau du comptable, avec sa **Valeur d'origine (ou valeur d'inscription à l'actif)**, sa **Durée d'amortissement (années)** et sa **Date de mise en service** d'origine, 01/07/2019.
 4. Partie **Recettes** du bien, champ **Loyers de l'année** : `9 600`.
 5. Partie **Charges** du bien (bouton **Ajouter une charge**) : intérêts 1 400 (charges financières) ; taxe foncière 900 (impôts et taxes) ; copropriété 1 100, assurance propriétaire non occupant 150, petit entretien 300 (autres charges externes).
 6. Partie **Amortissements différés repris de l'année précédente** du bien (bouton **Ajouter un stock différé**) : deux lignes, `2019` / `1 200` et `2020` / `800`.
@@ -405,7 +413,7 @@ Piège 2 : ne pas comparer les cumuls. L'application recalcule le cumul à parti
 
 Chaque montant est arrondi au centime séparément : l'addition des trois lignes donne 24 841,87 €, le total exact arrondi donne 24 841,88 €. Ce centime n'est pas une erreur.
 
-Un écart de quelques euros avec le comptable peut venir de la façon de compter les jours de la première année (cas V105, voir les limites). Par exemple, un comptable qui compte six mois de 30 jours en 2019 trouve 24 823,33 €. C'est 18,55 € de moins. Un tel écart ne change ni les dotations des années pleines, ni la limite, ni le stock différé que vous reprenez ; il ne joue que sur la dernière année du plan et sur la valeur restante du bien. Un gros écart signale presque toujours une valeur, une durée ou une date mal recopiée. Le cumul du comptable ne remplace pas celui de l'application, mais vous pouvez le saisir à titre de contrôle : dans l'onglet **Biens**, le champ facultatif **Cumul des amortissements du comptable au 31/12/2024**. L'onglet **Cumul des amortissements et 2033-C** affiche alors, sous la 2033-C, un tableau **Contrôle du cumul repris du comptable** : le cumul calculé, celui du comptable et l'écart (calculé moins saisi). Avec 24 823,33 € saisis pour Alix, l'écart affiché est de <!-- G3:ecart-cumul -->18,55 € et la note renvoie au cas V105. Un écart de l'ordre d'un mois d'amortissement ou moins est présenté comme faible, un écart plus grand comme important : ce seuil est un simple repère d'affichage.
+Un écart de quelques euros avec le comptable peut venir de la façon de compter les jours de la première année (cas V105, voir les limites). Par exemple, un comptable qui compte six mois de 30 jours en 2019 trouve 24 823,33 €. C'est 18,55 € de moins. Un tel écart ne change ni les dotations des années pleines, ni la limite, ni le stock différé que vous reprenez ; il ne joue que sur la dernière année du plan et sur la valeur restante du bien. Un gros écart signale presque toujours une valeur, une durée ou une date mal recopiée. Le cumul du comptable ne remplace pas celui de l'application, mais vous pouvez le saisir à titre de contrôle : dans l'onglet **Logements**, le champ facultatif **Cumul des amortissements du comptable au 31/12/2024**. L'onglet **Cumul des amortissements et 2033-C** affiche alors, sous la 2033-C, un tableau **Contrôle du cumul repris du comptable** : le cumul calculé, celui du comptable et l'écart (calculé moins saisi). Avec 24 823,33 € saisis pour Alix, l'écart affiché est de <!-- G3:ecart-cumul -->18,55 € et la note renvoie au cas V105. Un écart de l'ordre d'un mois d'amortissement ou moins est présenté comme faible, un écart plus grand comme important : ce seuil est un simple repère d'affichage.
 
 Piège 3 : recalculer le stock différé. Reprenez le stock du comptable tel quel, année d'origine par année d'origine.
 
@@ -476,7 +484,7 @@ Une durée qui ne tombe pas rond. Avec une valeur de 100 000 € et une dotation
 
 #### Contrôler avec le cumul du comptable
 
-Dans l'onglet **Biens**, saisissez `3 960` dans le champ facultatif **Cumul des amortissements du comptable au 31/12/2024**. Le cumul calculé par l'application à cette date est <!-- G4:amort-debut -->3 964,93 € : 1 084,93 € pour 2022 (275 jours sur 365, jours exacts) et 1 440 € pour chacune des années 2023 et 2024. L'écart affiché est de <!-- G4:ecart-cumul -->4,93 €. Il est présenté comme faible : il vient du décompte des jours de 2022 (le comptable a compté neuf mois de 30 jours, cas V105). Il ne change ni la dotation 2025 ni la limite.
+Dans l'onglet **Logements**, saisissez `3 960` dans le champ facultatif **Cumul des amortissements du comptable au 31/12/2024**. Le cumul calculé par l'application à cette date est <!-- G4:amort-debut -->3 964,93 € : 1 084,93 € pour 2022 (275 jours sur 365, jours exacts) et 1 440 € pour chacune des années 2023 et 2024. L'écart affiché est de <!-- G4:ecart-cumul -->4,93 €. Il est présenté comme faible : il vient du décompte des jours de 2022 (le comptable a compté neuf mois de 30 jours, cas V105). Il ne change ni la dotation 2025 ni la limite.
 
 #### Le résultat de Sacha en 2025
 
@@ -493,6 +501,162 @@ Fin 2025, le cumul des amortissements pratiqués est de <!-- G4:cumul-pratique -
 #### Les amortissements différés et les déficits
 
 Le bilan ne les montre pas. Ils figurent dans l'état de suivi des amortissements différés (article 39 C) et dans le suivi des déficits reportables (déclaration 2033-D) : voir le tableau des documents, plus haut dans cette partie. S'ils manquent, demandez-les au comptable : l'application ne les reconstitue pas. Sacha n'en a pas : c'est un choix de l'exemple, pas une règle.
+
+### Importer la liasse 2033 du comptable
+
+Si votre comptable vous remet sa liasse fiscale au format PDF, le module peut en lire quelques montants à votre place. L'import est une aide : chaque valeur est relue par vous avant d'être écrite, et rien n'est écrit sans votre accord. Il ne remplace aucune des vérifications du guide.
+
+Pas à pas, avec le studio de Sacha (exemple fictif ci-dessus) :
+
+1. Le mieux est de créer d'abord le logement dans l'onglet **Logements**, avec sa ligne Terrain et sa ligne Construction, et de saisir la date de mise en service d'origine : l'import remplit les champs d'un logement qui existe déjà. Sans logement dans le module, la relecture propose **Nouveau logement** : vous saisissez son nom dans **Nom du nouveau logement** (il n'est jamais tiré du PDF) et le logement n'est créé qu'au clic sur « Appliquer » ; « Annuler » ne crée rien. L'import ne crée jamais d'immobilisation : sa nature (terrain, construction, agencements…) ne se devine pas. Sur un nouveau logement, seul le cumul des amortissements du comptable est repris ; ajoutez ensuite les immobilisations dans l'onglet Logements, puis relancez l'import pour reprendre leurs valeurs.
+2. Dans l'onglet **Logements**, choisissez **Importer une liasse ou un bilan (PDF)…**, puis le fichier. Le PDF peut contenir uniquement la liasse ou un bilan complet de plusieurs dizaines de pages : seules les pages de la liasse (2033-B et 2033-C) fournissent des valeurs à reprendre ; les pages rédigées par le cabinet, si elles sont reconnues, ne servent qu'à des vérifications (voir « Importer le bilan de mon cabinet », plus bas). Un fichier d'un autre exercice que celui du module est refusé.
+3. Dans la fenêtre de relecture, choisissez le logement dans la liste **Logement concerné par la liasse**, puis cochez **Cette liasse ne concerne que ce logement**. La liasse est établie par entreprise : si vous louez plusieurs logements, elle les regroupe tous, et l'application ne sait pas les séparer. Tant que le logement n'est pas choisi et la case cochée, aucune ligne ne peut être cochée. Changer de logement décoche la case.
+4. Relisez chaque ligne : valeur trouvée (modifiable), repère lu dans le document, page, confiance (« lu », « à vérifier »), valeur actuelle du champ. Une valeur peut être corrigée dans la fenêtre : c'est celle qui sera écrite. Les postes qui ne servent qu'à contrôler la cohérence de la liasse (les autres lignes du compte de résultat et du tableau des immobilisations) sont masqués ; une case permet de les afficher, sans qu'ils puissent être appliqués.
+5. Choisissez « Appliquer ». Si un champ contenait déjà une autre valeur, l'application demande confirmation champ par champ avant de la remplacer. « Annuler » ne change rien.
+
+Ce qui est lu, et dans quel champ du logement choisi :
+
+| Poste de la liasse | Champ du module | Conditions |
+|---|---|---|
+| Terrains, valeur brute au début de l'exercice (case 420) | **Valeur d'origine (ou valeur d'inscription à l'actif)** de la ligne Terrain | une seule ligne de nature Terrain dans le logement |
+| Constructions, valeur brute au début de l'exercice (case 430) | **Valeur d'origine (ou valeur d'inscription à l'actif)** de la ligne Construction | une seule ligne de nature Construction dans le logement |
+| Total des amortissements au début de l'exercice (case 570) | **Cumul des amortissements du comptable au 31/12/2024** du logement | lu « à vérifier » si une case de terrain (510, 512) est non nulle, ou si 540 ou 560 est non nulle alors que le logement n'a qu'un terrain et une construction, ou si l'une de ces quatre cases n'a pas pu être lue |
+| Constructions, dotations de l'exercice (case 522) | **Dotation d'une année pleine**, dans la zone **Je n'ai pas la durée** | aucune diminution (cases 524 et 434 à 0) et construction en service au plus tard le 01/01/2025 ; toujours « à vérifier » : l'exercice doit durer 12 mois et ne pas être la dernière année du plan d'amortissement |
+
+*Ajout du 2026-12-10 (version 0.52.0), remplace la condition de la ligne de la case 522 : amortissements au début de l'exercice (case 520 positive), dotation positive, aucune entrée, sortie ni reprise (cases 432, 434 et 524 à 0), pas la dernière année du plan (526 inférieure à 436), terrain séparé et non amorti ; la date de mise en service n'est plus exigée ; la ligne est cochée d'office (non cochée seulement si la date saisie contredit la liasse) ; toujours « à vérifier » : l'exercice doit durer 12 mois. Pour un bilan de cabinet, la date reste exigée.*
+
+Si une ligne manque ou est en double (aucune ligne Terrain, deux lignes Construction), la ligne de la relecture n'est pas cochable et dit pourquoi : saisissez alors la valeur à la main. L'import ne choisit jamais à votre place.
+
+Ajout du 2026-12-09 (J53) : créer le terrain et la construction pendant l'import. Changements par rapport au texte ci-dessus : l'import peut désormais créer le terrain et la construction (cases décochées d'office, voir ci-dessous) ; le cumul de la case 570 est aussi lu « à vérifier » si l'une des cases 495, 500, 530, 540, 550 ou 560 est non nulle alors que le logement n'a qu'un terrain et une construction, ou si l'une de ces huit cases n'a pas pu être lue ; la dotation de la case 522 exige aussi une case 432 à 0 ; quand elle est proposée, la case de création remplace la saisie à la main ; la case 430 étant une valeur brute, saisir en plus des frais d'acquisition déjà incorporés les compterait deux fois. Dans la fenêtre de relecture, le bloc des immobilisations à créer apparaît quand le logement choisi (et confirmé) n'a pas de terrain ou pas de construction. Chaque case est décochée au départ ; rien n'est créé avant **Appliquer**, et **Annuler** ne crée rien. La case **Créer le terrain** est proposée si la case 420 est lue et positive, et si les cases 422, 424, 510 et 512 sont lues à 0 (un terrain n'est jamais amorti). La case **Créer la construction** est proposée si la case 430 est lue et positive, si 432 et 434 sont lues à 0 et si la liasse ne renseigne aucune autre immobilisation (cases 495, 497, 500, 502, 530, 532, 540, 542, 550, 552, 560, 562) : sinon l'écran nomme ces lignes ; créez alors ces immobilisations dans l'onglet Biens avec leur nature, puis relancez l'import, ou saisissez à la main. Les cases 400 à 416 et 440 à 486 du cadre I (valeurs brutes des autres immobilisations) ne sont pas lues : vérifiez-les sur votre liasse.
+
+*Ajout du 2026-12-10 (version 0.52.0) : les cases « Créer le terrain » et « Créer la construction » restent décochées d'office ; en revanche la ligne de la dotation (case 522) est cochée d'office quand la liasse le permet (voir l'ajout ci-dessous).*
+
+L'immobilisation créée ne porte que sa valeur : la liasse ne donne ni la date de mise en service, ni la durée d'amortissement, ni le découpage en composants, et rien n'est inventé. Saisissez la date de mise en service (et, pour la construction, la durée ou « Je n'ai pas la durée ») dans l'onglet Biens : tant que ces champs sont vides, le module n'affiche aucun résultat, ni le contrôle du cumul, ni la reprise vers l'impôt sur le revenu, et le message « Saisie incomplète » nomme le logement, l'immobilisation et le champ manquant. Pour la construction, le découpage en composants figure dans le tableau des immobilisations et des amortissements de votre comptable. Sur une construction créée, la dotation de la case 522 est proposée, non cochée, seulement si des amortissements existent au début de l'exercice (case 520) ; elle ouvre « Je n'ai pas la durée » et n'est pas enregistrée tant que vous n'avez pas cliqué sur **Utiliser cette durée**.
+
+*Ajout du 2026-12-10 (version 0.52.0), remplace la phrase précédente sur la ligne 522 d'une construction créée : la dotation de la case 522 est désormais cochée d'office, même sans date de mise en service, quand des amortissements existent au début de l'exercice (case 520 positive) et que les autres conditions tiennent ; elle n'est plus « non cochée ». Elle alimente seulement la durée proposée sous le champ Durée, qui n'est remplie que par **Utiliser cette durée**. La date ne figure toujours pas dans la liasse : saisissez-la d'après votre comptable.*
+
+Ce que l'import ne fait pas, et qui reste à saisir à la main :
+
+- la date de mise en service d'origine et la durée d'amortissement (premier piège). La dotation importée remplit seulement la zone **Je n'ai pas la durée** : la durée n'est remplie que lorsque vous choisissez **Utiliser cette durée**, comme dans la méthode décrite plus haut (pour Sacha : 72 000 / 1 440 = 50 ans) ;
+
+*Ajout du 2026-12-10 (version 0.52.0), remplace la puce précédente pour la durée : la date de mise en service d'origine reste à saisir à la main (premier piège) ; la durée d'amortissement est proposée par l'écran sous le champ Durée après l'import (voir l'ajout ci-dessous), et n'est remplie que par **Utiliser cette durée**.*
+- le stock d'amortissements différés (article 39 C du CGI) et les déficits antérieurs : ils ne figurent pas dans la liasse et ne sont pas importés ;
+- les frais d'acquisition : s'ils sont incorporés à la valeur des immobilisations de la liasse, le champ **Frais d'acquisition** reste vide ;
+- le cumul du comptable est un contrôle sans effet sur le calcul : un écart de quelques euros avec le cumul calculé est attendu, la liasse étant sans centimes.
+
+*Ajout du 2026-12-10 (version 0.52.0) : où lire la date, et comment la durée est proposée après l'import.*
+
+- La date de mise en service est celle de l'origine du logement, point de départ de l'amortissement ; elle peut différer de la date d'achat (BOI-BIC-AMT-20-10 § 120 et 140). La liasse (formulaire 2033-C) ne porte aucune date : demandez-la à votre comptable. Tant que le champ est vide, il le dit sous lui, et l'application ne la devine jamais.
+- La durée est proposée par l'application, sous le champ **Durée d'amortissement (années)** et sans déplier **Je n'ai pas la durée**, quand la liasse (ou le bilan) vient d'être importée : valeur brute des constructions divisée par la dotation de l'exercice (cases 430 et 522 de la liasse). La phrase porte la marque « importé, à vérifier » et ne répète aucun montant. Le bouton **Utiliser cette durée** la reporte d'un geste ; rien n'est rempli sans lui.
+- Pour une liasse, la dotation est proposée sans la date, si des amortissements existaient au début de l'exercice (case 520 positive), si la dotation est positive, si aucune entrée, sortie ou reprise n'a modifié la ligne Constructions (cases 432, 434 et 524 à 0), si la construction n'est pas à sa dernière année (526 inférieure à 436) et si le terrain est séparé et non amorti. Cette ligne est cochée d'office, même sans date ; elle reste non cochée si la date saisie est postérieure au 1er janvier de l'exercice alors que des amortissements existent (contradiction) : cochez-la alors dans la relecture pour que la durée soit proposée. Sinon, la phrase sous le champ dit pourquoi aucune durée n'est proposée.
+- Une date saisie postérieure au 1er janvier de l'exercice alors que la liasse montre des amortissements au début de l'exercice est signalée comme une contradiction ; rien n'est tranché à votre place.
+- Réserves écrites avec la proposition : le comptable peut avoir réparti la construction en plusieurs composants (une durée entière ne prouve pas le contraire), l'exercice doit compter douze mois, aucune réévaluation ne doit avoir modifié la valeur brute. Pour un bilan seul, la date de mise en service reste nécessaire : le bilan ne donne pas l'amortissement du début de l'exercice.
+
+Chaque champ écrit par l'import porte la marque « importé, à vérifier », dans l'écran du module comme dans le parcours par questions. La marque disparaît dès que vous modifiez le champ ; elle n'est jamais enregistrée dans le fichier. Le fichier du foyer est le même que si vous aviez saisi les mêmes valeurs à la main : la dotation de la zone **Je n'ai pas la durée** n'y figure pas, comme pour une saisie manuelle.
+
+Si le PDF ne peut pas être lu (chiffres illisibles, document protégé, aucun exercice reconnu), l'application l'indique par un message et ne reprend rien : saisissez les montants à la main.
+
+
+### Importer le bilan de mon cabinet
+
+Cette section s'adresse à quelqu'un qui n'a jamais lu un bilan comptable. Elle explique d'abord les deux sortes de pages que le comptable peut vous remettre, puis ce que l'application en fait.
+
+#### Bilan de cabinet et liasse fiscale : deux documents, souvent dans le même PDF
+
+- Le bilan du cabinet : ce sont des pages rédigées par le cabinet comptable, avec sa propre mise en page. Le bilan actif liste ce que l'entreprise possède (ici : le terrain, la construction, avec leur valeur d'achat « brute », les amortissements déjà pratiqués et la valeur « nette » qui reste). Le compte de résultat liste les produits (les loyers) et les charges de l'année, dont la dotation aux amortissements (la part de la valeur des biens déduite chaque année), et se termine par le résultat de l'exercice (bénéfice ou perte).
+- La liasse fiscale : ce sont les formulaires officiels que le comptable remplit pour l'administration. Pour ce module, deux tableaux comptent : la 2033-B (le compte de résultat) et la 2033-C (les immobilisations et leurs amortissements). Chaque ligne porte un numéro de case (420, 430, 570…). Le contenu et la présentation sont ceux du formulaire, identiques d'un cabinet à l'autre.
+
+Le PDF que vous remet le comptable est souvent un seul fichier de plusieurs dizaines de pages qui contient les deux. L'application les distingue elle-même. Elle ne lit que l'exercice clos au 31/12/2025.
+
+#### Ce que l'application fait selon le contenu du PDF
+
+Le bouton est le même dans tous les cas : onglet **Logements**, **Importer une liasse ou un bilan (PDF)…**.
+
+*Ajout du 2026-12-10 (version 0.46.0) : le bouton **Importer une liasse ou un bilan (PDF)…** n'est plus dans l'onglet **Logements**. Il est en haut de la page, dans la barre du module, à côté du bouton qui change de vue : il est donc au même endroit dans le parcours par questions et dans la vue experte, et il ne bouge pas quand vous changez de vue. Grisé, il dit pourquoi quand vous passez la souris dessus (aucun foyer ouvert). Quand aucun logement n'est encore saisi, la liste vide et le parcours renvoient à ce bouton : la relecture propose alors « Nouveau logement » et les cases « Créer le terrain » et « Créer la construction ». Partout où ce guide dit « onglet Biens, Importer une liasse ou un bilan », lire « bouton en haut de la page ».*
+
+| Le PDF contient | Ce que fait l'application |
+|---|---|
+| La liasse seule | La lecture décrite dans la section précédente, inchangée. |
+| La liasse et les pages du cabinet | Seules les valeurs de la liasse sont reprises. Les pages du cabinet ne servent qu'à des vérifications. |
+| Les pages du cabinet seules | Trois valeurs au plus sont proposées, sous conditions, toutes « à vérifier ». |
+| Rien de reconnu | Un refus, sans fenêtre de relecture : « Ce PDF ne contient ni la liasse fiscale 2033 ni les pages de bilan et de compte de résultat reconnues : rien ne peut être importé. Saisissez les montants à la main. » |
+
+Une liasse reconnue mais refusée (exercice autre que 2025, page manquante ou en double) est refusée telle quelle : les pages du cabinet ne la remplacent jamais.
+
+#### Avec une liasse : les pages du cabinet servent à vérifier
+
+Quand le PDF contient la liasse, seules ses valeurs peuvent être écrites dans le logement. Les valeurs lues sur les pages du cabinet apparaissent en plus dans la relecture, sur des lignes préfixées « Cabinet — », visibles en cochant « Afficher les postes de contrôle seul (jamais applicables) ». Elles servent à quatre vérifications, repliées sous la ligne « Contrôles de cohérence : … » (dépliez pour voir une ligne par contrôle et le détail du calcul) :
+
+- le résultat de l'exercice du cabinet est comparé au bénéfice ou à la perte de la liasse (ligne 310) ;
+- le total des produits d'exploitation du cabinet est comparé à la ligne 232 de la liasse ;
+- le total des charges d'exploitation du cabinet est comparé à la ligne 264 ;
+- les dotations aux amortissements du cabinet sont comparées à la ligne 254.
+
+Chaque contrôle dit « réussi », « en écart de … € » ou « non vérifiable » (dans le détail déplié : « non évaluable » : l'une des deux valeurs n'a pas été lue). Un écart d'au plus 1 € est toléré, la liasse étant sans centimes. Les trois derniers contrôles sont marqués « Informatif » : un écart n'est pas forcément une erreur, car le cabinet et la liasse peuvent ne pas classer les comptes de la même façon. Un écart n'est jamais enregistré et ne modifie ni les valeurs de la liasse ni leur niveau de confiance : il invite seulement à relire.
+
+Si les pages du cabinet sont présentes mais n'ont pas pu être lues, la liasse est reprise seule et la relecture le dit : « Les pages du cabinet n'ont pas pu être lues (…) : aucun contrôle croisé. »
+
+#### Sans liasse : ce qui est repris, et pourquoi si peu
+
+Quand le PDF ne contient que les pages du cabinet, la relecture porte le titre **Logement concerné par le bilan** et la case à cocher s'appelle **Ce bilan ne concerne que ce logement** : le bilan est établi pour toute l'entreprise, donc pour tous vos logements, et l'application ne sait pas les séparer. Elle propose au plus trois valeurs, toutes « à vérifier » :
+
+| Poste du bilan | Champ du module | Conditions |
+|---|---|---|
+| Terrains, valeur brute | **Valeur d'origine (ou valeur d'inscription à l'actif)** de la ligne Terrain | une seule ligne de nature Terrain dans le logement |
+| Constructions, valeur brute | **Valeur d'origine (ou valeur d'inscription à l'actif)** de la ligne Construction | une seule ligne de nature Construction et aucune ligne « Agencements, installations, travaux » |
+| Dotations aux amortissements sur immobilisations | **Dotation d'une année pleine**, dans la zone **Je n'ai pas la durée** | exercice civil de 12 mois lu sur la page de garde, construction en service au plus tard le 01/01/2025, une seule immobilisation amortissable dans le logement, aucun des deux cumuls de la zone saisi |
+
+Les raisons de ces conditions :
+
+- Constructions et agencements regroupés. La ligne « Constructions » d'un bilan peut regrouper la construction et ses agencements, que le bilan ne sépare pas. Si votre logement a une ligne « Agencements, installations, travaux », la reprise est refusée ; sinon elle est proposée avec une réserve. Dans les deux cas, comparez avec le tableau des immobilisations du comptable.
+- Une dotation pour toutes les immobilisations. La ligne de dotation du bilan porte sur toutes les immobilisations amorties de l'entreprise. Elle n'est la dotation de la construction que si c'est la seule immobilisation amortie, et l'exercice ne doit être ni le dernier du plan d'amortissement ni marqué par une cession. Si la période de l'exercice n'est pas lue sur la page de garde, la dotation n'est pas proposée.
+- Pas de cumul des amortissements. Le cumul du bilan est celui du 31/12/2025, alors que le champ **Cumul des amortissements du comptable au 31/12/2024** attend celui de la fin de l'exercice précédent. Il n'est jamais tiré du bilan : la relecture le rappelle. Saisissez-le d'après le bilan de l'exercice précédent ou d'après la liasse.
+
+Si une ligne n'est pas cochable, elle dit pourquoi (aucune ligne Terrain, deux lignes Construction, agencements présents…) : saisissez alors la valeur à la main. L'application ne choisit jamais à votre place.
+
+#### Créer le logement depuis la relecture
+
+Si le module n'a encore aucun logement, la relecture propose **Nouveau logement**, seul choix possible, et une zone **Nom du nouveau logement**. Le nom est celui que vous saisissez : il n'est jamais tiré du PDF. Tant que le nom est vide, la case de confirmation non cochée ou qu'aucune ligne n'est applicable, **Appliquer** reste grisé et une phrase rouge en bas de la fenêtre dit pourquoi (par exemple « Saisissez le nom du nouveau logement. »). Le logement n'est créé qu'au clic sur **Appliquer**, et seulement si au moins une valeur est écrite ; **Annuler** ne crée rien.
+
+L'application ne crée jamais d'immobilisation : ni la liasse ni les pages du cabinet ne listent les immobilisations une à une avec leur nature, et cette nature (terrain, construction, agencements, mobilier) ne se devine pas. Vous la choisissez dans l'onglet **Logements**. Conséquences :
+
+- avec une liasse, un nouveau logement reçoit seulement le cumul des amortissements du comptable ; ajoutez ensuite les immobilisations, puis relancez l'import pour reprendre leurs valeurs ;
+- avec des pages du cabinet seules, rien ne peut être repris dans un nouveau logement : aucun logement n'est créé et la relecture le dit. Créez d'abord le logement et ses immobilisations dans l'onglet **Logements**, puis relancez l'import.
+
+#### L'exemple de Sacha (exemple fictif)
+
+Sacha (voir « Mon document ne montre que Terrains et Constructions ») a reçu de son comptable un PDF qui ne contient que les pages du cabinet. Sacha crée d'abord le logement « Studio rue des Acacias » dans l'onglet **Logements**, avec une ligne Terrain et une ligne Construction, et saisit la date de mise en service d'origine, le 01/04/2022. Sacha lance l'import, choisit le logement, coche **Ce bilan ne concerne que ce logement** et lit la relecture :
+
+- Terrains : 18 000 €, « à vérifier », proposé pour la ligne Terrain ;
+- Constructions : 72 000 €, « à vérifier », proposé pour la ligne Construction ;
+- dotation aux amortissements : 1 440 €, « à vérifier », proposée comme dotation d'une année pleine (l'exercice est civil, la construction est la seule immobilisation amortie).
+
+Sacha compare chaque valeur avec le papier, puis applique. Restent à saisir à la main : le cumul des amortissements au 31/12/2024 (3 960 €, d'après le bilan de fin 2024), puis le bouton **Utiliser cette durée** (72 000 / 1 440 = 50 ans). Le résultat est le même qu'avec une saisie entièrement manuelle : 3 240 € pour la case 5NA, comme dans l'exemple plus haut.
+
+#### Ce qui reste à saisir à la main
+
+Quel que soit le contenu du PDF, l'import ne reprend jamais :
+
+- la date de mise en service d'origine et la durée d'amortissement (premier piège) : la durée n'est remplie que lorsque vous choisissez **Utiliser cette durée** ;
+- le cumul des amortissements au 31/12/2024, quand il vient d'un bilan de cabinet seul ;
+- les frais d'acquisition : s'ils sont incorporés à la valeur des immobilisations du document, le champ **Frais d'acquisition** reste vide ;
+- le stock d'amortissements différés (article 39 C du CGI) et les déficits antérieurs ;
+- la nature des immobilisations, qui est toujours votre choix.
+
+#### Une lecture mise au point sur un seul cabinet
+
+La lecture des pages du cabinet a été mise au point sur la mise en page d'un seul cabinet ; aucune source officielle ne la décrit. Toute valeur lue est « à vérifier ». Un autre cabinet peut donner des lignes « non trouvé » : saisissez-les à la main.
+
+Cette réserve ne concerne que les pages rédigées par le cabinet : la liasse, elle, suit la présentation officielle du formulaire.
+
+#### Quand les chiffres sont illisibles
+
+Certains PDF écrivent leurs chiffres avec une police dont l'application ne sait pas lire les caractères (aucune table de correspondance). Plutôt que de deviner un chiffre, l'application refuse :
+
+- si ce sont les pages retenues de la liasse ou, sans liasse, celles du cabinet, le refus dit : « Ce PDF écrit des chiffres avec une police dont l'application ne sait pas lire les caractères (aucune table de correspondance) : l'import automatique est impossible, saisissez les montants à la main. » ;
+- si la liasse est lisible mais que les pages du cabinet ne le sont pas, la liasse est reprise seule, avec le rappel « Les pages du cabinet n'ont pas pu être lues (chiffres écrits avec une police illisible) : aucun contrôle croisé. »
+
+Dans les deux cas, rien n'est écrit à votre place : saisissez les montants à la main, comme dans la méthode de la partie B.
 
 ## Lexique
 
@@ -522,7 +686,7 @@ Le bilan ne les montre pas. Ils figurent dans l'état de suivi des amortissement
 
 **Valeur brute** : la valeur d'origine d'une immobilisation, frais incorporés compris.
 
-**VNC (valeur nette comptable)** : la valeur d'origine d'un bien moins les amortissements déjà faits. Exemple : un mobilier de 4 000 € amorti de 335,34 € a une VNC de 3 664,66 €. Le terme apparaît dans la note de l'onglet Biens, sous les dates de cession, et dans la trace du calcul.
+**VNC (valeur nette comptable)** : la valeur d'origine d'un bien moins les amortissements déjà faits. Exemple : un mobilier de 4 000 € amorti de 335,34 € a une VNC de 3 664,66 €. Le terme apparaît dans la note de l'onglet Logements, sous les dates de cession, et dans la trace du calcul.
 
 ## Limites de l'outil
 
@@ -553,3 +717,5 @@ Sur ces points, ImpotSource applique une lecture qu'il annonce, faute de règle 
 - **V129 et V130** : un composant retiré ou mis en service le jour de la vente ou après.
 - **V111** : quand un bien n'est plus loué, l'ordre d'utilisation de son stock différé.
 - **V124 et V125** : le choix « recettes soumises aux cotisations sociales » est le vôtre ; l'alerte au-delà de 23 000 € est une simple information.
+
+*Ajout du 2026-12-10 (J54, étape 4) : dans la fenêtre de relecture de la liasse ou du bilan, une phrase juste au-dessus de **Appliquer** dit combien de valeurs seront reprises, combien ne le seront pas (lignes décochées, non trouvées ou non applicables à ce logement : voir la colonne « Remarque »), et nomme les cases **Créer le terrain** et **Créer la construction** qui ne sont pas cochées. Ces cases, situées sous le choix du logement, restent décochées d'office : cochez-les pour reprendre le terrain et la construction de la liasse, rien n'est créé avant **Appliquer**.*

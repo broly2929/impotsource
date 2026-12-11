@@ -50,6 +50,39 @@ public sealed partial class ModuleLmnp
     /// <summary>Résultat par titulaire (liasse 2033-B et case d'affectation 5NA, 5NY, 5NM, 5WE…) ; vide sans résultat.</summary>
     public IReadOnlyList<ResultatTitulaireAffiche> ResultatsTitulaires => _resultatsTitulaires;
 
+    /// <summary>
+    /// Chiffres clés du bloc en tête de la colonne de droite (J45) : au plus 3 lignes, une par titulaire qui a une activité. Régime réel : le résultat fiscal déjà mis en forme de <see cref="ResultatsTitulaires"/> ;
+    /// régime simplifié : le net micro lu dans le résultat du moteur de l'impôt, mis en forme par <see cref="Formats"/>. Lecture seule, rien n'est recalculé ; vide sans résultat.
+    /// </summary>
+    public IReadOnlyList<LigneChiffreCle> ChiffresCles
+    {
+        get
+        {
+            var micro = ResultatIr?.Resultat?.Moteur.RevenuImposable.Lmnp?.Personnes ?? [];
+            var lignes = new List<LigneChiffreCle>();
+            foreach (var titulaire in ChoixModuleLmnp.Titulaires.Select(c => c.Valeur))
+            {
+                var rang = (int)titulaire;
+                var nom = ChoixModuleLmnp.Libelle(titulaire);
+                if (_resultatsTitulaires.FirstOrDefault(t => t.Titulaire == titulaire) is { } reel)
+                {
+                    lignes.Add(new LigneChiffreCle(nom + " — " + Libelles.ChiffresClesLmnpRegimeReel, reel.ResultatFiscal));
+                }
+                // Le moteur renvoie toujours trois entrées (déclarant 1, déclarant 2, personnes à charge, dans l'ordre de ChoixModuleLmnp.Titulaires) : le rang du titulaire est l'index.
+                // Recettes micro nulles = pas d'activité au micro pour ce titulaire : aucune ligne.
+                else if (rang < micro.Count && micro[rang].RecettesMicro > decimal.Zero)
+                {
+                    lignes.Add(new LigneChiffreCle(nom + " — " + Libelles.ChiffresClesLmnpRegimeSimplifie, Formats.Euros(micro[rang].MicroNet)));
+                }
+            }
+
+            return lignes;
+        }
+    }
+
+    /// <summary>Quand <see cref="ChiffresCles"/> est vide : le message de refus s'il y en a un, le message d'état si la saisie est commencée mais incomplète, sinon la phrase qui dit quoi faire ; vide quand il y a des chiffres.</summary>
+    public string MessageChiffresCles => ChiffresCles.Count > 0 ? string.Empty : _messageRefus ?? (EstIncomplet ? MessageEtat : Libelles.ChiffresClesLmnpACompleter);
+
     /// <summary>Immobilisations et amortissements (2033-C) : terrains, constructions, agencements, autres immobilisations corporelles, total ; vide sans résultat.</summary>
     public IReadOnlyList<Ligne2033CAffichee> Immobilisations2033C => _immobilisations2033C;
 
@@ -100,7 +133,7 @@ public sealed partial class ModuleLmnp
 
         for (var i = 0; i < Biens.Count; i++)
         {
-            var nom = Biens[i].Libelle.EstVide ? string.Create(CultureInfo.InvariantCulture, $"Bien n° {i + 1}") : $"Bien « {Biens[i].Libelle.Texte.Trim()} »";
+            var nom = Biens[i].Libelle.EstVide ? string.Create(CultureInfo.InvariantCulture, $"Logement n° {i + 1}") : $"Logement « {Biens[i].Libelle.Texte.Trim()} »";
             Ajouter(nom, Biens[i].Champs);
         }
 
@@ -131,7 +164,7 @@ public sealed partial class ModuleLmnp
 
         if (Biens.Count == 0)
         {
-            Appliquer(EtatCalcul.Calcule, "Aucun bien saisi : ajouter un bien pour calculer.", null, erreurs, null, null);
+            Appliquer(EtatCalcul.Calcule, "Aucun logement saisi : ajouter un logement pour calculer.", null, erreurs, null, null);
             return;
         }
 
@@ -209,8 +242,8 @@ public sealed partial class ModuleLmnp
         {
             nameof(EtatCalcul), nameof(EstIncomplet), nameof(EstRefuse), nameof(EstCalcule), nameof(MessageEtat), nameof(MessageRefus), nameof(Erreurs), nameof(ResultatsBiens),
             nameof(ResultatsTitulaires), nameof(Immobilisations2033C), nameof(CumulPratiqueTotal), nameof(CumulAdmisTotal), nameof(Reprise), nameof(Trace), nameof(AlertesCotisations),
-            nameof(CasesPourIr), nameof(PeutReprendreDansIr), nameof(MessageReprise), nameof(EstVide), nameof(MentionCessionHorsPerimetre), nameof(ACessionSaisie),
-            nameof(ControleCumulComptable), nameof(AControleCumulComptable),
+            nameof(CasesPourIr), nameof(PeutReprendreDansIr), nameof(MessageBlocageReprise), nameof(InfobulleReprendreDansIr), nameof(MessageReprise), nameof(EstVide), nameof(MentionCessionHorsPerimetre), nameof(ACessionSaisie),
+            nameof(ControleCumulComptable), nameof(AControleCumulComptable), nameof(ChiffresCles), nameof(MessageChiffresCles),
         })
         {
             Notifier(nom);

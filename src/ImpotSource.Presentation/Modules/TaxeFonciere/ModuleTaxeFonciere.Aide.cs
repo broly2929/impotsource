@@ -11,6 +11,9 @@ public sealed partial class ModuleTaxeFonciere
     /// <summary>Aide générale du module (fenêtre d'aide).</summary>
     public string AideGenerale => AideChampsTaxeFonciere.AideGenerale(_parametres);
 
+    /// <summary>Guide d'utilisation en lecture seule (J49) : blocs du fichier <c>docs/guide/guide-taxe-fonciere.md</c> embarqué, affichés sous l'aide générale dans la fenêtre d'aide.</summary>
+    public IReadOnlyList<BlocAide> Guide => GuideTaxeFonciere.Blocs;
+
     /// <summary>Tous les éléments qui portent une aide, dans l'ordre de l'écran : la fenêtre d'aide affiche l'aide de chacun.</summary>
     public IReadOnlyList<IChampAvecAide> EntreesAide { get; private set; } = [];
 

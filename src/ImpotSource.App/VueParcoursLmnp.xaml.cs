@@ -15,17 +15,17 @@ public partial class VueParcoursLmnp : UserControl
 
     private ModuleLmnp? Module => DataContext as ModuleLmnp;
 
-    /// <summary>Bouton « ? » d'une question.</summary>
-    private void SurAide(object sender, RoutedEventArgs e)
+    /// <summary>J50 : renvoi « la vue experte » du parcours, relayé à la commande unique de navigation.</summary>
+    private void SurRenvoiVueExperte(object sender, RoutedEventArgs e)
     {
-        if (sender is FrameworkElement { DataContext: Question question })
+        if (Module is { } module)
         {
-            question.BasculerAide();
+            module.Parcours.Naviguer(module.Parcours.DestinationVueExperte);
         }
     }
 
-    /// <summary>Bouton « ? » de l'introduction.</summary>
-    private void SurAideIntroduction(object sender, RoutedEventArgs e) => Module?.Parcours.BasculerAideIntroduction();
+    /// <summary>J50 : lien « module Impôt sur le revenu » du message de reprise, relayé à la commande du module.</summary>
+    private void SurLienReprise(object sender, RoutedEventArgs e) => Module?.AllerAuModuleIr();
 
     /// <summary>« Reprendre dans l'impôt sur le revenu » : la commande du module, au clic seulement.</summary>
     private void SurReprendreDansIr(object sender, RoutedEventArgs e) => Module?.ReprendreDansIr();

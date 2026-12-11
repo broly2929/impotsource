@@ -73,4 +73,34 @@ public class LibellesTests
         string[] interdits = { "%", "61", "15000", "15 000", "21400", "21 400" };
         Assert.All(descriptions, l => Assert.DoesNotContain(interdits, v => l.Contains(v, StringComparison.Ordinal)));
     }
+
+    // La comparaison du rattachement (J51 passe B) : libellés des options, synthèse (égalité comprise), motifs et liste « non pris en compte » sans verbe de conseil.
+    // La mention légale (« sans valeur de conseil ») est reprise à l'identique de SPEC § 1 et reste hors balayage, comme pour les variantes.
+    [Fact]
+    public void Les_textes_de_la_comparaison_du_rattachement_ne_contiennent_aucun_mot_de_conseil()
+    {
+        var parents = new Foyer(
+            new SituationFoyer(SituationFamiliale.Marie), new RevenusPersonne(Salaires: 40_000m), new RevenusPersonne(Salaires: 30_000m),
+            reductionsCredits: new ReductionsCreditsFoyer(Case0DA: 1975, Case0DB: 1977));
+        var enfant = new EnfantRattache(SituationRattache.CelibataireSansEnfant, 2004, revenus: new RevenusPersonne(Salaires: 8_000m));
+        var egalite = new Foyer(
+            new SituationFoyer(SituationFamiliale.Marie), new RevenusPersonne(Salaires: 10_000m), new RevenusPersonne(Salaires: 5_000m),
+            reductionsCredits: new ReductionsCreditsFoyer(Case0DA: 1975, Case0DB: 1977));
+        var resultats = new[]
+        {
+            ComparaisonRattachement.Comparer(new EntreeComparaisonRattachement(parents, enfant, 6_855m, hypotheseForfaitHebergement: true), Outils.Params),
+            ComparaisonRattachement.Comparer(new EntreeComparaisonRattachement(parents, enfant with { }, null), Outils.Params),
+            ComparaisonRattachement.Comparer(new EntreeComparaisonRattachement(egalite, enfant, 3_000m), Outils.Params),
+            ComparaisonRattachement.Comparer(
+                new EntreeComparaisonRattachement(parents, new EnfantRattache(SituationRattache.CelibataireSansEnfant, 2003), 6_855m), Outils.Params),
+        };
+        var textes = resultats
+            .SelectMany(r => r.Options.Select(o => o.Libelle).Concat(r.Options.Select(o => o.Motif ?? string.Empty)).Concat(r.Options.Select(o => o.Code)).Append(r.Synthese).Concat(r.NonPrisEnCompte))
+            .ToList();
+        Assert.True(textes.Count > 40);
+        Assert.Contains(textes, t => t.Contains("égalité", StringComparison.Ordinal));
+        Assert.Contains(textes, t => t.Contains("hypothèse : forfait d'hébergement", StringComparison.Ordinal));
+        Assert.Contains(textes, t => t.Contains("né en 2003", StringComparison.Ordinal));
+        Assert.All(textes, t => Assert.Empty(Trouves(t)));
+    }
 }

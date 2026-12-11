@@ -16,14 +16,20 @@ public class EmpreinteFoyerFictifTests
 
     private static string Empreinte() => GenerateurEmpreinte.Produire(File.ReadAllBytes(Chemin), "0.0.0");
 
-    private static string Corps(string empreinte) => string.Join("\n", empreinte.Split('\n').Where(l => !l.StartsWith('#')));
+    /// <summary>Corps sans l'en-tête et sans le bloc « Polices » (D55 : alias, types et décomptes y portent des chiffres ; testé dans <c>EmpreintePolicesTests</c>).</summary>
+    private static string Corps(string empreinte)
+    {
+        var sansBloc = empreinte.Contains("=== polices ===", StringComparison.Ordinal) ? empreinte[..empreinte.IndexOf("=== polices ===", StringComparison.Ordinal)] : empreinte;
+        return string.Join("\n", sansBloc.Split('\n').Where(l => !l.StartsWith('#')));
+    }
 
     /// <summary>Texte des segments seulement (sans « [y=…] », « [x=…] », « {x=… y=…} » ni titres de page), espaces répétées réduites ; <paramref name="sansEspacesVisibles"/> retire aussi les « {U+XXXX} ».</summary>
     private static string Textes(string empreinte, bool sansEspacesVisibles = false)
     {
         var lignes = string.Join("\n", Corps(empreinte).Split('\n').Where(l => !l.StartsWith("===", StringComparison.Ordinal)));
         // Positions de mise en page : « [y=NNN] », « [x=NNN] » et, depuis le format 3 (D37), « {x=NNN.N y=NNN.N} » (position d'un glyphe isolé).
-        var texte = Regex.Replace(lignes, @"\[[xy]=-?\d+\]|\{x=-?\d+\.\d y=-?\d+\.\d\}", string.Empty);
+        // et, depuis le format 5 (D55), « {police=Alias} » (alias « police N » : numéro d'ordre, jamais une valeur lue).
+        var texte = Regex.Replace(lignes, @"\[[xy]=-?\d+\]|\{x=-?\d+\.\d y=-?\d+\.\d\}|\{police=[^}]*\}", string.Empty);
         if (sansEspacesVisibles)
         {
             texte = Regex.Replace(texte, @"\{U\+[0-9A-F]{4,6}\}", " ");
@@ -52,14 +58,13 @@ public class EmpreinteFoyerFictifTests
     }
 
     [Fact]
-    public void Aucun_nombre_de_deux_chiffres_ou_plus_ne_subsiste_hors_9_et_hors_codes_de_case()
+    public void Aucun_chiffre_ne_subsiste_hors_des_codes_de_case()
     {
         var textes = Textes(Empreinte(), sansEspacesVisibles: true);
 
-        // On retire les codes de case admis (« 1AJ », « 8HV »…), puis aucun chiffre autre que 9 ne doit rester.
-        var sansCodes = Regex.Replace(textes, @"(?<![A-Za-z0-9])[0-9][A-Za-z]{2}(?![A-Za-z0-9])", string.Empty);
-        Assert.DoesNotMatch("[0-8]", sansCodes);
-        Assert.DoesNotMatch(@"[0-9]{2,}.*[^9\s]", Regex.Replace(sansCodes, "9+", string.Empty));
+        // On retire les jetons « {N} » et les codes de case admis (« 1AJ », « 8HV »…) : plus aucun chiffre ne doit rester (format 5, D54, D55).
+        var sansCodes = Regex.Replace(textes.Replace("{N}", " ", StringComparison.Ordinal), @"(?<![A-Za-z0-9])[0-9][A-Za-z]{2}(?![A-Za-z0-9])", string.Empty);
+        Assert.DoesNotMatch("[0-9]", sansCodes);
     }
 
     [Fact]
@@ -75,14 +80,15 @@ public class EmpreinteFoyerFictifTests
     {
         var textes = Textes(Empreinte());
 
-        foreach (var attendu in new[] { "1AJ", "1BJ", "1AS", "2DC", "7UF", "8HV", "Déclarant 9", "Situation", "Personnes", "charge", "naissance", "Numéro fiscal", "Référence de l'avis", "Salaires", "Pensions", "Dividendes" })
+        foreach (var attendu in new[] { "1AJ", "1BJ", "1AS", "2DC", "7UF", "8HV", "Déclarant {N}", "Situation", "Personnes", "charge", "naissance", "Numéro fiscal", "Référence de l'avis", "Salaires", "Pensions", "Dividendes" })
         {
             Assert.Contains(attendu, textes, StringComparison.Ordinal);
         }
 
-        Assert.Contains("Date de naissance 99 99 9999", textes, StringComparison.Ordinal);
+        Assert.Contains("Date de naissance {N}", textes, StringComparison.Ordinal);
         Assert.Contains("Numéro fiscal", textes, StringComparison.Ordinal);
-        Assert.Matches(@"Numéro fiscal.*9{13}", textes);
+        Assert.DoesNotMatch(@"Numéro fiscal.*[0-9]", textes);
+        Assert.Matches(@"Numéro fiscal.*\{N\}", textes);
     }
 
     [Fact]
@@ -96,25 +102,25 @@ public class EmpreinteFoyerFictifTests
         }
 
         Assert.Contains("[y=780] [x=040] ", empreinte, StringComparison.Ordinal);
-        Assert.Matches(@"\[y=726\] \[x=040\] Déclarant 9 \[x=200\] X \[x=350\] X", empreinte);
-        Assert.Matches(@"\[y=738\] \[x=040\] 1AS Pensions et retraites - Déclarant 9 \[x=300\] 99 999", empreinte);
+        Assert.Matches(@"\[y=726\] \[x=040\] Déclarant \{N\} \[x=200\] X \[x=350\] X", empreinte);
+        Assert.Matches(@"\[y=738\] \[x=040\] 1AS Pensions et retraites - Déclarant \{N\} \[x=300\] \{N\}", empreinte);
     }
 
     [Fact]
-    public void U_00A0_traverse_le_pdf_et_est_rendue_visible()
+    public void U_00A0_traverse_le_pdf_et_le_nombre_qui_la_contient_devient_un_seul_jeton()
     {
         var textes = Textes(Empreinte());
 
-        Assert.Contains("1AJ Salaires - Déclarant 9 : 99{U+00A0}999", textes, StringComparison.Ordinal);
+        Assert.Contains("1AJ Salaires - Déclarant {N} : {N}", textes, StringComparison.Ordinal);
         Assert.DoesNotContain(GenerateurPdf.EspaceInsecable.ToString(), textes, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void U_202F_traverse_le_pdf_et_est_rendue_visible()
+    public void U_202F_traverse_le_pdf_et_le_nombre_qui_la_contient_devient_un_seul_jeton()
     {
         var textes = Textes(Empreinte());
 
-        Assert.Contains("1BJ Salaires - Déclarant 9 : 9{U+202F}999", textes, StringComparison.Ordinal);
+        Assert.Contains("1BJ Salaires - Déclarant {N} : {N}", textes, StringComparison.Ordinal);
         Assert.DoesNotContain(GenerateurPdf.EspaceFineInsecable.ToString(), textes, StringComparison.Ordinal);
     }
 

@@ -28,7 +28,7 @@
         <DataTemplate x:Key="QuestionGabarit">
             <StackPanel Margin="0,10,0,0" Visibility="{Binding Visible, Converter={StaticResource BooleenVersVisibilite}}">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="?" Width="28" Margin="8,0,0,0" VerticalAlignment="Top" Click="SurAide"
+                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource BoutonAideChamp}" VerticalAlignment="Top" IsChecked="{Binding AideDepliee, Mode=TwoWay}"
                             AutomationProperties.Name="{Binding NomAccessibleAide}" ToolTip="{Binding Infobulle}" />
                     <TextBlock Text="{Binding Texte}" TextWrapping="Wrap" FontWeight="SemiBold" />
                 </DockPanel>
@@ -48,6 +48,9 @@
                         </ContentControl.Style>
                     </ContentControl>
                     <TextBlock Text="{Binding CodesAffiches}" FontSize="11" Foreground="{StaticResource CouleurSecondaire}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                    <!-- Marque d'un import (D32, J36), la même que dans la vue experte : texte « à vérifier » ou « importé, à vérifier » (jamais la couleur seule), levée dès que la réponse est modifiée. -->
+                    <TextBlock Text="{Binding LibelleAVerifier}" Visibility="{Binding AVerifier, Converter={StaticResource BooleenVersVisibilite}}" Background="{StaticResource FondAVerifier}"
+                               FontSize="12" FontWeight="SemiBold" Padding="6,1" Margin="10,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
                 <TextBlock Margin="0,2,0,0" Text="{Binding Erreur}">
                     <TextBlock.Style>
@@ -65,41 +68,44 @@
     </UserControl.Resources>
 
     <DockPanel>
-        <Grid DockPanel.Dock="Right" Width="320">
+        <Grid DockPanel.Dock="Right" Width="320" Background="{StaticResource FondPanneau}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <!-- Résultat en phrases : chaque phrase cite un montant d'une ligne du résultat ; « d'où vient ce montant » donne la ligne et, s'il y en a une, la trace. Défilement vertical seul, hauteur bornée. -->
-            <Border Grid.Row="0" Background="{StaticResource FondPanneau}" BorderBrush="#C5CAD3" BorderThickness="1,0,0,1">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="320">
-                    <StackPanel DataContext="{Binding Phrases}" Margin="14,10">
-                        <TextBlock Text="{Binding Titre}" Style="{StaticResource TitreSection}" AutomationProperties.Name="{Binding Titre}" />
-                        <ItemsControl ItemsSource="{Binding Phrases}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <StackPanel Margin="0,6,0,0">
-                                        <TextBlock Text="{Binding Texte}" TextWrapping="Wrap" AutomationProperties.Name="{Binding Texte}" />
-                                        <Expander Header="{x:Static ph:ResultatEnPhrases.TitreOrigine}" AutomationProperties.Name="{x:Static ph:ResultatEnPhrases.TitreOrigine}" FontSize="12"
-                                                  Visibility="{Binding ADesOrigine, Converter={StaticResource BooleenVersVisibilite}}">
-                                            <StackPanel>
-                                                <TextBlock Text="{Binding TexteOrigine}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource CouleurSecondaire}" />
-                                                <TextBlock Text="{Binding TexteTrace}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource CouleurSecondaire}" Margin="0,3,0,0"
-                                                           Visibility="{Binding ATrace, Converter={StaticResource BooleenVersVisibilite}}" />
-                                            </StackPanel>
-                                        </Expander>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <TextBlock Text="{Binding MentionLegale}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource CouleurSecondaire}" Margin="0,10,0,0" AutomationProperties.Name="{Binding MentionLegale}" />
-                        <TextBlock Text="{Binding MentionNeConseillePas}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource CouleurSecondaire}" Margin="0,2,0,0" AutomationProperties.Name="{Binding MentionNeConseillePas}" />
+            <!-- Chiffres clés (J45, C13) : hors de tout défilement, en tête de la colonne ; puis UN SEUL ScrollViewer : résultat en phrases (chaque phrase cite un montant d'une ligne du résultat ; « d'où vient ce montant » donne la ligne et, s'il y en a une, la trace), puis le détail. -->
+            <v:ChiffresClesIr Grid.Row="0" DataContext="{Binding ViewModel}" />
+
+            <Border Grid.Row="1" BorderBrush="#C5CAD3" BorderThickness="1,0,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <StackPanel DataContext="{Binding Phrases}" Margin="14,10">
+                            <TextBlock Text="{Binding Titre}" Style="{StaticResource TitreSection}" AutomationProperties.Name="{Binding Titre}" />
+                            <ItemsControl ItemsSource="{Binding Phrases}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,6,0,0">
+                                            <TextBlock Text="{Binding Texte}" TextWrapping="Wrap" AutomationProperties.Name="{Binding Texte}" />
+                                            <Expander Header="{x:Static ph:ResultatEnPhrases.TitreOrigine}" AutomationProperties.Name="{x:Static ph:ResultatEnPhrases.TitreOrigine}" FontSize="12"
+                                                      Visibility="{Binding ADesOrigine, Converter={StaticResource BooleenVersVisibilite}}">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding TexteOrigine}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource CouleurSecondaire}" />
+                                                    <TextBlock Text="{Binding TexteTrace}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource CouleurSecondaire}" Margin="0,3,0,0"
+                                                               Visibility="{Binding ATrace, Converter={StaticResource BooleenVersVisibilite}}" />
+                                                </StackPanel>
+                                            </Expander>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{Binding MentionLegale}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource CouleurSecondaire}" Margin="0,10,0,0" AutomationProperties.Name="{Binding MentionLegale}" />
+                            <TextBlock Text="{Binding MentionNeConseillePas}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource CouleurSecondaire}" Margin="0,2,0,0" AutomationProperties.Name="{Binding MentionNeConseillePas}" />
+                        </StackPanel>
+                        <v:PanneauResultatIr DataContext="{Binding ViewModel}" />
                     </StackPanel>
                 </ScrollViewer>
             </Border>
-
-            <v:PanneauResultatIr Grid.Row="1" DataContext="{Binding ViewModel}" />
         </Grid>
 
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -127,7 +133,8 @@
                 <!-- Location d'un logement meublé : une question sans case, puis son renvoi (replié tant que la réponse n'est pas « oui »). -->
                 <TextBlock Text="{Binding SectionLocationMeublee.Titre}" Style="{StaticResource TitreSection}" Margin="0,18,0,6" />
                 <ItemsControl ItemsSource="{Binding SectionLocationMeublee.Questions}" ItemTemplate="{StaticResource QuestionGabarit}" />
-                <TextBlock Text="{Binding RenvoiLocationMeublee}" TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" AutomationProperties.Name="{Binding RenvoiLocationMeublee}">
+                <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" AutomationProperties.Name="{Binding RenvoiLocationMeublee}">
+                    <Run Text="{Binding SegmentsRenvoiLocationMeublee.Segments[0], Mode=OneWay}" /><Hyperlink Click="SurRenvoiModuleLocationMeublee" AutomationProperties.Name="{Binding SegmentsRenvoiLocationMeublee.Segments[1]}"><Run Text="{Binding SegmentsRenvoiLocationMeublee.Segments[1], Mode=OneWay}" /></Hyperlink><Run Text="{Binding SegmentsRenvoiLocationMeublee.Segments[2], Mode=OneWay}" /><Hyperlink Click="SurRenvoiOngletLocationMeublee" AutomationProperties.Name="{Binding SegmentsRenvoiLocationMeublee.Segments[3]}"><Run Text="{Binding SegmentsRenvoiLocationMeublee.Segments[3], Mode=OneWay}" /></Hyperlink><Run Text="{Binding SegmentsRenvoiLocationMeublee.Segments[4], Mode=OneWay}" />
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
                             <Style.Triggers>
@@ -160,7 +167,7 @@
                 <ItemsControl ItemsSource="{Binding Renvois}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <TextBlock Text="{Binding Texte}" TextWrapping="Wrap" FontSize="13" Margin="0,3,0,0" />
+                            <TextBlock TextWrapping="Wrap" FontSize="13" Margin="0,3,0,0"><Run Text="{Binding Segments.Segments[0], Mode=OneWay}" /><Hyperlink Click="SurRenvoiIr" AutomationProperties.Name="{Binding Texte}"><Run Text="{Binding Segments.Segments[1], Mode=OneWay}" /></Hyperlink><Run Text="{Binding Segments.Segments[2], Mode=OneWay}" /></TextBlock>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>

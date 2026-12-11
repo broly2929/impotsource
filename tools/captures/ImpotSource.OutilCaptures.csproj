@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Outil de captures d'écran (J42, étape 3) : ouvre chaque écran et chaque fenêtre de l'application hors de l'écran visible, sur les foyers fictifs du catalogue, et écrit une image PNG par taille simulée.
+       Windows seulement (WPF) : absent de ImpotSource.Linux.slnf, présent dans ImpotSource.sln pour que la CI Windows le compile. Lancé par tools/publier-exe.ps1 ; aucune bibliothèque ajoutée. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>ImpotSource.OutilCaptures</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <!-- Comme l'App (exclue de la globalisation invariante par Directory.Build.props) : cultures et polices du système, pour approcher le rendu réel. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ImpotSource.App\ImpotSource.App.csproj" />
+    <ProjectReference Include="..\..\src\ImpotSource.Presentation\ImpotSource.Presentation.csproj" />
+  </ItemGroup>
+
+</Project>

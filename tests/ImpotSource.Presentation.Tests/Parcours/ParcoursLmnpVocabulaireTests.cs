@@ -23,7 +23,7 @@ public class ParcoursLmnpVocabulaireTests
     ];
 
     private static readonly Regex Exceptions = new(
-        @"bénéfices?|choisissez « régime réel : ImpotSource calcule »|demandez-le-lui|ne conseille pas|sans valeur de conseil|saisies faites dans|elles sont faites", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+        @"bénéfices?|choisissez « régime réel : ImpotSource calcule »|demandez-le-lui|demandez-la à votre comptable|ne conseille pas|sans valeur de conseil|saisies faites dans|elles sont faites", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
     private static readonly Regex Parentheses = new(@"\([^()]*\)", RegexOptions.CultureInvariant);
 

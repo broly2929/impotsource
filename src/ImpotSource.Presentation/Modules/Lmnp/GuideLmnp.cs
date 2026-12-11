@@ -12,7 +12,7 @@ public static class GuideLmnp
 {
     private static readonly Lazy<string> TexteEmbarque = new(() =>
         new ResourceManager("ImpotSource.Presentation.Modules.Lmnp.GuideLmnp", typeof(GuideLmnp).Assembly).GetString("GuideLmnp", CultureInfo.InvariantCulture)
-        ?? throw new InvalidOperationException("Ressource du guide LMNP absente."));
+        ?? throw new InvalidOperationException("Ressource du guide de la location meublée absente."));
 
     private static readonly Lazy<ListeAffichee<BlocAide>> BlocsAnalyses = new(() => AnalyseurAide.Analyser(Texte));
 

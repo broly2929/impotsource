@@ -34,7 +34,8 @@ public sealed record SituationFoyer
         bool caseT = false,
         bool caseL = false,
         ConditionPersonnelle conditionDeclarant = ConditionPersonnelle.Aucune,
-        ConditionPersonnelle conditionConjoint = ConditionPersonnelle.Aucune)
+        ConditionPersonnelle conditionConjoint = ConditionPersonnelle.Aucune,
+        int enfantsMajeursRattaches = 0)
     {
         if (!Enum.IsDefined(situation))
         {
@@ -45,6 +46,7 @@ public sealed record SituationFoyer
         Negatif(enfantsResidenceAlternee, nameof(enfantsResidenceAlternee));
         Negatif(invalidesExclusifs, nameof(invalidesExclusifs));
         Negatif(invalidesResidenceAlternee, nameof(invalidesResidenceAlternee));
+        Negatif(enfantsMajeursRattaches, nameof(enfantsMajeursRattaches));
         if (invalidesExclusifs > enfantsExclusifs)
         {
             throw new ArgumentException("Plus d'enfants invalides à charge exclusive que d'enfants à charge exclusive.", nameof(invalidesExclusifs));
@@ -55,7 +57,8 @@ public sealed record SituationFoyer
             throw new ArgumentException("Plus d'enfants invalides en résidence alternée que d'enfants en résidence alternée.", nameof(invalidesResidenceAlternee));
         }
 
-        var enfants = enfantsExclusifs + enfantsResidenceAlternee;
+        // Un enfant majeur rattaché célibataire sans enfant (case J) compte comme un enfant à charge pour les cases T et L (J51, D61 : brochure IR 2026, SF p. 77, 79).
+        var enfants = enfantsExclusifs + enfantsResidenceAlternee + enfantsMajeursRattaches;
         if (caseT && (situation is SituationFamiliale.Marie or SituationFamiliale.Veuf))
         {
             throw new ArgumentException("La case T est réservée aux célibataires et divorcés vivant seuls.", nameof(caseT));
@@ -74,11 +77,6 @@ public sealed record SituationFoyer
         if (caseL && enfants > 0)
         {
             throw new ArgumentException("La case L suppose l'absence d'enfant à charge (CGI art. 195-1).", nameof(caseL));
-        }
-
-        if (situation != SituationFamiliale.Marie && enfants > 0 && conditionDeclarant == ConditionPersonnelle.AncienCombattant)
-        {
-            throw new ArgumentException("Ancien combattant (195-1 f) exclu avec un enfant à charge (brochure IR 2026, « Situation du foyer », p. 79).", nameof(conditionDeclarant));
         }
 
         if (!Enum.IsDefined(conditionDeclarant) || !Enum.IsDefined(conditionConjoint))
@@ -101,6 +99,7 @@ public sealed record SituationFoyer
         CaseL = caseL;
         ConditionDeclarant = conditionDeclarant;
         ConditionConjoint = conditionConjoint;
+        EnfantsMajeursRattaches = enfantsMajeursRattaches;
     }
 
     private static void Negatif(int valeur, string nom)
@@ -120,4 +119,7 @@ public sealed record SituationFoyer
     public bool CaseL { get; }
     public ConditionPersonnelle ConditionDeclarant { get; }
     public ConditionPersonnelle ConditionConjoint { get; }
+
+    /// <summary>Enfants majeurs rattachés célibataires sans enfant (case J, 0DJ) : rang commun avec les enfants à charge exclusive, avant la résidence alternée (J51, D61). Le détail (âges, revenus) est dans <see cref="Foyer.EnfantsRattaches"/>.</summary>
+    public int EnfantsMajeursRattaches { get; }
 }

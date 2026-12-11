@@ -83,6 +83,9 @@ public sealed partial class ModuleTaxeFonciere
     /// <summary>Total recalculé, formaté ; vide sans résultat.</summary>
     public string TotalAffiche => _totalAffiche;
 
+    /// <summary>Quand rien n'est calculé : le message d'état si le moteur a refusé le calcul ou si la saisie est commencée mais incomplète, sinon la phrase qui dit quoi faire (le total et le montant à payer sont alors vides) ; vide quand c'est calculé.</summary>
+    public string MessageChiffresCles => EstCalcule ? string.Empty : EstRefuse || (EstIncomplet && !EstVide) ? MessageEtat : Libelles.ChiffresClesTaxeFonciereACompleter;
+
     /// <summary>Montant à payer recalculé (0 € si non mis en recouvrement), formaté ; vide sans résultat.</summary>
     public string MontantAPayerAffiche => _montantAPayerAffiche;
 
@@ -233,7 +236,7 @@ public sealed partial class ModuleTaxeFonciere
         foreach (var nom in new[]
         {
             nameof(EtatCalcul), nameof(EstIncomplet), nameof(EstRefuse), nameof(EstCalcule), nameof(MessageEtat), nameof(MessageRefus), nameof(Erreurs), nameof(Resultat), nameof(LignesControle),
-            nameof(AEcart), nameof(MessagesEcart), nameof(MessageArrondi), nameof(MessageNonMisEnRecouvrement), nameof(TotalAffiche), nameof(MontantAPayerAffiche), nameof(Trace), nameof(EstVide),
+            nameof(AEcart), nameof(MessagesEcart), nameof(MessageArrondi), nameof(MessageNonMisEnRecouvrement), nameof(TotalAffiche), nameof(MontantAPayerAffiche), nameof(MessageChiffresCles), nameof(Trace), nameof(EstVide),
             nameof(Dispositifs), nameof(MentionsDispositifs), nameof(ADesDispositifs), nameof(TotalAvantDispositifsAffiche), nameof(MessageAvantApres),
         })
         {

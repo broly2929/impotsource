@@ -13,6 +13,8 @@
         <SolidColorBrush x:Key="CouleurErreur" Color="#B00020" />
         <SolidColorBrush x:Key="CouleurSecondaire" Color="#4A4A4A" />
         <SolidColorBrush x:Key="FondPanneau" Color="#F3F5F8" />
+        <!-- Couleur du bandeau de la fenêtre principale (valeur inchangée, J47) : sortie en ressource pour la bordure de l'action principale. -->
+        <SolidColorBrush x:Key="CouleurBandeau" Color="#1F2A44" />
         <!-- Valeur issue d'un import de déclaration, pas encore vérifiée par l'utilisateur (D32). -->
         <SolidColorBrush x:Key="FondAVerifier" Color="#FFE9A8" />
 
@@ -33,6 +35,13 @@
         <Style TargetType="TextBox">
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Padding" Value="3" />
+        </Style>
+        <!-- Action principale d'un écran (C3, J47) : une seule par écran, en gras avec une bordure foncée, jamais par la couleur seule. Pas de Background : le gabarit par défaut repeint le fond au survol, un texte clair y deviendrait illisible. MinWidth et Margin restent posés localement. -->
+        <Style x:Key="ActionPrincipale" TargetType="Button">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="14,4" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="BorderBrush" Value="{StaticResource CouleurBandeau}" />
         </Style>
         <Style TargetType="ComboBox">
             <Setter Property="FontSize" Value="14" />
@@ -66,6 +75,7 @@
             <Setter Property="Padding" Value="4,3" />
         </Style>
         <Style x:Key="TitreSection" TargetType="TextBlock">
+            <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
             <Setter Property="FontSize" Value="16" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Margin" Value="0,6,0,6" />
@@ -74,6 +84,28 @@
             <Setter Property="Foreground" Value="{StaticResource CouleurErreur}" />
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="FontSize" Value="13" />
+            <!-- C7 (J44) : toute erreur de saisie est annoncée sans couper la lecture ; Assertive est posé localement par les fenêtres de mot de passe et de protection. -->
+            <Setter Property="AutomationProperties.LiveSetting" Value="Polite" />
+        </Style>
+
+        <!-- Aide par champ (J49) : un seul geste « ? », un ToggleButton focusable (Entrée et Espace comme clic, l'état est annoncé par le lecteur d'écran) qui déplie le texte d'aide sous le champ ; défini ici seulement, utilisé par les trois vues expertes et les trois parcours. -->
+        <Style x:Key="BoutonAideChamp" TargetType="ToggleButton">
+            <Setter Property="Content" Value="?" />
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="6,0,0,0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="TexteAide" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{StaticResource CouleurSecondaire}" />
+            <Setter Property="Background" Value="{StaticResource FondPanneau}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="5,3" />
+            <Setter Property="Margin" Value="0,2,0,4" />
         </Style>
 
         <!-- Gabarits de saisie, un par type de champ (TypeChamp) : texte, case à cocher, situation. -->
@@ -98,14 +130,18 @@
         <DataTemplate x:Key="ChampSaisieGabarit">
             <Grid Margin="0,3" Visibility="{Binding Visible, Converter={StaticResource BooleenVersVisibilite}}">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" MinWidth="320" />
+                    <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="190" />
                 </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <DockPanel Grid.Row="0" Grid.Column="0" Margin="0,0,8,0" VerticalAlignment="Center">
+                    <!-- « ? » (J49) : texte d'aide de la question du parcours qui écrit cette seule case ; masqué (et hors de la tabulation) pour une case sans texte d'aide. -->
+                    <ToggleButton x:Name="BoutonAideCase" DockPanel.Dock="Right" Style="{StaticResource BoutonAideChamp}" AutomationProperties.Name="{Binding NomAide}" ToolTip="{Binding Aide}"
+                                  Visibility="{Binding AAide, Converter={StaticResource BooleenVersVisibilite}}" />
                     <TextBlock DockPanel.Dock="Right" Text=" *" Foreground="{StaticResource CouleurErreur}" FontWeight="Bold"
                                Visibility="{Binding Obligatoire, Converter={StaticResource BooleenVersVisibilite}}" />
                     <TextBlock DockPanel.Dock="Left" FontWeight="SemiBold" Foreground="{StaticResource CouleurSecondaire}">
@@ -154,7 +190,9 @@
                         </ContentControl.Style>
                     </ContentControl>
                 </Border>
-                <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,2,0,0" Text="{Binding Erreur}">
+                <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding Aide}" Style="{StaticResource TexteAide}"
+                           Visibility="{Binding IsChecked, ElementName=BoutonAideCase, Converter={StaticResource BooleenVersVisibilite}}" />
+                <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,2,0,0" Text="{Binding Erreur}">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock" BasedOn="{StaticResource TexteErreur}">
                             <Style.Triggers>

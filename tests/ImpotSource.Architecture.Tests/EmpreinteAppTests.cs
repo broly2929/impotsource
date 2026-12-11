@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace ImpotSource.Architecture.Tests;
 
 /// <summary>
-/// Contrôle des sources d'App pour l'empreinte anonymisée d'un PDF de déclaration (D34) : menu Aide, commande désactivée pendant un calcul, dialogue d'enregistrement <c>.txt</c>,
+/// Contrôle des sources d'App pour l'empreinte anonymisée d'un PDF (D34, étendue à tout document par D54) : menu Aide, commande désactivée pendant un calcul, dialogue d'enregistrement <c>.txt</c>,
 /// presse-papiers, fenêtre d'aperçu en lecture seule avec avertissement. App n'est pas exécutable sous Linux : ses fichiers sont lus depuis la racine du dépôt.
 /// </summary>
 public class EmpreinteAppTests
@@ -17,8 +17,20 @@ public class EmpreinteAppTests
         var xaml = Source("MainWindow.xaml");
 
         Assert.Matches(
-            @"<MenuItem\s+Header=""_Aide""\s*>\s*<MenuItem\b(?=[^>]*Header=""[^""]*Empreinte d'un PDF de déclaration…"")(?=[^>]*Command=""\{StaticResource EmpreintePdf\}"")[^>]*/>\s*<Separator\s*/>\s*<MenuItem\b[^>]*Header=""À _propos d'ImpotSource…""[^>]*/>",
+            @"<MenuItem\s+Header=""_Aide""\s*>\s*<MenuItem\b(?=[^>]*Header=""[^""]*Empreinte anonymisée d'un PDF \(déclaration, avis, liasse, bilan\)…"")(?=[^>]*Command=""\{StaticResource EmpreintePdf\}"")[^>]*/>\s*<Separator\s*/>\s*<MenuItem\b[^>]*Header=""À _propos d'ImpotSource…""[^>]*/>",
             xaml);
+    }
+
+    [Fact]
+    public void La_commande_et_la_fenetre_parlent_de_document_et_non_plus_de_declaration()
+    {
+        var xaml = Source("MainWindow.xaml");
+        var fenetre = Source("FenetreEmpreinte.xaml");
+
+        Assert.Contains("Text=\"Empreinte anonymisée d'un PDF (déclaration, avis, liasse, bilan)…\"", xaml, StringComparison.Ordinal);
+        Assert.DoesNotContain("Empreinte d'un PDF de déclaration", xaml, StringComparison.Ordinal);
+        Assert.Contains("Title=\"Empreinte anonymisée d'un document PDF\"", fenetre, StringComparison.Ordinal);
+        Assert.DoesNotContain("PDF de déclaration", fenetre, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -45,10 +57,13 @@ public class EmpreinteAppTests
         Assert.Matches(@"AttacherDocument\([^;]*new PressePapiersWindows\(\)\s*\)", principale);
         Assert.Matches(@"class PressePapiersWindows\s*:\s*IPressePapiers", presse);
         Assert.Matches(@"public void Copier\(string texte\)\s*=>\s*Clipboard\.SetText\(texte\)\s*;", presse);
-        foreach (var autre in new[] { "MainWindow.xaml.cs", "DialoguesWindows.cs", "FenetreEmpreinte.xaml.cs", "FenetreRevueImport.xaml.cs", "App.xaml.cs" })
+        foreach (var autre in new[] { "MainWindow.xaml.cs", "DialoguesWindows.cs", "FenetreEmpreinte.xaml.cs", "App.xaml.cs" })
         {
             Assert.DoesNotContain("Clipboard", Source(autre), StringComparison.Ordinal);
         }
+
+        // J39b : seule exception, la copie des lignes sélectionnées de la revue de l'import (texte composé par Presentation, appel direct au presse-papiers dans le code-behind, échec traité).
+        Assert.Contains("Clipboard.SetText(", Source("FenetreRevueImport.xaml.cs"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -77,7 +92,7 @@ public class EmpreinteAppTests
     }
 
     [Fact]
-    public void La_fenetre_d_apercu_est_en_lecture_seule_a_chasse_fixe_sans_retour_a_la_ligne_avec_defilement()
+    public void La_fenetre_d_apercu_est_en_lecture_seule_a_chasse_fixe_avec_retour_a_la_ligne_sans_defilement_horizontal()
     {
         var xaml = Source("FenetreEmpreinte.xaml");
         var zone = Regex.Match(xaml, @"<TextBox\b[^>]*>", RegexOptions.CultureInvariant);
@@ -86,8 +101,8 @@ public class EmpreinteAppTests
         Assert.Matches(@"Text=""\{Binding Texte, Mode=OneWay\}""", zone.Value);
         Assert.Matches(@"IsReadOnly=""True""", zone.Value);
         Assert.Matches(@"FontFamily=""Consolas[^""]*""", zone.Value);
-        Assert.Matches(@"TextWrapping=""NoWrap""", zone.Value);
-        Assert.Matches(@"HorizontalScrollBarVisibility=""Auto""", zone.Value);
+        Assert.Matches(@"TextWrapping=""Wrap""", zone.Value);
+        Assert.Matches(@"HorizontalScrollBarVisibility=""Disabled""", zone.Value);
         Assert.Matches(@"VerticalScrollBarVisibility=""Auto""", zone.Value);
         Assert.Single(Regex.Matches(xaml, @"<TextBox\b"));
         Assert.DoesNotContain("AcceptsReturn=\"True\"", xaml, StringComparison.Ordinal);

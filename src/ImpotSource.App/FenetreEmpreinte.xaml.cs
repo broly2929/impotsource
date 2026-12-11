@@ -4,7 +4,7 @@ using ImpotSource.Presentation.Import.Empreinte;
 namespace ImpotSource.App;
 
 /// <summary>
-/// Aperçu de l'empreinte anonymisée d'un PDF de déclaration (D34) : affichage en lecture seule de <see cref="ApercuEmpreinte"/> (Presentation) ; Copier et Enregistrer… délèguent à ses
+/// Aperçu de l'empreinte anonymisée d'un PDF (D34, D54) : affichage en lecture seule de <see cref="ApercuEmpreinte"/> (Presentation) ; Copier et Enregistrer… délèguent à ses
 /// méthodes, Fermer (bouton par défaut) et Échap ferment la fenêtre. Aucune autre logique.
 /// </summary>
 public partial class FenetreEmpreinte : Window

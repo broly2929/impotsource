@@ -79,6 +79,38 @@ public sealed record ParametresCdhr
         Arrondi = arrondi;
     }
 
+    private ParametresCdhr(SourceFiscale sourceSansObjet, ParametreArrondi arrondi)
+    {
+        SourceSansObjet = sourceSansObjet;
+        var sansValeur = new ParametreFiscal(0m, sourceSansObjet);
+        SeuilPersonneSeule = sansValeur;
+        SeuilImpositionCommune = sansValeur;
+        TauxMinimal = sansValeur;
+        MajorationPersonneACharge = sansValeur;
+        MajorationImpositionCommune = sansValeur;
+        PlafondDecotePersonneSeule = sansValeur;
+        PlafondDecoteImpositionCommune = sansValeur;
+        CoefficientDecote = sansValeur;
+        Arrondi = arrondi;
+    }
+
+    /// <summary>
+    /// Millésime sans CDHR (revenus 2024 : la contribution s'applique à l'imposition des revenus de l'année 2025, loi n° 2025-127 art. 10 IV A) : aucune contribution n'est calculée.
+    /// Toutes les valeurs sont à 0 et portent <paramref name="source"/> comme source.
+    /// </summary>
+    public static ParametresCdhr SansObjet(SourceFiscale source, ParametreArrondi arrondi)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(arrondi);
+        return new ParametresCdhr(source, arrondi);
+    }
+
+    /// <summary>Faux si la CDHR est sans objet pour le millésime (<see cref="SansObjet"/>).</summary>
+    public bool Applicable => SourceSansObjet is null;
+
+    /// <summary>Source de la déclaration « sans objet » (loi qui fixe la première année d'application) ; null si la CDHR s'applique.</summary>
+    public SourceFiscale? SourceSansObjet { get; }
+
     /// <summary>Revenu au-delà duquel la CDHR s'applique (« dépasse »), personne seule : 250 000 € (224 I).</summary>
     public ParametreFiscal SeuilPersonneSeule { get; }
 

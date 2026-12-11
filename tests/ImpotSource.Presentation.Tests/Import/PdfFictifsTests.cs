@@ -458,12 +458,12 @@ public class PdfFictifsTests
     }
 
     [Fact]
-    public void Le_document_d_impot_donne_AutreFormulaire_avec_renvoi_a_D7()
+    public void Le_document_d_impot_donne_AutreFormulaire_avec_renvoi_a_la_commande_d_import_d_avis()
     {
         var r = Analyser(Fixture("erreur-document-impot.pdf"));
 
         Assert.Equal(MotifImport.AutreFormulaire, r.Erreur!.Motif);
-        Assert.Contains("D7", r.Erreur.Message, StringComparison.Ordinal);
+        Assert.Equal("Ce document est un avis d'impôt, et non la déclaration de revenus : importez-le par « Importer une déclaration ou un avis d'impôt (PDF)… » du module Impôt sur le revenu, ou importez la déclaration de revenus (formulaire 2042).", r.Erreur.Message);
     }
 
     [Fact]
@@ -482,8 +482,9 @@ public class PdfFictifsTests
         {
             ["erreur-chiffre.pdf"] = MotifImport.PdfChiffre,
             ["erreur-sans-texte.pdf"] = MotifImport.PdfSansTexte,
-            ["erreur-autre-formulaire-2044.pdf"] = MotifImport.AutreFormulaire,
-            ["erreur-document-impot.pdf"] = MotifImport.AutreFormulaire,
+            // J54 (D73) : par le bouton unique, ni la 2044 ni l'avis fictif sans repères ne sont des déclarations : ils sont lus comme un avis d'impôt et refusés (document non reconnu, ou repère d'identité de l'avis manquant).
+            ["erreur-autre-formulaire-2044.pdf"] = MotifImport.DocumentNonReconnu,
+            ["erreur-document-impot.pdf"] = MotifImport.RepereIdentiteManquant,
             ["erreur-millesime-2023.pdf"] = MotifImport.MillesimeDifferent,
         };
         foreach (var (nom, motif) in attendus)

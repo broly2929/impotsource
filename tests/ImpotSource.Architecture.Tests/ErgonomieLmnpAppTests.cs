@@ -117,7 +117,9 @@ public class ErgonomieLmnpAppTests
 
         // Le bouton « ? » est atteignable au clavier : jamais IsTabStop faux ni Focusable faux sur un bouton d'aide.
         Assert.DoesNotMatch(@"<ToggleButton\b[^>]*(IsTabStop=""False""|Focusable=""False"")", xaml);
-        Assert.Contains("x:Key=\"BoutonAide\"", xaml, StringComparison.Ordinal);
+        // J49 : le style du « ? » est unique, dans App.xaml (BoutonAideChamp), et plus local à la vue.
+        Assert.DoesNotContain("x:Key=\"BoutonAide\"", xaml, StringComparison.Ordinal);
+        Assert.Contains("x:Key=\"BoutonAideChamp\"", Source("App.xaml"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -237,8 +239,8 @@ public class ErgonomieLmnpAppTests
         Assert.DoesNotContain("Sortie", Gabarit(xaml, "GabaritImmobilisation"), StringComparison.Ordinal);
         Assert.Contains("Content=\"{Binding Sortie}\"", xaml, StringComparison.Ordinal);
 
-        // Zone du module : la case « comptabilité super simplifiée » est dans l'Expander de l'onglet Biens, et nulle part ailleurs.
-        var biens = xaml.Substring(xaml.IndexOf("<TabItem Header=\"Biens\"", StringComparison.Ordinal));
+        // Zone du module : la case « comptabilité super simplifiée » est dans l'Expander de l'onglet Logements, et nulle part ailleurs.
+        var biens = xaml.Substring(xaml.IndexOf("<TabItem Header=\"Logements\"", StringComparison.Ordinal));
         var debut = biens.IndexOf("<Expander", StringComparison.Ordinal);
         var zoneModule = biens.Substring(debut, biens.IndexOf("</Expander>", debut, StringComparison.Ordinal) - debut);
         Assert.Contains("IsChecked=\"{Binding ComptabiliteSuperSimplifiee}\"", zoneModule, StringComparison.Ordinal);
@@ -270,6 +272,33 @@ public class ErgonomieLmnpAppTests
     }
 
     [Fact]
+    public void J55_le_message_et_le_bouton_Utiliser_cette_duree_sont_hors_du_repli_sous_le_champ_Duree()
+    {
+        var gabarit = Gabarit(Vue(), "GabaritImmobilisation");
+        var debut = gabarit.IndexOf("<Expander", StringComparison.Ordinal);
+        var fin = gabarit.IndexOf("</Expander>", debut, StringComparison.Ordinal);
+        var repli = gabarit.Substring(debut, fin - debut);
+        var hors = gabarit.Remove(debut, fin - debut);
+
+        Assert.DoesNotContain("SurUtiliserDuree", repli, StringComparison.Ordinal);
+        Assert.DoesNotContain("{Binding Message}", repli, StringComparison.Ordinal);
+        Assert.Contains("{Binding Consignes}", repli, StringComparison.Ordinal);
+
+        // Le champ Durée, puis (dans la même pile) la marque, le message et le bouton, visibles selon AfficherHorsZone.
+        var champ = hors.IndexOf("Content=\"{Binding DureeAnnees}\"", StringComparison.Ordinal);
+        var zone = hors.IndexOf("Visibility=\"{Binding AfficherHorsZone,", StringComparison.Ordinal);
+        var message = hors.IndexOf("Text=\"{Binding Message}\"", StringComparison.Ordinal);
+        var bouton = hors.IndexOf("Click=\"SurUtiliserDuree\"", StringComparison.Ordinal);
+        Assert.True(champ >= 0 && champ < zone && zone < message && message < bouton, "Ordre attendu : champ Durée, zone visible, message, bouton.");
+        Assert.Contains("Text=\"{Binding LibelleAVerifier}\"", hors.Substring(zone), StringComparison.Ordinal);
+        var boutonXaml = Regex.Match(hors, @"<Button\b[^>]*Click=""SurUtiliserDuree""[^>]*>", RegexOptions.CultureInvariant).Value;
+        Assert.Contains("Content=\"Utiliser cette durée\"", boutonXaml, StringComparison.Ordinal);
+        Assert.Contains("IsEnabled=\"{Binding PeutUtiliser}\"", boutonXaml, StringComparison.Ordinal);
+        Assert.Contains("ToolTipService.ShowOnDisabled=\"True\"", boutonXaml, StringComparison.Ordinal);
+        Assert.Single(Regex.Matches(gabarit, "SurUtiliserDuree"));
+    }
+
+    [Fact]
     public void La_fenetre_d_aide_est_non_modale_redimensionnable_et_utilise_les_gabarits_partages()
     {
         var xaml = Source("FenetreAide.xaml");
@@ -288,9 +317,9 @@ public class ErgonomieLmnpAppTests
         var gabarits = Source("GabaritsAide.xaml");
         foreach (var type in new[] { "BlocTitre", "BlocParagraphe", "BlocListe", "BlocTableau", "BlocCitation" })
         {
-            Assert.Contains($"DataType=\"{{x:Type ml:{type}}}\"", gabarits, StringComparison.Ordinal);
-            Assert.DoesNotContain($"DataType=\"{{x:Type ml:{type}}}\"", Vue(), StringComparison.Ordinal);
-            Assert.DoesNotContain($"DataType=\"{{x:Type ml:{type}}}\"", xaml, StringComparison.Ordinal);
+            Assert.Contains($"DataType=\"{{x:Type mo:{type}}}\"", gabarits, StringComparison.Ordinal);
+            Assert.DoesNotContain($"DataType=\"{{x:Type mo:{type}}}\"", Vue(), StringComparison.Ordinal);
+            Assert.DoesNotContain($"DataType=\"{{x:Type mo:{type}}}\"", xaml, StringComparison.Ordinal);
         }
 
         Assert.Contains("<ResourceDictionary Source=\"GabaritsAide.xaml\" />", Source("App.xaml"), StringComparison.Ordinal);

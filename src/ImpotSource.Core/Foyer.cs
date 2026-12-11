@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace ImpotSource.Core;
@@ -9,13 +10,19 @@ namespace ImpotSource.Core;
 /// <param name="FraisReels">Frais réels (1AK à 1DK) ; null = déduction forfaitaire de 10 %. Des frais renseignés ne remplacent la déduction forfaitaire que s'ils lui sont supérieurs (V55, D19) ; une case 1AK à 0 conserve donc le forfait.</param>
 /// <param name="Pensions">Pensions, retraites, rentes (1AS à 1DS).</param>
 /// <param name="PlusDe65Ans">Âgé de plus de 65 ans au 31 décembre de l'année des revenus (condition de l'art. 157 bis).</param>
-public sealed record RevenusPersonne(decimal Salaires = 0m, decimal? FraisReels = null, decimal Pensions = 0m, bool PlusDe65Ans = false)
+/// <param name="PensionsAlimentairesPercues">Pensions alimentaires perçues (1AO, 1BO…, J51, D61) : pour l'impôt, même catégorie et même abattement de 10 % que les pensions (BOI-IR-BASE-20-30-20-20-20200529 § 270) ; dans le PAS, revenu soumis à acompte pour son montant net imposable, hors retenue (CGI art. 204 C, 204 G).</param>
+public sealed record RevenusPersonne(decimal Salaires = 0m, decimal? FraisReels = null, decimal Pensions = 0m, bool PlusDe65Ans = false, decimal PensionsAlimentairesPercues = 0m)
 {
     public decimal Salaires { get; init => field = Montants.Entier(value, nameof(Salaires)); } = Montants.Entier(Salaires, nameof(Salaires));
 
     public decimal? FraisReels { get; init => field = value is { } f ? Montants.Entier(f, nameof(FraisReels)) : null; } = FraisReels is { } f ? Montants.Entier(f, nameof(FraisReels)) : null;
 
     public decimal Pensions { get; init => field = Montants.Entier(value, nameof(Pensions)); } = Montants.Entier(Pensions, nameof(Pensions));
+
+    public decimal PensionsAlimentairesPercues { get; init => field = Montants.Entier(value, nameof(PensionsAlimentairesPercues)); } = Montants.Entier(PensionsAlimentairesPercues, nameof(PensionsAlimentairesPercues));
+
+    /// <summary>Pensions soumises à l'abattement de 10 % de l'art. 158 5 a : pensions, retraites et rentes, et pensions alimentaires perçues.</summary>
+    public decimal PensionsAAbattre => Pensions + PensionsAlimentairesPercues;
 }
 
 /// <summary>Versements sur un plan d'épargne retraite d'un déclarant (CGI art. 163 quatervicies), tels que saisis d'après l'avis d'impôt.</summary>
@@ -82,7 +89,8 @@ public sealed record Foyer
         SituationFoyer situation, RevenusPersonne declarant1, RevenusPersonne? declarant2 = null,
         IReadOnlyList<RevenusPersonne>? personnesACharge = null, ChargesDeductibles? charges = null,
         RevenusCapitaux? capitaux = null, PlusValuesMobilieres? plusValues = null, RevenusFonciers? fonciers = null,
-        ReductionsCreditsFoyer? reductionsCredits = null, PrelevementSourceFoyer? prelevementSource = null, LocationMeubleeFoyer? locationMeublee = null)
+        ReductionsCreditsFoyer? reductionsCredits = null, PrelevementSourceFoyer? prelevementSource = null, LocationMeubleeFoyer? locationMeublee = null,
+        IReadOnlyList<EnfantRattache>? enfantsRattaches = null)
     {
         ArgumentNullException.ThrowIfNull(situation);
         ArgumentNullException.ThrowIfNull(declarant1);
@@ -106,6 +114,26 @@ public sealed record Foyer
         if (copie.Length > situation.EnfantsExclusifs + situation.EnfantsResidenceAlternee)
         {
             throw new ArgumentException("Plus de personnes à charge avec revenus que d'enfants à charge dans la situation du foyer.", nameof(personnesACharge));
+        }
+
+        var rattaches = (enfantsRattaches ?? Array.Empty<EnfantRattache>()).ToArray();
+        if (rattaches.Any(r => r is null))
+        {
+            throw new ArgumentNullException(nameof(enfantsRattaches), "Un enfant rattaché est null.");
+        }
+
+        if (rattaches.Count(r => !r.EstN) != situation.EnfantsMajeursRattaches)
+        {
+            throw new ArgumentException(
+                string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"Le nombre d'enfants majeurs rattachés célibataires sans enfant (case J) de la situation ({situation.EnfantsMajeursRattaches}) doit être celui des enfants rattachés fournis ({rattaches.Count(r => !r.EstN)}) : leurs âges et leurs revenus sont nécessaires au calcul."),
+                nameof(enfantsRattaches));
+        }
+
+        if (situation.CaseL && rattaches.Length > 0)
+        {
+            throw new ArgumentException("La case L suppose l'absence d'enfant à charge ou rattaché (CGI art. 195-1 ; brochure IR 2026, « Situation du foyer » p. 77).", nameof(situation));
         }
 
         if (!couple && charges is not null && (charges.PerDeclarant2 is not null || charges.Mutualisation))
@@ -136,6 +164,7 @@ public sealed record Foyer
         ReductionsCredits = reductionsFoyer;
         PrelevementSource = prelevementFoyer;
         LocationMeublee = locationFoyer;
+        EnfantsRattaches = Array.AsReadOnly(rattaches);
     }
 
     public SituationFoyer Situation { get; }
@@ -165,4 +194,18 @@ public sealed record Foyer
 
     /// <summary>Cases de location meublée non professionnelle (J15, D42) : colonnes 5N*, 5O*, 5P* et déficits antérieurs 5GA à 5GJ (jamais null ; vide par défaut).</summary>
     public LocationMeubleeFoyer LocationMeublee { get; }
+
+    /// <summary>Enfants majeurs rattachés (J51, D61) : célibataires sans enfant (case J, une part) ou mariés, pacsés, chargés de famille (case N, abattement de 196 B) ; jamais null, vide par défaut. Distincts des personnes à charge de la situation (<see cref="PersonnesACharge"/>).</summary>
+    public IReadOnlyList<EnfantRattache> EnfantsRattaches { get; }
+
+    /// <summary>Nombre de personnes rattachées (J : l'enfant ; N : l'enfant, son conjoint, leurs enfants à charge exclusive), compté comme personnes à charge pour la CDHR (simulateur, cas R01, R03, R03b).</summary>
+    public int NombrePersonnesRattachees => EnfantsRattaches.Sum(e => e.NombrePersonnes);
+
+    /// <summary>Revenus des personnes rattachées, nommés pour la trace : l'enfant, puis son conjoint (colonne « personnes à charge » : 1CJ, 1DJ…).</summary>
+    public IReadOnlyList<(string Nom, RevenusPersonne Revenus)> RevenusRattaches
+        => EnfantsRattaches
+            .SelectMany((e, i) => e.Conjoint is { } c
+                ? new[] { ($"Enfant rattaché {i + 1}", e.Revenus), ($"Conjoint de l'enfant rattaché {i + 1}", c.Revenus) }
+                : new[] { ($"Enfant rattaché {i + 1}", e.Revenus) })
+            .ToList();
 }

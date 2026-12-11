@@ -1,0 +1,16 @@
+{
+ "Jeu": "Jalon J52, passe 2b : divergences 2025 du seuil de 12 € du solde, du taux individualisé (impôt du conjoint sous 61 €) et du plafonnement du quotient familial (plafond fractionnaire), foyers fictifs soumis au simulateur officiel des revenus 2025",
+ "Millesime": "revenus 2025 / imposition 2026",
+ "Foyers": [
+  {"FoyerFictif": true, "Cas": "BTA25", "Categorie": "divergence", "Description": "TA25 : couple 1AJ 40 000 / 1BJ 19 336, impôt du conjoint faible calculé 30 € (sous 61 €) : taux individualisé 0",
+   "Saisie": {"Situation": "M", "0DA": 1980, "0DB": 1982, "1AJ": 40000, "1BJ": 19336}},
+  {"FoyerFictif": true, "Cas": "BQ0", "Categorie": "divergence", "Description": "Plafonnement du quotient familial, un quart de part (0CH 1), plafond fractionnaire 903,5",
+   "Saisie": {"Situation": "C", "0DA": 1985, "0CH": 1, "1AJ": 214556}},
+  {"FoyerFictif": true, "Cas": "BQ1", "Categorie": "divergence", "Description": "Plafonnement du quotient familial, une demi-part (0CH 2)",
+   "Saisie": {"Situation": "C", "0DA": 1985, "0CH": 2, "1AJ": 214555}},
+  {"FoyerFictif": true, "Cas": "BQ2", "Categorie": "divergence", "Description": "Plafonnement du quotient familial, une demi-part (0CH 2), un euro de plus",
+   "Saisie": {"Situation": "C", "0DA": 1985, "0CH": 2, "1AJ": 214556}},
+  {"FoyerFictif": true, "Cas": "BS7", "Categorie": "divergence", "Description": "Seuil de 12 € du solde : impôt 1 564, 8HV 1 558, solde 6",
+   "Saisie": {"Situation": "C", "0DA": 1980, "1AJ": 30000, "8HV": 1558}}
+ ]
+}

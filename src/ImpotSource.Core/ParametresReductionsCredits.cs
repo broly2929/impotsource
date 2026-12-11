@@ -19,7 +19,7 @@ public sealed record ParametresReductionsCredits
         ParametreFiscal gardeTaux, ParametreFiscal gardePlafondEnfant, ParametreFiscal gardePlafondResidenceAlternee,
         ParametreFiscal scolariteCollege, ParametreFiscal scolariteLycee, ParametreFiscal scolariteSuperieur,
         ParametreFiscal scolariteCoefficientResidenceAlternee, ParametreFiscal syndicatsTaux, ParametreFiscal syndicatsLimite,
-        ParametreFiscal plafondAvantagesFiscaux, ParametreFiscal seuilRecouvrement, ParametreArrondi arrondi, int anneeRevenus)
+        ParametreFiscal plafondAvantagesFiscaux, ParametreFiscal seuilRecouvrement, ParametreArrondi arrondi, int anneeRevenus, bool case7UqExiste = true)
     {
         DonsTauxDroitCommun = ValidationParametres.TauxOuvert(donsTauxDroitCommun, nameof(donsTauxDroitCommun));
         DonsLimiteRevenuImposable = ValidationParametres.TauxOuvert(donsLimiteRevenuImposable, nameof(donsLimiteRevenuImposable));
@@ -89,6 +89,7 @@ public sealed record ParametresReductionsCredits
         }
 
         AnneeRevenus = anneeRevenus;
+        Case7UqExiste = case7UqExiste;
     }
 
     private static ParametreFiscal EntierPositif(ParametreFiscal p, string nom)
@@ -114,8 +115,13 @@ public sealed record ParametresReductionsCredits
     /// <summary>Plafond de 7UD (dons versés du 1er janvier au 13 octobre 2025) : 1 000 €.</summary>
     public ParametreFiscal DonsPlafond7Ud { get; }
 
-    /// <summary>Plafond de 7UD et 7UQ cumulés (7UQ : 14 octobre au 31 décembre 2025) : 2 000 €.</summary>
+    /// <summary>
+    /// Plafond de 7UD et 7UQ cumulés (7UQ : 14 octobre au 31 décembre 2025) : 2 000 €. Si <see cref="Case7UqExiste"/> est faux (revenus 2024), égal au plafond de 7UD : 7UD est plafonné seul.
+    /// </summary>
     public ParametreFiscal DonsPlafond7Uq { get; }
+
+    /// <summary>Vrai si la case 7UQ existe pour le millésime (revenus 2025 : loi n° 2026-103 art. 28) ; faux en 2024, où un montant en 7UQ est refusé.</summary>
+    public bool Case7UqExiste { get; }
 
     /// <summary>Durée du report de l'excédent de dons : 5 ans.</summary>
     public ParametreFiscal DonsDureeReport { get; }

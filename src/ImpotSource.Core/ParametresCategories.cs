@@ -157,7 +157,8 @@ public sealed record ParametresCategories(
 /// <summary>Tous les paramètres nécessaires au calcul de l'impôt d'un foyer (impôt, revenu imposable, CEHR, CDHR, revenus catégoriels, réductions et crédits J6, et optionnellement le prélèvement à la source J7).</summary>
 public sealed record ParametresFoyer(
     ParametresImpot Impot, ParametresRevenuImposable RevenuImposable, ParametresCehr Cehr, ParametresCdhr Cdhr, ParametresCategories Categories,
-    ParametresReductionsCredits ReductionsCredits, ParametresPas? Pas = null)
+    ParametresReductionsCredits ReductionsCredits, ParametresPas? Pas = null, ParametresRattachement? Rattachement = null,
+    ParametresRecouvrement? Recouvrement = null)
 {
     public ParametresImpot Impot { get; } = Impot ?? throw new ArgumentNullException(nameof(Impot));
 
@@ -173,4 +174,10 @@ public sealed record ParametresFoyer(
 
     /// <summary>Paramètres du prélèvement à la source (J7) ; null = PAS non calculé.</summary>
     public ParametresPas? Pas { get; } = Pas;
+
+    /// <summary>Paramètres du rattachement d'un enfant majeur (J51) ; null = un foyer comportant des enfants rattachés n'est pas calculable.</summary>
+    public ParametresRattachement? Rattachement { get; } = Rattachement;
+
+    /// <summary>Seuil de recouvrement du solde à payer (J52) ; null = aucun seuil appliqué au montant restant à payer.</summary>
+    public ParametresRecouvrement? Recouvrement { get; } = Recouvrement;
 }

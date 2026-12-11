@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using UglyToad.PdfPig.Core;
 using UglyToad.PdfPig.Fonts.Standard14Fonts;
 using UglyToad.PdfPig.Writer;
@@ -61,4 +63,90 @@ internal static class PdfDeTest
                 (40, 738, "7UD Dons - periode : 200"),
                 (40, 724, "7UF Dons aux autres organismes : 100"),
             ]);
+
+    /// <summary>
+    /// PDF fictif de texte positionné en <b>WinAnsi</b> (accents, « € », U+00A0) et U+202F (code 175 du <c>/Differences</c> de la police), écrit à la main en mémoire (la police standard du
+    /// constructeur de PdfPig n'encode que l'ASCII). Aucun fichier n'est écrit : usage des tests de l'empreinte (J36).
+    /// </summary>
+    internal static byte[] PositionneWinAnsi(params (double X, double Y, string Texte)[][] pages)
+    {
+        var objets = new List<string>
+        {
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            string.Create(CultureInfo.InvariantCulture, $"<< /Type /Pages /Kids [ {string.Concat(Enumerable.Range(0, pages.Length).Select(i => $"{4 + (2 * i)} 0 R "))}] /Count {pages.Length} >>"),
+            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding << /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [ 160 /nbspace 175 /uni202F ] >> >>",
+        };
+        for (var i = 0; i < pages.Length; i++)
+        {
+            var flux = new StringBuilder();
+            foreach (var (x, y, texte) in pages[i])
+            {
+                flux.Append(CultureInfo.InvariantCulture, $"BT\n/F1 9 Tf\n{x:0.##} {y:0.##} Td\n(").Append(EchapperWinAnsi(texte)).Append(") Tj\nET\n");
+            }
+
+            objets.Add(string.Create(CultureInfo.InvariantCulture, $"<< /Type /Page /Parent 2 0 R /MediaBox [ 0 0 595 842 ] /Resources << /Font << /F1 3 0 R >> >> /Contents {5 + (2 * i)} 0 R >>"));
+            objets.Add(string.Create(CultureInfo.InvariantCulture, $"<< /Length {flux.Length} >>\nstream\n{flux}\nendstream"));
+        }
+
+        var pdf = new StringBuilder("%PDF-1.4\n");
+        var decalages = new List<int>();
+        for (var i = 0; i < objets.Count; i++)
+        {
+            decalages.Add(pdf.Length);
+            pdf.Append(CultureInfo.InvariantCulture, $"{i + 1} 0 obj\n{objets[i]}\nendobj\n");
+        }
+
+        var xref = pdf.Length;
+        pdf.Append(CultureInfo.InvariantCulture, $"xref\n0 {objets.Count + 1}\n0000000000 65535 f \n");
+        foreach (var d in decalages)
+        {
+            pdf.Append(d.ToString("D10", CultureInfo.InvariantCulture)).Append(" 00000 n \n");
+        }
+
+        pdf.Append(CultureInfo.InvariantCulture, $"trailer\n<< /Size {objets.Count + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n");
+        return Encoding.Latin1.GetBytes(pdf.ToString());
+    }
+
+    private static string EchapperWinAnsi(string texte)
+    {
+        var sb = new StringBuilder();
+        foreach (var c in texte)
+        {
+            if (c == '\u202F')
+            {
+                sb.Append("\\257");
+            }
+            else if (c == '\u20AC')
+            {
+                sb.Append("\\200");
+            }
+            else if (c == '\u2013')
+            {
+                // Tiret demi-cadratin (code 150 de WinAnsi) : titres des tableaux de la liasse (J37).
+                sb.Append("\\226");
+            }
+            else if (c == '\u2019')
+            {
+                sb.Append("\\222");
+            }
+            else if (c > 0xFF)
+            {
+                throw new InvalidOperationException("Caractère hors WinAnsi : U+" + ((int)c).ToString("X4", CultureInfo.InvariantCulture));
+            }
+            else if (c is '(' or ')' or '\\')
+            {
+                sb.Append('\\').Append(c);
+            }
+            else if (c is < ' ' or > '~')
+            {
+                sb.Append('\\').Append(Convert.ToString(c, 8).PadLeft(3, '0'));
+            }
+            else
+            {
+                sb.Append(c);
+            }
+        }
+
+        return sb.ToString();
+    }
 }

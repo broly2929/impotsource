@@ -146,22 +146,37 @@ public static class TauxPas
             var lmnpCommun = revenus.Lmnp - lmnpFaible - lmnpFort;
             var communsSignes = revenus.RcmEtPlusValues + revenus.FoncierNet + lmnpCommun;
             var rev = resultatImpot.RevenuImposable;
-            var base2 = propres[faible].Net + lmnpFaible + (communsSignes - rev.TotalCharges - rev.AbattementSpecial) / 2m;
+            // Revenus des personnes à charge ou rattachées (art. 196, 196 A bis, 196 B) : revenus communs retenus pour la moitié de leur montant (CGI 204 M, 2 et 3 ;
+            // BOI-IR-PAS-20-20-20-20250507 § 60) ; l'abattement de 196 B se partage de même. Moitié sans arrondi intermédiaire (arrondi d'une moitié impaire non établi).
+            var pac = RevenusPersonnesACharge(foyer, parametres.RevenuImposable);
+            var base2 = propres[faible].Net + lmnpFaible + (communsSignes + pac.Net - rev.TotalCharges - rev.AbattementSpecial - rev.AbattementRattachement) / 2m;
             var revenuImposable2 = Math.Max(0m, Montants.Euro(base2));
             var parts2 = Parts.Moitie(resultatImpot.Impot.QuotientFamilial.Parts);
             var impot2 = ImpotBrut.CalculerPourParts(revenuImposable2, parts2, new SituationFoyer(SituationFamiliale.Celibataire), parametres.Impot);
-            var b2 = Math.Max(0m, propres[faible].SalairesNets) + propres[faible].PensionsNettes + revenus.FoncierPositif / 2m + lmnpFaible + lmnpCommun / 2m;
-            var c2 = Math.Max(0m, propres[faible].SalairesNets) + propres[faible].PensionsNettes + (revenus.RcmEtPlusValues + revenus.FoncierPositif + lmnpCommun) / 2m + lmnpFaible;
-            var f2 = propres[faible].Brut + revenus.FoncierPositif / 2m + lmnpFaible + lmnpCommun / 2m;
+            var b2 = Math.Max(0m, propres[faible].SalairesNets) + propres[faible].PensionsNettes + (revenus.FoncierPositif + pac.Net) / 2m + lmnpFaible + lmnpCommun / 2m;
+            var c2 = Math.Max(0m, propres[faible].SalairesNets) + propres[faible].PensionsNettes + (revenus.RcmEtPlusValues + revenus.FoncierPositif + lmnpCommun + pac.Net) / 2m + lmnpFaible;
+            var f2 = propres[faible].Brut + (revenus.FoncierPositif + pac.Brut) / 2m + lmnpFaible + lmnpCommun / 2m;
             trace.Add(new LigneTrace(
-                "Taux individualisé — Revenu imposable du conjoint faible (revenus propres + moitié des communs − moitié des charges et de l'abattement 157 bis, arrondi)", base2, 0m,
+                "Taux individualisé — Revenu imposable du conjoint faible (revenus propres + moitié des communs − moitié des charges et de l'abattement 157 bis"
+                + (pac.Net > 0m || rev.AbattementRattachement > 0m ? ", dont moitié des revenus des personnes à charge ou rattachées et de l'abattement 196 B" : string.Empty) + ", arrondi)", base2, 0m,
                 revenuImposable2, ReferenceIndividualise, CodesTrace.PasIndividualiseRevenuImposable));
             trace.AddRange(impot2.Trace.Select(l => l with
             {
                 Libelle = "Taux individualisé — Conjoint faible : " + l.Libelle,
                 Code = string.IsNullOrEmpty(l.Code) ? CodesTrace.PasIndividualiseImpotConjoint : l.Code,
             }));
-            var calcul = Formule("Taux individualisé — Conjoint faible : ", impot2.ImpotApresDecote, b2, c2, f2, false, false, pas, new List<LigneTrace>());
+            // Règle constatée au simulateur officiel (revenus 2024 et 2025, cas TA, TB, TA25 ; aucun texte, V226) : l'impôt du conjoint faible inférieur au seuil de mise en recouvrement
+            // est ramené à 0 avant le calcul de son taux.
+            var seuilConjoint = parametres.ReductionsCredits.SeuilRecouvrement;
+            var conjointNonRecouvre = impot2.ImpotApresDecote < seuilConjoint.Valeur;
+            if (conjointNonRecouvre && impot2.ImpotApresDecote > 0m)
+            {
+                trace.Add(new LigneTrace(
+                    "Taux individualisé — Conjoint faible : A (impôt après décote) inférieur au seuil de mise en recouvrement : A ramené à 0 (constat du simulateur officiel, sans texte : V226)",
+                    impot2.ImpotApresDecote, 0m, 0m, seuilConjoint.Source.Reference + " ; " + ReferenceIndividualise, CodesTrace.PasSeuilRecouvrement));
+            }
+
+            var calcul = Formule("Taux individualisé — Conjoint faible : ", conjointNonRecouvre ? 0m : impot2.ImpotApresDecote, b2, c2, f2, conjointNonRecouvre, false, pas, new List<LigneTrace>());
             detail = calcul.Resultat();
             trace.AddRange(detail.Trace.Select(l => l with { Code = CodeConjointFaible(l.Code) }));
             tauxFaible = detail.Taux;
@@ -262,8 +277,32 @@ public static class TauxPas
         var c = b + rcmEtPv;
         var declares = foyer.Declarant1.Salaires + foyer.Declarant1.Pensions
             + (foyer.Declarant2?.Salaires ?? 0m) + (foyer.Declarant2?.Pensions ?? 0m)
-            + foyer.PersonnesACharge.Sum(p => p.Salaires + p.Pensions);
+            + foyer.PersonnesACharge.Sum(p => p.Salaires + p.Pensions)
+            + foyer.RevenusRattaches.Sum(p => p.Revenus.Salaires + p.Revenus.Pensions)
+            // Pensions alimentaires perçues (1AO, V210) : dénominateur F pour leur montant net imposable (golden R13 : 24 000 + 6 169).
+            + rev.PensionsAlimentairesPercuesNettes;
         return new RevenusPas(b, c, declares + foncierPositif + lmnp, foncierPositif, foncierNet, rcmEtPv, lmnp, lmnpDeclarants);
+    }
+
+    /// <summary>Revenus nets (déduction de 10 %, abattement des pensions réparti comme pour les déclarants) et déclarés des personnes à charge et rattachées.</summary>
+    private static (decimal Net, decimal Brut) RevenusPersonnesACharge(Foyer foyer, ParametresRevenuImposable parametres)
+    {
+        var autres = foyer.PersonnesACharge.Select(p => ("Personne à charge", p)).Concat(foyer.RevenusRattaches.Select(r => (r.Nom, r.Revenus))).ToList();
+        var individuels = foyer.PersonnesACharge.Concat(foyer.RevenusRattaches.Select(r => r.Revenus)).Prepend(foyer.Declarant2!).Prepend(foyer.Declarant1)
+            .Select(p => AbattementPensions.Individuel("Personne", p.PensionsAAbattre, parametres)).ToList();
+        var foyerAbattement = AbattementPensions.Foyer(individuels, parametres);
+        var coefficient = foyerAbattement.SommeAbattementsIndividuels > 0m ? foyerAbattement.Abattement / foyerAbattement.SommeAbattementsIndividuels : 0m;
+        var net = 0m;
+        var brut = 0m;
+        for (var i = 0; i < autres.Count; i++)
+        {
+            var (nom, revenus) = autres[i];
+            var abattement = individuels[i + 2].Abattement * coefficient;
+            net += Math.Max(0m, DeductionSalaires.Calculer(nom, revenus, parametres).SalairesNets) + revenus.PensionsAAbattre - abattement;
+            brut += revenus.Salaires + revenus.Pensions + RevenuImposable.NetPensionAlimentaire(revenus, abattement);
+        }
+
+        return (net, brut);
     }
 
     private sealed record RevenusPropres(decimal SalairesNets, decimal PensionsNettes, decimal Brut)
@@ -278,14 +317,15 @@ public static class TauxPas
     private static RevenusPropres[] Propres(Foyer foyer, ParametresRevenuImposable parametres)
     {
         var declarants = new[] { foyer.Declarant1, foyer.Declarant2! };
-        var individuels = foyer.PersonnesACharge.Prepend(foyer.Declarant2!).Prepend(foyer.Declarant1)
-            .Select(p => AbattementPensions.Individuel("Personne", p.Pensions, parametres)).ToList();
+        var individuels = foyer.PersonnesACharge.Concat(foyer.RevenusRattaches.Select(r => r.Revenus)).Prepend(foyer.Declarant2!).Prepend(foyer.Declarant1)
+            .Select(p => AbattementPensions.Individuel("Personne", p.PensionsAAbattre, parametres)).ToList();
         var foyerAbattement = AbattementPensions.Foyer(individuels, parametres);
         var coefficient = foyerAbattement.SommeAbattementsIndividuels > 0m ? foyerAbattement.Abattement / foyerAbattement.SommeAbattementsIndividuels : 0m;
         return declarants
             .Select((d, i) => new RevenusPropres(
                 DeductionSalaires.Calculer("Déclarant " + (i + 1).ToString(CultureInfo.InvariantCulture), d, parametres).SalairesNets,
-                d.Pensions - individuels[i].Abattement * coefficient, d.Salaires + d.Pensions))
+                d.PensionsAAbattre - individuels[i].Abattement * coefficient,
+                d.Salaires + d.Pensions + RevenuImposable.NetPensionAlimentaire(d, individuels[i].Abattement * coefficient)))
             .ToArray();
     }
 

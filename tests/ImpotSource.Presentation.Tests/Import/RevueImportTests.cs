@@ -47,6 +47,16 @@ public class RevueImportTests
     }
 
     [Fact]
+    public void La_consigne_fixe_dit_que_le_foyer_est_complete_et_que_les_cases_absentes_ne_sont_pas_modifiees()
+    {
+        // J54 (D73) : la phrase d'avant (« le foyer importé devient un nouveau foyer ») est devenue fausse ; la vue n'écrit aucun texte.
+        var revue = new RevueImport(Import(2025, false, Lignes));
+
+        Assert.Equal("Vérifiez la liste ci-dessous avant d'appliquer. Rien n'est enregistré : les cases lues complètent votre foyer ouvert, à enregistrer ensuite. Les cases que cette déclaration ne contient pas ne sont pas modifiées : relisez-les après l'import.", revue.Consigne);
+        Assert.DoesNotContain("nouveau foyer", revue.Consigne, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Un_pdf_du_millesime_precedent_porte_le_libelle_annee_precedente_a_verifier()
     {
         var revue = new RevueImport(Import(2024, true, Lignes));

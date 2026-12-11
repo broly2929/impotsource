@@ -140,7 +140,7 @@ public class DependancesTests
         Assert.DoesNotContain(Assemblies.References(Assemblies.Presentation), r => r.StartsWith("System.IO.", StringComparison.Ordinal));
     }
 
-    /// <summary>Seul espace de noms de Presentation autorisé à utiliser PdfPig (D32) : un seul type d'extraction.</summary>
+    /// <summary>Seul espace de noms de Presentation autorisé à utiliser PdfPig (D32) : l'extracteur et, depuis J37 (D55), les polices du document (repli de lecture des glyphes sans correspondance Unicode).</summary>
     private const string EspacePdf = "ImpotSource.Presentation.Import.Pdf";
 
     [Fact]
@@ -149,7 +149,8 @@ public class DependancesTests
         // Garde-fou : une règle « hors Pdf » sur un espace vide ne prouverait rien.
         var pdf = Types.InAssembly(Assemblies.Presentation).That().ResideInNamespace(EspacePdf).GetTypes()
             .Where(t => !t.IsDefined(typeof(System.Runtime.CompilerServices.CompilerGeneratedAttribute), false)).ToList();
-        Assert.Single(pdf);
+        // D55 : l'espace Pdf n'est pas vide ; la règle « seul Pdf dépend de PdfPig » (test suivant) ne dépend plus du nombre exact de ses types.
+        Assert.NotEmpty(pdf);
         Assert.NotEmpty(Types.InAssembly(Assemblies.Presentation).That().ResideInNamespace("ImpotSource.Presentation.Import").And().DoNotResideInNamespace(EspacePdf).GetTypes());
         Assert.Contains(Assemblies.References(Assemblies.Presentation), r => r == "UglyToad.PdfPig");
     }
@@ -165,8 +166,8 @@ public class DependancesTests
 
         AssertRespectee(resultat, $"Presentation ne doit dépendre de UglyToad.PdfPig que dans {EspacePdf} (D32)");
 
-        // L'espace Pdf, lui, dépend bien de PdfPig (sinon la règle ci-dessus ne contrôlerait rien).
-        Assert.True(Types.InAssembly(Assemblies.Presentation).That().ResideInNamespace(EspacePdf).Should().HaveDependencyOn("UglyToad.PdfPig").GetResult().IsSuccessful);
+        // Contrôle positif : l'extracteur, lui, dépend bien de PdfPig (sinon la règle ci-dessus ne contrôlerait rien).
+        Assert.True(Types.InAssembly(Assemblies.Presentation).That().HaveName("ExtracteurPdf").Should().HaveDependencyOn("UglyToad.PdfPig").GetResult().IsSuccessful);
     }
 
     [Theory]

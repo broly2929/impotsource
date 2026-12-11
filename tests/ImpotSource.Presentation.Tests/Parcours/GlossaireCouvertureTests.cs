@@ -32,7 +32,7 @@ public class GlossaireCouvertureTests
         ("impôt sur le revenu net", "Impôt sur le revenu net"), ("seuil de mise en recouvrement", "Seuil de mise en recouvrement"), ("montant restant à payer", "Montant restant à payer"), ("restitution", "Restitution"),
         ("revenu fiscal de référence", "Revenu fiscal de référence"),
         // Entrées ajoutées par J33.
-        ("(LMNP)", "Loueur en meublé non professionnel (LMNP)"), ("cotisations sociales", "Revenus soumis aux cotisations sociales"), ("habitation principale", "Habitation principale"),
+        ("cotisations sociales", "Revenus soumis aux cotisations sociales"), ("habitation principale", "Habitation principale"),
         ("micro-BIC", "Micro-BIC (régime des micro-entreprises)"), ("au régime réel", "Régime réel (bénéfice réel)"), ("résultat négatif (déficit)", "Déficit (location meublée non professionnelle)"),
         ("plan d'épargne en actions", "Plan d'épargne en actions (PEA)"), ("(PEA)", "Plan d'épargne en actions (PEA)"), ("plus-value", "Plus-value"), ("valeurs mobilières", "Valeurs mobilières"),
         ("revenus distribués", "Revenus distribués"), ("revenu global", "Revenu global"), ("recettes brutes", "Recettes brutes (revenus fonciers)"), ("(CESU)", "Chèque emploi service universel (CESU)"),

@@ -99,10 +99,10 @@ public class ParcoursIrLectureSeuleTests
         {
             [SectionSaisie.Foyer] = "Foyer",
             [SectionSaisie.Revenus] = "Revenus",
-            [SectionSaisie.LocationMeublee] = "Location meublée (LMNP)",
+            [SectionSaisie.LocationMeublee] = "Location meublée",
             [SectionSaisie.Charges] = "Charges",
             [SectionSaisie.ReductionsCredits] = "Réductions et crédits",
-            [SectionSaisie.Pas] = "PAS",
+            [SectionSaisie.Pas] = "Prélèvement à la source",
             [SectionSaisie.Variantes] = "Variantes",
         };
         var sections = vm.Formulaire.Champs.Concat(vm.Formulaire.ChampsVariantes).ToDictionary(c => c.Code, c => c.Section, StringComparer.Ordinal);

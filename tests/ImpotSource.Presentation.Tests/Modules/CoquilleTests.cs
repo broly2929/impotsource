@@ -37,7 +37,7 @@ public class CoquilleTests
     {
         var coquille = Nouvelle();
         Assert.Equal(["ir", "lmnp", "taxe-fonciere"], coquille.Modules.Select(m => m.Identifiant).ToArray());
-        Assert.Equal(["Impôt sur le revenu", "Location meublée (LMNP)", "Taxe foncière"], coquille.Modules.Select(m => m.Nom).ToArray());
+        Assert.Equal(["Impôt sur le revenu", "Location meublée", "Taxe foncière"], coquille.Modules.Select(m => m.Nom).ToArray());
         // J26 (D48) : le module Taxe foncière est disponible ; aucun module n'est plus « à venir ».
         Assert.Equal([EtatModule.Disponible, EtatModule.Disponible, EtatModule.Disponible], coquille.Modules.Select(m => m.Etat).ToArray());
         Assert.Equal([false, false, false], coquille.Modules.Select(m => m.EstAVenir).ToArray());
@@ -60,11 +60,12 @@ public class CoquilleTests
     }
 
     [Fact]
-    public void L_IR_est_actif_au_demarrage_et_sa_vue_est_le_ViewModel_de_l_IR()
+    public void L_accueil_est_actif_au_demarrage_et_la_vue_de_l_IR_est_son_ViewModel()
     {
         var vm = new MainViewModel(Outils.Parametres);
         var coquille = new Coquille(vm);
-        Assert.Same(coquille.Modules[0], coquille.ModuleActif);
+        // J47 : l'application s'ouvre sur l'accueil (ancienne assertion : l'IR actif au démarrage).
+        Assert.Same(coquille.Accueil, coquille.ModuleActif);
         Assert.Same(vm, coquille.Modules[0].Vue);
         Assert.Same(vm, coquille.Ir);
     }
@@ -85,9 +86,9 @@ public class CoquilleTests
     }
 
     [Fact]
-    public void La_version_est_0_33_0()
+    public void La_version_est_0_50_0()
     {
-        Assert.Equal("0.33.0", InformationsApplication.Version);
+        Assert.Equal("0.52.0", InformationsApplication.Version);
     }
 
     [Fact]

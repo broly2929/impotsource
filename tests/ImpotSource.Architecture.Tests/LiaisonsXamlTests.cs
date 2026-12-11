@@ -31,9 +31,9 @@ public class LiaisonsXamlTests
         typeof(ImpotSource.Presentation.Modules.Lmnp.ResultatTitulaireAffiche), typeof(ImpotSource.Presentation.Modules.Lmnp.Ligne2033CAffichee), typeof(ImpotSource.Presentation.Modules.Lmnp.SuiviDifferesAffiche),
         typeof(ImpotSource.Presentation.Modules.Lmnp.OrigineAffichee), typeof(ImpotSource.Presentation.Modules.Lmnp.StockBienAffiche), typeof(ImpotSource.Presentation.Modules.Lmnp.DeficitAffiche),
         typeof(ImpotSource.Presentation.Modules.Lmnp.RepriseAffichee), typeof(ImpotSource.Presentation.Modules.Lmnp.ChoixLmnp<>), typeof(ImpotSource.Presentation.Modules.Lmnp.ControleCumulAffiche),
-        typeof(ImpotSource.Presentation.Modules.Lmnp.BlocAide), typeof(ImpotSource.Presentation.Modules.Lmnp.BlocTitre), typeof(ImpotSource.Presentation.Modules.Lmnp.BlocParagraphe),
-        typeof(ImpotSource.Presentation.Modules.Lmnp.BlocListe), typeof(ImpotSource.Presentation.Modules.Lmnp.ElementListeAide), typeof(ImpotSource.Presentation.Modules.Lmnp.BlocTableau),
-        typeof(ImpotSource.Presentation.Modules.Lmnp.LigneTableauAide), typeof(ImpotSource.Presentation.Modules.Lmnp.CelluleAide), typeof(ImpotSource.Presentation.Modules.Lmnp.BlocCitation),
+        typeof(ImpotSource.Presentation.Modules.BlocAide), typeof(ImpotSource.Presentation.Modules.BlocTitre), typeof(ImpotSource.Presentation.Modules.BlocParagraphe),
+        typeof(ImpotSource.Presentation.Modules.BlocListe), typeof(ImpotSource.Presentation.Modules.ElementListeAide), typeof(ImpotSource.Presentation.Modules.BlocTableau),
+        typeof(ImpotSource.Presentation.Modules.LigneTableauAide), typeof(ImpotSource.Presentation.Modules.CelluleAide), typeof(ImpotSource.Presentation.Modules.BlocCitation),
         typeof(ImpotSource.Presentation.Modules.Lmnp.GroupeOngletsLmnp), typeof(ImpotSource.Presentation.Parcours.ParcoursBase), typeof(ImpotSource.Presentation.Modules.Ir.Parcours.ParcoursIr), typeof(ImpotSource.Presentation.Parcours.Question),
         typeof(ImpotSource.Presentation.Parcours.SectionParcours), typeof(ImpotSource.Presentation.Parcours.RenvoiVueExperte), typeof(ImpotSource.Presentation.Parcours.ElementLectureSeule),
         typeof(ImpotSource.Presentation.Parcours.Glossaire), typeof(ImpotSource.Presentation.Parcours.EntreeGlossaire), typeof(ImpotSource.Presentation.Parcours.RechercheGlossaire), typeof(ImpotSource.Presentation.Modules.Ir.Phrases.BlocPhrasesIr), typeof(ImpotSource.Presentation.Modules.Ir.Phrases.PhraseResultat),
@@ -42,12 +42,19 @@ public class LiaisonsXamlTests
         typeof(ImpotSource.Presentation.Parcours.GroupeRepetable), typeof(ImpotSource.Presentation.Parcours.LigneGroupe), typeof(ImpotSource.Presentation.Modules.Lmnp.Phrases.BlocPhrasesLmnp),
         typeof(ImpotSource.Presentation.Modules.Lmnp.Phrases.PhraseLmnp),
         typeof(ImpotSource.Presentation.Import.RevueImport), typeof(ImpotSource.Presentation.Import.LigneRevue), typeof(ImpotSource.Presentation.Import.Empreinte.ApercuEmpreinte),
+        // J36 : fenêtre de relecture d'un document importé (en-tête, contrôles, lignes modifiables).
+        typeof(ImpotSource.Presentation.Import.Relecture.RelectureImport), typeof(ImpotSource.Presentation.Import.Relecture.LigneRelecture), typeof(ImpotSource.Presentation.Import.Relecture.LigneControle), typeof(ImpotSource.Presentation.Import.Relecture.CreationImport),
         // J33 : fenêtre des foyers types fictifs (titre et phrase de chaque exemple).
         typeof(ImpotSource.Presentation.Exemples.ExempleFictif),
+        // J47 : page d'accueil (tâches, étapes conseillées, emplacements d'import).
+        typeof(ImpotSource.Presentation.Modules.Accueil.ModuleAccueil), typeof(ImpotSource.Presentation.Modules.Accueil.TacheAccueil), typeof(ImpotSource.Presentation.Modules.Accueil.EtapeAccueil), typeof(ImpotSource.Presentation.Modules.Accueil.EmplacementImport),
     ];
 
     private static IEnumerable<Type> TypesTaxeFonciere() =>
         typeof(ImpotSource.Presentation.Modules.TaxeFonciere.ModuleTaxeFonciere).Assembly.GetTypes().Where(t => t.Namespace == "ImpotSource.Presentation.Modules.TaxeFonciere" && t.IsPublic);
+
+    /// <summary>J47 : « Header » est la propriété WPF du TabItem que lit le SelectedValuePath du TabControl de la vue experte de l'IR (onglet actif lié à OngletActif) ; ce n'est pas une propriété de Presentation.</summary>
+    private const string ProprieteWpfDEnTete = "Header";
 
     private static readonly Regex Liaison = new(@"\{Binding(?<corps>[^}]*)\}", RegexOptions.CultureInvariant);
     private static readonly Regex AttributChemin = new(@"\b(?:DisplayMemberPath|SelectedValuePath)=""(?<nom>[^""]+)""", RegexOptions.CultureInvariant);
@@ -102,16 +109,22 @@ public class LiaisonsXamlTests
 
     /// <summary>
     /// Liaison sur un autre élément de la vue (<c>ElementName=</c>) : elle vise une propriété WPF (« IsChecked » du bouton d'aide, J23c) et non le <c>DataContext</c> ; elle n'est pas contrôlée contre Presentation.
+    /// J39b, resserré en J40 : seule est exemptée la liaison par <c>RelativeSource</c> dont l'ancêtre est un <c>ContextMenu</c> et dont le chemin est « PlacementTarget » (cible d'une commande d'un menu contextuel :
+    /// propriété WPF et non de Presentation). Toute autre liaison <c>RelativeSource</c> est contrôlée comme une liaison ordinaire.
     /// Le nom de l'élément est contrôlé par <c>ErgonomieLmnpAppTests</c> (chaque bouton d'aide est référencé une fois).
     /// </summary>
-    internal static bool EstLiaisonSurUnElement(string corps) => corps.Contains("ElementName=", StringComparison.Ordinal);
+    internal static bool EstLiaisonSurUnElement(string corps) => corps.Contains("ElementName=", StringComparison.Ordinal) || EstCibleDeMenuContextuel(corps);
+
+    private static readonly Regex CibleMenu = new(@"^\s*(?:Path=)?PlacementTarget(?:\.\w+)*\s*,[^,]*\bRelativeSource=\{RelativeSource\s+AncestorType=ContextMenu\s*$", RegexOptions.CultureInvariant);
+
+    private static bool EstCibleDeMenuContextuel(string corps) => CibleMenu.IsMatch(corps);
 
     internal static IReadOnlyList<string> Violations(IEnumerable<(string Fichier, string Contenu)> fichiers)
     {
         var violations = new List<string>();
         foreach (var (fichier, contenu) in fichiers)
         {
-            foreach (var nom in ContenusLiaisons([(fichier, contenu)]).Select(l => l.Nom).Concat(AttributChemin.Matches(contenu).Select(m => m.Groups["nom"].Value)))
+            foreach (var nom in ContenusLiaisons([(fichier, contenu)]).Select(l => l.Nom).Concat(AttributChemin.Matches(contenu).Select(m => m.Groups["nom"].Value).Where(n => n != ProprieteWpfDEnTete)))
             {
                 if (!Proprietes.Contains(nom))
                 {
@@ -277,9 +290,32 @@ public class LiaisonsXamlTests
             ("b.xaml", "<TextBlock Text=\"{Binding Lignes}\"/><TextBlock Text=\"{Binding Formulaire.EstCouple}\"/><Grid DataContext=\"{Binding Sections[0]}\"/>"
                 + "<TextBlock Text=\"{Binding Code, StringFormat={}{0} — }\"/><TextBlock Text=\"{Binding}\"/><TextBlock Text=\"{x:Static p:Libelles.Variante}\"/>"
                 + "<DataTrigger Binding=\"{Binding Type}\" Value=\"Case\"/><DataTrigger Value=\"Pas\" Binding=\"{Binding Section}\"/><DataTrigger Binding=\"{Binding StatutBrut}\" Value=\"Ignore\"/>"
-                + "<TextBlock Visibility=\"{Binding IsChecked, ElementName=BoutonAide1, Converter={StaticResource C}}\"/>"),
+                + "<TextBlock Visibility=\"{Binding IsChecked, ElementName=BoutonAide1, Converter={StaticResource C}}\"/>"
+                + "<MenuItem CommandTarget=\"{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}\"/>"),
         };
         Assert.Empty(Violations(correct));
         Assert.DoesNotContain(ContenusLiaisons(correct), l => l.Nom == "IsChecked");
+        Assert.DoesNotContain(ContenusLiaisons(correct), l => l.Nom == "PlacementTarget");
+    }
+
+    [Fact]
+    public void Seule_la_liaison_de_la_cible_du_menu_contextuel_est_exemptee_parmi_les_RelativeSource()
+    {
+        var fautif = new[]
+        {
+            ("c.xaml", "<MenuItem CommandTarget=\"{Binding Inexistante, RelativeSource={RelativeSource AncestorType=ContextMenu}}\"/>"
+                + "<MenuItem CommandTarget=\"{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=Window}}\"/>"
+                + "<MenuItem CommandTarget=\"{Binding Path=PlacementTarget, RelativeSource={RelativeSource Self}}\"/>"
+                + "<TextBlock Text=\"{Binding Fantome, RelativeSource={RelativeSource Self}}\"/>"),
+        };
+        Assert.Equal(4, Violations(fautif).Count);
+
+        var correct = new[]
+        {
+            ("d.xaml", "<MenuItem CommandTarget=\"{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}\"/>"
+                + "<MenuItem CommandTarget=\"{Binding Path=PlacementTarget.Tag, RelativeSource={RelativeSource AncestorType=ContextMenu}}\"/>"
+                + "<MenuItem CommandTarget=\"{Binding Lignes, RelativeSource={RelativeSource Self}}\"/>"),
+        };
+        Assert.Empty(Violations(correct));
     }
 }

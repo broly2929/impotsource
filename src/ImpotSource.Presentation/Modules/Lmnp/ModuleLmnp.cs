@@ -9,7 +9,7 @@ using ImpotSource.Regles;
 namespace ImpotSource.Presentation.Modules.Lmnp;
 
 /// <summary>
-/// Module « Location meublée (LMNP) » (D40, D43, jalon J19) : disponible. C'est un ViewModel (INotifyPropertyChanged, sans WPF ni E/S) et sa propre vue : liste de biens, immobilisations, option des frais,
+/// Module « Location meublée » (D40, D43, jalon J19) : disponible. C'est un ViewModel (INotifyPropertyChanged, sans WPF ni E/S) et sa propre vue : liste de biens, immobilisations, option des frais,
 /// recettes, charges, choix « recettes soumises aux cotisations sociales » par titulaire, reprise des différés et des déficits ; résultats recalculés à chaque modification (moteur : <see cref="CalculResultatLmnp"/>).
 /// Saisie texte validée champ par champ ; un refus du moteur est un message, jamais une exception. Le module ne connaît ni le module IR ni le fichier : il parle à la coquille par les contrats neutres
 /// <see cref="ISectionEnregistrable"/> (section « locationMeublee » du fichier) et <see cref="ReprisePourIr"/> (bouton « Reprendre dans le module IR »). Aucune règle fiscale ici.
@@ -53,6 +53,7 @@ public sealed partial class ModuleLmnp : IModule, ISectionEnregistrable, INotify
             }
 
             SurModification();
+            Notifier(nameof(AucunLogement));
         };
         Titulaires = [new TitulaireSaisie(TitulaireLmnp.Declarant1), new TitulaireSaisie(TitulaireLmnp.Declarant2), new TitulaireSaisie(TitulaireLmnp.PersonnesACharge)];
         var annee5Ga = _exercice - (int)parametres.DureeReportAnnees.Valeur;
@@ -69,7 +70,7 @@ public sealed partial class ModuleLmnp : IModule, ISectionEnregistrable, INotify
 
     public string Identifiant => IdentifiantLmnp;
 
-    public string Nom => "Location meublée (LMNP)";
+    public string Nom => "Location meublée";
 
     public string? Icone => null;
 
@@ -90,6 +91,12 @@ public sealed partial class ModuleLmnp : IModule, ISectionEnregistrable, INotify
 
     /// <summary>Biens loués meublés (ajout, suppression ; l'ordre est celui de la saisie).</summary>
     public ObservableCollection<BienSaisie> Biens { get; }
+
+    /// <summary>Vrai tant qu'aucun logement n'est saisi (J46, C6) : la vue montre alors <see cref="TexteAucunLogement"/> au-dessus du bouton d'ajout.</summary>
+    public bool AucunLogement => Biens.Count == 0;
+
+    /// <summary>Texte de l'état vide de la liste des logements.</summary>
+    public string TexteAucunLogement => TextesEtatsVidesLmnp.AucunLogement;
 
     /// <summary>Les trois titulaires (déclarant 1, déclarant 2, personnes à charge), toujours présents.</summary>
     public IReadOnlyList<TitulaireSaisie> Titulaires { get; }
@@ -142,7 +149,7 @@ public sealed partial class ModuleLmnp : IModule, ISectionEnregistrable, INotify
     }
 
     /// <summary>
-    /// Zone repliable « Cas particuliers » du module (J23c, D45), en haut de l'onglet Biens (case « comptabilité super simplifiée ») : repliée par défaut, dépliée d'elle-même dès que la case est cochée
+    /// Zone repliable « Cas particuliers » du module (J23c, D45), en haut de l'onglet Logements (case « comptabilité super simplifiée ») : repliée par défaut, dépliée d'elle-même dès que la case est cochée
     /// ou chargée d'un fichier, repliable par l'utilisateur. Réglage d'affichage : jamais enregistré, ne signale aucune modification.
     /// </summary>
     public bool CasParticuliersOuverts
@@ -176,10 +183,19 @@ public sealed partial class ModuleLmnp : IModule, ISectionEnregistrable, INotify
 
     public BienSaisie AjouterBien()
     {
-        var bien = new BienSaisie(_exercice);
+        var bien = CreerBien();
         Biens.Add(bien);
         return bien;
     }
+
+    /// <summary>Fabrique unique d'un bien vierge (titulaire et champs par défaut) : le bouton « Ajouter un bien » et l'import d'un document (J40, D59) l'utilisent tous deux. Le bien n'est pas ajouté au module.</summary>
+    internal BienSaisie CreerBien() => new(_exercice);
+
+    /// <summary>Fabrique d'une immobilisation (la même que celle du bouton « Ajouter une immobilisation ») : l'import d'une liasse la fabrique à l'ouverture de la relecture et ne l'ajoute au logement qu'à « Appliquer ».</summary>
+    internal ImmobilisationSaisie CreerImmobilisation() => new();
+
+    /// <summary>Ajoute un bien fabriqué par <see cref="CreerBien"/> (import d'un document : le logement n'est créé qu'au clic sur « Appliquer »).</summary>
+    internal void AjouterBienCree(BienSaisie bien) => Biens.Add(bien);
 
     /// <summary>Supprime le bien ; faux s'il n'appartient pas au module.</summary>
     public bool SupprimerBien(BienSaisie bien) => Biens.Remove(bien);
@@ -243,8 +259,8 @@ public sealed partial class ModuleLmnp : IModule, ISectionEnregistrable, INotify
     /// comprises pour un loueur non redevable de la TVA n'est pas traité par la fiche (V118).
     /// </summary>
     public string MentionFaibleValeur =>
-        "À titre d'information : le BOFiP prévoit une tolérance facultative pour les biens dont la valeur unitaire n'excède pas 500 € hors taxes (BOI-BIC-CHG-20-30-10-20170301 § 20, 30, 40 ; vérifié le 2026-11-30). " +
-        "ImpotSource n'applique aucun classement automatique : chaque bien est saisi comme immobilisation ou comme charge par l'utilisateur ; " +
+        "À titre d'information : le BOFiP prévoit une tolérance facultative pour les achats dont la valeur unitaire n'excède pas 500 € hors taxes (BOI-BIC-CHG-20-30-10-20170301 § 20, 30, 40 ; vérifié le 2026-11-30). " +
+        "ImpotSource n'applique aucun classement automatique : chaque achat est saisi comme immobilisation ou comme charge par l'utilisateur ; " +
         "le caractère hors taxes ou toutes taxes comprises pour un loueur non redevable de la TVA n'est pas traité par cette fiche (V118).";
 
     /// <summary>
@@ -256,11 +272,17 @@ public sealed partial class ModuleLmnp : IModule, ISectionEnregistrable, INotify
     public bool ACessionSaisie => Biens.Any(b => b.DateCession.Date is not null);
 
     internal const string TexteCessionHorsPerimetre =
-        "Bien cédé : le résultat de cession des meubles et autres éléments de l'actif (BIC, BOI-BIC-CHAMP-40-20-20260819 § 280) et la plus-value immobilière ne sont pas calculés par le module ; " +
+        "Logement cédé : le résultat de cession des meubles et autres éléments de l'actif (BIC, BOI-BIC-CHAMP-40-20-20260819 § 280) et la plus-value immobilière ne sont pas calculés par le module ; " +
         "la dotation de l'exercice est arrêtée à la date de cession.";
 
     /// <summary>Guide d'utilisation en lecture seule (D44, J22) : blocs du fichier <c>docs/guide/guide-lmnp.md</c> embarqué, construits une seule fois pour tous les modules.</summary>
     public IReadOnlyList<BlocAide> Aide => GuideLmnp.Blocs;
+
+    /// <summary>Titre de la fenêtre d'aide (J49) : le titre existant, désormais lié.</summary>
+    public string TitreFenetreAide => "Aide — Location meublée";
+
+    /// <summary>Nom accessible du défilement de la fenêtre d'aide (J49) : le nom existant, désormais lié.</summary>
+    public string NomFenetreAide => "Guide d'utilisation du module Location meublée";
 
     /// <summary>Mention légale de SPEC § 1, identique à celle de l'en-tête commun.</summary>
     public string MentionLegale => ImpotSource.Optimiseur.Optimiseur.MentionLegale;

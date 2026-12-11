@@ -371,7 +371,7 @@ public sealed partial class ModuleLmnp
     private void LireBien(JsonElement e)
     {
         var b = new BienSaisie(_exercice);
-        Objet(e, "un bien", new Dictionary<string, Action<JsonElement>>
+        Objet(e, "un logement", new Dictionary<string, Action<JsonElement>>
         {
             ["libelle"] = Champ("libelle", b.Libelle),
             ["titulaire"] = v => b.Titulaire = Enumere(v, "titulaire", NomsTitulaires),

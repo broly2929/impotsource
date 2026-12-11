@@ -13,7 +13,7 @@ public class ParcoursAppTests
 
     private static readonly string[] Vues = ["VueCadreIr.xaml", "VueParcoursIr.xaml", "PanneauResultatIr.xaml"];
 
-    private static readonly Regex Controle = new(@"<(?<type>TextBox|Button|ComboBox|CheckBox|Expander)(?=[\s/>])(?<attrs>[^>]*)>", RegexOptions.CultureInvariant);
+    private static readonly Regex Controle = new(@"<(?<type>TextBox|Button|ToggleButton|ComboBox|CheckBox|Expander)(?=[\s/>])(?<attrs>[^>]*)>", RegexOptions.CultureInvariant);
 
     [Fact]
     public void Les_trois_vues_existent_avec_leurs_classes_et_un_code_behind_reduit()
@@ -42,10 +42,16 @@ public class ParcoursAppTests
     public void Le_cadre_porte_un_bouton_de_bascule_toujours_visible_et_deux_vues_exclusives()
     {
         var xaml = Source("VueCadreIr.xaml");
-        var bouton = Assert.Single(Controle.Matches(xaml), m => m.Groups["type"].Value == "Button").Value;
+        // J39 : la barre porte aussi le bouton d'import d'un avis (voir ImportAvisImpotRevenuAppTests) ; le bouton de bascule est celui dont le clic est SurBasculer, et il est seul de son espèce.
+        Assert.Equal(3, Controle.Matches(xaml).Count(m => m.Groups["type"].Value == "Button")); // bascule, import, guide (J49)
+        var bouton = Assert.Single(Controle.Matches(xaml), m => m.Groups["type"].Value == "Button" && m.Value.Contains("Click=\"SurBasculer\"", StringComparison.Ordinal)).Value;
         Assert.Contains("Content=\"{Binding LibelleBascule}\"", bouton, StringComparison.Ordinal);
         Assert.Contains("Click=\"SurBasculer\"", bouton, StringComparison.Ordinal);
-        Assert.Contains("AutomationProperties.Name=\"{Binding LibelleBascule}\"", bouton, StringComparison.Ordinal);
+        // J49 : nom accessible sans « _ » (NomBascule), infobulle et texte d'aide au nom de la vue (InfobulleBascule).
+        Assert.Contains("AutomationProperties.Name=\"{Binding NomBascule}\"", bouton, StringComparison.Ordinal);
+        Assert.DoesNotContain("AutomationProperties.Name=\"{Binding LibelleBascule}\"", bouton, StringComparison.Ordinal);
+        Assert.Contains("ToolTip=\"{Binding InfobulleBascule}\"", bouton, StringComparison.Ordinal);
+        Assert.Contains("AutomationProperties.HelpText=\"{Binding InfobulleBascule}\"", bouton, StringComparison.Ordinal);
         // Toujours visible : ni Visibility, ni IsEnabled, ni style à déclencheur sur le bouton ; il est avant les deux vues.
         Assert.DoesNotContain("Visibility", bouton, StringComparison.Ordinal);
         Assert.DoesNotContain("IsEnabled", bouton, StringComparison.Ordinal);
@@ -69,11 +75,13 @@ public class ParcoursAppTests
     [Fact]
     public void Le_panneau_de_resultat_est_partage_par_les_deux_vues_et_garde_ses_liaisons_et_sa_largeur()
     {
-        var panneau = Source("PanneauResultatIr.xaml");
-        Assert.Contains("Width=\"320\"", panneau, StringComparison.Ordinal);
+        var panneau = Source("PanneauResultatIr.xaml") + Source("ChiffresClesIr.xaml");
+        Assert.Contains("Width=\"320\"", Source("VueModuleIr.xaml"), StringComparison.Ordinal);
+        Assert.Contains("{Binding MessageEtat}", Source("ChiffresClesIr.xaml"), StringComparison.Ordinal);
+        Assert.DoesNotContain("{Binding MessageEtat}", Source("PanneauResultatIr.xaml"), StringComparison.Ordinal);
         foreach (var liaison in new[]
         {
-            "{Binding Millesime}", "{Binding MessageEtat}", "{Binding LignesCles}", "{Binding EstCalcule, Converter", "{Binding AfficheLmnp, Converter", "{Binding Lmnp.Resultat.Libelle}",
+            "{Binding Millesime}", "{Binding LignesCles}", "{Binding EstCalcule, Converter", "{Binding AfficheLmnp, Converter", "{Binding Lmnp.Resultat.Libelle}",
             "{Binding Lmnp.AssiettePs.Affichage}", "{Binding Lmnp.Reports}", "{Binding Lmnp.SoldePerdu}", "{Binding Lmnp.MentionReports}", "{Binding Lmnp.Alertes}", "{Binding Lmnp.Mentions}",
             "{Binding Erreurs}", "{Binding EstIncomplet, Converter", "{Binding MessageRefus}", "{Binding EstRefuse, Converter",
         })
@@ -82,7 +90,8 @@ public class ParcoursAppTests
         }
 
         var experte = Source("VueModuleIr.xaml");
-        Assert.Matches(@"<v:PanneauResultatIr\b[^>]*DockPanel\.Dock=""Right""", experte);
+        Assert.Matches(@"<Grid\b(?=[^>]*DockPanel\.Dock=""Right"")(?=[^>]*Width=""320"")", experte);
+        Assert.Contains("<v:PanneauResultatIr", experte, StringComparison.Ordinal);
         Assert.DoesNotContain("{Binding LignesCles}", experte, StringComparison.Ordinal);
         Assert.DoesNotContain("{Binding Erreurs}", experte, StringComparison.Ordinal);
         Assert.Contains("{Binding SectionFoyer}", experte, StringComparison.Ordinal);
@@ -139,7 +148,7 @@ public class ParcoursAppTests
     public void Le_renvoi_de_la_location_meublee_est_replie_quand_il_est_vide_et_sans_texte_en_dur()
     {
         var xaml = Source("VueParcoursIr.xaml");
-        var debut = xaml.IndexOf("<TextBlock Text=\"{Binding RenvoiLocationMeublee}\"", StringComparison.Ordinal);
+        var debut = xaml.IndexOf("<TextBlock TextWrapping=\"Wrap\" FontSize=\"13\" Margin=\"0,6,0,0\" AutomationProperties.Name=\"{Binding RenvoiLocationMeublee}\"", StringComparison.Ordinal);
         Assert.True(debut >= 0, "Renvoi de la location meublée absent.");
         var balise = xaml[debut..(xaml.IndexOf("</TextBlock>", debut, StringComparison.Ordinal))];
         Assert.Contains("TextWrapping=\"Wrap\"", balise, StringComparison.Ordinal);
@@ -155,8 +164,9 @@ public class ParcoursAppTests
         var panneau = xaml.IndexOf("<v:PanneauResultatIr", StringComparison.Ordinal);
         Assert.True(bloc >= 0 && panneau >= 0 && bloc < panneau, "Le bloc des phrases doit précéder le panneau de résultat.");
         Assert.Matches(@"<Grid\b(?=[^>]*DockPanel\.Dock=""Right"")(?=[^>]*Width=""320"")", xaml);
-        Assert.Matches(@"<v:PanneauResultatIr\b(?=[^>]*Grid\.Row=""1"")(?=[^>]*DataContext=""\{Binding ViewModel\}"")", xaml);
-        Assert.Matches(@"<ScrollViewer\b(?=[^>]*VerticalScrollBarVisibility=""Auto"")(?=[^>]*HorizontalScrollBarVisibility=""Disabled"")(?=[^>]*MaxHeight=""\d+"")[^>]*>\s*<StackPanel DataContext=""\{Binding Phrases\}""", xaml);
+        Assert.Matches(@"<v:PanneauResultatIr\b[^>]*DataContext=""\{Binding ViewModel\}""", xaml);
+        Assert.Matches(@"<ScrollViewer\b(?=[^>]*VerticalScrollBarVisibility=""Auto"")(?=[^>]*HorizontalScrollBarVisibility=""Disabled"")[^>]*>\s*<StackPanel[^>]*>\s*<StackPanel DataContext=""\{Binding Phrases\}""", xaml);
+        Assert.DoesNotMatch(@"<ScrollViewer\b[^>]*MaxHeight=", xaml);
         var corps = xaml[bloc..panneau];
         foreach (var liaison in new[]
         {
@@ -208,11 +218,14 @@ public class ParcoursAppTests
         }
 
         // J33 : le bouton « Ouvrir un exemple » (en haut de la page, contrôlé par ExemplesAppTests) n'est pas un bouton d'aide de question.
-        var aide = Assert.Single(controles, c => c.Groups["type"].Value == "Button" && !c.Value.Contains("Click=\"SurOuvrirExemple\"", StringComparison.Ordinal)).Value;
-        Assert.Contains("Click=\"SurAide\"", aide, StringComparison.Ordinal);
+        // J49 : le « ? » est un ToggleButton du style commun, lié à l'état du ViewModel (plus de Click ni de Content en dur).
+        var aide = Assert.Single(controles, c => c.Groups["type"].Value == "ToggleButton").Value;
+        Assert.Contains("Style=\"{StaticResource BoutonAideChamp}\"", aide, StringComparison.Ordinal);
+        Assert.Contains("IsChecked=\"{Binding AideDepliee, Mode=TwoWay}\"", aide, StringComparison.Ordinal);
+        Assert.DoesNotContain("Click=", aide, StringComparison.Ordinal);
         Assert.Contains("AutomationProperties.Name=\"{Binding NomAccessibleAide}\"", aide, StringComparison.Ordinal);
         Assert.Contains("ToolTip=\"{Binding Infobulle}\"", aide, StringComparison.Ordinal);
-        Assert.Contains("Content=\"?\"", aide, StringComparison.Ordinal);
+        Assert.DoesNotContain("Content=\"?\"", aide, StringComparison.Ordinal);
         Assert.Contains("{Binding AideDepliee, Converter={StaticResource BooleenVersVisibilite}}", xaml, StringComparison.Ordinal);
         Assert.Contains("{Binding Aide}", xaml, StringComparison.Ordinal);
         Assert.Contains("{Binding CodesAffiches}", xaml, StringComparison.Ordinal);
@@ -296,7 +309,7 @@ public class ParcoursAppTests
             }
         }
 
-        Assert.Contains("BasculerAide()", Source("VueParcoursIr.xaml.cs"), StringComparison.Ordinal);
+        Assert.DoesNotContain("SurAide", Source("VueParcoursIr.xaml.cs"), StringComparison.Ordinal);
     }
 
     [Fact]

@@ -2,17 +2,22 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:p="clr-namespace:ImpotSource.Presentation;assembly=ImpotSource.Presentation"
+        xmlns:ma="clr-namespace:ImpotSource.Presentation.Modules.Accueil;assembly=ImpotSource.Presentation"
         xmlns:mi="clr-namespace:ImpotSource.Presentation.Modules.Ir;assembly=ImpotSource.Presentation"
         xmlns:ml="clr-namespace:ImpotSource.Presentation.Modules.Lmnp;assembly=ImpotSource.Presentation"
         xmlns:mt="clr-namespace:ImpotSource.Presentation.Modules.TaxeFonciere;assembly=ImpotSource.Presentation"
         xmlns:ex="clr-namespace:ImpotSource.Presentation.Exemples;assembly=ImpotSource.Presentation"
         xmlns:v="clr-namespace:ImpotSource.App"
         Title="{Binding TitreFenetre}"
-        Width="1280" Height="820" MinWidth="1000" MinHeight="600"
+        MinWidth="1000" MinHeight="600" WindowStartupLocation="CenterScreen"
         FontFamily="Segoe UI" FontSize="14"
         Closing="SurFermeture">
     <Window.Resources>
         <!-- Une vue par type de module (D40). La vue IR (cadre : bouton de bascule, parcours par questions ou vue experte) a pour DataContext le module IR, et la vue experte le MainViewModel de l'IR (J29) ; la vue LMNP (cadre : bouton de bascule, parcours par questions ou vue experte, J32) a pour DataContext son module, hérité par les deux vues (J26 : plus aucun module « à venir », la vue commune est supprimée) ; la vue Taxe foncière (cadre : bouton de bascule, parcours par questions ou vue experte, J31) a pour DataContext son module, hérité par les deux vues. -->
+        <!-- Page d'accueil (J47) : vue d'accueil par tâches, DataContext = le ViewModel de l'accueil. -->
+        <DataTemplate DataType="{x:Type ma:ModuleAccueil}">
+            <v:VueAccueil />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type mi:ModuleIr}">
             <v:VueCadreIr />
         </DataTemplate>
@@ -23,9 +28,9 @@
             <v:VueCadreTaxeFonciere />
         </DataTemplate>
         <!-- Import du PDF de la déclaration (D32) : commande propre à l'application, sans geste clavier. -->
-        <RoutedUICommand x:Key="ImporterDeclaration" Text="Importer une déclaration PDF…" />
-        <!-- Empreinte anonymisée d'un PDF de déclaration (D34) : commande propre à l'application, sans geste clavier. -->
-        <RoutedUICommand x:Key="EmpreintePdf" Text="Empreinte d'un PDF de déclaration…" />
+        <RoutedUICommand x:Key="ImporterDeclaration" Text="Importer une déclaration ou un avis d'impôt (PDF)…" />
+        <!-- Empreinte anonymisée d'un PDF (D34, D54) : commande propre à l'application, sans geste clavier. -->
+        <RoutedUICommand x:Key="EmpreintePdf" Text="Empreinte anonymisée d'un PDF (déclaration, avis, liasse, bilan)…" />
     </Window.Resources>
     <Window.CommandBindings>
         <CommandBinding Command="ApplicationCommands.Open" Executed="SurOuvrir" CanExecute="SurPeutLancer" />
@@ -60,26 +65,24 @@
                 <MenuItem Header="_Enregistrer" Command="ApplicationCommands.Save" InputGestureText="Ctrl+S" />
                 <MenuItem Header="Enregistrer _sous…" Command="ApplicationCommands.SaveAs" InputGestureText="Ctrl+Maj+S" />
                 <Separator />
-                <MenuItem Header="Importer une _déclaration PDF…" Command="{StaticResource ImporterDeclaration}" />
+                <MenuItem Header="Importer une _déclaration ou un avis d'impôt (PDF)…" Command="{StaticResource ImporterDeclaration}" />
             </MenuItem>
             <MenuItem Header="_Aide">
-                <MenuItem Header="_Empreinte d'un PDF de déclaration…" Command="{StaticResource EmpreintePdf}" />
+                <MenuItem Header="_Empreinte anonymisée d'un PDF (déclaration, avis, liasse, bilan)…" Command="{StaticResource EmpreintePdf}" />
                 <Separator />
                 <MenuItem Header="À _propos d'ImpotSource…" Click="SurAPropos" />
             </MenuItem>
         </Menu>
 
-        <!-- En-tête commun (D40) : nom, version et millésime, toujours visibles quel que soit le module actif. -->
-        <Border DockPanel.Dock="Top" Background="#E4E8EF" Padding="14,6" BorderBrush="#C5CAD3" BorderThickness="0,0,0,1" AutomationProperties.Name="En-tête">
-            <StackPanel Orientation="Horizontal">
-                <TextBlock Text="{Binding NomEtVersion}" FontWeight="Bold" FontSize="16" Margin="0,0,16,0" />
-                <TextBlock Text="{Binding Millesime}" Foreground="{StaticResource CouleurSecondaire}" VerticalAlignment="Center" />
-            </StackPanel>
-        </Border>
-
-        <!-- Mention légale permanente (SPEC § 1) : toujours visible, non masquable. -->
-        <Border DockPanel.Dock="Top" Background="#1F2A44" Padding="14,8" AutomationProperties.Name="Mention légale">
-            <TextBlock Text="{Binding MentionLegale}" Foreground="White" FontSize="13" TextWrapping="Wrap" />
+        <!-- Bandeau unique (J43) : nom, version, millésime (D40) et mention légale permanente (SPEC § 1) réunis ; toujours visibles quel que soit le module actif, mention renvoyée à la ligne (jamais masquée ni tronquée), couleurs de la mention. -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource CouleurBandeau}" Padding="14,8" AutomationProperties.Name="En-tête et mention légale">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="0,0,16,0">
+                    <TextBlock Text="{Binding NomEtVersion}" Foreground="White" FontWeight="Bold" FontSize="16" Margin="0,0,16,0" />
+                    <TextBlock Text="{Binding Millesime}" Foreground="White" FontSize="13" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Text="{Binding MentionLegale}" Foreground="White" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </DockPanel>
         </Border>
 
         <!-- Exemple fictif (J33, D50) : bandeau permanent tant que le document est un exemple ; texte de Presentation. -->
@@ -89,7 +92,7 @@
         </Border>
 
         <!-- Barre latérale des modules (D40) : sélection unique, flèches du clavier. -->
-        <ListBox DockPanel.Dock="Left" Width="210" ItemsSource="{Binding Modules}" SelectedItem="{Binding ModuleActif}"
+        <ListBox DockPanel.Dock="Left" Width="210" ItemsSource="{Binding ElementsBarre}" SelectedItem="{Binding ModuleActif}"
                  BorderBrush="#C5CAD3" BorderThickness="0,0,1,0" Background="{StaticResource FondPanneau}" AutomationProperties.Name="Modules">
             <ListBox.ItemTemplate>
                 <DataTemplate>

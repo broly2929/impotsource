@@ -62,8 +62,8 @@ public class EmpreinteDocumentTests
 
         Assert.Equal(["pdf", "apercu"], b.Dialogues.Journal);
         var apercu = Assert.Single(b.Dialogues.ApercusRecus);
-        Assert.StartsWith("# Empreinte anonymisée ImpotSource " + InformationsApplication.Version + " (format 3)\n", apercu.Texte, StringComparison.Ordinal);
-        Assert.Contains("1AJ Salaires - Declarant 9 : 99 999", apercu.Texte, StringComparison.Ordinal);
+        Assert.StartsWith("# Empreinte anonymisée ImpotSource " + InformationsApplication.Version + " (format 6)\n", apercu.Texte, StringComparison.Ordinal);
+        Assert.Contains("1AJ Salaires - Declarant {N} : {N}", apercu.Texte, StringComparison.Ordinal);
         Assert.DoesNotContain("Dupont", apercu.Texte, StringComparison.Ordinal);
         Assert.Empty(b.Dialogues.Erreurs);
     }
@@ -291,10 +291,12 @@ public class EmpreinteDocumentTests
 
         var apercu = b.Dialogues.ApercusRecus[0];
         Assert.Equal(ApercuEmpreinte.TexteAvertissement, apercu.Avertissement);
-        foreach (var fuite in new[] { "Relisez et retouchez", "situation de famille", "oui/non", "parent isolé", "résidence alternée", "initiales", "nombre de chiffres", "largeur", "[x]", "nom identique à un mot admis", "nom « Parent »", "Copier", "historique", "synchronisation du presse-papiers Windows", "Enregistrer" })
+        foreach (var fuite in new[] { "Relisez et retouchez", "situation de famille", "oui/non", "parent isolé", "résidence alternée", "initiales", "largeur", "[x]", "{N}", "codes numériques", "document", "nom identique à un mot admis", "nom « Parent »", "bloc « Polices »", "glyphes distincts non résolus", "aucun nom de glyphe n'y est écrit", "Copier", "historique", "synchronisation du presse-papiers Windows", "Enregistrer" })
         {
             Assert.Contains(fuite, apercu.Avertissement, StringComparison.Ordinal);
         }
+        Assert.DoesNotContain("nombre de chiffres", apercu.Avertissement, StringComparison.Ordinal);
+        Assert.DoesNotContain("déclaration", apercu.Avertissement, StringComparison.OrdinalIgnoreCase);
         Assert.Null(typeof(ApercuEmpreinte).GetProperty(nameof(ApercuEmpreinte.Texte))!.SetMethod);
         Assert.Null(typeof(ApercuEmpreinte).GetProperty(nameof(ApercuEmpreinte.Avertissement))!.SetMethod);
         Assert.Null(apercu.Statut);
@@ -364,7 +366,7 @@ public class EmpreinteDocumentTests
         Assert.True(enregistre);
         var apercu = b.Dialogues.ApercusRecus[0];
         Assert.Equal("/memoire/Documents", b.Dialogues.DossierInitialEmpreinte);
-        Assert.Equal("empreinte-declaration.txt", b.Dialogues.NomSuggereEmpreinte);
+        Assert.Equal("empreinte-document.txt", b.Dialogues.NomSuggereEmpreinte);
         Assert.Equal(1, b.Stockage.Ecritures);
         var octets = b.Stockage.Fichiers[CheminTxt];
         Assert.Equal(apercu.Texte, new UTF8Encoding(false, true).GetString(octets));

@@ -38,6 +38,12 @@ public interface IChampParcours
 
     /// <summary>Vrai si le champ ne peut pas être modifié par une question (J32 : une recopie vers plusieurs champs dont les valeurs diffèrent) : l'écriture est ignorée, la valeur reste affichée.</summary>
     bool EnLectureSeule => false;
+
+    /// <summary>Vrai si la valeur vient d'un import et n'a pas encore été modifiée (marque « à vérifier », « importé, à vérifier » ; J36) ; faux pour un champ sans marque.</summary>
+    bool AVerifier => false;
+
+    /// <summary>Libellé de la marque, vide sans marque.</summary>
+    string LibelleAVerifier => string.Empty;
 }
 
 /// <summary>Saisie partagée vue par le parcours (D50) : champs par code, couple ou non, regroupement de modifications et signal de modification.</summary>

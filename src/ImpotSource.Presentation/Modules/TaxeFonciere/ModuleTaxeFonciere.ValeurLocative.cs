@@ -45,6 +45,13 @@ public sealed partial class ModuleTaxeFonciere
     /// <summary>Vrai si une base est proposée (le bouton « Utiliser cette base » est alors actif).</summary>
     public bool PeutUtiliserBase => BaseProposeeValeur is not null;
 
+    /// <summary>Raison du bouton « Utiliser cette base » gris (valeur locative vide, puis invalide) ; vide quand il est actif.</summary>
+    public string MessageBlocageUtiliserBase =>
+        PeutUtiliserBase ? string.Empty : ValeurLocative.EstVide ? TextesBlocageTaxeFonciere.BaseSansValeurLocative : TextesBlocageTaxeFonciere.BaseValeurLocativeInvalide;
+
+    /// <summary>Infobulle du bouton « Utiliser cette base », jamais vide : l'action quand il est actif, la raison quand il est gris.</summary>
+    public string InfobulleUtiliserBase => PeutUtiliserBase ? TextesBlocageTaxeFonciere.BaseAction : MessageBlocageUtiliserBase;
+
     /// <summary>Remplit SEULEMENT le champ « Revenu net cadastral » avec la base proposée (texte en euros entiers) ; sans effet si aucune base n'est proposée. Les bases des lignes ne sont jamais touchées.</summary>
     public void UtiliserBase()
     {
@@ -62,6 +69,8 @@ public sealed partial class ModuleTaxeFonciere
             Notifier(nameof(BaseProposeeValeur));
             Notifier(nameof(BaseProposee));
             Notifier(nameof(PeutUtiliserBase));
+            Notifier(nameof(MessageBlocageUtiliserBase));
+            Notifier(nameof(InfobulleUtiliserBase));
         };
     }
 }

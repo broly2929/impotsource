@@ -23,9 +23,10 @@ public sealed class ChampSaisie : INotifyPropertyChanged, INotifyDataErrorInfo, 
     private bool _visible = true;
     private string? _libelleAVerifier;
 
-    internal ChampSaisie(DefinitionChamp definition, string texteInitial)
+    internal ChampSaisie(DefinitionChamp definition, string texteInitial, string? aide = null)
     {
         _definition = definition;
+        Aide = aide ?? string.Empty;
         TexteInitial = texteInitial;
         _texte = texteInitial;
         _obligatoire = definition.Obligation == Obligation.Toujours;
@@ -48,6 +49,15 @@ public sealed class ChampSaisie : INotifyPropertyChanged, INotifyDataErrorInfo, 
 
     /// <summary>Libellé français, neutre et court.</summary>
     public string Libelle => _definition.Libelle;
+
+    /// <summary>Texte d'aide du « ? » : celui de la question du parcours qui écrit cette seule case (J49) ; vide si la case n'en a pas.</summary>
+    public string Aide { get; }
+
+    /// <summary>Vrai si la case a un texte d'aide : sinon la vue masque le « ? ».</summary>
+    public bool AAide => Aide.Length > 0;
+
+    /// <summary>Nom accessible (lecteur d'écran) du « ? » : « Aide : » suivi du libellé.</summary>
+    public string NomAide => "Aide : " + Libelle;
 
     public SectionSaisie Section => _definition.Section;
 
@@ -123,9 +133,15 @@ public sealed class ChampSaisie : INotifyPropertyChanged, INotifyDataErrorInfo, 
     {
         get
         {
-            var s = ValidationSaisie.Normaliser(_texte).ToUpperInvariant();
-            return Array.Exists(["C", "M", "O", "D", "V"], x => x == s) ? s : null;
+            return NormaliserSituation(_texte);
         }
+    }
+
+    /// <summary>Situation de famille normalisée (« C », « M », « O », « D », « V ») d'un texte, ou null si ce n'en est pas une (J54 : l'import d'un avis valide la lettre qu'il propose comme la saisie).</summary>
+    internal static string? NormaliserSituation(string texte)
+    {
+        var s = ValidationSaisie.Normaliser(texte).ToUpperInvariant();
+        return Array.Exists(["C", "M", "O", "D", "V"], x => x == s) ? s : null;
     }
 
     /// <inheritdoc />

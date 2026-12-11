@@ -25,7 +25,7 @@ public class TypesNumeriquesTests
         return type.IsGenericType && type.GetGenericArguments().Any(ContientFlottant);
     }
 
-    private static IEnumerable<string> SignaturesFautives(Type type)
+    internal static IEnumerable<string> SignaturesFautives(Type type)
     {
         foreach (var champ in type.GetFields(MembresPublics).Where(c => ContientFlottant(c.FieldType)))
         {

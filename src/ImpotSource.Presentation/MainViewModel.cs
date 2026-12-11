@@ -88,7 +88,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _titreFenetre = _titreBase;
         SectionFoyer = Groupe(SectionSaisie.Foyer, "Foyer");
         SectionRevenus = Groupe(SectionSaisie.Revenus, "Revenus");
-        SectionLocationMeublee = Groupe(SectionSaisie.LocationMeublee, "Location meublée (LMNP)");
+        SectionLocationMeublee = Groupe(SectionSaisie.LocationMeublee, "Location meublée");
         SectionCharges = Groupe(SectionSaisie.Charges, "Charges");
         SectionReductionsCredits = Groupe(SectionSaisie.ReductionsCredits, "Réductions et crédits d'impôt");
         SectionPas = Groupe(SectionSaisie.Pas, "Prélèvement à la source");
@@ -110,7 +110,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public APropos APropos { get; }
 
     /// <summary>
-    /// Titre de la fenêtre : « ImpotSource 0.33.0 — Revenus 2025 — imposition 2026 » (version : D30) ; avec un document attaché (<see cref="AttacherDocument"/>) : « foyer.impotsource* — ImpotSource 0.33.0 — … »
+    /// Titre de la fenêtre : « ImpotSource 0.39.0 — Revenus 2025 — imposition 2026 » (version : D30) ; avec un document attaché (<see cref="AttacherDocument"/>) : « foyer.impotsource* — ImpotSource 0.39.0 — … »
     /// (nom du fichier ou « Sans titre », suffixé d'un astérisque si la saisie est modifiée).
     /// </summary>
     public string TitreFenetre => _titreFenetre;
@@ -165,6 +165,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
     /// <summary>Paramètres de la location meublée du millésime (ceux injectés, sinon ceux du millésime).</summary>
     internal ParametresLmnp ParametresLmnp => _parametres.Categories.Lmnp ?? FabriqueParametres.Lmnp(Formulaire.AnneeRevenus);
 
+    /// <summary>Paramètres du millésime que l'adaptateur de l'avis d'impôt sur le revenu applique au détail des revenus (J54, étape 2a) : forfait de 10 %, micro-BIC, scolarité, quotient familial.</summary>
+    internal Import.Avis.ParametresLectureAvis ParametresLectureAvis => Import.Avis.ParametresLectureAvis.De(_parametres, ParametresLmnp);
+
     internal void DefinirTitreDocument(string nom, bool modifie)
     {
         var titre = nom + (modifie ? "*" : string.Empty) + " \u2014 " + _titreBase;
@@ -183,7 +186,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     /// <summary>Section « Revenus ».</summary>
     public GroupeChamps SectionRevenus { get; }
 
-    /// <summary>Section « Location meublée (LMNP) » (J15, D42) : cases 5N*, 5O*, 5P* et déficits 5GA à 5GJ de la 2042 C PRO.</summary>
+    /// <summary>Section « Location meublée » (J15, D42) : cases 5N*, 5O*, 5P* et déficits 5GA à 5GJ de la 2042 C PRO.</summary>
     public GroupeChamps SectionLocationMeublee { get; }
 
     /// <summary>Section « Charges ».</summary>
@@ -200,6 +203,52 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     /// <summary>Champs d'alternatives de l'optimiseur.</summary>
     public GroupeChamps SectionVariantes { get; }
+
+    /// <summary>En-tête de l'onglet « Foyer » de la vue experte (premier onglet, sélectionné par défaut).</summary>
+    public const string OngletFoyer = "Foyer";
+
+    /// <summary>En-tête de l'onglet « Revenus » de la vue experte.</summary>
+    public const string OngletRevenus = "Revenus";
+
+    /// <summary>En-tête de l'onglet « Location meublée » de la vue experte.</summary>
+    public const string OngletLocationMeublee = "Location meublée";
+
+    /// <summary>En-tête de l'onglet « Charges » de la vue experte.</summary>
+    public const string OngletCharges = "Charges";
+
+    /// <summary>En-tête de l'onglet « Réductions et crédits » de la vue experte.</summary>
+    public const string OngletReductions = "Réductions et crédits";
+
+    /// <summary>En-tête de l'onglet « Prélèvement à la source » de la vue experte.</summary>
+    public const string OngletPas = "Prélèvement à la source";
+
+    /// <summary>En-tête de l'onglet « Récapitulatif » de la vue experte.</summary>
+    public const string OngletRecapitulatif = "Récapitulatif";
+
+    /// <summary>En-tête de l'onglet « Variantes » de la vue experte (J47 : la tâche « Comparer des options » l'ouvre).</summary>
+    public const string OngletVariantes = "Variantes";
+
+    /// <summary>Onglets de la vue experte de l'IR que peut viser un renvoi (J50), dans l'ordre de l'écran ; source unique des en-têtes (un test les compare au XAML).</summary>
+    public static IReadOnlyList<string> OngletsExperts { get; } = [OngletFoyer, OngletRevenus, OngletLocationMeublee, OngletCharges, OngletReductions, OngletPas, OngletRecapitulatif, OngletVariantes];
+
+    private string _ongletActif = OngletFoyer;
+
+    /// <summary>En-tête de l'onglet sélectionné de la vue experte de l'IR (lié à la sélection du TabControl, dans les deux sens) ; aucun calcul, non enregistré dans le fichier du foyer.</summary>
+    public string OngletActif
+    {
+        get => _ongletActif;
+        set
+        {
+            // Une sélection transitoirement nulle (liaison de sélection) est ignorée.
+            if (value is null || string.Equals(_ongletActif, value, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _ongletActif = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(OngletActif)));
+        }
+    }
 
     public EtatCalcul Etat => _etat;
 
@@ -241,6 +290,31 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     /// <summary>Lignes clés du panneau de résultat (impôt net, prélèvements sociaux, RFR, taux de PAS, montant à payer, montant remboursé) ; vide sans résultat.</summary>
     public IReadOnlyList<LigneResultat> LignesCles => _lignesCles;
+
+    /// <summary>
+    /// Chiffres clés du bloc en tête de la colonne de droite (J45) : impôt net, taux de prélèvement, puis le montant remboursé s'il est non nul, sinon le montant à payer. Lecture seule : ce sont les lignes
+    /// de <see cref="LignesCles"/> (mêmes montants et mêmes textes d'affichage ; libellés courts pour tenir dans le bloc), rien n'est recalculé ; vide sans résultat.
+    /// </summary>
+    public IReadOnlyList<LigneResultat> LignesEnTete
+    {
+        get
+        {
+            if (_lignesCles.Count == 0)
+            {
+                return Array.Empty<LigneResultat>();
+            }
+
+            var rembourse = _lignesCles.First(l => l.Cle == ClesResultat.MontantRembourse);
+            var troisieme = rembourse.Valeur != decimal.Zero ? rembourse : _lignesCles.First(l => l.Cle == ClesResultat.MontantAPayer);
+            var libelleTroisieme = rembourse.Valeur != decimal.Zero ? Libelles.ChiffresClesIrRemboursement : Libelles.ChiffresClesIrResteAPayer;
+            return
+            [
+                _lignesCles.First(l => l.Cle == ClesResultat.ImpotNet) with { Libelle = Libelles.ChiffresClesIrImpotNet },
+                _lignesCles.First(l => l.Cle == ClesResultat.TauxPas) with { Libelle = Libelles.ChiffresClesIrTauxPrelevement },
+                troisieme with { Libelle = libelleTroisieme },
+            ];
+        }
+    }
 
     /// <summary>Partie « impôt » de la trace ; vide sans résultat.</summary>
     public IReadOnlyList<LigneTraceAffichee> TraceImpot => _traceImpot;
@@ -327,7 +401,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         foreach (var nom in new[]
         {
             nameof(Etat), nameof(EstIncomplet), nameof(EstRefuse), nameof(EstCalcule), nameof(MessageEtat), nameof(MessageRefus), nameof(MessagesRefusMoteur), nameof(Erreurs), nameof(Resultat),
-            nameof(Lignes), nameof(Lmnp), nameof(AfficheLmnp), nameof(LignesCles), nameof(Trace), nameof(TraceImpot), nameof(TracePas), nameof(Variantes), nameof(EffetsMarginaux), nameof(MessageVariantes),
+            nameof(Lignes), nameof(Lmnp), nameof(AfficheLmnp), nameof(LignesCles), nameof(LignesEnTete), nameof(Trace), nameof(TraceImpot), nameof(TracePas), nameof(Variantes), nameof(EffetsMarginaux), nameof(MessageVariantes),
         })
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nom));

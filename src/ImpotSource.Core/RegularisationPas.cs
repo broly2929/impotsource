@@ -34,7 +34,7 @@ public static class RegularisationPas
     /// Les prélèvements sociaux, déduits de 8HX + 8IX, sont compensés avec le solde de l'impôt : montant global signé = solde + prélèvements sociaux restants
     /// (simulateur officiel, campagne J8, cas T04, T27 ; D22).
     /// </summary>
-    public static ResultatRegularisation Calculer(ResultatImpotFoyer resultatImpot, PrelevementSourceFoyer saisie, ParametreFiscal seuilMiseEnRecouvrement)
+    public static ResultatRegularisation Calculer(ResultatImpotFoyer resultatImpot, PrelevementSourceFoyer saisie, ParametreFiscal seuilMiseEnRecouvrement, ParametreFiscal? seuilRecouvrementSolde = null)
     {
         ArgumentNullException.ThrowIfNull(resultatImpot);
         ArgumentNullException.ThrowIfNull(saisie);
@@ -54,7 +54,10 @@ public static class RegularisationPas
         // D22 (simulateur officiel, campagne J8, cas T04, T27, A02, A09, A17, A18) : somme signée du solde de l'impôt et des prélèvements sociaux restants,
         // IINET = max(0 ; somme), IREST = max(0 ; -somme).
         var global = solde + psRestants;
-        var total = Math.Max(0m, global);
+        // J52 (CGI art. 1657, 2 ; BOI-IR-LIQ-20-20-40 § 60 ; simulateur officiel revenus 2024 et 2025, cas AS7a, AS12a à AS12e, BS7) : un total net à payer strictement compris entre 0 et 12 €
+        // n'est pas mis en recouvrement ; le solde de l'impôt (NAPTIRNET) reste affiché. Aucun seuil pour une restitution.
+        var sousSeuilSolde = seuilRecouvrementSolde is not null && global > 0m && global < seuilRecouvrementSolde.Valeur;
+        var total = sousSeuilSolde ? 0m : Math.Max(0m, global);
         var rembourse = Math.Max(0m, -global);
 
         var trace = new List<LigneTrace>();
@@ -64,6 +67,13 @@ public static class RegularisationPas
                 "Régularisation — Prélèvements sociaux inférieurs au seuil de mise en recouvrement : non dus (CSS art. L136-6 III ; agrégation et périmètre : simulateur officiel seul)", psAffiches, 0m, 0m,
                 seuilMiseEnRecouvrement.Source.Reference + " ; CSS art. L136-6 III, 4e al. ; ord. 96-50 art. 15 II ; E1, E3, E6 : simulateur officiel seul ; campagne J8, cas A03, D6a à D6e ; D22, D25",
                 CodesTrace.RegularisationPsSousSeuil));
+        }
+
+        if (sousSeuilSolde)
+        {
+            trace.Add(new LigneTrace(
+                "Régularisation — Montant restant à payer inférieur au seuil de recouvrement du solde : non recouvré", global, 0m, 0m,
+                seuilRecouvrementSolde!.Source.Reference));
         }
 
         trace.AddRange(new List<LigneTrace>

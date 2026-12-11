@@ -33,9 +33,13 @@ public sealed record ReportLmnp(int AnneeOrigine, decimal Restant);
 /// <param name="RevenusActivite">Revenus d'activité du foyer comparés (traitements, salaires et pensions nets catégoriels : V98).</param>
 /// <param name="Lmp">Les recettes excèdent 23 000 € et les revenus d'activité du foyer.</param>
 /// <param name="ControleSurBeneficeFauteDeRecettes">Du réel est saisi : le contrôle porte sur le bénéfice, faute de recettes.</param>
+/// <param name="PersonnesAuDessusSeuilTourismeClasse">Revenus 2024 : personnes dont les recettes des chambres d'hôtes et meublés de tourisme classés (5NG + 5NJ) excèdent 188 700 € ; vide en 2025.</param>
 public sealed record AlertesLmnp(
     IReadOnlyList<string> PersonnesAuDessusSeuilMicro, IReadOnlyList<string> PersonnesAuDessusSeuilTourismeNonClasse, decimal RecettesFoyer, decimal RevenusActivite,
-    bool Lmp, bool ControleSurBeneficeFauteDeRecettes);
+    bool Lmp, bool ControleSurBeneficeFauteDeRecettes, IReadOnlyList<string>? PersonnesAuDessusSeuilTourismeClasse = null)
+{
+    public IReadOnlyList<string> PersonnesAuDessusSeuilTourismeClasse { get; init; } = PersonnesAuDessusSeuilTourismeClasse ?? Array.Empty<string>();
+}
 
 /// <summary>Résultat de la location meublée non professionnelle du foyer (jalon J15, D42 R1 à R7).</summary>
 /// <param name="Personnes">Trois entrées : déclarant 1, déclarant 2, personnes à charge.</param>
@@ -156,14 +160,35 @@ public static class CalculLmnp
         return new Groupe(recettes, abattement, net, Montants.Euro(net * recettesPs / recettes));
     }
 
+    /// <summary>
+    /// Groupes de taux de la personne : les trois lignes de recettes (classé, autres, non classé) dont le taux d'abattement est identique forment un seul groupe, donc un seul
+    /// abattement minimal et un seul prorata des prélèvements sociaux (CGI art. 50-0 : « par groupe de taux »). Revenus 2025 : classé et autres à 50 %, non classé à 30 % ;
+    /// revenus 2024 : classé à 71 %, autres et non classé à 50 %. Ordre : première apparition dans (classé, autres, non classé).
+    /// </summary>
+    private static List<(Groupe Groupe, ParametreFiscal Taux)> Groupes(LocationMeubleePersonne c, ParametresLmnp p)
+    {
+        var lignes = new (decimal Ps, decimal Cotisations, ParametreFiscal Taux)[]
+        {
+            (c.RecettesTourismeClasse, c.RecettesTourismeClasseCotisations, p.TauxTourismeClasse),
+            (c.RecettesAutres, c.RecettesAutresCotisations, p.TauxAutres),
+            (c.RecettesTourismeNonClasse, c.RecettesTourismeNonClasseCotisations, p.TauxTourismeNonClasse),
+        };
+        return lignes
+            .GroupBy(l => l.Taux.Valeur)
+            .Select(g => (CalculerGroupe(g.Sum(l => l.Ps), g.Sum(l => l.Cotisations), g.First().Taux, p), g.First().Taux))
+            .ToList();
+    }
+
     private static ResultatLmnpPersonne Personne(string nom, LocationMeubleePersonne c, ParametresLmnp p, List<LigneTrace> trace)
     {
-        var g50 = CalculerGroupe(c.RecettesTourismeClasse + c.RecettesAutres, c.RecettesTourismeClasseCotisations + c.RecettesAutresCotisations, p.TauxAbattement50, p);
-        var g30 = CalculerGroupe(c.RecettesTourismeNonClasse, c.RecettesTourismeNonClasseCotisations, p.TauxAbattement30, p);
-        TracerGroupe(nom, g50, p.TauxAbattement50, p, trace);
-        TracerGroupe(nom, g30, p.TauxAbattement30, p, trace);
-        var micro = g50.Net + g30.Net;
-        var partPs = g50.PartPs + g30.PartPs;
+        var groupes = Groupes(c, p);
+        foreach (var (groupe, taux) in groupes)
+        {
+            TracerGroupe(nom, groupe, taux, p, trace);
+        }
+
+        var micro = groupes.Sum(g => g.Groupe.Net);
+        var partPs = groupes.Sum(g => g.Groupe.PartPs);
         var soumis = c.BeneficeReel - c.DeficitReel + partPs;
         var hors = c.BeneficeReelCotisations - c.DeficitReelCotisations + (micro - partPs);
         if (c.BeneficesReel > 0m || c.DeficitReel > 0m || c.DeficitReelCotisations > 0m)
@@ -173,7 +198,7 @@ public static class CalculLmnp
                 c.BeneficesReel, 0m, c.BeneficesReel - c.DeficitReel - c.DeficitReelCotisations, p.MinimumAbattement.Source.Reference));
         }
 
-        return new ResultatLmnpPersonne(nom, g50.Recettes + g30.Recettes, g50.Abattement + g30.Abattement, micro, partPs, soumis, hors, 0m);
+        return new ResultatLmnpPersonne(nom, groupes.Sum(g => g.Groupe.Recettes), groupes.Sum(g => g.Groupe.Abattement), micro, partPs, soumis, hors, 0m);
     }
 
     private static void TracerGroupe(string nom, Groupe g, ParametreFiscal taux, ParametresLmnp p, List<LigneTrace> trace)
@@ -238,14 +263,30 @@ public static class CalculLmnp
     {
         var seuilMicro = new List<string>();
         var seuilTourisme = new List<string>();
+        var seuilClasse = new List<string>();
         for (var i = 0; i < colonnes.Length; i++)
         {
-            if (colonnes[i].RecettesMicro > p.SeuilMicroRecettes.Valeur)
+            var c = colonnes[i];
+            if (p.SeuilMicroTourismeClasse is { } seuilPropre)
+            {
+                // Deux seuils distincts (revenus 2024) : chambres d'hôtes et meublés de tourisme classés d'un côté, cas général de l'autre ; le cumul des deux n'est pas modélisé.
+                var classe = c.RecettesTourismeClasse + c.RecettesTourismeClasseCotisations;
+                if (c.RecettesMicro - classe > p.SeuilMicroRecettes.Valeur)
+                {
+                    seuilMicro.Add(Noms[i]);
+                }
+
+                if (classe > seuilPropre.Valeur)
+                {
+                    seuilClasse.Add(Noms[i]);
+                }
+            }
+            else if (c.RecettesMicro > p.SeuilMicroRecettes.Valeur)
             {
                 seuilMicro.Add(Noms[i]);
             }
 
-            if (colonnes[i].RecettesTourismeNonClasseTotal > p.SeuilMicroTourismeNonClasse.Valeur)
+            if (p.SeuilTourismeNonClasseApplicable && c.RecettesTourismeNonClasseTotal > p.SeuilMicroTourismeNonClasse.Valeur)
             {
                 seuilTourisme.Add(Noms[i]);
             }
@@ -254,7 +295,7 @@ public static class CalculLmnp
         var benefices = colonnes.Sum(x => x.BeneficesReel);
         var recettes = colonnes.Sum(x => x.RecettesMicro) + benefices;
         var lmp = recettes > p.SeuilLmp.Valeur && recettes > revenusActivite;
-        return new AlertesLmnp(seuilMicro, seuilTourisme, recettes, revenusActivite, lmp, benefices > 0m);
+        return new AlertesLmnp(seuilMicro, seuilTourisme, recettes, revenusActivite, lmp, benefices > 0m, seuilClasse);
     }
 
     private static void AjouterAlertes(AlertesLmnp a, ParametresLmnp p, List<LigneTrace> trace)
@@ -271,6 +312,16 @@ public static class CalculLmnp
             trace.Add(new LigneTrace(
                 Texte($"Location meublée — Alerte : recettes des meublés de tourisme non classés (5NH + 5NK) de {nom} au-delà de {p.SeuilMicroTourismeNonClasse.Valeur:0} € (aucun effet de calcul)"),
                 p.SeuilMicroTourismeNonClasse.Valeur, 0m, 0m, p.SeuilMicroTourismeNonClasse.Source.Reference));
+        }
+
+        if (p.SeuilMicroTourismeClasse is { } seuilPropre)
+        {
+            foreach (var nom in a.PersonnesAuDessusSeuilTourismeClasse)
+            {
+                trace.Add(new LigneTrace(
+                    Texte($"Location meublée — Alerte : recettes des chambres d'hôtes et meublés de tourisme classés de {nom} au-delà de {seuilPropre.Valeur:0} € ; abattement conservé (aucun effet de calcul)"),
+                    seuilPropre.Valeur, 0m, 0m, seuilPropre.Source.Reference));
+            }
         }
 
         if (a.Lmp)

@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using ImpotSource.Core;
+using ImpotSource.Presentation.Modules;
 using ImpotSource.Presentation.Modules.Lmnp;
 using ImpotSource.Regles;
 

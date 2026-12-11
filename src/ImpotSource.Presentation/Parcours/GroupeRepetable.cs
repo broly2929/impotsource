@@ -90,6 +90,12 @@ public sealed class GroupeRepetable : INotifyPropertyChanged
     /// <summary>Lignes courantes (une par élément de la saisie).</summary>
     public IReadOnlyList<LigneGroupe> Lignes => _lignes;
 
+    /// <summary>Vrai tant que le groupe n'a aucune ligne (J46, C6) : la vue montre alors <see cref="TexteAucuneLigne"/> au-dessus du bouton d'ajout.</summary>
+    public bool AucuneLigne => _lignes.Count == 0;
+
+    /// <summary>Texte de l'état vide du groupe : il nomme le bouton d'ajout.</summary>
+    public string TexteAucuneLigne => "Rien de saisi ici : « " + LibelleAjouter + " » pour ajouter une ligne.";
+
     /// <summary>Ajoute une ligne (un élément vide dans la saisie) ; faux si l'ajout est impossible.</summary>
     public bool Ajouter()
     {
@@ -157,6 +163,7 @@ public sealed class GroupeRepetable : INotifyPropertyChanged
         {
             _lignes = lignes;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Lignes)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AucuneLigne)));
         }
     }
 }

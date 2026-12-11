@@ -1,0 +1,108 @@
+{
+  "id": "avis-impot-revenu-2026",
+  "titre": "Avis d'impôt sur le revenu 2026 (revenus 2025)",
+  "version": 1,
+  "module": "Ir",
+  "millesime": {
+    "anneeRevenus": 2025,
+    "anneeLue": 2025,
+    "libelle": "Impôt sur les revenus de",
+    "page": "detail",
+    "forme": "Annee",
+    "emplacement": "MemeLigne"
+  },
+  "reperesIdentite": [
+    "Impôt sur les revenus de"
+  ],
+  "pages": [
+    {
+      "id": "detail",
+      "reperesIdentite": [
+        "Détail des revenus"
+      ]
+    },
+    {
+      "id": "synthese",
+      "reperesIdentite": [
+        "Revenu fiscal de référence",
+        "PLAFOND EPARGNE RETRAITE"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "deficits",
+      "page": "synthese",
+      "debut": "Déficits des locations meublées",
+      "fin": "PLAFOND EPARGNE RETRAITE"
+    },
+    {
+      "id": "plafond",
+      "page": "synthese",
+      "debut": "PLAFOND EPARGNE RETRAITE",
+      "fin": "PRELEVEMENT A LA",
+      "finFacultative": true
+    },
+    {
+      "id": "autres",
+      "page": "synthese",
+      "debut": "AUTRES"
+    }
+  ],
+  "tableaux": [
+    {
+      "id": "plafond",
+      "page": "synthese",
+      "section": "plafond",
+      "premiereLigne": "Plafond total de",
+      "colonnes": [
+        {
+          "id": "declarant1",
+          "enTetes": [
+            "1"
+          ]
+        },
+        {
+          "id": "declarant2",
+          "enTetes": [
+            "2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plafond-seul",
+      "page": "synthese",
+      "section": "plafond",
+      "premiereLigne": "Plafond total de",
+      "colonnes": [
+        {
+          "id": "declarant1",
+          "enTetes": [
+            "1"
+          ]
+        }
+      ]
+    }
+  ],
+  "postes": [
+    {
+      "id": "rfr",
+      "controleSeul": true,
+      "libellePoste": "Revenu fiscal de référence",
+      "page": "synthese",
+      "synonymes": [
+        {
+          "libelle": "Revenu fiscal de référence",
+          "origine": "ReleveSurAvisReel",
+          "date": "2026-12-08",
+          "reference": "Intitulé relevé sur l'empreinte de l'avis IR revenus 2025, relevé du 2026-12-08 (hors dépôt ; aucune notice officielle lisible ; D58)"
+        }
+      ],
+      "regle": {
+        "type": "MemeLigne"
+      }
+    }
+  ],
+  "controles": []
+}

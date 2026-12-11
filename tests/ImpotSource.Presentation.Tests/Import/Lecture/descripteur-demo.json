@@ -1,0 +1,40 @@
+{
+  "id": "releve-demo",
+  "titre": "Relevé de démonstration",
+  "version": 1,
+  "module": "Ir",
+  "millesime": { "anneeRevenus": 2025, "anneeLue": 2025, "libelle": "Année des revenus" },
+  "reperesIdentite": [ "RELEVÉ DE DÉMONSTRATION IMPOTSOURCE", "Foyer fictif" ],
+  "postes": [
+    {
+      "id": "salaires", "champCible": "1AJ", "libellePoste": "Salaires du déclarant 1",
+      "synonymes": [
+        { "libelle": "Salaires et traitements", "origine": "Officiel", "date": "2026-12-03", "reference": "descripteur de démonstration, sans formulaire réel" },
+        { "libelle": "Total des salaires", "origine": "VarianteDeCabinet", "date": "2026-12-03" }
+      ],
+      "regle": { "type": "MemeLigne" }
+    },
+    {
+      "id": "pensions", "champCible": "1AS", "libellePoste": "Pensions et retraites du déclarant 1",
+      "synonymes": [ { "libelle": "Pensions et retraites", "origine": "Officiel", "date": "2026-12-03", "reference": "descripteur de démonstration, sans formulaire réel" } ],
+      "regle": { "type": "Colonne", "parametre": "Exercice N" }
+    },
+    {
+      "id": "salaires-conjoint", "champCible": "1BJ", "libellePoste": "Salaires du déclarant 2",
+      "synonymes": [ { "libelle": "Salaires du conjoint", "origine": "Officiel", "date": "2026-12-03", "reference": "descripteur de démonstration, sans formulaire réel" } ],
+      "regle": { "type": "CodeDeLigne", "parametre": "SC" }
+    },
+    {
+      "id": "total", "champCible": "2DC", "libellePoste": "Total du relevé (poste de contrôle de démonstration)",
+      "synonymes": [ { "libelle": "Total général", "origine": "ConstateSurEmpreinte", "date": "2026-12-03" } ],
+      "regle": { "type": "MemeLigne" }
+    },
+    {
+      "id": "frais-reels", "champCible": "1AK", "libellePoste": "Frais réels du déclarant 1",
+      "synonymes": [ { "libelle": "Frais réels", "origine": "VarianteDeCabinet", "date": "2026-12-03" } ],
+      "regle": { "type": "MemeLigne" },
+      "facultatif": true
+    }
+  ],
+  "controles": [ { "id": "total-egal-somme", "total": "total", "termes": [ "salaires", "pensions", "salaires-conjoint" ] } ]
+}

@@ -87,9 +87,20 @@ public static class QuotientFamilial
         trace.Add(new LigneTrace("Avantage procuré par les parts supplémentaires (A − I)", impotReference, 0m, avantage, refBareme));
 
         var plafond = CalculerPlafond(parts, parametres, trace);
+        // J52 (BOI-IR-LIQ-20-20-20 § 20 et exemple § 40 ; simulateur officiel revenus 2024 et 2025, cas AQ0, BQ0) : second terme = arrondi(A) − arrondi(somme des plafonds), ni plafond par plafond,
+        // ni troncature. La somme des plafonds est arrondie ici (0,50 compté pour 1) et A l'est avec l'impôt final : A − arrondi(B) a le même arrondi que arrondi(A) − arrondi(B), la somme arrondie
+        // étant entière ; aucun effet quand la somme des plafonds est entière.
+        var secondTerme = impotReference - Arrondi(plafond);
+        if (Arrondi(plafond) != plafond)
+        {
+            trace.Add(new LigneTrace(
+                "Plafond de l'avantage : somme des plafonds arrondie à l'euro (0,50 compté pour 1) avant la soustraction", plafond, 0m, Arrondi(plafond),
+                "BOFiP BOI-IR-LIQ-20-20-20 § 20 et exemple § 40 ; simulateur officiel, campagne J52, cas AQ0 (2024), BQ0 (2025)"));
+        }
+
         var plafonne = impotReference - plafond > impotAvecParts;
-        var impotPlafonne = Math.Max(impotAvecParts, impotReference - plafond);
-        var augmentation = plafonne ? impotReference - plafond - impotAvecParts : 0m;
+        var impotPlafonne = plafonne ? Math.Max(impotAvecParts, secondTerme) : impotAvecParts;
+        var augmentation = plafonne ? impotPlafonne - impotAvecParts : 0m;
         var reductionMax = ReductionMaximale(parts, parametres, trace);
         var reduction = plafonne ? Math.Min(reductionMax, augmentation) : 0m;
         var refPlafond = parametres.PlafondDemiPart.Source.Reference;
@@ -110,6 +121,8 @@ public static class QuotientFamilial
         return new ResultatQuotientFamilial(
             n, partsBase, impotAvecParts, impotReference, avantage, plafond, plafonne, reduction, impotRetenu, arrondi.Montant, parts, trace);
     }
+
+    private static decimal Arrondi(decimal x) => Math.Round(x, 0, MidpointRounding.AwayFromZero);
 
     private static void AjouterBareme(List<LigneTrace> trace, string titre, ResultatBaremeFoyer foyer, decimal parts, string reference)
     {

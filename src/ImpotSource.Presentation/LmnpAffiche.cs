@@ -68,7 +68,7 @@ public sealed class LmnpAffiche
             : string.Empty;
         var (alertes, mentions) = Libeller(r.Alertes, p);
         return new LmnpAffiche(
-            Ligne(ClesResultat.ResultatLmnp, "Résultat de la location meublée (LMNP)", r.Resultat),
+            Ligne(ClesResultat.ResultatLmnp, "Résultat de la location meublée", r.Resultat),
             Ligne(ClesResultat.AssiettePsLmnp, "Assiette des prélèvements sociaux de la location meublée", r.AssiettePs),
             reports, perdu, mention, alertes, mentions);
     }

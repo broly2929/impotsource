@@ -6,10 +6,10 @@ using ImpotSource.Presentation.Import.Empreinte;
 
 namespace ImpotSource.Presentation.Enregistrement;
 
-/// <summary>Empreinte anonymisée d'un PDF de déclaration (D34) : orchestration. Le foyer, le ViewModel, le chemin courant, la protection et l'indicateur « modifié » ne sont pas touchés.</summary>
+/// <summary>Empreinte anonymisée d'un PDF (D34, D54) : orchestration. Le foyer, le ViewModel, le chemin courant, la protection et l'indicateur « modifié » ne sont pas touchés.</summary>
 public sealed partial class DocumentFoyer
 {
-    private const string NomSuggereEmpreinte = "empreinte-declaration.txt";
+    private const string NomSuggereEmpreinte = "empreinte-document.txt";
 
     /// <summary>Production de l'empreinte (octets du PDF, version de l'application) → texte anonymisé ; remplaçable en test pour injecter une exception imprévue.</summary>
     internal Func<byte[], string, string> ProducteurEmpreinte { get; set; } = GenerateurEmpreinte.Produire;

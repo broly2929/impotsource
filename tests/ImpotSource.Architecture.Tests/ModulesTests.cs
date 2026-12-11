@@ -192,4 +192,42 @@ public class ModulesTests
         Assert.DoesNotContain(Assemblies.References(assembly), r => r is "ImpotSource.Presentation" or "ImpotSource.App");
         Assert.DoesNotContain(Assemblies.References(assembly), r => r is "PresentationCore" or "PresentationFramework" or "WindowsBase" or "System.Xaml");
     }
+
+    // --- Cibles d'import composées par la coquille (J39 passe B, retouche J39 étape 2) -----------------------------------------------------------------
+
+    private static IReadOnlyList<Type> CiblesComposees() =>
+        TypesDe(Racine).Where(t => t.Name.StartsWith("CibleImport", StringComparison.Ordinal) || t.Name.StartsWith("TextesCibleImport", StringComparison.Ordinal)).ToList();
+
+    [Fact]
+    public void La_coquille_porte_les_trois_cibles_d_import_et_les_textes_de_la_cible_de_l_avis_d_impot_sur_le_revenu()
+    {
+        Assert.Equal(
+            ["CibleImportAvisImpotRevenu", "CibleImportLmnp", "CibleImportTaxeFonciere", "TextesCibleImportAvisImpotRevenu"],
+            CiblesComposees().Select(t => t.Name).Order(StringComparer.Ordinal).ToArray());
+    }
+
+    [Fact]
+    public void Les_textes_qui_nomment_la_taxe_fonciere_ou_le_RFR_recalcule_sont_dans_l_espace_Modules_et_plus_dans_l_espace_Ir()
+    {
+        var textes = Assert.Single(CiblesComposees(), t => t.Name == "TextesCibleImportAvisImpotRevenu");
+        foreach (var membre in new[] { "RappelPlacementRfr", "IntituleRfr", "PhraseSansResultat", "MotifEcartRfr" })
+        {
+            Assert.NotNull(textes.GetMember(membre).FirstOrDefault());
+            Assert.Empty(TypesDe($"{Racine}.Ir").Single(t => t.Name == "TextesImportAvisImpotRevenu").GetMember(membre));
+        }
+    }
+
+    [Theory]
+    [InlineData("Ir")]
+    [InlineData("Lmnp")]
+    [InlineData("TaxeFonciere")]
+    public void Aucun_espace_de_module_ne_depend_d_une_cible_d_import_composee_par_la_coquille(string module)
+    {
+        var cibles = CiblesComposees().Select(t => t.FullName!).ToArray();
+        Assert.NotEmpty(cibles);
+
+        AssertRespectee(
+            Types.InAssembly(Assemblies.Presentation).That().ResideInNamespace($"{Racine}.{module}").ShouldNot().HaveDependencyOnAny(cibles).GetResult(),
+            $"{Racine}.{module} ne dépend d'aucune cible d'import composée par la coquille");
+    }
 }

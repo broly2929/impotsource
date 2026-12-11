@@ -84,7 +84,8 @@ public class ModuleTaxeFonciereAideTests
         }
 
         Assert.DoesNotContain("1388 bis", string.Concat(Constantes().Select(f => (string)f.GetRawConstantValue()!)), StringComparison.Ordinal);
-        Assert.Contains("ne sont pas reproduits", AideChampsTaxeFonciere.RevenuNet, StringComparison.Ordinal);
+        // J54, étape 3 (D73 partie 3, demande de Broly, écart assumé avec D48) : l'aide du revenu net dit où lire le chiffre sur l'avis ; les autres aides restent génériques.
+        Assert.Contains("la ligne des bases donne une base par colonne", AideChampsTaxeFonciere.RevenuNet, StringComparison.Ordinal);
         Assert.Contains("ne sont pas reproduits", AideChampsTaxeFonciere.CommuneBase, StringComparison.Ordinal);
     }
 

@@ -40,7 +40,13 @@ internal static class DefinitionsParcoursIr
     private const string AideScolarite = "Études à plein temps menant à un diplôme, dans un établissement public ou privé ; l'élève ne doit pas être rémunéré pour sa formation, sauf stage obligatoire.";
 
     /// <summary>Renvoi affiché quand la réponse sur la location meublée est « oui » : ces loyers ne se saisissent pas dans le parcours.</summary>
-    internal const string RenvoiLocationMeublee = "Ces loyers ne se saisissent pas dans ce parcours : ouvrez le module Location meublée, ou la vue experte, onglet « Location meublée (LMNP) ».";
+    internal const string RenvoiLocationMeublee = "Ces loyers ne se saisissent pas dans ce parcours : ouvrez " + LienModuleLocationMeublee + ", ou " + LienOngletLocationMeublee + ".";
+
+    /// <summary>Segment du renvoi qui mène au module Location meublée (J50).</summary>
+    internal const string LienModuleLocationMeublee = "le module Location meublée";
+
+    /// <summary>Segment du renvoi qui mène à l'onglet « Location meublée » de la vue experte (J50).</summary>
+    internal const string LienOngletLocationMeublee = "la vue experte, onglet « Location meublée »";
 
     private static string Id(IdQuestionIr id) => id.ToString();
 
@@ -162,7 +168,7 @@ internal static class DefinitionsParcoursIr
         new(nameof(IdSectionIr.LocationMeublee), TitreLocationMeublee,
         [
             new(Id(IdQuestionIr.M1), TypeQuestion.OuiNon, "Avez-vous perçu en {N} des loyers d'un logement meublé (location meublée) ?",
-                "Logement loué garni de meubles, y compris un meublé de tourisme ou une chambre d'hôtes, même de façon occasionnelle. Ces loyers ne sont pas des revenus fonciers. Ils se saisissent dans le module Location meublée ou dans la vue experte, onglet « Location meublée (LMNP) ».",
+                "Logement loué garni de meubles, y compris un meublé de tourisme ou une chambre d'hôtes, même de façon occasionnelle. Ces loyers ne sont pas des revenus fonciers. Ils se saisissent dans le module Location meublée ou dans la vue experte, onglet « Location meublée ».",
                 ConditionParcours.Toujours, [], TransformationReponse.EtatDeduit,
                 CodesEtat: Catalogue.Champs.Where(c => c.Section == SectionSaisie.LocationMeublee).Select(c => c.Code).ToList()),
         ]),

@@ -135,3 +135,72 @@ try {
 finally {
     Remove-Item -Recurse -Force -ErrorAction SilentlyContinue -Path $staging
 }
+
+# --- Captures d'écran (J42) : après la fabrication de l'exécutable, hors du try/finally de la publication. ---
+# Un échec des captures, ou un dépassement de délai, n'empêche jamais l'exécutable d'être fabriqué : ce bloc ne lève rien et ne change pas le code de sortie du script.
+# Une seule ligne « Captures : » est écrite. Le dossier artifacts/captures (ignoré par git) est vidé à chaque passage ; l'outil n'ouvre que les foyers fictifs du catalogue
+# et les PDF fictifs du dépôt, jamais un fichier de l'utilisateur. La compilation de l'outil (600 s) et son exécution (300 s) ont chacune leur délai ;
+# le journal des deux (sortie et erreurs) est conservé dans artifacts/captures/journal.txt.
+$delaiCompilation = 600
+$delaiCaptures = 300
+$sortieCaptures = Join-Path $racine 'artifacts/captures'
+$assetsApp = Join-Path $racine 'src/ImpotSource.App/obj/project.assets.json'
+$copieAssets = Join-Path ([System.IO.Path]::GetTempPath()) ([System.Guid]::NewGuid().ToString('N') + '.assets.json')
+$journalTemp = Join-Path ([System.IO.Path]::GetTempPath()) ([System.Guid]::NewGuid().ToString('N') + '.captures.log')
+$journalCompilation = $journalTemp + '.build'
+$journalExecution = $journalTemp + '.run'
+$raisonCaptures = ''
+try {
+    # La restauration de l'outil réécrit les assets d'App sans RID : on garde ceux de la publication (paquets runtime win-x64), que le contrôle des licences runtime relit ensuite.
+    if (Test-Path $assetsApp) { Copy-Item -Force -Path $assetsApp -Destination $copieAssets }
+    New-Item -ItemType Directory -Force -Path $sortieCaptures | Out-Null
+    Get-ChildItem -Path $sortieCaptures -Force | Remove-Item -Recurse -Force
+    $pdfFictifs = Join-Path $racine 'tests/ImpotSource.Presentation.Tests/Import/PdfFictifs'
+
+    # Étape 1 : compilation de l'outil, avec son propre délai.
+    $argumentsCompilation = 'build tools/captures/ImpotSource.OutilCaptures.csproj -c Release --nologo -p:EnableWindowsTargeting=true'
+    $compilation = Start-Process -FilePath 'dotnet' -ArgumentList $argumentsCompilation -WorkingDirectory $racine -NoNewWindow -PassThru -RedirectStandardOutput $journalCompilation -RedirectStandardError ($journalCompilation + '.err')
+    $null = $compilation.Handle
+    if (-not $compilation.WaitForExit($delaiCompilation * 1000)) {
+        Start-Process -FilePath 'taskkill' -ArgumentList "/PID $($compilation.Id) /T /F" -NoNewWindow -Wait
+        Write-Error "compilation de l'outil : délai de $delaiCompilation s dépassé" -ErrorAction Stop
+    }
+    if ($compilation.ExitCode -ne 0) { Write-Error "compilation de l'outil : code $($compilation.ExitCode)" -ErrorAction Stop }
+
+    # Étape 2 : exécution de l'outil compilé, avec son propre délai.
+    $argumentsCaptures = "run --no-build --project tools/captures/ImpotSource.OutilCaptures.csproj -c Release --nologo -p:EnableWindowsTargeting=true -- --sortie `"$sortieCaptures`" --pdf `"$pdfFictifs`""
+    $outil = Start-Process -FilePath 'dotnet' -ArgumentList $argumentsCaptures -WorkingDirectory $racine -NoNewWindow -PassThru -RedirectStandardOutput $journalExecution -RedirectStandardError ($journalExecution + '.err')
+    $null = $outil.Handle
+    if (-not $outil.WaitForExit($delaiCaptures * 1000)) {
+        Start-Process -FilePath 'taskkill' -ArgumentList "/PID $($outil.Id) /T /F" -NoNewWindow -Wait
+        Write-Error "délai de $delaiCaptures s dépassé" -ErrorAction Stop
+    }
+    if ($outil.ExitCode -ne 0) { Write-Error "code de sortie $($outil.ExitCode)" -ErrorAction Stop }
+    $nombreCaptures = @(Get-ChildItem -Path $sortieCaptures -Filter '*.png' -File).Count
+    $ligneCaptures = "Captures : $nombreCaptures images dans $sortieCaptures"
+    $indexCaptures = Join-Path $sortieCaptures 'index.txt'
+    if (Test-Path $indexCaptures) {
+        $nombreEchecs = @(Get-Content -Path $indexCaptures | Where-Object { $_ -like 'ECHEC *' }).Count
+        if ($nombreEchecs -gt 0) { $ligneCaptures += " ($nombreEchecs échecs, voir index.txt)" }
+    }
+    Write-Host $ligneCaptures
+}
+catch {
+    $raisonCaptures = ($_.Exception.Message -split "`r?`n")[0]
+    # Première ligne utile du journal d'erreurs (ou, à défaut, de la sortie) : la plus parlante pour comprendre l'échec.
+    foreach ($fichierJournal in @(($journalExecution + '.err'), ($journalCompilation + '.err'), $journalExecution, $journalCompilation)) {
+        if (Test-Path $fichierJournal) {
+            $utile = Get-Content -Path $fichierJournal -ErrorAction SilentlyContinue | Where-Object { $_ -match 'error|erreur|exception' } | Select-Object -First 1
+            if (-not $utile) { $utile = Get-Content -Path $fichierJournal -ErrorAction SilentlyContinue | Where-Object { $_.Trim().Length -gt 0 } | Select-Object -First 1 }
+            if ($utile) { $raisonCaptures = $raisonCaptures + ' : ' + $utile.Trim(); break }
+        }
+    }
+    if ($raisonCaptures.Length -gt 200) { $raisonCaptures = $raisonCaptures.Substring(0, 200) }
+    Write-Host "Captures : échec ($raisonCaptures) ; l'exécutable est fabriqué normalement ; journal : artifacts/captures/journal.txt"
+}
+# Journal conservé (compilation puis exécution, sortie puis erreurs) ; chaque commande ignore ses erreurs : l'écriture du journal ne peut rien faire échouer.
+New-Item -ItemType Directory -Force -ErrorAction SilentlyContinue -Path $sortieCaptures | Out-Null
+$fichiersJournal = @($journalCompilation, ($journalCompilation + '.err'), $journalExecution, ($journalExecution + '.err')) | Where-Object { Test-Path $_ }
+if ($fichiersJournal) { Get-Content -Path $fichiersJournal -ErrorAction SilentlyContinue | Set-Content -Path (Join-Path $sortieCaptures 'journal.txt') -Encoding UTF8 -ErrorAction SilentlyContinue }
+if (Test-Path $copieAssets) { Copy-Item -Force -ErrorAction SilentlyContinue -Path $copieAssets -Destination $assetsApp }
+Remove-Item -Force -ErrorAction SilentlyContinue -Path $copieAssets, $journalCompilation, ($journalCompilation + '.err'), $journalExecution, ($journalExecution + '.err')

@@ -31,7 +31,7 @@ public class LocationMeubleeSaisieTests
         var section = vm.SectionLocationMeublee;
 
         Assert.Equal(SectionSaisie.LocationMeublee, section.Section);
-        Assert.Equal("Location meublée (LMNP)", section.Titre);
+        Assert.Equal("Location meublée", section.Titre);
         Assert.Equal(43, section.Champs.Count);
         Assert.All(section.Champs, c => Assert.Equal(SectionSaisie.LocationMeublee, c.Section));
         Assert.All(section.Champs, c => Assert.Equal(TypeChamp.Montant, c.Type));

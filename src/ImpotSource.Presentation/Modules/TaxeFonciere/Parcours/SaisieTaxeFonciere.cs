@@ -129,6 +129,11 @@ public sealed class SaisieTaxeFonciere : ISaisieParcours
         public string ValeurChoix => champ.Texte;
 
         public bool AfficheCode => false;
+
+        /// <summary>Marque « importé, à vérifier » (J38) : portée par le champ réel du module, jamais par l'adaptateur.</summary>
+        public bool AVerifier => champ.AVerifier;
+
+        public string LibelleAVerifier => champ.LibelleAVerifier;
     }
 
     private sealed class CaseCochee(CaseTaxeFonciere caseModule) : IChampParcours

@@ -18,8 +18,11 @@ public static class TextesExemples
     /// <summary>Introduction de la fenêtre.</summary>
     public const string Introduction = "Chaque exemple est un foyer inventé. L'ouvrir remplace la saisie en cours, après confirmation si elle a été modifiée.";
 
-    /// <summary>Bouton qui ouvre l'exemple sélectionné.</summary>
-    public const string LibelleOuvrir = "Ouvrir";
+    /// <summary>Bouton qui ouvre l'exemple sélectionné (« _ » devant le O : touche d'accès, J47 ; le nom accessible est <see cref="NomOuvrir"/>).</summary>
+    public const string LibelleOuvrir = "_Ouvrir";
+
+    /// <summary>Nom accessible du bouton « Ouvrir » (annoncé sans le soulignement de la touche d'accès O, J47).</summary>
+    public const string NomOuvrir = "Ouvrir";
 
     /// <summary>Bouton qui ferme la fenêtre sans rien ouvrir.</summary>
     public const string LibelleAnnuler = "Annuler";

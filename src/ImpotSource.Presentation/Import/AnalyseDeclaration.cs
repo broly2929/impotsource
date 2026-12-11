@@ -210,7 +210,7 @@ internal static class AnalyseDeclaration
     }
 
     /// <summary>Regroupe des mots déjà triés (page, y décroissant, x croissant) en lignes : même page et ordonnée à moins de <see cref="ToleranceLigne"/> du premier mot de la ligne.</summary>
-    private static List<List<MotPositionne>> Regrouper(IEnumerable<MotPositionne> tries)
+    internal static List<List<MotPositionne>> Regrouper(IEnumerable<MotPositionne> tries)
     {
         var lignes = new List<List<MotPositionne>>();
         List<MotPositionne>? courante = null;
@@ -230,29 +230,51 @@ internal static class AnalyseDeclaration
 
     // --- Reconnaissance du document ------------------------------------------------------------------------------------------------------------------
 
+    /// <summary>Premier titre « déclaration [en ligne] des revenus » lu ligne à ligne : avec une année (le <see cref="Match"/> réussi), sans année (<c>titreSansAnnee</c>), ou aucun.</summary>
+    private static (Match AvecAnnee, bool TitreSansAnnee) TrouverTitre(List<string> cles)
+    {
+        foreach (var cle in cles)
+        {
+            var m = TitreAvecAnnee.Match(cle);
+            if (m.Success || TitreSansAnnee.IsMatch(cle))
+            {
+                return (m, !m.Success);
+            }
+        }
+
+        return (Match.Empty, false);
+    }
+
+    /// <summary>
+    /// Vrai si les mots sont ceux d'une déclaration de revenus (J54, D73) : titre « déclaration [en ligne] des revenus » et formulaire 2042, sans titre d'avis d'impôt. Reconnaissance seule, sans lecture ni contrôle du
+    /// millésime : le même bouton d'import aiguille la déclaration vers <see cref="Analyser"/> (qui refuse un millésime non admis) et tout autre document vers la lecture des avis.
+    /// </summary>
+    internal static bool EstDeclaration(IReadOnlyList<MotPositionne> mots)
+    {
+        ArgumentNullException.ThrowIfNull(mots);
+        var tries = mots.OrderBy(m => m.Page).ThenByDescending(m => m.Y).ThenBy(m => m.X).ToList();
+        var lignes = Lignes(tries).Select(l => l.Texte).ToList();
+        if (lignes.Any(l => TitreAvis.IsMatch(TexteDeclaration.SansAccents(l))))
+        {
+            return false;
+        }
+
+        var cles = lignes.Select(TexteDeclaration.Cle).ToList();
+        var (avecAnnee, titreSansAnnee) = TrouverTitre(cles);
+        return cles.Any(c => Deux042.IsMatch(c)) && (avecAnnee.Success || titreSansAnnee);
+    }
+
     private static ResultatAnalyse? Reconnaitre(List<string> lignes, int millesime, out int millesimePdf)
     {
         millesimePdf = 0;
         if (lignes.Any(l => TitreAvis.IsMatch(TexteDeclaration.SansAccents(l))))
         {
             return ResultatAnalyse.Echec(MotifImport.AutreFormulaire,
-                "Ce document est un avis d'impôt, et non la déclaration de revenus. L'import de l'avis n'est pas disponible (décision D7) : saisissez ses éléments à la main, ou importez la déclaration de revenus (formulaire 2042).");
+                "Ce document est un avis d'impôt, et non la déclaration de revenus : importez-le par « Importer une déclaration ou un avis d'impôt (PDF)… » du module Impôt sur le revenu, ou importez la déclaration de revenus (formulaire 2042).");
         }
 
         var cles = lignes.Select(TexteDeclaration.Cle).ToList();
-        var avecAnnee = Match.Empty;
-        var titreSansAnnee = false;
-        foreach (var cle in cles)
-        {
-            var m = TitreAvecAnnee.Match(cle);
-            if (m.Success || TitreSansAnnee.IsMatch(cle))
-            {
-                avecAnnee = m;
-                titreSansAnnee = !m.Success;
-                break;
-            }
-        }
-
+        var (avecAnnee, titreSansAnnee) = TrouverTitre(cles);
         if (!cles.Any(c => Deux042.IsMatch(c)) || !(avecAnnee.Success || titreSansAnnee))
         {
             return ResultatAnalyse.Echec(MotifImport.AutreFormulaire,
@@ -305,7 +327,7 @@ internal static class AnalyseDeclaration
     {
         if (!ParCode.TryGetValue(code, out var definition))
         {
-            // Code inconnu (série 5, non-résidents, case non gérée) : listé par son code seulement ; la valeur n'est ni affichée ni conservée.
+            // Code absent du catalogue (case non gérée, ex. 5CD, 5DD, 5FD, 5CF, 5CI, 5CM de la série 5 : D42 ; les autres cases de la série 5 sont au catalogue et lues depuis J15) : listé par son code seulement ; la valeur n'est ni affichée ni conservée.
             recueil.Ajouter(new Observation(code, code, "Code non reconnu", string.Empty, StatutImport.Ignore, MotifCodeInconnu));
             return;
         }
@@ -492,7 +514,7 @@ internal static class AnalyseDeclaration
     }
 
     /// <summary>Deux distances pondérées égales à ce seuil près (points) : égalité, donc ambiguïté (D37, D38).</summary>
-    private const double EgaliteX = 1.0;
+    internal const double EgaliteX = 1.0;
 
     /// <summary>Distance maximale (points) entre deux points de conduite espacés consécutifs (D37).</summary>
     private const double EcartConduiteEspacee = 6.0;
@@ -504,10 +526,10 @@ internal static class AnalyseDeclaration
     private const double FenetreY = 4.0;
 
     /// <summary>Fenêtre de rattachement en x (points) : distance maximale entre l'intervalle d'une valeur et celui du glyphe d'une lettre (D38).</summary>
-    private const double FenetreX = 60.0;
+    internal const double FenetreX = 60.0;
 
     /// <summary>Poids de Δy dans la distance pondérée Δx + <see cref="PoidsY"/>·Δy (D38).</summary>
-    private const double PoidsY = 4.0;
+    internal const double PoidsY = 4.0;
 
     /// <summary>Préfixe (sans casse) du nom d'une police du cerfa : jamais une saisie ni une marque (D38).</summary>
     private const string PrefixePoliceCerfa = "DaxPro";

@@ -149,7 +149,7 @@ public class ParcoursIrJ30Tests
         p.Q("M1").Reponse = "oui";
         Assert.Equal("oui", p.Q("M1").Reponse);
         Assert.Equal(avant, OutilsParcours.Textes(vm.Formulaire));
-        Assert.Equal("Ces loyers ne se saisissent pas dans ce parcours : ouvrez le module Location meublée, ou la vue experte, onglet « Location meublée (LMNP) ».", p.RenvoiLocationMeublee);
+        Assert.Equal("Ces loyers ne se saisissent pas dans ce parcours : ouvrez le module Location meublée, ou la vue experte, onglet « Location meublée ».", p.RenvoiLocationMeublee);
         p.Q("M1").Reponse = "non";
         Assert.Equal("non", p.Q("M1").Reponse);
         Assert.Equal(string.Empty, p.RenvoiLocationMeublee);
@@ -203,7 +203,7 @@ public class ParcoursIrJ30Tests
     {
         var (vm, p) = OutilsParcours.Nouveau();
         var catalogue = vm.Formulaire.Champs.Where(c => c.Section == SectionSaisie.LocationMeublee).Select(c => c.Code).OrderBy(c => c, StringComparer.Ordinal).ToArray();
-        var renvoyees = p.Renvois.Where(r => r.Onglet == "Location meublée (LMNP)").SelectMany(r => r.Codes).OrderBy(c => c, StringComparer.Ordinal).ToArray();
+        var renvoyees = p.Renvois.Where(r => r.Onglet == "Location meublée").SelectMany(r => r.Codes).OrderBy(c => c, StringComparer.Ordinal).ToArray();
         Assert.Equal(catalogue, renvoyees);
     }
 

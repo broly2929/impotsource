@@ -1,0 +1,267 @@
+{
+ "Jeu": "Jalon J51 : rattachement d'un enfant majeur et pension alimentaire, foyers fictifs soumis au simulateur officiel",
+ "Millesime": "revenus 2025 / imposition 2026",
+ "Foyers": [
+  {
+   "FoyerFictif": true,
+   "Cas": "R01",
+   "Categorie": "rattachement",
+   "Description": "Couple, un enfant majeur célibataire rattaché (J) sans revenus",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1975,
+    "0DB": 1977,
+    "1AJ": 40000,
+    "1BJ": 30000,
+    "0DJ": 1
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "R02",
+   "Categorie": "rattachement",
+   "Description": "Couple, enfant J avec salaire 8 000 en 1CJ : plafonnement du QF",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1975,
+    "0DB": 1977,
+    "1AJ": 40000,
+    "1BJ": 30000,
+    "0DJ": 1,
+    "1CJ": 8000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "R02b",
+   "Categorie": "rattachement",
+   "Description": "Couple, enfant J étudiant, fraction non exonérée (art. 81 36°) 2 595 en 1CJ",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1975,
+    "0DB": 1977,
+    "1AJ": 40000,
+    "1BJ": 30000,
+    "0DJ": 1,
+    "1CJ": 2595
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "R03",
+   "Categorie": "rattachement",
+   "Description": "Couple, enfant marié rattaché avec son conjoint (N = 2), salaires 1CJ 6 000 et 1DJ 3 000",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1975,
+    "0DB": 1977,
+    "1AJ": 40000,
+    "1BJ": 30000,
+    "0DN": 2,
+    "1CJ": 6000,
+    "1DJ": 3000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "R03b",
+   "Categorie": "rattachement",
+   "Description": "Couple, enfant marié, son conjoint et leur enfant rattachés (N = 3), mêmes salaires",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1975,
+    "0DB": 1977,
+    "1AJ": 40000,
+    "1BJ": 30000,
+    "0DN": 3,
+    "1CJ": 6000,
+    "1DJ": 3000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "R04",
+   "Categorie": "rattachement",
+   "Description": "Parent isolé (case T), un enfant J sans revenus",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1975,
+    "0BT": true,
+    "1AJ": 35000,
+    "0DJ": 1
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "R04b",
+   "Categorie": "rattachement",
+   "Description": "Célibataire sans case T, un enfant J sans revenus",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1975,
+    "1AJ": 35000,
+    "0DJ": 1
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "R05",
+   "Categorie": "rattachement",
+   "Description": "Couple, deux mineurs (F = 2) et un enfant J : rang 3",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1975,
+    "0DB": 1977,
+    "1AJ": 50000,
+    "1BJ": 40000,
+    "0CF": 2,
+    "0DJ": 1
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "R06",
+   "Categorie": "rattachement",
+   "Description": "Couple, un mineur (F), un enfant J et un mineur en résidence alternée (H) : ordre J / H",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1975,
+    "0DB": 1977,
+    "1AJ": 50000,
+    "1BJ": 40000,
+    "0CF": 1,
+    "0DJ": 1,
+    "0CH": 1
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "R07",
+   "Categorie": "rattachement",
+   "Description": "Veuf, un enfant J sans revenus : quotient conjugal",
+   "Saisie": {
+    "Situation": "V",
+    "0DA": 1975,
+    "1AJ": 35000,
+    "0DJ": 1
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "R10",
+   "Categorie": "rattachement",
+   "Description": "Couple sans rattachement ni pension (parents seuls, revenus de R02)",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1975,
+    "0DB": 1977,
+    "1AJ": 40000,
+    "1BJ": 30000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "R11a",
+   "Categorie": "rattachement",
+   "Description": "Couple sans rattachement, pension 6EL au plafond 6 855",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1975,
+    "0DB": 1977,
+    "1AJ": 40000,
+    "1BJ": 30000,
+    "6EL": 6855
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "R11b",
+   "Categorie": "rattachement",
+   "Description": "Couple sans rattachement, pension 6EL 4 000 sous le plafond",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1975,
+    "0DB": 1977,
+    "1AJ": 40000,
+    "1BJ": 30000,
+    "6EL": 4000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "R11c",
+   "Categorie": "rattachement",
+   "Description": "Couple sans rattachement, pension 6EL 8 000 au-dessus du plafond",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1975,
+    "0DB": 1977,
+    "1AJ": 40000,
+    "1BJ": 30000,
+    "6EL": 8000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "R12a",
+   "Categorie": "rattachement",
+   "Description": "Enfant imposé seul, salaire 8 000, sans pension",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 2004,
+    "1AJ": 8000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "R12b",
+   "Categorie": "rattachement",
+   "Description": "Enfant imposé seul, salaire 8 000, pension perçue 6 855 (1AO)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 2004,
+    "1AJ": 8000,
+    "1AO": 6855
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "R12c",
+   "Categorie": "rattachement",
+   "Description": "Enfant imposé seul, salaire 8 000, pension perçue 4 000 (1AO)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 2004,
+    "1AJ": 8000,
+    "1AO": 4000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "R13",
+   "Categorie": "rattachement",
+   "Description": "Enfant imposé seul, salaire 24 000, pension perçue 6 855 : enfant imposable",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 2004,
+    "1AJ": 24000,
+    "1AO": 6855
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "R14",
+   "Categorie": "rattachement",
+   "Description": "Couple, enfant J avec salaire 24 000 en 1CJ",
+   "Saisie": {
+    "Situation": "M",
+    "0DA": 1975,
+    "0DB": 1977,
+    "1AJ": 40000,
+    "1BJ": 30000,
+    "0DJ": 1,
+    "1CJ": 24000
+   }
+  }
+ ]
+}

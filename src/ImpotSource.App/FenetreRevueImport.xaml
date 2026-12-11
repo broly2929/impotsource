@@ -1,51 +1,107 @@
 <Window x:Class="ImpotSource.App.FenetreRevueImport"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Revue de l'import"
-        Width="1000" Height="640" MinWidth="720" MinHeight="420" ShowInTaskbar="False"
+        Title="Relecture de l'import"
+        Width="960" Height="580" MinWidth="720" MinHeight="380" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" FontSize="14">
-    <!-- DataContext : RevueImport (Presentation), posé par DialoguesWindows ; tout est en lecture seule. Annuler est le bouton par défaut et Échap (IsDefault, IsCancel) : rien n'est appliqué sans geste explicite sur Appliquer. -->
+    <!-- DataContext : RevueImport (Presentation), posé par DialoguesWindows ; tout est en lecture seule. Annuler est le bouton d'annulation (Échap, IsCancel) et n'est pas le bouton par défaut (J48, C10b) : Entrée n'applique ni n'annule ; rien n'est appliqué sans geste explicite sur Appliquer.
+         Structure (J39, même principe que la relecture de J37b) : une barre du bas FIXE (boutons) et une seule zone défilante verticale pour tout le reste (en-tête puis lignes).
+         Pas de DataGrid : les lignes sont un ListBox (J39b) sélectionnable (Extended : clic, Maj, Ctrl, Ctrl+A, flèches, Début/Fin, Espace, Ctrl+Espace) et copiable (Ctrl+C, menu contextuel), placé DANS la zone défilante unique
+         avec son défilement interne désactivé (la molette est transmise à la zone extérieure par le code-behind) ; ses colonnes sont alignées par taille partagée (Grid.IsSharedSizeScope). Aucune case à cocher : la fenêtre est en lecture seule.
+         La zone extérieure n'est pas focalisable : Tab atteint la liste en une seule étape (TabNavigation=Once), puis les boutons. Liaisons inchangées. -->
     <DockPanel Margin="16">
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-            <Button Content="Appliquer" Click="SurAppliquer" MinWidth="110" Margin="0,0,10,0" />
-            <Button Content="Annuler" IsDefault="True" IsCancel="True" MinWidth="110" />
+            <Button Style="{StaticResource ActionPrincipale}" Content="Appliquer" Click="SurAppliquer" MinWidth="110" Margin="0,0,10,0" />
+            <Button Content="Annuler" IsCancel="True" MinWidth="110" />
         </StackPanel>
 
-        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-            <TextBlock Text="{Binding Titre}" Style="{StaticResource TitreSection}" />
-            <TextBlock Text="{Binding Compteurs}" FontWeight="SemiBold" Margin="0,0,0,4" />
-            <TextBlock Text="{Binding Avertissement}" TextWrapping="Wrap" Foreground="{StaticResource CouleurErreur}" Margin="0,0,0,4">
-                <TextBlock.Style>
-                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding Avertissement}" Value="{x:Null}">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </TextBlock.Style>
-            </TextBlock>
-            <TextBlock Text="Vérifiez la liste ci-dessous avant d'appliquer. Rien n'est enregistré : le foyer importé devient un nouveau foyer, à enregistrer sous le nom de votre choix." TextWrapping="Wrap" Foreground="{StaticResource CouleurSecondaire}" />
-        </StackPanel>
+        <ScrollViewer x:Name="ZoneDefilante" Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,0,12,0">
+                <StackPanel Margin="0,0,0,10">
+                    <TextBlock Text="{Binding Titre}" Style="{StaticResource TitreSection}" />
+                    <TextBlock Text="{Binding Compteurs}" FontWeight="SemiBold" Margin="0,0,0,4" />
+                    <TextBlock Text="{Binding Avertissement}" TextWrapping="Wrap" Foreground="{StaticResource CouleurErreur}" Margin="0,0,0,4">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Avertissement}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Text="{Binding Consigne}" TextWrapping="Wrap" Foreground="{StaticResource CouleurSecondaire}" />
+                </StackPanel>
 
-        <DataGrid ItemsSource="{Binding Lignes}" IsReadOnly="True" AutomationProperties.Name="Cases lues dans le PDF">
-            <DataGrid.RowStyle>
-                <Style TargetType="DataGridRow">
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding StatutBrut}" Value="Ignore">
-                            <Setter Property="Foreground" Value="{StaticResource CouleurSecondaire}" />
-                            <Setter Property="FontStyle" Value="Italic" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </DataGrid.RowStyle>
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="Case" Width="80" Binding="{Binding Code, Mode=OneWay}" ElementStyle="{StaticResource CelluleTexte}" />
-                <DataGridTextColumn Header="Libellé" Width="3*" Binding="{Binding Libelle, Mode=OneWay}" ElementStyle="{StaticResource CelluleTexte}" />
-                <DataGridTextColumn Header="Valeur" Width="120" Binding="{Binding Valeur, Mode=OneWay}" ElementStyle="{StaticResource CelluleMontant}" HeaderStyle="{StaticResource EnTeteMontant}" />
-                <DataGridTextColumn Header="Statut" Width="170" Binding="{Binding Statut, Mode=OneWay}" ElementStyle="{StaticResource CelluleTexte}" />
-                <DataGridTextColumn Header="Motif" Width="2*" Binding="{Binding Motif, Mode=OneWay}" ElementStyle="{StaticResource CelluleTexte}" />
-            </DataGrid.Columns>
-        </DataGrid>
+                <StackPanel Grid.IsSharedSizeScope="True">
+                    <Grid Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="ColCase" />
+                            <ColumnDefinition Width="3*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="ColValeur" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="ColStatut" />
+                            <ColumnDefinition Width="2*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Case" FontWeight="SemiBold" MinWidth="64" Margin="4,0" />
+                        <TextBlock Grid.Column="1" Text="Libellé" FontWeight="SemiBold" Margin="4,0" />
+                        <TextBlock Grid.Column="2" Text="Valeur" FontWeight="SemiBold" TextAlignment="Right" MinWidth="104" Margin="4,0" />
+                        <TextBlock Grid.Column="3" Text="Statut" FontWeight="SemiBold" MinWidth="150" Margin="4,0" />
+                        <TextBlock Grid.Column="4" Text="Motif" FontWeight="SemiBold" Margin="4,0" />
+                    </Grid>
+                    <ListBox x:Name="ListeLignes" ItemsSource="{Binding Lignes}" SelectionMode="Extended" BorderThickness="0"
+                             ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             VirtualizingPanel.IsVirtualizing="False" KeyboardNavigation.TabNavigation="Once"
+                             PreviewMouseWheel="SurMolette" AutomationProperties.Name="Cases lues dans le PDF">
+                        <ListBox.CommandBindings>
+                            <CommandBinding Command="ApplicationCommands.Copy" Executed="SurCopier" CanExecute="PeutCopier" />
+                        </ListBox.CommandBindings>
+                        <ListBox.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Copier" Command="ApplicationCommands.Copy" CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                <MenuItem Header="Tout sélectionner" Command="ApplicationCommands.SelectAll" CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                            </ContextMenu>
+                        </ListBox.ContextMenu>
+                        <ListBox.Resources>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Padding" Value="0,2" />
+                            </Style>
+                        </ListBox.Resources>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="ColCase" />
+                                        <ColumnDefinition Width="3*" />
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="ColValeur" />
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="ColStatut" />
+                                        <ColumnDefinition Width="2*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.Resources>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                            <Setter Property="TextWrapping" Value="Wrap" />
+                                            <Setter Property="VerticalAlignment" Value="Top" />
+                                            <Setter Property="Margin" Value="4,0" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding StatutBrut}" Value="Ignore">
+                                                    <Setter Property="Foreground" Value="{StaticResource CouleurSecondaire}" />
+                                                    <Setter Property="FontStyle" Value="Italic" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Resources>
+                                    <TextBlock Grid.Column="0" Text="{Binding Code, Mode=OneWay}" MinWidth="64" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Libelle, Mode=OneWay}" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Valeur, Mode=OneWay}" TextAlignment="Right" MinWidth="104" />
+                                    <TextBlock Grid.Column="3" Text="{Binding Statut, Mode=OneWay}" MinWidth="150" />
+                                    <TextBlock AutomationProperties.LiveSetting="Polite" Grid.Column="4" Text="{Binding Motif, Mode=OneWay}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
     </DockPanel>
 </Window>

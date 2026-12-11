@@ -1,0 +1,37 @@
+# Guide du module Taxe foncière
+
+Ce guide est complété au fil des jalons. Il ne contient, pour l'instant, que la partie consacrée à l'import d'un avis (J38) ; les autres parties (saisie, parcours par questions, dispositifs personnels) restent décrites dans l'aide du module.
+
+### Importer un avis de taxe foncière (PDF)
+
+Si vous avez votre avis de taxe foncière 2026 au format PDF (propriétés bâties), le module peut en lire les montants à votre place. L'import est une aide : chaque valeur est relue par vous avant d'être écrite, et rien n'est écrit sans votre accord. Il complète le foyer ouvert, il n'en crée pas (l'application ouvre toujours un foyer au lancement ; si aucun n'était attaché, le bouton serait inactif, avec une infobulle qui le dit). Aucune copie du PDF n'est conservée.
+
+Pas à pas :
+
+1. Saisissez d'abord le **revenu net cadastral** (article 1388) : l'import ne le lit jamais. Sans lui, la comparaison avec le recalcul du module reste « non évaluable, saisissez le revenu net » ; avec lui, elle est faite à l'ouverture de la relecture.
+2. Choisissez **Importer un avis de taxe foncière (PDF)…**, dans la vue experte ou dans le parcours par questions, puis le fichier. Un avis d'une autre année est refusé (« Cet avis est de l'année 2025 : seul l'avis de taxe foncière 2026 est accepté, aucun nombre n'a été lu. »), de même qu'un autre document (« Ce document n'est pas un avis de taxe foncière 2026 (propriétés bâties) : aucun nombre n'a été lu. »). Un avis qui porte **plusieurs biens** est refusé (« Cet avis porte plusieurs biens : saisissez-les à la main dans le module Taxe foncière ; rien n'est réparti entre eux et aucun nombre n'a été importé. »). Dans tous ces cas, rien n'est écrit.
+3. Dans la fenêtre de relecture, relisez chaque ligne : valeur trouvée (modifiable, c'est celle qui sera écrite), confiance (« lu », « à vérifier », « ambigu », « non trouvé »), valeur actuelle du champ. Une colonne absente de votre avis (pas de syndicat, par exemple) apparaît « non trouvé » sans erreur. Les contrôles de cohérence sont repliés sous les valeurs ; les rappels disent ce qui reste à saisir à la main.
+4. Choisissez « Appliquer ». Si un champ contenait déjà une autre valeur, l'application demande confirmation champ par champ (« Remplacer … par … pour … ? ») ; une valeur identique n'est pas redemandée. « Annuler » ne change rien. Les champs écrits portent la marque « importé, à vérifier » jusqu'à votre première modification ; la marque n'est jamais enregistrée dans le fichier du foyer.
+
+Ce qui est écrit, champ par champ :
+
+| Sur l'avis | Champ du module |
+|---|---|
+| Taux, base et cotisation de la commune, du syndicat de communes, de l'intercommunalité, des taxes spéciales, de la GEMAPI | base nette, taux et cotisation lue de la ligne correspondante |
+| Taxe d'enlèvement des ordures ménagères : taux, base, cotisation | taux, base lue et cotisation lue de la TEOM |
+| Montant de votre impôt | total lu sur l'avis (toujours « à vérifier » : il n'est pas établi s'il est avant ou après dégrèvement) |
+| Montant à payer | montant à payer lu sur l'avis |
+
+La colonne « Taxes spéciales » est toujours « à vérifier » (elle peut cumuler plusieurs taxes). **Jamais écrits** : le revenu net, les quatre frais de gestion (l'avis n'en donne qu'un total, comparé au recalcul en contrôle seul), la part incitative de la TEOM, la taxe additionnelle d'Île-de-France et la zone « Ma situation » (date de naissance, revenu fiscal de référence, nombre de parts, occupation, maintien, quote-part). Le revenu fiscal de référence et les parts se reprennent du module Impôt sur le revenu (bouton « Reprendre de l'impôt sur le revenu »).
+
+La relecture compare les montants lus au recalcul du module, sur une copie : un écart est affiché, met les lignes « montant de votre impôt » et « montant à payer » « à vérifier », et n'est jamais enregistré ni corrigé. Pour un écart d'un euro, la lecture alternative du niveau d'arrondi des frais (V132) est donnée à titre d'information, sans que l'application tranche.
+
+*Ajout du 2026-12-10 (version 0.46.0) : le bouton **Importer un avis de taxe foncière (PDF)…** n'est plus dans la page de saisie ni dans le parcours par questions. Il est en haut de la page, dans la barre du module, à côté du bouton qui change de vue : même place dans les deux vues, grisé avec une phrase qui dit pourquoi tant qu'aucun foyer n'est ouvert. Partout où ce guide dit « dans la vue experte ou dans le parcours par questions », lire « bouton en haut de la page ». Autre ajout : après l'import d'un avis d'impôt sur le revenu des revenus 2025 (module Impôt sur le revenu), la relecture dit en tête que les valeurs cochées iront dans ce module (zone « Ma situation »), et un message sous le bouton de l'impôt sur le revenu dit ce qui y a été écrit, marqué « importé, à vérifier ».*
+
+*Ajout du 2026-12-10 (version 0.49.0) : dans la vue experte, le bouton « ? » d'un champ, d'une case ou d'une liste déplie le texte d'aide sous le champ (un second clic le replie) au lieu d'ouvrir la fenêtre d'aide ; la fenêtre d'aide s'ouvre par le bouton **Ouvrir l'aide dans une fenêtre**. Le bouton du haut du module qui change de vue s'appelle **Afficher toutes les cases** (touche Alt+T) dans le parcours par questions et **Revenir aux questions** (touche Alt+Q) dans la vue experte ; son infobulle garde les noms « Vue experte » et « Parcours par questions ».*
+
+*Ajout du 2026-12-10 (version 0.49.0) : le bouton **Ouvrir le guide** (touche Alt+G), dans la barre du haut du module, à côté du bouton d'import, ouvre la fenêtre d'aide, depuis le parcours par questions comme depuis la vue experte. Elle montre l'aide générale, puis ce guide, puis l'aide de chaque champ. C'est la même fenêtre que **Ouvrir l'aide dans une fenêtre** : une seule est ouverte à la fois.*
+
+*Ajout du 2026-12-10 (J54, étape 3) : l'import **propose maintenant le revenu net cadastral**. Il le déduit des bases de l'avis (une base par colonne) : si toutes les bases sont égales, y compris celle des ordures ménagères, la valeur est proposée et cochée (« importé, à vérifier ») ; s'il manque la base des ordures ménagères, elle est proposée non cochée ; si les bases diffèrent (exonération ou abattement propre à une collectivité, base des ordures ménagères plafonnée) ou valent toutes 0, rien n'est proposé, la ligne dit pourquoi. Dans ce cas, après « Appliquer », un message sous les boutons du module dit que le revenu net cadastral reste à saisir : il est égal à la moitié de la valeur locative cadastrale (zone « J'ai la valeur locative cadastrale »). Cet ajout remplace le point 1 de « Pas à pas » (« Saisissez d'abord le revenu net ») et la mention « jamais écrits : le revenu net » ci-dessus : le revenu net peut être saisi avant ou proposé par l'import, et un revenu net déjà saisi n'est remplacé qu'après confirmation. La question du parcours par questions et l'aide « ? » du champ disent où lire le chiffre sur l'avis.*
+
+*Ajout du 2026-12-10 (J54, étape 4) : dans le parcours par questions, la phrase qui dit où lire le revenu net cadastral sur l'avis (« à la deuxième page, ligne des bases… ») est affichée **sous la question**, sans déplier le « ? » ; le « ? » garde la définition du revenu net cadastral et le renvoi à la vue experte. Dans la fenêtre de relecture de l'import, une phrase près de **Appliquer** dit combien de valeurs seront reprises et combien ne le seront pas (voir la colonne « Remarque »).*

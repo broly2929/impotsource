@@ -69,24 +69,39 @@ public sealed class ParcoursTaxeFonciere : ParcoursBase
     /// <summary>Aide de l'introduction de la section « Votre situation ».</summary>
     public string AideIntroductionSituation => DefinitionsParcoursTaxeFonciere.AideIntroductionSituation;
 
-    /// <summary>Vrai si l'aide de l'introduction est dépliée (état de session de l'écran, jamais enregistré).</summary>
-    public bool AideIntroductionDepliee => _aideIntroductionDepliee;
+    /// <summary>Vrai si l'aide de l'introduction est dépliée (état de session de l'écran, jamais enregistré) ; modifiable : le bouton « ? » (ToggleButton) y est lié en TwoWay, la notification n'a lieu qu'au changement (J49).</summary>
+    public bool AideIntroductionDepliee
+    {
+        get => _aideIntroductionDepliee;
+        set
+        {
+            if (_aideIntroductionDepliee == value)
+            {
+                return;
+            }
+
+            _aideIntroductionDepliee = value;
+            Notifier(nameof(AideIntroductionDepliee));
+        }
+    }
 
     /// <summary>Nom accessible du bouton « ? » de l'introduction : « Aide : » suivi de la première phrase de l'introduction.</summary>
     public string NomAccessibleAideIntroduction => "Aide : " + IntroductionSituation[0];
 
-    /// <summary>Déplie ou replie l'aide de l'introduction (appelée par le gestionnaire <c>Click</c> du bouton « ? »).</summary>
-    public void BasculerAideIntroduction()
-    {
-        _aideIntroductionDepliee = !_aideIntroductionDepliee;
-        Notifier(nameof(AideIntroductionDepliee));
-    }
+    /// <summary>Déplie ou replie l'aide de l'introduction.</summary>
+    public void BasculerAideIntroduction() => AideIntroductionDepliee = !_aideIntroductionDepliee;
 
     /// <summary>Texte d'accompagnement du bouton « Reprendre de l'impôt sur le revenu » du module, avec l'année des revenus du millésime.</summary>
     public string TexteReprise => DefinitionsParcoursTaxeFonciere.TexteReprise.Replace(DefinitionsParcoursTaxeFonciere.MarqueurAnnee, _annee, StringComparison.Ordinal);
 
     /// <summary>Renvoi de fin de parcours : ce que le parcours ne demande pas, à saisir dans la vue experte.</summary>
     public string Renvoi => DefinitionsParcoursTaxeFonciere.Renvoi;
+
+    /// <summary>Renvoi en trois segments (J50) : texte, lien « la vue experte », texte ; remis bout à bout ils redonnent <see cref="Renvoi"/>.</summary>
+    public TexteAvecLiens SegmentsRenvoi { get; } = TexteAvecLiens.Decouper(DefinitionsParcoursTaxeFonciere.Renvoi, "la vue experte");
+
+    /// <summary>Destination du lien : la vue experte de la taxe foncière (sans onglets ; les zones repliées ou dépliées ne sont pas modifiées).</summary>
+    public DestinationRenvoi DestinationVueExperte { get; } = new(ModuleTaxeFonciere.IdentifiantTaxeFonciere, VueRenvoi.Experte);
 
     /// <summary>Message affiché quand la réponse à T1 est « non » ; vide sinon.</summary>
     public string MessageSansAvis => this[nameof(IdQuestionTaxeFonciere.T1)].Reponse == "non" ? DefinitionsParcoursTaxeFonciere.MessageSansAvis : string.Empty;

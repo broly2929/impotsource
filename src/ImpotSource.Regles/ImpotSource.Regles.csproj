@@ -27,6 +27,30 @@
     <EmbeddedResource Include="Millesimes\2025\rfr.json" LogicalName="ImpotSource.Regles.Millesimes.2025.rfr.json" />
     <EmbeddedResource Include="Millesimes\2025\reductions-credits.json" LogicalName="ImpotSource.Regles.Millesimes.2025.reductions-credits.json" />
     <EmbeddedResource Include="Millesimes\2025\pas.json" LogicalName="ImpotSource.Regles.Millesimes.2025.pas.json" />
+    <EmbeddedResource Include="Millesimes\2025\rattachement.json" LogicalName="ImpotSource.Regles.Millesimes.2025.rattachement.json" />
+    <EmbeddedResource Include="Millesimes\2025\recouvrement.json" LogicalName="ImpotSource.Regles.Millesimes.2025.recouvrement.json" />
+    <EmbeddedResource Include="Millesimes\2024\bareme.json" LogicalName="ImpotSource.Regles.Millesimes.2024.bareme.json" />
+    <EmbeddedResource Include="Millesimes\2024\quotient-familial.json" LogicalName="ImpotSource.Regles.Millesimes.2024.quotient-familial.json" />
+    <EmbeddedResource Include="Millesimes\2024\decote.json" LogicalName="ImpotSource.Regles.Millesimes.2024.decote.json" />
+    <EmbeddedResource Include="Millesimes\2024\cehr.json" LogicalName="ImpotSource.Regles.Millesimes.2024.cehr.json" />
+    <EmbeddedResource Include="Millesimes\2024\cdhr.json" LogicalName="ImpotSource.Regles.Millesimes.2024.cdhr.json" />
+    <EmbeddedResource Include="Millesimes\2024\abattements.json" LogicalName="ImpotSource.Regles.Millesimes.2024.abattements.json" />
+    <EmbeddedResource Include="Millesimes\2024\deductions.json" LogicalName="ImpotSource.Regles.Millesimes.2024.deductions.json" />
+    <EmbeddedResource Include="Millesimes\2024\rcm.json" LogicalName="ImpotSource.Regles.Millesimes.2024.rcm.json" />
+    <EmbeddedResource Include="Millesimes\2024\plus-values.json" LogicalName="ImpotSource.Regles.Millesimes.2024.plus-values.json" />
+    <EmbeddedResource Include="Millesimes\2024\foncier.json" LogicalName="ImpotSource.Regles.Millesimes.2024.foncier.json" />
+    <EmbeddedResource Include="Millesimes\2024\prelevements-sociaux.json" LogicalName="ImpotSource.Regles.Millesimes.2024.prelevements-sociaux.json" />
+    <EmbeddedResource Include="Millesimes\2024\lmnp.json" LogicalName="ImpotSource.Regles.Millesimes.2024.lmnp.json" />
+    <EmbeddedResource Include="Millesimes\2024\rfr.json" LogicalName="ImpotSource.Regles.Millesimes.2024.rfr.json" />
+    <EmbeddedResource Include="Millesimes\2024\reductions-credits.json" LogicalName="ImpotSource.Regles.Millesimes.2024.reductions-credits.json" />
+    <EmbeddedResource Include="Millesimes\2024\pas.json" LogicalName="ImpotSource.Regles.Millesimes.2024.pas.json" />
+    <EmbeddedResource Include="Millesimes\2024\rattachement.json" LogicalName="ImpotSource.Regles.Millesimes.2024.rattachement.json" />
+    <EmbeddedResource Include="Millesimes\2024\recouvrement.json" LogicalName="ImpotSource.Regles.Millesimes.2024.recouvrement.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- J36 : descripteurs de documents importables (registre figé par version, vide jusqu'en J37). -->
+    <EmbeddedResource Include="Documents\Descripteurs\*.json" LogicalName="ImpotSource.Regles.Documents.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

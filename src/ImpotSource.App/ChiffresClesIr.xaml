@@ -1,0 +1,28 @@
+<UserControl x:Class="ImpotSource.App.ChiffresClesIr"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="clr-namespace:ImpotSource.Presentation;assembly=ImpotSource.Presentation">
+    <!-- Chiffres clés de l'impôt (J45, C13) : impôt net, taux de prélèvement, puis montant remboursé ou à payer ; au plus 3 lignes, hors de tout défilement, en tête de la colonne de droite. DataContext : MainViewModel.
+         Même gabarit de lignes que le détail du résultat ; le message d'état (annoncé au lecteur d'écran) dit quoi faire tant que rien n'est calculé. -->
+    <Border BorderBrush="#C5CAD3" BorderThickness="1,0,0,1">
+        <StackPanel Margin="14,10">
+            <TextBlock Text="{x:Static p:Libelles.ChiffresClesTitre}" Style="{StaticResource TitreSection}" AutomationProperties.Name="{x:Static p:Libelles.ChiffresClesTitre}" />
+            <TextBlock AutomationProperties.LiveSetting="Polite" Text="{Binding MessageEtat}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,6" AutomationProperties.Name="{Binding MessageEtat}" />
+            <ItemsControl ItemsSource="{Binding LignesEnTete}"
+                          Visibility="{Binding EstCalcule, Converter={StaticResource BooleenVersVisibilite}}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{Binding Libelle}" TextWrapping="Wrap" Margin="0,0,8,0" />
+                            <TextBlock Grid.Column="1" Text="{Binding Affichage}" FontWeight="Bold" HorizontalAlignment="Right" TextAlignment="Right" />
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -1,0 +1,44 @@
+{
+  "FoyerFictif": true,
+  "Cas": "Avis d'impôt sur le revenu des revenus 2024 fictif (déficits de locations meublées et plafond d'épargne retraite reportables) importé dans le module Impôt sur le revenu",
+  "Source": "Avis fictif inventé (aucun avis réel, aucun contribuable réel) : un foyer d'un déclarant, célibataire. Les montants des déficits et du plafond sont inventés ; la mise en page est celle des avis des revenus 2025 (V178, non sourcé pour les revenus 2024). Valeurs attendues écrites à la main, avec un second calcul indépendant (D47).",
+  "References": [
+    "CGI art. 83, 3° (déduction forfaitaire de 10 %, minimum 509 €, plafond 14 555 €)",
+    "CGI art. 156, I, 1° bis (déficits des locations meublées non professionnelles reportables dix ans, imputés sur les bénéfices de la même catégorie, du plus ancien au plus récent) et art. 156 bis",
+    "CGI art. 163 quatervicies (versements d'épargne retraite déductibles dans la limite du plafond de l'année, case 6PS)",
+    "CGI art. 197, I-1 (barème) et I-4 a (décote : 897 − 45,25 % de l'impôt brut, célibataire)",
+    "CGI art. 1417, IV (le revenu fiscal de référence réintègre la déduction d'épargne retraite)",
+    "V176 (plafond de l'avis = 6PS), V177 (déficit de l'année Y = case 5G(A + Y − 2015)), V178 (mise en page des revenus 2024 supposée identique), D58"
+  ],
+  "Calcul": "Saisie à la main : 0DA 1980, 1AJ 30 000, 5NA 4 000, 6NS 2 000. Reports importés de l'avis : 5GA 1 000 (déficit de 2015), 5GD 1 500 (2018), 5GJ 500 (2024), 6PS 1 500. Salaires : 30 000 − 10 % (3 000) = 27 000. Location meublée : bénéfice 4 000, déficits imputés du plus ancien au plus récent : 1 000 + 1 500 + 500 = 3 000, reste 1 000. Revenu brut global : 27 000 + 1 000 = 28 000. Épargne retraite : versement 2 000 limité au plafond 6PS de 1 500, déduction 1 500. Revenu net imposable : 28 000 − 1 500 = 26 500. Droits : 11 % × (26 500 − 11 600) = 1 639. Décote : 897 − 45,25 % × 1 639 = 155,35 -> 155 (1 639 < 1 982). Impôt net : 1 639 − 155 = 1 484. RFR : 26 500 + 1 500 (épargne retraite réintégrée) = 28 000.",
+  "SecondCalcul": "Second calcul indépendant par le développeur, le 2026-12-08, hors du moteur et des modules (arithmétique décimale en script, arrondi au demi supérieur, paramètres du millésime lus dans les fichiers publiés de Regles, aucune réutilisation du code du moteur) : déduction 3 000, salaires nets 27 000, bénéfice après déficits 1 000, revenu brut global 28 000, déduction d'épargne retraite 1 500, revenu net imposable 26 500, droits 1 639, décote 155, impôt net 1 484, RFR 28 000 ; identique au calcul à la main et au résultat du module.",
+  "Foyer": { "0DA": "1980", "1AJ": "30000", "5NA": "4000", "6NS": "2000" },
+  "Avis": {
+    "Annee": 2024,
+    "Rfr": "31 500",
+    "Deficits": [
+      { "Annee": 2015, "Montant": "1 000" },
+      { "Annee": 2018, "Montant": "1 500" },
+      { "Annee": 2024, "Montant": "500" }
+    ],
+    "UnSeulDeclarant": true,
+    "PlafondTotal": "1 800",
+    "PlafondNonUtilise": ["300", "400", "300"],
+    "PlafondSurLesRevenus": "500",
+    "PlafondCotisations": "1 500"
+  },
+  "Import": { "5GA": "1000", "5GD": "1500", "5GJ": "500", "6PS": "1500" },
+  "Attendu": {
+    "Lignes": {
+      "RevenuBrutGlobal": 28000,
+      "ResultatLmnp": 1000,
+      "RevenuNetImposable": 26500,
+      "DroitsSimples": 1639,
+      "Decote": 155,
+      "ImpotNet": 1484,
+      "Rfr": 28000
+    },
+    "ImpotNet": 1484,
+    "Rfr": 28000
+  }
+}

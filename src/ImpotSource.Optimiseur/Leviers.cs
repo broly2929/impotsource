@@ -13,7 +13,8 @@ internal sealed record Composants(RevenusPersonne Declarant1, RevenusPersonne? D
 
     /// <summary>Reconstruit un foyer (validé par le constructeur de <see cref="Foyer"/>) à partir du foyer saisi et de ces parties.</summary>
     internal Foyer VersFoyer(Foyer saisi) => new(
-        saisi.Situation, Declarant1, Declarant2, saisi.PersonnesACharge, saisi.Charges, Capitaux, saisi.PlusValues, Fonciers, saisi.ReductionsCredits, saisi.PrelevementSource);
+        saisi.Situation, Declarant1, Declarant2, saisi.PersonnesACharge, saisi.Charges, Capitaux, saisi.PlusValues, Fonciers, saisi.ReductionsCredits, saisi.PrelevementSource,
+        enfantsRattaches: saisi.EnfantsRattaches);
 }
 
 /// <summary>Un choix possible d'un levier : code de l'identifiant, libellé neutre, transformation des parties du foyer.</summary>

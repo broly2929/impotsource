@@ -30,7 +30,7 @@ public class TaxeFonciereAppTests
         {
             var attrs = m.Groups["attrs"].Value;
             var action = attrs.Contains("Click=\"", StringComparison.Ordinal) || attrs.Contains("Command=\"", StringComparison.Ordinal)
-                || (m.Groups["type"].Value == "ToggleButton" && attrs.Contains("IsChecked=\"{Binding", StringComparison.Ordinal));
+                || (m.Groups["type"].Value == "ToggleButton" && (attrs.Contains("IsChecked=\"{Binding", StringComparison.Ordinal) || NomCiteParUnTexte(xaml, attrs)));
             if (!action)
             {
                 var ligne = xaml.AsSpan(0, m.Index).Count('\n') + 1;
@@ -39,6 +39,13 @@ public class TaxeFonciereAppTests
         }
 
         return fautifs;
+    }
+
+    /// <summary>J49 : un ToggleButton « ? » sans Click ni liaison IsChecked agit par son nom (<c>x:Name</c>) cité par un <c>ElementName=</c> (le texte d'aide se déplie sous le champ).</summary>
+    private static bool NomCiteParUnTexte(string xaml, string attrs)
+    {
+        var nom = Regex.Match(attrs, @"\bx:Name=""(?<nom>\w+)""", RegexOptions.CultureInvariant);
+        return nom.Success && Regex.IsMatch(xaml, @"ElementName=" + Regex.Escape(nom.Groups["nom"].Value) + @"\b", RegexOptions.CultureInvariant);
     }
 
     [Fact]
@@ -69,6 +76,9 @@ public class TaxeFonciereAppTests
         Assert.Single(BoutonsFautifs("<Window>\n<Button Content=\"Fermer\" IsCancel=\"True\" />"));
         Assert.Equal(2, BoutonsFautifs("<Button Content=\"A\" IsDefault=\"True\"></Button><Button Content=\"B\"/>").Count);
         Assert.Single(BoutonsFautifs("<ToggleButton Content=\"?\" />"));
+        Assert.Single(BoutonsFautifs("<ToggleButton x:Name=\"A1\" Style=\"{StaticResource BoutonAideChamp}\" />"));
+        Assert.Empty(BoutonsFautifs("<ToggleButton x:Name=\"A1\" Style=\"{StaticResource BoutonAideChamp}\" /><TextBlock Visibility=\"{Binding IsChecked, ElementName=A1}\" />"));
+        Assert.Single(BoutonsFautifs("<ToggleButton x:Name=\"A1\" /><TextBlock Visibility=\"{Binding IsChecked, ElementName=A12}\" />"));
         Assert.Equal(3, BoutonsFautifs("<Button>\n</Button>\n<Button Content=\"x\">").Select(f => f.Ligne).Max());
         Assert.Empty(BoutonsFautifs("<Button Click=\"SurX\" /><Button Command=\"{Binding C}\" /><ToggleButton IsChecked=\"{Binding Ouvert}\" /><ToggleButton Click=\"SurY\" />"));
         Assert.Empty(BoutonsFautifs("<Button.Style><Style /></Button.Style><ButtonBar />"));
@@ -78,7 +88,7 @@ public class TaxeFonciereAppTests
     private static readonly Regex Saisie = new(@"<(TextBox|ComboBox|CheckBox)(?=[\s/>])[^>]*>", RegexOptions.CultureInvariant);
 
     [Fact]
-    public void Chaque_champ_a_une_infobulle_un_texte_d_aide_lies_et_un_bouton_point_d_interrogation_qui_ouvre_la_fenetre()
+    public void Chaque_champ_a_une_infobulle_un_texte_d_aide_lies_et_un_bouton_point_d_interrogation_qui_deplie_l_aide_sous_le_champ()
     {
         var xaml = Vue();
         var champs = Saisie.Matches(xaml);
@@ -91,21 +101,29 @@ public class TaxeFonciereAppTests
             Assert.Contains("AutomationProperties.HelpText=\"{Binding Aide}\"", c.Value, StringComparison.Ordinal);
         }
 
-        var points = Bouton.Matches(xaml).Where(b => b.Groups["attrs"].Value.Contains("Content=\"?\"", StringComparison.Ordinal)).ToList();
+        // J49 : plus aucun « ? » n'ouvre de fenêtre ; chacun est un ToggleButton du style commun, sans Click, nommé, dont le texte d'aide (AideChampsTaxeFonciere) se déplie sous le champ.
+        var points = Regex.Matches(xaml, @"<ToggleButton(?=[\s/>])[^>]*>", RegexOptions.CultureInvariant).ToList();
         Assert.Equal(champs.Count, points.Count);
-        Assert.Empty(Regex.Matches(xaml, "<ToggleButton", RegexOptions.CultureInvariant));
+        Assert.DoesNotContain(Bouton.Matches(xaml), b => b.Groups["type"].Value == "Button" && b.Groups["attrs"].Value.Contains("Content=\"?\"", StringComparison.Ordinal));
         foreach (var p in points)
         {
-            Assert.Contains("Click=\"SurAide\"", p.Value, StringComparison.Ordinal);
+            Assert.DoesNotContain("Click=", p.Value, StringComparison.Ordinal);
+            Assert.DoesNotContain("Content=", p.Value, StringComparison.Ordinal);
             Assert.Contains("AutomationProperties.Name=\"{Binding NomAide}\"", p.Value, StringComparison.Ordinal);
             Assert.Contains("ToolTip=\"{Binding Aide}\"", p.Value, StringComparison.Ordinal);
-            Assert.Contains("Style=\"{StaticResource BoutonAide}\"", p.Value, StringComparison.Ordinal);
+            Assert.Contains("Style=\"{StaticResource BoutonAideChamp}\"", p.Value, StringComparison.Ordinal);
+            var nom = Regex.Match(p.Value, @"x:Name=""(?<nom>\w+)""", RegexOptions.CultureInvariant).Groups["nom"].Value;
+            Assert.NotEqual(string.Empty, nom);
+            Assert.Single(Regex.Matches(xaml, @"Visibility=""\{Binding IsChecked, ElementName=" + nom + @", Converter=\{StaticResource BooleenVersVisibilite\}\}""", RegexOptions.CultureInvariant));
         }
 
+        Assert.Equal(champs.Count, Regex.Matches(xaml, @"<TextBlock Text=""\{Binding Aide\}"" Style=""\{StaticResource TexteAide\}""", RegexOptions.CultureInvariant).Count);
+        Assert.DoesNotContain("<Style x:Key=\"BoutonAide\"", xaml, StringComparison.Ordinal);
+
         var code = Source("VueModuleTaxeFonciere.xaml.cs");
-        Assert.Matches(@"void SurAide\(", code);
-        Assert.Contains("IChampAvecAide", code, StringComparison.Ordinal);
-        Assert.Contains("SelectionnerAide(", code, StringComparison.Ordinal);
+        Assert.DoesNotMatch(@"void SurAide\(", code);
+        Assert.DoesNotContain("IChampAvecAide", code, StringComparison.Ordinal);
+        Assert.Contains("SelectionnerAide(null)", code, StringComparison.Ordinal);
         Assert.Contains("OuvertureAide", code, StringComparison.Ordinal);
         Assert.Contains(".Ouvrir()", code, StringComparison.Ordinal);
         Assert.Contains("Owner", code, StringComparison.Ordinal);

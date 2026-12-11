@@ -6,7 +6,7 @@ namespace ImpotSource.Presentation.Tests.Import.Empreinte;
 /// <summary>
 /// Test de propriété de l'anonymisation (D34) : des milliers de lignes aléatoires (graine fixe) mêlant lettres ASCII et accentuées, autres écritures, chiffres de catégories Unicode
 /// diverses, ponctuation, espaces spéciales, émojis, paires de substitution, substituts isolés, caractères de contrôle et codes de case réels. Dans chaque sortie, chaque mot est « X » ou un
-/// élément du vocabulaire admis, chaque chiffre est « 9 » ou appartient à un code de case admis, et aucun caractère n'est hors de l'ensemble admis (hors « ? » et « {U+XXXX} »).
+/// élément du vocabulaire admis, aucun chiffre ne subsiste hors d'un code de case admis (les nombres sont le jeton « {N} »), et aucun caractère n'est hors de l'ensemble admis (hors « ? » et « {U+XXXX} »).
 /// </summary>
 public class AnonymiseurProprieteTests
 {
@@ -197,6 +197,9 @@ public class AnonymiseurProprieteTests
         Assert.NotEmpty(ControleSortie.Violations("12"));
         Assert.NotEmpty(ControleSortie.Violations("[x]"));
         Assert.NotEmpty(ControleSortie.Violations("©"));
-        Assert.Empty(ControleSortie.Violations("1AJ Salaires X 99 ? {U+00A0} 9X9"));
+        Assert.NotEmpty(ControleSortie.Violations("9"));
+        Assert.NotEmpty(ControleSortie.Violations("X9"));
+        Assert.NotEmpty(ControleSortie.Violations("1AJ 99"));
+        Assert.Empty(ControleSortie.Violations("1AJ Salaires X {N},{N} ? {U+00A0} ({N}) €"));
     }
 }

@@ -5,6 +5,7 @@ Outil de développement, hors de la solution livrée et exclu de la CI (voir REA
 
 Usage :
     python3 -I tools/simulateur/simulateur.py interroger tools/simulateur/foyers/types.json [--cas T01 ...] [--sortie DOSSIER] [--remplacer]
+    python3 -I tools/simulateur/simulateur.py interroger tools/simulateur/foyers/millesime-2024.json --millesime 2024 --prefixe simulateur-j52- --campagne "campagne J52, …"
     python3 -I tools/simulateur/simulateur.py requete tools/simulateur/foyers/types.json --cas T01   (affiche la requête, sans réseau)
 
 Politesse réseau : une requête à la fois, au moins 2 s entre deux requêtes, arrêt au premier code HTTP différent de 200.
@@ -23,10 +24,29 @@ import urllib.request
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-URL_CALCUL = "https://simulateur-ir-ifi.impots.gouv.fr/cgi-bin/calc-2026.cgi"
-URL_FORMULAIRE = "https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm"
-URL_FICHE_TAUX = "https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/taux/taux_pas.php"
-MILLESIME = "revenus 2025 / imposition 2026"
+# Paramètres par millésime des revenus (clé : année des revenus). 2025 est le comportement historique, inchangé.
+MILLESIMES = {
+    2025: {
+        "url_calcul": "https://simulateur-ir-ifi.impots.gouv.fr/cgi-bin/calc-2026.cgi",
+        "url_formulaire": "https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/complet/index.htm",
+        "url_fiche_taux": "https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/taux/taux_pas.php",
+        "millesime": "revenus 2025 / imposition 2026",
+        "titre": "Calcul de l'impôt 2026 sur les revenus 2025, modèle complet",
+        "sortie": "2025",
+    },
+    2024: {
+        "url_calcul": "https://simulateur-ir-ifi.impots.gouv.fr/cgi-bin/calc-2025.cgi",
+        "url_formulaire": "https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2025/complet/index.htm",
+        "url_fiche_taux": "https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2025/taux/taux_pas.php",
+        "millesime": "revenus 2024 / imposition 2025",
+        "titre": "Calcul de l'impôt 2025 sur les revenus 2024",
+        "sortie": "2024",
+    },
+}
+URL_CALCUL = MILLESIMES[2025]["url_calcul"]
+URL_FORMULAIRE = MILLESIMES[2025]["url_formulaire"]
+URL_FICHE_TAUX = MILLESIMES[2025]["url_fiche_taux"]
+MILLESIME = MILLESIMES[2025]["millesime"]
 INTERVALLE_MINIMAL_S = 2.0
 VERSION = "1.0"
 AGENT = f"ImpotSource-simulateur-golden/{VERSION} (outil de test, foyers fictifs)"
@@ -110,7 +130,8 @@ def saisie_lisible(saisie):
 
 
 class Client:
-    def __init__(self):
+    def __init__(self, url_calcul=URL_CALCUL):
+        self.url_calcul = url_calcul
         self.derniere = None
 
     def poster(self, donnees):
@@ -118,7 +139,7 @@ class Client:
             attente = INTERVALLE_MINIMAL_S - (time.monotonic() - self.derniere)
             if attente > 0:
                 time.sleep(attente)
-        requete = urllib.request.Request(URL_CALCUL, data=donnees.encode("ascii"), method="POST", headers={"User-Agent": AGENT})
+        requete = urllib.request.Request(self.url_calcul, data=donnees.encode("ascii"), method="POST", headers={"User-Agent": AGENT})
         try:
             with urllib.request.urlopen(requete, timeout=60) as reponse:
                 statut = reponse.status
@@ -186,7 +207,8 @@ def json_nombre(d):
     return int(d) if d == d.to_integral_value() else float(str(d))
 
 
-def golden(foyer, origine, valeurs, libelles, refus, messages, marques, date, campagne=CAMPAGNE_DEFAUT):
+def golden(foyer, origine, valeurs, libelles, refus, messages, marques, date, campagne=CAMPAGNE_DEFAUT, millesime=2025):
+    cfg = MILLESIMES[millesime]
     saisie = foyer["Saisie"]
     cas = foyer["Cas"]
     if refus:
@@ -195,13 +217,13 @@ def golden(foyer, origine, valeurs, libelles, refus, messages, marques, date, ca
         cles = ["NBPT", "RNICOL", "IDRS2", "IAVIM", "IINETIR", "REVKIRE", "RASTXFOYER"]
         resultats = ", ".join(f"{k} {json_nombre(valeurs[k])}" for k in cles if k in valeurs)
     source = (
-        f"Simulateur officiel « Calcul de l'impôt 2026 sur les revenus 2025, modèle complet », {URL_FORMULAIRE} "
-        f"(requête {URL_CALCUL} ; fiche de calcul du taux : {URL_FICHE_TAUX}), consulté le {date} : saisie : {saisie_lisible(saisie)} ; "
+        f"Simulateur officiel « {cfg['titre']} », {cfg['url_formulaire']} "
+        f"(requête {cfg['url_calcul']} ; fiche de calcul du taux : {cfg['url_fiche_taux']}), consulté le {date} : saisie : {saisie_lisible(saisie)} ; "
         f"résultats : {resultats} (cas {cas}, {campagne})"
     )
     sortie = {
         "FoyerFictif": True,
-        "Millesime": MILLESIME,
+        "Millesime": cfg["millesime"],
         "Cas": cas,
         "Campagne": identifiant_campagne(campagne),
         "Categorie": foyer["Categorie"],
@@ -244,10 +266,11 @@ def interroger(args):
     identifiant_campagne(args.campagne)
     if not re.fullmatch(r"simulateur-[a-z0-9]+-", args.prefixe):
         raise ErreurOutil(f"préfixe invalide (attendu « simulateur-<campagne>- ») : {args.prefixe!r}")
-    sortie = Path(args.sortie)
+    cfg = MILLESIMES[args.millesime]
+    sortie = Path(args.sortie) if args.sortie else RACINE / "tests" / "ImpotSource.Core.Tests" / "Golden" / cfg["sortie"]
     if not sortie.is_dir():
         raise ErreurOutil(f"dossier de sortie introuvable : {sortie}")
-    client = Client()
+    client = Client(cfg["url_calcul"])
     total = 0
     for fichier in args.fichiers:
         _, foyers = lire_foyers(fichier)
@@ -265,7 +288,7 @@ def interroger(args):
                 raise ErreurOutil(f"{foyer['Cas']} : refus inattendu du simulateur : {refus}")
             if not refus and "NBPT" not in valeurs:
                 raise ErreurOutil(f"{foyer['Cas']} : page de résultat sans nombre de parts (NBPT)")
-            contenu = golden(foyer, origine, valeurs, libelles, refus, messages, marques, date, args.campagne)
+            contenu = golden(foyer, origine, valeurs, libelles, refus, messages, marques, date, args.campagne, args.millesime)
             with open(cible, "w", encoding="utf-8", newline="\n") as f:
                 json.dump(contenu, f, ensure_ascii=False, indent=2)
                 f.write("\n")
@@ -289,7 +312,8 @@ def main():
     i = sp.add_parser("interroger", help="interroge le simulateur et écrit les golden")
     i.add_argument("fichiers", nargs="+")
     i.add_argument("--cas", nargs="*")
-    i.add_argument("--sortie", default=str(SORTIE_DEFAUT))
+    i.add_argument("--millesime", type=int, choices=sorted(MILLESIMES), default=2025, help="année des revenus (2025 par défaut ; 2024 : simulateur calc-2025)")
+    i.add_argument("--sortie", default=None, help="dossier de sortie (défaut : Golden/<millésime> des tests du Core)")
     i.add_argument("--date", help="date de consultation (AAAA-MM-JJ), par défaut la date du jour")
     i.add_argument("--prefixe", default=PREFIXE_DEFAUT, help=f"préfixe des fichiers golden (défaut {PREFIXE_DEFAUT})")
     i.add_argument("--campagne", default=CAMPAGNE_DEFAUT, help=f"mention de campagne portée par la source du golden (défaut « {CAMPAGNE_DEFAUT} »)")

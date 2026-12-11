@@ -33,6 +33,12 @@ public sealed record ResultatParts(
 /// <summary>Nombre de parts de quotient familial (CGI art. 194 et 195). Fonction pure.</summary>
 public static class Parts
 {
+    private const string ReferenceRattache =
+        "CGI art. 6-3, 194 et 196 ; BOFiP BOI-IR-LIQ-10-10-10-20-20140502 § 160 ; brochure pratique IR 2026, « Situation du foyer » p. 81 et 83 (05-situation_foyer_75a84.pdf), « Calcul de l'impôt » p. 369 et 380 (21-calcul_impot_369a382.pdf) ; simulateur officiel, cas R05 et R06 (J51)";
+
+    private const string ReferenceCaseW =
+        "CGI art. 195, 1 et 5 ; brochure pratique IR 2026, « Situation du foyer » p. 79 ; simulateur officiel, cas W1b, W2b, W4b (V221)";
+
     public static ResultatParts Calculer(SituationFoyer situation, ParametresQuotientFamilial parametres)
     {
         ArgumentNullException.ThrowIfNull(situation);
@@ -41,12 +47,15 @@ public static class Parts
         var marie = situation.Situation == SituationFamiliale.Marie;
         var parametreBase = marie ? parametres.PartsMarieOuPacse : parametres.PartsCelibataireDivorceVeuf;
         var partsBase = parametreBase.Valeur;
-        var enfants = situation.EnfantsExclusifs + situation.EnfantsResidenceAlternee;
+        var rattaches = situation.EnfantsMajeursRattaches;
+        var enfants = situation.EnfantsExclusifs + rattaches + situation.EnfantsResidenceAlternee;
         var natureEnfant = situation.CaseT ? NaturePlafond.ParentIsole : NaturePlafond.Generale;
         var coefRa = parametres.CoefficientResidenceAlternee;
         var majorations = new List<Majoration>();
+        var neutralisationW = false;
 
-        // Rang de chaque enfant : les enfants à charge exclusive d'abord, puis ceux en résidence alternée (CGI art. 194 I).
+        // Rang de chaque enfant : les enfants à charge exclusive d'abord, puis les enfants majeurs rattachés (case J : comme un enfant à charge, BOFiP
+        // BOI-IR-LIQ-10-10-10-20-20140502 § 160 ; brochure IR 2026 SF p. 81, 83 ; simulateur, cas R05 et R06), puis ceux en résidence alternée (CGI art. 194 I).
         for (var rang = 1; rang <= enfants; rang++)
         {
             var parametreRang = rang <= 2 ? parametres.MajorationEnfantRang1Et2 : parametres.MajorationEnfantRang3EtPlus;
@@ -54,6 +63,11 @@ public static class Parts
             {
                 majorations.Add(new Majoration(
                     Texte($"Enfant à charge exclusive, rang {rang}"), parametreRang.Valeur, natureEnfant, parametreRang.Source.Reference));
+            }
+            else if (rang <= situation.EnfantsExclusifs + rattaches)
+            {
+                majorations.Add(new Majoration(
+                    Texte($"Enfant majeur rattaché, rang {rang}"), parametreRang.Valeur, natureEnfant, parametreRang.Source.Reference + " ; " + ReferenceRattache));
             }
             else
             {
@@ -85,7 +99,7 @@ public static class Parts
 
         if (situation.CaseT)
         {
-            var seulEnResidenceAlternee = situation.EnfantsExclusifs == 0 && situation.EnfantsResidenceAlternee == 1;
+            var seulEnResidenceAlternee = situation.EnfantsExclusifs == 0 && rattaches == 0 && situation.EnfantsResidenceAlternee == 1;
             var t = seulEnResidenceAlternee ? parametres.MajorationCaseTResidenceAlterneeSeule : parametres.MajorationCaseT;
             majorations.Add(new Majoration("Majoration du parent isolé (case T)", t.Valeur, NaturePlafond.ParentIsole, t.Source.Reference));
         }
@@ -116,8 +130,15 @@ public static class Parts
                     "Conjoint ancien combattant de plus de 74 ans (art. 195-6)", demiPart195.Valeur, NaturePlafond.InvaliditeAncienCombattant, demiPart195.Source.Reference));
             }
         }
+        else if (decl == ConditionPersonnelle.AncienCombattant && enfants > 0)
+        {
+            // Art. 195-1 f : la demi-part est réservée aux personnes seules sans enfant à charge (F, H) ni rattaché (J) ; le foyer reste accepté, la case W est sans effet.
+            // Un rattaché marié (case N) ne compte pas ici : le simulateur accorde la demi-part (V225, divergence avec le BOFiP § 420 consignée en D61).
+            neutralisationW = true;
+        }
         else if (decl != ConditionPersonnelle.Aucune)
         {
+            // Rattaché N seul : demi-part accordée comme le simulateur (W3b), divergence BOFiP § 420 : V225, D61 amendement J52.
             // Une seule demi-part même si plusieurs cas sont réunis (art. 195-1) ; nature la plus favorable lorsque la case L est aussi cochée
             // (NON SOURCÉ : choix à confirmer au simulateur officiel en J8, voir D13).
             var libelle = decl == ConditionPersonnelle.Invalidite
@@ -133,6 +154,12 @@ public static class Parts
         var total = partsBase + majorations.Sum(m => m.Parts);
         var trace = new List<LigneTrace> { new("Parts de base", 0m, 0m, partsBase, parametreBase.Source.Reference) };
         trace.AddRange(majorations.Select(m => new LigneTrace(m.Libelle, 0m, 0m, m.Parts, m.Reference)));
+        if (neutralisationW)
+        {
+            trace.Add(new LigneTrace(
+                "Ancien combattant (art. 195-1 f) : demi-part non applicable avec un enfant à charge ou rattaché", 0m, 0m, 0m, ReferenceCaseW));
+        }
+
         trace.Add(new LigneTrace(
             "Nombre de parts du foyer", 0m, 0m, total, parametreBase.Source.Reference + " ; " + demiPart195.Source.Reference));
         return new ResultatParts(total, partsBase, majorations, trace);

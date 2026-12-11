@@ -1,0 +1,498 @@
+{
+  "FoyerFictif": true,
+  "Descripteur": "liasse-2033-2026",
+  "Version": 1,
+  "Millesime": 2025,
+  "Source": "PDF fictif de 2 pages généré en mémoire par LiasseFictive.Pdf() (foyer fictif du guide G4, aucun montant réel ; mise en page constatée sur l'empreinte d'un document, aucun texte recopié)",
+  "Valeurs": [
+    {
+      "Poste": "b-210",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-214",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-218",
+      "Champ": null,
+      "Valeur": 7200,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-222",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-224",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-226",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-230",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-232",
+      "Champ": null,
+      "Valeur": 7200,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-234",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-236",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-238",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-240",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-242",
+      "Champ": null,
+      "Valeur": 920,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-244",
+      "Champ": null,
+      "Valeur": 700,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-250",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-252",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-254",
+      "Champ": null,
+      "Valeur": 1440,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-256",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-262",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-264",
+      "Champ": null,
+      "Valeur": 3060,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-270",
+      "Champ": null,
+      "Valeur": 4140,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-280",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-290",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-294",
+      "Champ": null,
+      "Valeur": 900,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-300",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-306",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 1
+    },
+    {
+      "Poste": "b-310",
+      "Champ": null,
+      "Valeur": 3240,
+      "Confiance": "AVerifier",
+      "Page": 1
+    },
+    {
+      "Poste": "c-420",
+      "Champ": "lmnp.terrain.valeurOrigine",
+      "Valeur": 18000,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-430",
+      "Champ": "lmnp.construction.valeurOrigine",
+      "Valeur": 72000,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-422",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-424",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-426",
+      "Champ": null,
+      "Valeur": 18000,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-432",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-434",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-436",
+      "Champ": null,
+      "Valeur": 72000,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-495",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-497",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-500",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-502",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-510",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-512",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-520",
+      "Champ": null,
+      "Valeur": 3960,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-522",
+      "Champ": "lmnp.construction.dotationAnneePleine",
+      "Valeur": 1440,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-524",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-526",
+      "Champ": null,
+      "Valeur": 5400,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-530",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-532",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-540",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "AVerifier",
+      "Page": 2
+    },
+    {
+      "Poste": "c-542",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "AVerifier",
+      "Page": 2
+    },
+    {
+      "Poste": "c-550",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-552",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-560",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-562",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-570",
+      "Champ": "lmnp.bien.cumulComptable",
+      "Valeur": 3960,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-572",
+      "Champ": null,
+      "Valeur": 1440,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-574",
+      "Champ": null,
+      "Valeur": 0,
+      "Confiance": "Lu",
+      "Page": 2
+    },
+    {
+      "Poste": "c-576",
+      "Champ": null,
+      "Valeur": 5400,
+      "Confiance": "Lu",
+      "Page": 2
+    }
+  ],
+  "Controles": [
+    {
+      "Id": "b-232-somme",
+      "Evaluable": true,
+      "Reussi": true,
+      "SommeTermes": 7200,
+      "Tolerance": 4,
+      "Informatif": false
+    },
+    {
+      "Id": "b-264-somme",
+      "Evaluable": true,
+      "Reussi": true,
+      "SommeTermes": 3060,
+      "Tolerance": 6,
+      "Informatif": false
+    },
+    {
+      "Id": "b-270-difference",
+      "Evaluable": true,
+      "Reussi": true,
+      "SommeTermes": 4140,
+      "Tolerance": 1,
+      "Informatif": false
+    },
+    {
+      "Id": "b-310-resultat",
+      "Evaluable": true,
+      "Reussi": true,
+      "SommeTermes": 3240,
+      "Tolerance": 4,
+      "Informatif": false
+    },
+    {
+      "Id": "c-570-somme",
+      "Evaluable": true,
+      "Reussi": true,
+      "SommeTermes": 3960,
+      "Tolerance": 4,
+      "Informatif": false
+    },
+    {
+      "Id": "c-572-somme",
+      "Evaluable": true,
+      "Reussi": true,
+      "SommeTermes": 1440,
+      "Tolerance": 4,
+      "Informatif": false
+    },
+    {
+      "Id": "c-576-mouvement",
+      "Evaluable": true,
+      "Reussi": true,
+      "SommeTermes": 5400,
+      "Tolerance": 2,
+      "Informatif": false
+    },
+    {
+      "Id": "c-526-mouvement",
+      "Evaluable": true,
+      "Reussi": true,
+      "SommeTermes": 5400,
+      "Tolerance": 2,
+      "Informatif": false
+    },
+    {
+      "Id": "c-426-mouvement",
+      "Evaluable": true,
+      "Reussi": true,
+      "SommeTermes": 18000,
+      "Tolerance": 2,
+      "Informatif": false
+    },
+    {
+      "Id": "c-436-mouvement",
+      "Evaluable": true,
+      "Reussi": true,
+      "SommeTermes": 72000,
+      "Tolerance": 2,
+      "Informatif": false
+    },
+    {
+      "Id": "c-572-egal-b-254",
+      "Evaluable": true,
+      "Reussi": true,
+      "SommeTermes": 1440,
+      "Tolerance": 1,
+      "Informatif": true
+    }
+  ]
+}

@@ -63,7 +63,7 @@ public class ModuleLmnpMentionsTests
         var notifications = new List<string>();
         m.PropertyChanged += (_, e) => notifications.Add(e.PropertyName ?? string.Empty);
         b.DateCession.Texte = "15/03/2025";
-        Assert.Contains("Bien cédé : le résultat de cession des meubles et autres éléments de l'actif (BIC, BOI-BIC-CHAMP-40-20-20260819 § 280)", m.MentionCessionHorsPerimetre, StringComparison.Ordinal);
+        Assert.Contains("Logement cédé : le résultat de cession des meubles et autres éléments de l'actif (BIC, BOI-BIC-CHAMP-40-20-20260819 § 280)", m.MentionCessionHorsPerimetre, StringComparison.Ordinal);
         Assert.Contains("la plus-value immobilière ne sont pas calculés par le module", m.MentionCessionHorsPerimetre, StringComparison.Ordinal);
         Assert.Contains("la dotation de l'exercice est arrêtée à la date de cession", m.MentionCessionHorsPerimetre, StringComparison.Ordinal);
         Assert.Contains(nameof(ModuleLmnp.MentionCessionHorsPerimetre), notifications);

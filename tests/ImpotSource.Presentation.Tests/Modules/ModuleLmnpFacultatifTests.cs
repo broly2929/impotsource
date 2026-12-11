@@ -36,12 +36,12 @@ public class ModuleLmnpFacultatifTests
         var module = OutilsLmnp.Nouveau();
         var bien = module.AjouterBien();
         var immo = bien.AjouterImmobilisation();
-        Assert.Equal("Libellé du bien", bien.Libelle.LibelleAffiche);
+        Assert.Equal("Libellé du logement", bien.Libelle.LibelleAffiche);
         Assert.Equal("Loyers de l'année", bien.Loyers.LibelleAffiche);
         Assert.Equal("Date d'acquisition (facultatif)", bien.DateAcquisition.LibelleAffiche);
         Assert.Equal("Date de sortie (facultatif)", immo.Sortie.LibelleAffiche);
         Assert.Equal("Date de mise en service", immo.MiseEnService.LibelleAffiche);
-        Assert.Equal("Libellé du bien", bien.Libelle.Libelle);
+        Assert.Equal("Libellé du logement", bien.Libelle.Libelle);
     }
 
     [Fact]

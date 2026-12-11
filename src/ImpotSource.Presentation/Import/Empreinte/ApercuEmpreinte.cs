@@ -4,7 +4,7 @@ using System.ComponentModel;
 namespace ImpotSource.Presentation.Import.Empreinte;
 
 /// <summary>
-/// Aperçu de l'empreinte anonymisée d'un PDF de déclaration (D34) : texte en <b>lecture seule</b>, avertissement à relire, et deux actions, <see cref="Copier"/> et
+/// Aperçu de l'empreinte anonymisée d'un PDF (D34, D54) : texte en <b>lecture seule</b>, avertissement à relire, et deux actions, <see cref="Copier"/> et
 /// <see cref="Enregistrer"/>, qui ne font rien d'autre que ce que leur nom indique (rien n'est écrit ni copié sans elles). Les méthodes sont appelables depuis le code-behind d'App
 /// (pas d'<c>ICommand</c> : <c>System.Windows.Input</c> est interdit dans Presentation). Le résultat de la dernière action réussie est dans <see cref="Statut"/>.
 /// </summary>
@@ -12,9 +12,10 @@ public sealed class ApercuEmpreinte : INotifyPropertyChanged
 {
     /// <summary>Avertissement affiché en tête de l'aperçu.</summary>
     public const string TexteAvertissement =
-        "Relisez et retouchez cette empreinte avant de la transmettre : aucune donnée personnelle ne doit rester (nom, adresse, numéro fiscal, montant…). "
+        "Relisez et retouchez cette empreinte de document avant de la transmettre : aucune donnée personnelle ne doit rester (nom, adresse, numéro fiscal, IBAN, date…). Les nombres sont remplacés par {N} et les codes numériques de la liasse sont masqués. "
         + "Restent visibles par construction : la situation de famille et les réponses oui/non (invalidité, parent isolé, résidence alternée), les lettres isolées conservées (possibles initiales), "
-        + "le nombre de chiffres de chaque montant, la largeur d'un texte masqué (déductible des positions [x]) et tout nom identique à un mot admis (par exemple le nom « Parent »). "
+        + "la largeur d'un nombre ou d'un texte masqué (déductible des positions [x]) et tout nom identique à un mot admis (par exemple le nom « Parent »). "
+        + "Le bloc « Polices » (fin de l'empreinte) décrit les polices par alias, sans glyphe ni nom de police : le nombre de glyphes distincts non résolus et le nombre de leurs noms en sont les seules valeurs variables ; aucun nom de glyphe n'y est écrit. "
         + "Copier peut laisser l'empreinte dans l'historique ou la synchronisation du presse-papiers Windows : préférez Enregistrer.";
 
     /// <summary>Statut après une copie réussie.</summary>
@@ -39,7 +40,7 @@ public sealed class ApercuEmpreinte : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Empreinte anonymisée complète (format 1), en lecture seule.</summary>
+    /// <summary>Empreinte anonymisée complète (format 5), en lecture seule.</summary>
     public string Texte { get; }
 
     /// <summary>Invitation à relire l'empreinte avant de la transmettre.</summary>

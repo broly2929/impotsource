@@ -143,24 +143,39 @@ public sealed class ParcoursLmnp : ParcoursBase
     /// <summary>Aide de l'introduction.</summary>
     public string AideIntroduction => TextesParcoursLmnp.AideIntroduction;
 
-    /// <summary>Vrai si l'aide de l'introduction est dépliée (état de session de l'écran, jamais enregistré).</summary>
-    public bool AideIntroductionDepliee => _aideIntroductionDepliee;
+    /// <summary>Vrai si l'aide de l'introduction est dépliée (état de session de l'écran, jamais enregistré) ; modifiable : le bouton « ? » (ToggleButton) y est lié en TwoWay, la notification n'a lieu qu'au changement (J49).</summary>
+    public bool AideIntroductionDepliee
+    {
+        get => _aideIntroductionDepliee;
+        set
+        {
+            if (_aideIntroductionDepliee == value)
+            {
+                return;
+            }
+
+            _aideIntroductionDepliee = value;
+            Notifier(nameof(AideIntroductionDepliee));
+        }
+    }
 
     /// <summary>Nom accessible du bouton « ? » de l'introduction : « Aide : » suivi de l'introduction.</summary>
     public string NomAccessibleAideIntroduction => "Aide : " + Introduction;
 
-    /// <summary>Déplie ou replie l'aide de l'introduction (appelée par le gestionnaire <c>Click</c> du bouton « ? »).</summary>
-    public void BasculerAideIntroduction()
-    {
-        _aideIntroductionDepliee = !_aideIntroductionDepliee;
-        Notifier(nameof(AideIntroductionDepliee));
-    }
+    /// <summary>Déplie ou replie l'aide de l'introduction.</summary>
+    public void BasculerAideIntroduction() => AideIntroductionDepliee = !_aideIntroductionDepliee;
 
     /// <summary>Texte d'accompagnement du bouton « Reprendre dans l'impôt sur le revenu » du module.</summary>
     public string TexteReprise => TextesParcoursLmnp.TexteReprise;
 
     /// <summary>Renvoi de fin de parcours : ce que le parcours ne demande pas, à saisir dans la vue experte.</summary>
     public string Renvoi => TextesParcoursLmnp.Renvoi;
+
+    /// <summary>Renvoi en trois segments (J50) : texte, lien « la vue experte », texte ; remis bout à bout ils redonnent <see cref="Renvoi"/>.</summary>
+    public TexteAvecLiens SegmentsRenvoi { get; } = TexteAvecLiens.Decouper(TextesParcoursLmnp.Renvoi, "la vue experte");
+
+    /// <summary>Destination du lien : la vue experte de la location meublée, onglet « Logements » (tout ce que le parcours ne demande pas s'y saisit).</summary>
+    public DestinationRenvoi DestinationVueExperte { get; } = new(ModuleLmnp.IdentifiantLmnp, VueRenvoi.Experte, "Logements");
 
     // --- Passe B : ce que la vue lit ------------------------------------------------------------------------------------------------------------------
 
@@ -239,6 +254,9 @@ public sealed class ParcoursLmnp : ParcoursBase
     public string LibelleAjouterLogement => TextesParcoursLmnp.LibelleAjouterLogement;
 
     public string LibelleSupprimerLogement => TextesParcoursLmnp.LibelleSupprimerLogement;
+
+    /// <summary>Phrase sous le message « sans logement » (J46) : renvoie au bouton d'import de la barre du module ; vide quand le message l'est.</summary>
+    public string PhraseImportSansLogement => MessageSansLogement.Length > 0 ? TextesParcoursLmnp.PhraseImportSansLogement : string.Empty;
 
     /// <summary>Message affiché quand une personne a répondu « régime réel » et qu'aucun logement n'existe ; vide sinon.</summary>
     public string MessageSansLogement =>
@@ -377,6 +395,7 @@ public sealed class ParcoursLmnp : ParcoursBase
         {
             _dernierMessageSansLogement = message;
             Notifier(nameof(MessageSansLogement));
+            Notifier(nameof(PhraseImportSansLogement));
         }
 
         foreach (var partie in PartiesRegimes.Concat(PartiesMicro).Concat(PartiesReelCalcule).Concat(PartiesFrais))

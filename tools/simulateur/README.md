@@ -68,3 +68,17 @@ de calcul du taux de prélèvement (`taux_pas.php`) ou du bloc de régularisatio
 ```bash
 python3 -I tools/simulateur/simulateur.py interroger tools/simulateur/foyers/optimiseur.json --prefixe simulateur-j9- --campagne "campagne J9, docs/fiscal/campagne-j9.md" --date 2026-11-28
 ```
+
+## Campagne J52 (millésime revenus 2024 / imposition 2025)
+
+- `interroger` accepte `--millesime 2025|2024` (défaut `2025` : comportement, requêtes et golden strictement inchangés, vérifié octet pour octet sur T01 de `types.json`).
+  `--millesime 2024` interroge le simulateur des revenus 2024 (formulaire `calcul_impot/2025/complet/`, envoi `cgi-bin/calc-2025.cgi`, fiche du taux `calcul_impot/2025/taux/taux_pas.php`,
+  titre « Calcul de l'impôt 2025 sur les revenus 2024 »), porte le millésime « revenus 2024 / imposition 2025 » et écrit par défaut dans `tests/ImpotSource.Core.Tests/Golden/2024`.
+  Même forme de champs qu'en 2025 (`pre_situation_famille`, cases sans le `_`, plafonds d'épargne retraite en APS/BPS/CPS/DPS) ; politesse inchangée.
+- `foyers/millesime-2024.json` : 174 foyers fictifs, dont 13 sondes de divergences (identifiants préfixés `A` : `AT01` = même saisie que `T01`) : 30 types, 39 bornes recalculées sur les seuils 2024 (décote, plafonnements du quotient familial T et L : valeurs « juste en dessous / juste au-dessus » détaillées dans `docs/fiscal/campagne-j52.md`), 19 rattachements,
+  24 locations meublées transposées en cases 2024 (5NI/5NH → 5ND, 5NK/5NL → 5NW), 18 vérifications, 10 cas de la case W, 21 différences propres à 2024 (`AF1` à `AF8`, `AS1` à `AS10`).
+  Rejeu : `GoldenMillesime2024Tests`.
+
+```bash
+python3 -I tools/simulateur/simulateur.py interroger tools/simulateur/foyers/millesime-2024.json --millesime 2024 --prefixe simulateur-j52- --campagne "campagne J52, millésime revenus 2024" --date 2026-12-09
+```

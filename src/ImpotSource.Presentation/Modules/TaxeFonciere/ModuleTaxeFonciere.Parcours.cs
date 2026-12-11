@@ -10,11 +10,17 @@ namespace ImpotSource.Presentation.Modules.TaxeFonciere;
 /// </summary>
 public sealed partial class ModuleTaxeFonciere
 {
-    /// <summary>Libellé du bouton qui mène à la vue experte (affiché en parcours).</summary>
-    public const string LibelleVueExperte = "Vue experte";
+    /// <summary>Libellé du bouton qui mène à la vue experte (affiché en parcours) : il décrit l'action, avec la touche d'accès T (J49).</summary>
+    public const string LibelleVueExperte = "Afficher _toutes les cases";
 
-    /// <summary>Libellé du bouton qui mène au parcours par questions (affiché en vue experte).</summary>
-    public const string LibelleParcours = "Parcours par questions";
+    /// <summary>Libellé du bouton qui mène au parcours par questions (affiché en vue experte) : il décrit l'action, avec la touche d'accès Q (J49).</summary>
+    public const string LibelleParcours = "Revenir aux _questions";
+
+    /// <summary>Nom de la vue experte, repris par l'infobulle et le texte d'aide du bouton de bascule (les textes existants disent « vue experte »).</summary>
+    public const string NomVueExperte = "Vue experte";
+
+    /// <summary>Nom du parcours par questions, repris par l'infobulle et le texte d'aide du bouton de bascule.</summary>
+    public const string NomParcours = "Parcours par questions";
 
     private bool _vueParcoursActive = true;
 
@@ -30,8 +36,14 @@ public sealed partial class ModuleTaxeFonciere
     /// <summary>Vrai si la vue active est la vue experte.</summary>
     public bool VueExperteActive => !_vueParcoursActive;
 
-    /// <summary>Libellé du bouton de bascule, toujours visible : « Vue experte » en parcours, « Parcours par questions » en vue experte.</summary>
+    /// <summary>Libellé du bouton de bascule, toujours visible : « Afficher _toutes les cases » en parcours, « Revenir aux _questions » en vue experte (le « _ » marque la touche d'accès).</summary>
     public string LibelleBascule => _vueParcoursActive ? LibelleVueExperte : LibelleParcours;
+
+    /// <summary>Nom accessible (lecteur d'écran) du bouton de bascule : le libellé sans le « _ » de la touche d'accès.</summary>
+    public string NomBascule => LibelleBascule.Replace("_", string.Empty, System.StringComparison.Ordinal);
+
+    /// <summary>Infobulle et texte d'aide du bouton de bascule : le nom de la vue qu'il affiche, « Vue experte » ou « Parcours par questions ».</summary>
+    public string InfobulleBascule => _vueParcoursActive ? NomVueExperte : NomParcours;
 
     /// <summary>Passe à la vue experte ; la saisie, le résultat et le document ne changent pas.</summary>
     public void BasculerVersVueExperte() => DefinirVue(false);
@@ -56,5 +68,7 @@ public sealed partial class ModuleTaxeFonciere
         Notifier(nameof(VueParcoursActive));
         Notifier(nameof(VueExperteActive));
         Notifier(nameof(LibelleBascule));
+        Notifier(nameof(NomBascule));
+        Notifier(nameof(InfobulleBascule));
     }
 }

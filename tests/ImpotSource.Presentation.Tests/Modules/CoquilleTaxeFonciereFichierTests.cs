@@ -292,18 +292,18 @@ public class CoquilleTaxeFonciereFichierTests
     }
 
     [Fact]
-    public async Task Importer_une_declaration_remet_aussi_le_module_taxe_fonciere_a_vide()
+    public async Task Importer_une_declaration_laisse_le_module_taxe_fonciere_intact()
     {
         var (coquille, stockage, dialogues, _) = Nouvelle();
         OutilsTaxeFonciere.Remplir(Tf(coquille));
-        stockage.Fichiers["/memoire/Documents/decl.pdf"] = [1];
+        stockage.Fichiers["/memoire/Documents/decl.pdf"] = ImpotSource.Presentation.Tests.Import.PdfDeTest.DeclarationStandard();
         coquille.Document!.Analyseur = (_, _) => ImpotSource.Presentation.Import.ResultatAnalyse.Reussi(new ImpotSource.Presentation.Import.ImportDeclaration(
             2025, false, [new ImpotSource.Presentation.Import.LigneImport("Situation", "Situation de famille", "M", ImpotSource.Presentation.Import.StatutImport.Repris, null)]));
-        dialogues.Confirmations.Enqueue(true);
         dialogues.FichiersPdf.Enqueue("/memoire/Documents/decl.pdf");
         dialogues.Revues.Enqueue(true);
         Assert.True(await coquille.Document.ImporterDeclarationAsync(), coquille.Document.DerniereErreurImport?.Message);
-        Assert.True(Tf(coquille).EstVide);
+        // J54 (D73) : la déclaration complète le foyer ; la section du module Taxe foncière n'est pas touchée (avant J54, elle était remise à vide).
+        Assert.False(Tf(coquille).EstVide);
         Assert.True(coquille.Document.Modifie);
     }
 }

@@ -166,7 +166,12 @@ public sealed partial class ModuleTaxeFonciere : ISectionEnregistrable
             Vider();
             Recalculer();
         }
+
+        SectionChargee?.Invoke();
     }
+
+    /// <summary>Levé après chaque chargement de la section (nouveau foyer, ouverture, exemple, import d'une déclaration) : la coquille s'en sert pour effacer le message du dernier import d'avis (J46). Interne : aucun module ne l'écoute.</summary>
+    internal event Action? SectionChargee;
 
     private void Vider()
     {
@@ -186,6 +191,8 @@ public sealed partial class ModuleTaxeFonciere : ISectionEnregistrable
             Notifier(nameof(BaseProposeeValeur));
             Notifier(nameof(BaseProposee));
             Notifier(nameof(PeutUtiliserBase));
+            Notifier(nameof(MessageBlocageUtiliserBase));
+            Notifier(nameof(InfobulleUtiliserBase));
             ActualiserZones();
         }
         finally

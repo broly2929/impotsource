@@ -35,6 +35,15 @@ public static class Dons
             throw new ArgumentOutOfRangeException(nameof(revenuImposable), revenuImposable, "Le revenu imposable ne peut pas être négatif.");
         }
 
+        if (!parametres.Case7UqExiste && cases.Case7UQ > 0m)
+        {
+            throw new ArgumentException(
+                string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"Case 7UQ inexistante pour les revenus {parametres.AnneeRevenus} : 7UD est plafonné seul ({parametres.DonsPlafond7Ud.Valeur:0} €) ; {parametres.DonsPlafond7Ud.Source.Reference}"),
+                nameof(cases));
+        }
+
         var utilises = cases.Case7UD + cases.Case7UQ + cases.Case7UF + cases.Case7XS + cases.Case7XT + cases.Case7XU + cases.Case7XW + cases.Case7XY;
         var trace = new List<LigneTrace>();
         if (utilises == 0m)

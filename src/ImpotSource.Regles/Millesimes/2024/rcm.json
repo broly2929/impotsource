@@ -1,0 +1,4 @@
+{
+  "tauxPfuImpotRevenu": {"valeur": 0.128, "millesime": "revenus 2024 / imposition 2025", "reference": "CGI art. 200 A 1 B 1° (LEGIARTI000042909847) : taux forfaitaire de 12,8 % de l'impôt sur le revenu applicable aux revenus de capitaux mobiliers et aux gains de cessions de valeurs mobilières ; brochure pratique IR 2025 (revenus 2024), « Revenus de capitaux mobiliers » p. 122 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2025/pdf_som/08-RCM_119a134.pdf)", "dateVerification": "2026-12-09"},
+  "tauxAbattementDividendes": {"valeur": 0.4, "millesime": "revenus 2024 / imposition 2025", "reference": "CGI art. 158 3 2° : abattement de 40 % sur les dividendes en cas d'option pour le barème (2OP) ; brochure pratique IR 2025 (revenus 2024), « Revenus de capitaux mobiliers » p. 122 (https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2025/pdf_som/08-RCM_119a134.pdf)", "dateVerification": "2026-12-09"}
+}

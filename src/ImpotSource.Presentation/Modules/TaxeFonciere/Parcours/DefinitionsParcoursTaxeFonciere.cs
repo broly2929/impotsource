@@ -12,6 +12,13 @@ namespace ImpotSource.Presentation.Modules.TaxeFonciere.Parcours;
 /// </summary>
 internal static class DefinitionsParcoursTaxeFonciere
 {
+    /// <summary>Indication de la question T2, visible sous la question et non reprise dans son aide (J54, étapes 3 et 4) : où lire le chiffre sur l'avis et qu'on peut l'importer.</summary>
+    internal const string IndicationRevenuNet =
+        "Sur l'avis de taxe foncière, à la deuxième page, ligne des bases : si toutes les bases sont égales, c'est en principe le revenu net cadastral. Vous pouvez aussi importer l'avis par « " + TextesImportTaxeFonciere.LibelleImporterAvis + " », en haut.";
+
+    /// <summary>Texte de la question T2 (base du bien) : cité par les textes de l'import (J54, étape 3) pour dire où saisir le revenu net cadastral.</summary>
+    internal const string TexteQuestionRevenuNet = "Quelle est la base de la taxe foncière de ce bien (revenu net cadastral) ?";
+
     private const string TitreAvis = "Lire votre avis de taxe foncière";
     private const string TitreSituation = "Votre situation";
 
@@ -152,9 +159,9 @@ internal static class DefinitionsParcoursTaxeFonciere
             new(Id(IdQuestionTaxeFonciere.T1), TypeQuestion.OuiNon, "Avez-vous sous les yeux votre avis de taxe foncière {TAXE} ?",
                 "Le recalcul porte sur un seul avis à la fois, pour la taxe foncière sur les propriétés bâties. Les terrains (propriétés non bâties) et la taxe d'habitation sur les résidences secondaires ne sont pas pris en compte.",
                 ConditionParcours.Toujours, [], TransformationReponse.EtatDeduit, CodesEtat: CodesAvis),
-            Montant(IdQuestionTaxeFonciere.T2, "Quelle est la base de la taxe foncière de ce bien (revenu net cadastral) ?",
-                "Montant en euros entiers, indiqué sur votre avis ; ImpotSource n'en reproduit pas l'intitulé. C'est la valeur locative cadastrale du bien, diminuée d'une déduction fixée par la loi pour frais de gestion, d'assurance, d'amortissement, d'entretien et de réparation. Si vous ne connaissez que la valeur locative cadastrale, la vue experte propose une base (zone « J'ai la valeur locative cadastrale »). Obligatoire.",
-                AvisSousLesYeux, "revenu-net"),
+            Montant(IdQuestionTaxeFonciere.T2, TexteQuestionRevenuNet,
+                "Montant en euros entiers. C'est la valeur locative cadastrale du bien, diminuée d'une déduction fixée par la loi pour frais de gestion, d'assurance, d'amortissement, d'entretien et de réparation. Si vous ne connaissez que la valeur locative cadastrale, la vue experte propose une base (zone « J'ai la valeur locative cadastrale »). Obligatoire.",
+                AvisSousLesYeux, "revenu-net") with { Indication = IndicationRevenuNet },
             Montant(IdQuestionTaxeFonciere.T3a, "Quelle base votre avis indique-t-il pour la commune (base nette d'imposition) ?",
                 "Montant en euros entiers, indiqué sur votre avis pour la commune. Elle peut différer de la base de la question précédente, sans jamais la dépasser. Obligatoire.", AvisSousLesYeux, "commune.base"),
             Taux(IdQuestionTaxeFonciere.T3b, "Quel taux votre avis indique-t-il pour la commune (taux d'imposition, en %) ?", AideTaux + "Obligatoire.", AvisSousLesYeux, "commune.taux"),

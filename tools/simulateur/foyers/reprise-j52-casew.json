@@ -1,0 +1,129 @@
+{
+ "Jeu": "Jalon J52, reprise 1 de J51 : case W (ancien combattant de plus de 74 ans, CGI art. 195-1 f) avec ou sans enfant à charge ou rattaché, personne seule née en 1940, pension 60 000, foyers fictifs soumis au simulateur officiel (V221)",
+ "Millesime": "revenus 2025 / imposition 2026",
+ "Foyers": [
+  {
+   "FoyerFictif": true,
+   "Cas": "W0b",
+   "Categorie": "casew",
+   "Description": "Célibataire né en 1940, pension 60 000, case W, sans enfant (témoin)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1940,
+    "1AS": 60000,
+    "0AW": true
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "W1b",
+   "Categorie": "casew",
+   "Description": "Célibataire né en 1940, pension 60 000, case W, un enfant mineur à charge (F)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1940,
+    "1AS": 60000,
+    "0AW": true,
+    "0CF": 1
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "W2b",
+   "Categorie": "casew",
+   "Description": "Célibataire né en 1940, pension 60 000, case W, un enfant majeur célibataire rattaché (J)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1940,
+    "1AS": 60000,
+    "0AW": true,
+    "0DJ": 1
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "W3b",
+   "Categorie": "casew",
+   "Description": "Célibataire né en 1940, pension 60 000, case W, enfant marié rattaché avec son conjoint (N = 2)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1940,
+    "1AS": 60000,
+    "0AW": true,
+    "0DN": 2
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "W4b",
+   "Categorie": "casew",
+   "Description": "Veuf né en 1940, pension 60 000, case W, un enfant majeur rattaché (J)",
+   "Saisie": {
+    "Situation": "V",
+    "0DA": 1940,
+    "1AS": 60000,
+    "0AW": true,
+    "0DJ": 1
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "W7b",
+   "Categorie": "casew",
+   "Description": "Célibataire né en 1940, pension 60 000, sans case W, un enfant majeur rattaché (J) (témoin)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1940,
+    "1AS": 60000,
+    "0DJ": 1
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "W8b",
+   "Categorie": "casew",
+   "Description": "Célibataire né en 1940, pension 60 000, sans case W, enfant marié rattaché avec son conjoint (N = 2) (témoin)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1940,
+    "1AS": 60000,
+    "0DN": 2
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "W9b",
+   "Categorie": "casew",
+   "Description": "Célibataire né en 1940, pension 60 000, sans case W ni enfant (témoin)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1940,
+    "1AS": 60000
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "W10b",
+   "Categorie": "casew",
+   "Description": "Célibataire né en 1940, pension 60 000, sans case W, un enfant mineur à charge (F) (témoin)",
+   "Saisie": {
+    "Situation": "C",
+    "0DA": 1940,
+    "1AS": 60000,
+    "0CF": 1
+   }
+  },
+  {
+   "FoyerFictif": true,
+   "Cas": "W11b",
+   "Categorie": "casew",
+   "Description": "Veuf né en 1940, pension 60 000, sans case W, un enfant majeur rattaché (J) (témoin)",
+   "Saisie": {
+    "Situation": "V",
+    "0DA": 1940,
+    "1AS": 60000,
+    "0DJ": 1
+   }
+  }
+ ]
+}

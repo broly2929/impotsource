@@ -185,7 +185,8 @@ public class QuotientFamilialTests
         Assert.Equal(1.25m, r.NombreParts);
         Assert.Equal(903.5m, r.Plafond);
         Assert.True(r.Plafonne);
-        Assert.Equal(23_897.02m, r.ImpotAvantArrondi);
+        // J52 : plafond du quart de part arrondi avant soustraction, BOI-IR-LIQ-20-20-20 § 20 et exemple § 40 ; sondes AQ0 (2024) et BQ0 (2025).
+        Assert.Equal(23_896.52m, r.ImpotAvantArrondi);
         Assert.Equal(23_897m, r.ImpotBrut);
     }
 
@@ -209,7 +210,8 @@ public class QuotientFamilialTests
         var r = Calc(100_000m, F(SituationFamiliale.Celibataire, ra: 1));
         Assert.Equal(21_379.9875m, r.ImpotAvecParts);
         Assert.Equal(24_800.52m, r.ImpotReference);
-        Assert.Equal(23_897.02m, r.ImpotAvantArrondi);
+        // J52 : plafond du quart de part arrondi avant soustraction, BOI-IR-LIQ-20-20-20 § 20 et exemple § 40 ; sondes AQ0 (2024) et BQ0 (2025).
+        Assert.Equal(23_896.52m, r.ImpotAvantArrondi);
         Assert.Equal(23_897m, r.ImpotBrut);
         Assert.NotEqual(23_898m, r.ImpotBrut);
     }

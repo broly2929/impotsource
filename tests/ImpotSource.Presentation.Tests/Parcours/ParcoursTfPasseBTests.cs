@@ -206,9 +206,9 @@ public class ParcoursTfPasseBTests
         var m = OutilsTaxeFonciere.Nouveau();
         Assert.True(m.VueParcoursActive);
         Assert.False(m.VueExperteActive);
-        Assert.Equal("Vue experte", m.LibelleBascule);
-        Assert.Equal("Vue experte", ModuleTaxeFonciere.LibelleVueExperte);
-        Assert.Equal("Parcours par questions", ModuleTaxeFonciere.LibelleParcours);
+        Assert.Equal("Afficher _toutes les cases", m.LibelleBascule);
+        Assert.Equal("Afficher _toutes les cases", ModuleTaxeFonciere.LibelleVueExperte);
+        Assert.Equal("Revenir aux _questions", ModuleTaxeFonciere.LibelleParcours);
     }
 
     [Fact]
@@ -226,7 +226,7 @@ public class ParcoursTfPasseBTests
         m.BasculerVersVueExperte();
         Assert.False(m.VueParcoursActive);
         Assert.True(m.VueExperteActive);
-        Assert.Equal("Parcours par questions", m.LibelleBascule);
+        Assert.Equal("Revenir aux _questions", m.LibelleBascule);
         Assert.Contains(nameof(ModuleTaxeFonciere.VueParcoursActive), noms);
         Assert.Contains(nameof(ModuleTaxeFonciere.VueExperteActive), noms);
         Assert.Contains(nameof(ModuleTaxeFonciere.LibelleBascule), noms);
@@ -236,7 +236,7 @@ public class ParcoursTfPasseBTests
 
         m.BasculerVersParcours();
         Assert.True(m.VueParcoursActive);
-        Assert.Equal("Vue experte", m.LibelleBascule);
+        Assert.Equal("Afficher _toutes les cases", m.LibelleBascule);
         Assert.Equal(textes, OutilsParcoursTf.Textes(m));
         Assert.Equal(reponses, m.Parcours.Reponses().ToArray());
         Assert.Same(resultat, m.Resultat);

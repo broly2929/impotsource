@@ -105,7 +105,7 @@ public class AnalyseDeclarationTests
     }
 
     [Fact]
-    public void Un_avis_d_impot_donne_AutreFormulaire_avec_renvoi_a_D7()
+    public void Un_avis_d_impot_donne_AutreFormulaire_avec_renvoi_a_la_commande_d_import_d_avis()
     {
         var mots = Page1("AVIS D'IMPÔT 2025");
         mots.AddRange(Ligne(1, 750, "DÉCLARATION DES REVENUS 2024 2042"));
@@ -113,7 +113,7 @@ public class AnalyseDeclarationTests
         var r = AnalyseDeclaration.Analyser([.. mots, .. Recap("1AJ Salaires - Déclarant 1 : 52580")], Millesime);
 
         AssertErreur(r, MotifImport.AutreFormulaire);
-        Assert.Contains("D7", r.Erreur!.Message, StringComparison.Ordinal);
+        Assert.Equal("Ce document est un avis d'impôt, et non la déclaration de revenus : importez-le par « Importer une déclaration ou un avis d'impôt (PDF)… » du module Impôt sur le revenu, ou importez la déclaration de revenus (formulaire 2042).", r.Erreur!.Message);
     }
 
     [Fact]

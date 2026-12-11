@@ -3,6 +3,7 @@ using System.Text;
 using ImpotSource.Presentation.Enregistrement;
 using ImpotSource.Presentation.Import;
 using ImpotSource.Presentation.Import.Empreinte;
+using ImpotSource.Presentation.Import.Relecture;
 
 namespace ImpotSource.Presentation.Tests.Enregistrement;
 
@@ -202,6 +203,38 @@ internal sealed class DialoguesScriptes : IDialogues
     {
         RevuesRecues.Add(revue);
         return Prendre("revue", Revues);
+    }
+
+    /// <summary>Réponse de l'écran de relecture d'un document (J36) : vrai = « Appliquer », faux = « Annuler ».</summary>
+    public Queue<bool> Relectures { get; } = new();
+
+    /// <summary>Relectures reçues (le ViewModel passé à l'écran).</summary>
+    public List<RelectureImport> RelecturesRecues { get; } = [];
+
+    /// <summary>Gestes de l'utilisateur dans la relecture (modifier une valeur, décocher une ligne), exécutés à l'affichage, avant la réponse.</summary>
+    public Action<RelectureImport>? ActionRelecture { get; set; }
+
+    public bool AfficherRelectureImport(RelectureImport relecture)
+    {
+        RelecturesRecues.Add(relecture);
+        ActionRelecture?.Invoke(relecture);
+        return Prendre("relecture", Relectures);
+    }
+
+    /// <summary>Réponses aux confirmations de remplacement (J36) : vrai = « Oui ».</summary>
+    public Queue<bool> ConfirmationsRemplacement { get; } = new();
+
+    /// <summary>Remplacements présentés (champ, ancienne valeur, nouvelle valeur).</summary>
+    public List<(string Champ, string Ancienne, string Nouvelle)> RemplacementsPresentes { get; } = [];
+
+    /// <summary>Appelée à chaque confirmation de remplacement, avant la réponse (pour constater l'état du foyer à cet instant).</summary>
+    public Action? ActionRemplacement { get; set; }
+
+    public bool ConfirmerRemplacement(string libelleChamp, string ancienne, string nouvelle)
+    {
+        RemplacementsPresentes.Add((libelleChamp, ancienne, nouvelle));
+        ActionRemplacement?.Invoke();
+        return Prendre("remplacement", ConfirmationsRemplacement);
     }
 
     /// <summary>Réponses du dialogue d'enregistrement de l'empreinte (null = annulé).</summary>

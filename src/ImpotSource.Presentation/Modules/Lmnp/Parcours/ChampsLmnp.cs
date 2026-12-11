@@ -27,6 +27,11 @@ internal abstract class ChampLmnpBase(string code, string libelle) : IChampParco
     public virtual bool AfficheCode => false;
 
     public virtual bool EnLectureSeule => false;
+
+    /// <summary>Marque « importé, à vérifier » (J37) : portée par le champ réel du module, jamais par l'adaptateur.</summary>
+    public virtual bool AVerifier => false;
+
+    public virtual string LibelleAVerifier => string.Empty;
 }
 
 /// <summary>Champ d'un élément de la saisie du module (un <see cref="ChampLmnp"/>), ou vide si l'élément n'existe pas.</summary>
@@ -49,6 +54,10 @@ internal sealed class ChampElement(string code, string libelle, Func<ChampLmnp?>
     public override decimal? Valeur => champ() is { } c ? c.Montant ?? (c.Entier is { } e ? e : null) : null;
 
     public override string? Erreur => champ()?.Erreur;
+
+    public override bool AVerifier => champ()?.AVerifier ?? false;
+
+    public override string LibelleAVerifier => champ()?.LibelleAVerifier ?? string.Empty;
 }
 
 /// <summary>Nature (ou titulaire) d'un élément, par son nom : liste de choix. La nature d'une charge a toujours une valeur par défaut : elle ne compte pas comme une saisie (<paramref name="compteCommeSaisie"/> faux) dans les listes de confirmation.</summary>

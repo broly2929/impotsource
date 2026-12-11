@@ -1,0 +1,31 @@
+{
+  "FoyerFictif": true,
+  "Cas": "G4 : studio, liasse 2033 fictive importée dans le module Location meublée",
+  "Source": "Foyer fictif du guide G4 (docs/guide/guide-lmnp.md, partie B) ; PDF fictif généré en mémoire par LiasseFictive (aucun montant réel) ; valeurs attendues écrites à la main à partir des montants du guide, jamais d'une sortie du moteur",
+  "Logement": {
+    "Libelle": "Studio rue des Acacias",
+    "MiseEnService": "01/04/2022",
+    "Loyers": "7 200",
+    "Interets": "900",
+    "TaxeFonciere": "700",
+    "Copropriete": "800",
+    "Assurance": "120",
+    "OptionFrais": "Charge"
+  },
+  "Import": {
+    "TerrainValeurOrigine": "18000",
+    "ConstructionValeurOrigine": "72000",
+    "CumulComptable": "3960",
+    "DotationAnneePleine": "1440",
+    "DureeProposee": 50
+  },
+  "Attendu": {
+    "Dotation": 1440,
+    "Limite": 4680,
+    "ResultatFiscal": 3240,
+    "CaseAffectation": "5NA",
+    "MontantAffecte": 3240,
+    "AmortDebutCalcule": 3964.93,
+    "EcartCumul": 4.93
+  }
+}

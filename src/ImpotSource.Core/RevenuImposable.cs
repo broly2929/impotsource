@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace ImpotSource.Core;
 
@@ -39,6 +40,15 @@ public sealed record ResultatRevenuImposable(
 
     /// <summary>Vrai si les frais réels du déclarant 2 sont retenus à la place de la déduction forfaitaire.</summary>
     public bool FraisReelsRetenusDeclarant2 { get; init; }
+
+    /// <summary>Abattement de 196 B (alinéa 2) pour les personnes prises en charge d'un enfant marié, pacsé ou chargé de famille rattaché (J51), après limitation au revenu net global restant ; 0 sans enfant en case N.</summary>
+    public decimal AbattementRattachement { get; init; }
+
+    /// <summary>Pensions alimentaires perçues (1AO) nettes de leur part de l'abattement de 10 % (J51, V210) : comprises dans <see cref="PensionsNettes"/>, soumises à acompte dans le PAS.</summary>
+    public decimal PensionsAlimentairesPercuesNettes { get; init; }
+
+    /// <summary>Montant déduit pour chaque pension d'enfant majeur (6EL, 6EM), dans l'ordre des pensions saisies : min(versé ; plafond), avant limitation éventuelle des charges au revenu brut global.</summary>
+    public IReadOnlyList<decimal> DeductionsPensionsEnfantsMajeurs { get; init; } = Array.Empty<decimal>();
 }
 
 /// <summary>Calcul du revenu imposable à partir du foyer (revenus catégoriels J4 : salaires et pensions). Fonction pure.</summary>
@@ -67,11 +77,18 @@ public static class RevenuImposable
     /// Les charges comprennent la CSG déductible calculée sur les revenus de capitaux mobiliers (J5), en plus de la case 6DE saisie.
     /// Les revenus catégoriels (J5) exigent <paramref name="categories"/> ; un foyer qui en comporte sans ces paramètres est rejeté.
     /// </summary>
-    /// <exception cref="ArgumentException">Revenus catégoriels présents sans paramètres, ou saisie refusée par le simulateur (4BE, 4BC).</exception>
-    public static ResultatRevenuImposable Calculer(Foyer foyer, ParametresRevenuImposable parametres, ParametresCategories? categories = null)
+    /// <exception cref="ArgumentException">Revenus catégoriels présents sans paramètres, saisie refusée par le simulateur (4BE, 4BC), ou rattachement d'enfant majeur refusé (J51 : paramètres absents ou conditions non remplies).</exception>
+    public static ResultatRevenuImposable Calculer(
+        Foyer foyer, ParametresRevenuImposable parametres, ParametresCategories? categories = null, ParametresRattachement? rattachement = null)
     {
         ArgumentNullException.ThrowIfNull(foyer);
         ArgumentNullException.ThrowIfNull(parametres);
+        if (foyer.EnfantsRattaches.Count > 0)
+        {
+            ControleRattachement.Controler(foyer, rattachement ?? throw new ArgumentException(
+                "Les paramètres du rattachement d'un enfant majeur (J51) sont requis : le foyer comporte des enfants rattachés (cases J ou N).", nameof(rattachement)));
+        }
+
         if (categories is null && ACategories(foyer))
         {
             throw new ArgumentException("Les paramètres des revenus catégoriels sont requis : le foyer comporte des revenus de capitaux mobiliers, des plus-values ou des revenus fonciers.", nameof(categories));
@@ -89,6 +106,12 @@ public static class RevenuImposable
             personnes.Add(($"Personne à charge {i + 1}", foyer.PersonnesACharge[i]));
         }
 
+        // Enfants majeurs rattachés (J51) : revenus de l'année entière en colonne « personnes à charge », avec leur propre déduction de 10 % et l'abattement des pensions.
+        foreach (var (nom, revenus) in foyer.RevenusRattaches)
+        {
+            personnes.Add((nom, revenus));
+        }
+
         var salairesNets = 0m;
         var fraisReelsRetenus = new List<bool>();
         var abattementsIndividuels = new List<ResultatAbattementPension>();
@@ -98,12 +121,28 @@ public static class RevenuImposable
             trace.AddRange(salaires.Trace);
             salairesNets += salaires.SalairesNets;
             fraisReelsRetenus.Add(salaires.FraisReels);
-            var pensions = AbattementPensions.Individuel(nom, revenus.Pensions, parametres);
+            var pensions = AbattementPensions.Individuel(nom, revenus.PensionsAAbattre, parametres);
             trace.AddRange(pensions.Trace);
             abattementsIndividuels.Add(pensions);
         }
 
         var abattementPensions = AbattementPensions.Foyer(abattementsIndividuels, parametres);
+        var pensionsAlimentairesNettes = 0m;
+        if (personnes.Any(p => p.Revenus.PensionsAlimentairesPercues > 0m))
+        {
+            if (abattementPensions.SommeAbattementsIndividuels > abattementPensions.Abattement)
+            {
+                throw new ArgumentException(
+                    "Pension alimentaire perçue (1AO) : cas non pris en charge, le plafond de l'abattement de 10 % du foyer est atteint et sa ventilation entre la pension alimentaire et les autres pensions n'est pas établie (cas V219).");
+            }
+
+            for (var i = 0; i < personnes.Count; i++)
+            {
+                var r = personnes[i].Revenus;
+                pensionsAlimentairesNettes += NetPensionAlimentaire(r, abattementsIndividuels[i].Abattement);
+            }
+        }
+
         trace.AddRange(abattementPensions.Trace);
         trace.Add(new LigneTrace("Foyer — Salaires nets de tous les membres", salairesNets, 0m, salairesNets, ReferenceFoyer));
         ResultatRcm? rcm = null;
@@ -199,9 +238,54 @@ public static class RevenuImposable
         var special = AbattementSpecial.Calculer(revenuNetGlobal, eligibles, parametres);
         trace.AddRange(special.Trace);
 
-        var arrondi = Arrondir(revenuNetGlobal - special.Abattement, parametres);
+        // Abattement de 196 B (alinéa 2) par personne prise en charge d'un enfant en case N : après le revenu net global, après l'abattement spécial dont les
+        // seuils sont appréciés sur le revenu net global (brochure IR 2026, CI p. 370 note 2), sans jamais créer de revenu négatif.
+        var abattementRattachement = 0m;
+        var apresSpecial = revenuNetGlobal - special.Abattement;
+        if (rattachement is not null && foyer.EnfantsRattaches.Any(e => e.EstN))
+        {
+            var parPersonne = rattachement.AbattementParPersonne;
+            var total = 0m;
+            for (var i = 0; i < foyer.EnfantsRattaches.Count; i++)
+            {
+                var enfant = foyer.EnfantsRattaches[i];
+                if (!enfant.EstN)
+                {
+                    continue;
+                }
+
+                var quoi = new List<string> { $"enfant rattaché {i + 1}" };
+                if (enfant.Conjoint is not null)
+                {
+                    quoi.Add($"conjoint de l'enfant rattaché {i + 1}");
+                }
+
+                for (var k = 1; k <= enfant.PetitsEnfantsExclusifs; k++)
+                {
+                    quoi.Add($"petit-enfant {k} de l'enfant rattaché {i + 1}");
+                }
+
+                foreach (var q in quoi)
+                {
+                    total += parPersonne.Valeur;
+                    trace.Add(new LigneTrace($"Foyer — Abattement de rattachement ({q})", parPersonne.Valeur, 0m, parPersonne.Valeur, parPersonne.Source.Reference));
+                }
+            }
+
+            abattementRattachement = Math.Max(0m, Math.Min(total, apresSpecial));
+            if (abattementRattachement < total)
+            {
+                trace.Add(new LigneTrace(
+                    "Foyer — Abattement de rattachement ramené au revenu net global restant (aucun revenu imposable négatif ; cas non établi au simulateur, V212)", total, 0m,
+                    abattementRattachement, parPersonne.Source.Reference));
+            }
+
+            apresSpecial -= abattementRattachement;
+        }
+
+        var arrondi = Arrondir(apresSpecial, parametres);
         trace.Add(arrondi.Ligne with { Libelle = "Foyer — " + arrondi.Ligne.Libelle });
-        trace.Add(new LigneTrace("Foyer — Revenu imposable", revenuNetGlobal - special.Abattement, 0m, arrondi.Montant, parametres.Arrondi.Source.Reference));
+        trace.Add(new LigneTrace("Foyer — Revenu imposable", apresSpecial, 0m, arrondi.Montant, parametres.Arrondi.Source.Reference));
 
         return new ResultatRevenuImposable(
             salairesNets, abattementPensions.PensionsNettes, revenuBrutGlobal, totalCharges, revenuNetGlobal, special.Abattement, arrondi.Montant, trace)
@@ -214,8 +298,20 @@ public static class RevenuImposable
             DeductionPer = deductionPer,
             FraisReelsRetenusDeclarant1 = fraisReelsRetenus[0],
             FraisReelsRetenusDeclarant2 = foyer.Declarant2 is not null && fraisReelsRetenus[1],
+            AbattementRattachement = abattementRattachement,
+            PensionsAlimentairesPercuesNettes = pensionsAlimentairesNettes,
+            DeductionsPensionsEnfantsMajeurs = pensionsAlimentaires.DeductionsPensionsEnfantsMajeurs,
         };
     }
+
+    /// <summary>
+    /// Pension alimentaire perçue nette de sa part de l'abattement individuel de 10 % (celui de l'ensemble pensions et 1AO de la personne, réparti au prorata des montants :
+    /// NON SOURCÉ lorsqu'une personne a les deux). Plafond du foyer non atteint, contrôlé par l'appelant.
+    /// </summary>
+    internal static decimal NetPensionAlimentaire(RevenusPersonne revenus, decimal abattementIndividuel)
+        => revenus.PensionsAlimentairesPercues == 0m
+            ? 0m
+            : revenus.PensionsAlimentairesPercues - abattementIndividuel * revenus.PensionsAlimentairesPercues / revenus.PensionsAAbattre;
 
     /// <summary>Vrai si le foyer porte un montant de revenu de capitaux mobiliers, de plus-value (hors moins-value reportable 3VH), de revenu foncier ou de location meublée.</summary>
     private static bool ACategories(Foyer foyer)

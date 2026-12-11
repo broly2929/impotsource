@@ -5,7 +5,7 @@ namespace ImpotSource.Presentation.Modules.TaxeFonciere;
 /// <summary>
 /// Aides des champs du module « Taxe foncière » (J26, D48), centralisées ici : aucun texte d'aide n'est écrit dans le XAML. Chaque aide dit à quoi sert le champ, s'il est obligatoire ou facultatif, son effet s'il reste
 /// vide et où trouver la valeur sur l'avis <b>en termes génériques</b> : aucune source admise ne décrit les libellés ni la mise en page de l'avis (note de cadrage, § 6), donc aucun intitulé de l'avis n'est reproduit.
-/// Seules les règles déjà couvertes en J24 et J25 sont citées (CGI art. 1388, 1522, 1641, 1657 ; V132 et V133 de <c>docs/fiscal/a-verifier-simulateur.md</c>). Les textes sont publics (constantes) ; chaque champ les
+/// Exception (J54, étape 3, D73 partie 3, demande de Broly) : l'aide du revenu net cadastral dit où lire le chiffre sur l'avis (page 2, ligne des bases) et ce qu'il faut en penser. Seules les règles déjà couvertes en J24 et J25 sont citées (CGI art. 1388, 1522, 1641, 1657 ; V132 et V133 de <c>docs/fiscal/a-verifier-simulateur.md</c>). Les textes sont publics (constantes) ; chaque champ les
 /// reçoit à sa création (<see cref="IChampAvecAide.Aide"/>), la fenêtre d'aide les affiche par champ. Les textes qui citent un taux de frais ou le seuil de mise en recouvrement sont produits à partir des paramètres du
 /// millésime (<see cref="ParametresTaxeFonciere"/>), mis en forme par <see cref="Formats"/> : aucun taux ni seuil écrit en dur.
 /// </summary>
@@ -39,8 +39,9 @@ public static class AideChampsTaxeFonciere
 
     /// <summary>Revenu net cadastral.</summary>
     public const string RevenuNet =
-        "Revenu net cadastral, en euros entiers : base nette de la taxe foncière sur les propriétés bâties, tel que porté sur l'avis (valeur locative diminuée de l'abattement de l'art. 1388). Obligatoire. C'est aussi la base de la TEOM (CGI art. 1522) et la borne des bases ci-dessous. " +
-        OuLire + " Si vous ne connaissez que la valeur locative cadastrale, voyez la zone « J'ai la valeur locative cadastrale ».";
+        "Revenu net cadastral, en euros entiers : base nette de la taxe foncière sur les propriétés bâties, tel que porté sur l'avis. Obligatoire. C'est aussi la base de la TEOM (CGI art. 1522) et la borne des bases ci-dessous. " +
+        "Sur l'avis de taxe foncière, page 2, la ligne des bases donne une base par colonne. Si toutes les bases sont égales, c'est en principe le revenu net cadastral ; la colonne des ordures ménagères le suit, sauf plafonnement voté. Si elles diffèrent, une exonération ou un abattement propre à une collectivité a réduit une base : aucune n'est sûre. Le revenu net est la moitié de la valeur locative cadastrale (CGI art. 1388). " +
+        "Sinon, voyez la zone « J'ai la valeur locative cadastrale ».";
 
     /// <summary>Valeur locative cadastrale (aide à la saisie, non enregistrée).</summary>
     public const string ValeurLocative =

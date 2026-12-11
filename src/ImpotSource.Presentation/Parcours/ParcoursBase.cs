@@ -62,6 +62,16 @@ public abstract class ParcoursBase : INotifyPropertyChanged, IReponsesParcours
     /// </summary>
     public Func<IReadOnlyList<ChangementCaseIr>, bool>? Confirmation { get; set; }
 
+    /// <summary>Navigation fournie par la coquille (J50) : commande unique <see cref="Coquille.Naviguer"/> ; nulle, un renvoi n'a aucun effet.</summary>
+    public Action<DestinationRenvoi>? Navigation { get; set; }
+
+    /// <summary>Suit un renvoi cliquable : relaye la destination à la coquille ; aucun calcul, aucune écriture dans la saisie.</summary>
+    public void Naviguer(DestinationRenvoi destination)
+    {
+        ArgumentNullException.ThrowIfNull(destination);
+        Navigation?.Invoke(destination);
+    }
+
     /// <summary>Saisies faites dans la vue experte sur des cases que le parcours ne couvre pas : lecture seule, mises à jour à chaque modification.</summary>
     public IReadOnlyList<ElementLectureSeule> ElementsLectureSeule => _lectureSeule;
 

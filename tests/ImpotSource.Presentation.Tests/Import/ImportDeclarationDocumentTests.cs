@@ -5,7 +5,10 @@ using ImpotSource.Presentation.Tests.Enregistrement;
 
 namespace ImpotSource.Presentation.Tests.Import;
 
-/// <summary>Orchestration de l'import du PDF de la déclaration (D32) : confirmation d'abandon avant le choix, lecture, analyse, revue, application, document nouveau, marque « à vérifier ».</summary>
+/// <summary>
+/// Orchestration de l'import du PDF de la déclaration (D32) : choix du PDF, lecture, analyse, revue, application, marque « à vérifier ». Amendé en J54 (D73) : la déclaration importée COMPLÈTE le foyer (D53) au lieu de le remplacer :
+/// plus de confirmation d'abandon, plus de remise à zéro, chemin et protection conservés ; chaque remplacement d'une valeur renseignée est confirmé.
+/// </summary>
 public class ImportDeclarationDocumentTests
 {
     private const string CheminPdf = "/memoire/Telechargements/declaration.pdf";
@@ -84,16 +87,18 @@ public class ImportDeclarationDocumentTests
     }
 
     [Fact]
-    public async Task Appliquer_remet_d_abord_tous_les_champs_a_leur_valeur_initiale()
+    public async Task Appliquer_complete_le_foyer_sans_remettre_a_zero_les_champs_absents_de_la_declaration()
     {
         var b = new Banc().Saisir(("0DA", "1970"), ("Situation", "M"), ("0DB", "1972"), ("1BJ", "9999"), ("6NS", "100"), ("AltFraisReels1", "5")).Preparer(PdfDeTest.DeclarationStandard());
-        b.Dialogues.Confirmations.Enqueue(true);
+        // Seule la situation (M, remplacée par C) est une valeur renseignée remplacée par une valeur différente.
+        b.Dialogues.ConfirmationsRemplacement.Enqueue(true);
 
         Assert.True(await b.Document.ImporterDeclarationAsync());
 
         var attendu = new MainViewModel(Outils.Parametres);
-        Outils.Remplir(attendu, ("Situation", "C"), ("1AJ", "40000"), ("7UD", "200"), ("7UF", "100"));
+        Outils.Remplir(attendu, ("0DA", "1970"), ("Situation", "C"), ("0DB", "1972"), ("1BJ", "9999"), ("6NS", "100"), ("AltFraisReels1", "5"), ("1AJ", "40000"), ("7UD", "200"), ("7UF", "100"));
         Assert.Equal(Textes(attendu), Textes(b.Vm));
+        Assert.Equal([("Situation de famille", "M", "C")], b.Dialogues.RemplacementsPresentes.Select(r => (r.Champ, r.Ancienne, r.Nouvelle)).ToArray());
     }
 
     [Fact]
@@ -112,29 +117,30 @@ public class ImportDeclarationDocumentTests
     }
 
     [Fact]
-    public async Task Le_document_devient_un_foyer_nouveau_non_enregistre_et_modifie()
+    public async Task Le_foyer_garde_son_chemin_et_sa_protection_et_devient_modifie()
     {
         var b = new Banc().Saisir(("0DA", "1980"), ("1AJ", "40000"));
         b.Dialogues.FichiersAEnregistrer.Enqueue(CheminFoyer);
         b.Dialogues.Protections.Enqueue(new ChoixProtection(ModeProtection.CompteWindows, null, null));
         Assert.True(await b.Document.EnregistrerSousAsync());
         var avant = b.Stockage.Fichiers[CheminFoyer].ToArray();
+        var nom = b.Document.Nom;
         b.Preparer(PdfDeTest.DeclarationStandard());
 
         Assert.True(await b.Document.ImporterDeclarationAsync());
 
-        Assert.Null(b.Document.CheminCourant);
-        Assert.Null(b.Document.Mode);
+        // J54 (D73) : le foyer est complété, jamais remplacé : chemin, protection et nom conservés (avant J54, le document devenait un foyer « Sans titre » non enregistré).
+        Assert.Equal(CheminFoyer, b.Document.CheminCourant);
+        Assert.Equal(ModeProtection.CompteWindows, b.Document.Mode);
         Assert.True(b.Document.Modifie);
-        Assert.Equal("Sans titre", b.Document.Nom);
-        Assert.Equal("Sans titre* — " + TitreBase, b.Vm.TitreFenetre);
+        Assert.Equal(nom, b.Document.Nom);
+        Assert.Equal(nom + "* — " + TitreBase, b.Vm.TitreFenetre);
         Assert.Equal(avant, b.Stockage.Fichiers[CheminFoyer]);
 
-        // « Enregistrer » sans chemin courant demande un emplacement : le foyer précédent n'est jamais écrasé.
-        b.Dialogues.FichiersAEnregistrer.Enqueue(null);
-        Assert.False(await b.Document.EnregistrerAsync());
-        Assert.Equal("enregistrer", b.Dialogues.Journal.Last());
-        Assert.Equal(avant, b.Stockage.Fichiers[CheminFoyer]);
+        // « Enregistrer » écrit au chemin courant, sans dialogue : le fichier du foyer porte alors la saisie complétée.
+        Assert.True(await b.Document.EnregistrerAsync());
+        Assert.NotEqual(avant, b.Stockage.Fichiers[CheminFoyer]);
+        Assert.False(b.Document.Modifie);
     }
 
     [Fact]
@@ -217,11 +223,10 @@ public class ImportDeclarationDocumentTests
     }
 
     [Fact]
-    public async Task Un_second_import_efface_les_marques_precedentes_meme_sans_changement_de_texte()
+    public async Task Un_second_import_complete_le_premier_sans_effacer_ses_marques()
     {
         var b = new Banc().Preparer(PdfDeTest.DeclarationStandard());
         Assert.True(await b.Document.ImporterDeclarationAsync());
-        b.Dialogues.Confirmations.Enqueue(true);
         b.Preparer(PdfDeTest.Positionne(
             [(40, 780, "Declaration en ligne des revenus 2025"), (40, 766, "Formulaire 2042")],
             [],
@@ -229,9 +234,11 @@ public class ImportDeclarationDocumentTests
 
         Assert.True(await b.Document.ImporterDeclarationAsync());
 
-        // Ce second PDF n'a pas de page 2 : la situation, non lue, est « À saisir » (D36) ; les marques du premier import ont disparu.
-        Assert.Equal(["Situation", "1BJ"], Marques(b.Vm));
+        // J54 (D73) : les marques du premier import restent (avant J54, tout était remis à zéro). Ce second PDF n'a pas de page 2 : la situation, encore à sa valeur initiale (C, reprise du premier PDF sans pouvoir être
+        // distinguée de la valeur initiale), est « À saisir » (D36).
+        Assert.Equal(["Situation", "1AJ", "1BJ", "7UD", "7UF"], Marques(b.Vm));
         Assert.Equal(RevueImport.LibelleASaisir, b.Vm.Formulaire["Situation"].LibelleAVerifier);
+        Assert.Equal("40000", b.Vm.Formulaire["1AJ"].Texte);
     }
 
     [Fact]
@@ -270,41 +277,27 @@ public class ImportDeclarationDocumentTests
     }
 
     [Fact]
-    public async Task La_confirmation_d_abandon_precede_le_choix_du_pdf()
+    public async Task Aucune_confirmation_d_abandon_meme_si_le_foyer_est_modifie()
     {
+        // J54 (D73) : le foyer est complété, pas remplacé ; la confirmation d'abandon d'avant le choix du PDF n'existe plus.
         var b = new Banc().Saisir(("0DA", "1980")).Preparer(PdfDeTest.DeclarationStandard());
-        b.Dialogues.Confirmations.Enqueue(true);
+        Assert.True(b.Document.Modifie);
 
         Assert.True(await b.Document.ImporterDeclarationAsync());
 
-        Assert.Equal(["confirmer", "pdf", "revue"], b.Dialogues.Journal);
-    }
-
-    [Fact]
-    public async Task Abandon_refuse_aucun_choix_de_pdf_et_viewmodel_inchange()
-    {
-        var b = new Banc().Saisir(("0DA", "1980"), ("1AJ", "1")).Preparer(PdfDeTest.DeclarationStandard());
-        b.Dialogues.Confirmations.Enqueue(false);
-        var avant = Instantane(b);
-
-        Assert.False(await b.Document.ImporterDeclarationAsync());
-
-        Assert.Equal(["confirmer"], b.Dialogues.Journal);
-        AssertInchange(b, avant);
-        Assert.Null(b.Document.DerniereErreurImport);
+        Assert.Equal(["pdf", "revue"], b.Dialogues.Journal);
     }
 
     [Fact]
     public async Task Choix_du_pdf_annule_viewmodel_inchange()
     {
         var b = new Banc().Saisir(("0DA", "1980"));
-        b.Dialogues.Confirmations.Enqueue(true);
         b.Dialogues.FichiersPdf.Enqueue(null);
         var avant = Instantane(b);
 
         Assert.False(await b.Document.ImporterDeclarationAsync());
 
-        Assert.Equal(["confirmer", "pdf"], b.Dialogues.Journal);
+        Assert.Equal(["pdf"], b.Dialogues.Journal);
         AssertInchange(b, avant);
         Assert.Empty(b.Dialogues.Erreurs);
     }
@@ -313,12 +306,11 @@ public class ImportDeclarationDocumentTests
     public async Task Annuler_sur_l_ecran_de_revue_ne_change_rien()
     {
         var b = new Banc().Saisir(("0DA", "1970"), ("1AJ", "5")).Preparer(PdfDeTest.DeclarationStandard(), appliquer: false);
-        b.Dialogues.Confirmations.Enqueue(true);
         var avant = Instantane(b);
 
         Assert.False(await b.Document.ImporterDeclarationAsync());
 
-        Assert.Equal(["confirmer", "pdf", "revue"], b.Dialogues.Journal);
+        Assert.Equal(["pdf", "revue"], b.Dialogues.Journal);
         AssertInchange(b, avant);
         Assert.Single(b.Dialogues.RevuesRecues);
         Assert.Empty(b.Dialogues.Erreurs);
@@ -354,7 +346,6 @@ public class ImportDeclarationDocumentTests
         Assert.Equal("/memoire/Bureau", b.Document.DossierInitial);
 
         // Un import qui échoue ne le change pas non plus.
-        b.Dialogues.Confirmations.Enqueue(true);
         b.Dialogues.FichiersPdf.Enqueue("/memoire/Telechargements/absent.pdf");
         Assert.False(await b.Document.ImporterDeclarationAsync());
         Assert.Equal("/memoire/Bureau", b.Document.DossierInitial);
@@ -386,8 +377,9 @@ public class ImportDeclarationDocumentTests
     {
         { "pasunpdf", MotifImport.PasUnPdf },
         { "sanstexte", MotifImport.PdfSansTexte },
-        { "autre", MotifImport.AutreFormulaire },
-        { "avis", MotifImport.AutreFormulaire },
+        // J54 (D73) : par le bouton unique, un PDF qui n'est pas une déclaration est lu comme un avis d'impôt puis refusé comme « document non reconnu » (la 2044 et le titre d'avis sans repères ne sont ni l'un ni l'autre).
+        { "autre", MotifImport.DocumentNonReconnu },
+        { "avis", MotifImport.DocumentNonReconnu },
         { "millesime", MotifImport.MillesimeDifferent },
         { "aucunecase", MotifImport.AucuneCaseReconnue },
         { "illisible", MotifImport.FichierIllisible },
@@ -415,7 +407,6 @@ public class ImportDeclarationDocumentTests
             b.Stockage.Fichiers[CheminPdf] = pdf;
         }
 
-        b.Dialogues.Confirmations.Enqueue(true);
         b.Dialogues.FichiersPdf.Enqueue(CheminPdf);
         var avant = Instantane(b);
 
@@ -423,21 +414,23 @@ public class ImportDeclarationDocumentTests
 
         Assert.Equal(motif, b.Document.DerniereErreurImport!.Motif);
         Assert.Equal([b.Document.DerniereErreurImport.Message], b.Dialogues.Erreurs);
-        Assert.Equal(["confirmer", "pdf", "erreur"], b.Dialogues.Journal);
+        Assert.Equal(["pdf", "erreur"], b.Dialogues.Journal);
         Assert.Empty(b.Dialogues.RevuesRecues);
         AssertInchange(b, avant);
     }
 
     [Fact]
-    public async Task L_avis_renvoie_a_D7()
+    public async Task Un_titre_d_avis_sans_repere_n_est_ni_une_declaration_ni_un_avis_reconnu_et_ne_renvoie_a_aucun_second_bouton()
     {
+        // J54 (D73) : le renvoi « importez-le par … » de l'analyse de la déclaration (AnalyseDeclarationTests) n'est plus atteint par le bouton unique : un avis réel est lu, un titre sans repères est refusé comme un avis non reconnu.
         var b = new Banc();
         b.Stockage.Fichiers[CheminPdf] = PdfEchec("avis")!;
         b.Dialogues.FichiersPdf.Enqueue(CheminPdf);
 
         Assert.False(await b.Document.ImporterDeclarationAsync());
 
-        Assert.Contains("D7", b.Document.DerniereErreurImport!.Message, StringComparison.Ordinal);
+        Assert.Equal("Ce document n'est pas un avis d'impôt sur le revenu : aucun nombre n'a été lu.", b.Document.DerniereErreurImport!.Message);
+        Assert.DoesNotContain("« Importer", b.Document.DerniereErreurImport.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -466,11 +459,29 @@ public class ImportDeclarationDocumentTests
     ]));
 
     [Fact]
-    public async Task Une_situation_non_lue_est_videe_marquee_a_saisir_et_le_calcul_reste_incomplet()
+    public async Task Une_situation_non_lue_deja_renseignee_est_laissee_telle_quelle_et_les_montants_sont_appliques()
     {
-        // La situation préalablement saisie (M) est remise à zéro par l'import, jamais remplacée par la valeur initiale « C ».
+        // J54 (D73) : la situation préalablement saisie (M) n'est plus remise à zéro par l'import ; la situation non lue n'est « À saisir » que si elle n'est pas renseignée (voir Une_situation_non_lue_sur_un_foyer_neuf_est_a_saisir).
         var b = new Banc().Saisir(("Situation", "M"), ("0DA", "1970"), ("0DB", "1972")).Preparer(PdfDeTest.DeclarationStandard());
-        b.Dialogues.Confirmations.Enqueue(true);
+        b.Document.Analyseur = (_, _) => ImportSansSituation();
+
+        Assert.True(await b.Document.ImporterDeclarationAsync());
+
+        var situation = b.Vm.Formulaire["Situation"];
+        Assert.Equal("M", situation.Texte);
+        Assert.False(situation.AVerifier);
+        Assert.Null(situation.Erreur);
+        // Les montants sont appliqués et marqués « à vérifier » comme d'habitude.
+        Assert.Equal("40000", b.Vm.Formulaire["1AJ"].Texte);
+        Assert.Equal(RevueImport.LibelleAVerifier, b.Vm.Formulaire["1AJ"].LibelleAVerifier);
+        Assert.Equal(["1AJ"], Marques(b.Vm));
+        Assert.True(b.Document.Modifie);
+    }
+
+    [Fact]
+    public async Task Une_situation_non_lue_sur_un_foyer_a_la_situation_initiale_est_videe_marquee_a_saisir_et_le_calcul_reste_incomplet()
+    {
+        var b = new Banc().Preparer(PdfDeTest.DeclarationStandard());
         b.Document.Analyseur = (_, _) => ImportSansSituation();
 
         Assert.True(await b.Document.ImporterDeclarationAsync());
@@ -482,9 +493,6 @@ public class ImportDeclarationDocumentTests
         Assert.NotEqual(RevueImport.LibelleAVerifier, situation.LibelleAVerifier);
         Assert.Equal("Situation de famille obligatoire.", situation.Erreur);
         Assert.Equal(EtatCalcul.Incomplet, b.Vm.Etat);
-        // Les montants sont appliqués et marqués « à vérifier » comme d'habitude.
-        Assert.Equal("40000", b.Vm.Formulaire["1AJ"].Texte);
-        Assert.Equal(RevueImport.LibelleAVerifier, b.Vm.Formulaire["1AJ"].LibelleAVerifier);
         Assert.Equal(["1AJ", "Situation"], Marques(b.Vm).Order(StringComparer.Ordinal).ToArray());
         Assert.True(b.Document.Modifie);
     }
@@ -523,7 +531,6 @@ public class ImportDeclarationDocumentTests
         Assert.DoesNotContain("Situation", Marques(relu.Vm));
 
         // Second import, avec situation reprise : la marque est levée et M est renseigné.
-        b.Dialogues.Confirmations.Enqueue(true);
         b.Dialogues.FichiersPdf.Enqueue(CheminPdf);
         b.Dialogues.Revues.Enqueue(true);
         b.Document.Analyseur = (_, _) => ResultatAnalyse.Reussi(new ImportDeclaration(2025, false, [new LigneImport("Situation", "Situation de famille", "M", StatutImport.Repris, null)]));
@@ -567,7 +574,6 @@ public class ImportDeclarationDocumentTests
     public async Task Une_exception_imprevue_est_traduite_en_erreur_a_message_fixe_et_le_viewmodel_reste_inchange()
     {
         var b = new Banc().Saisir(("0DA", "1970"), ("1AJ", "5")).Preparer(PdfDeTest.DeclarationStandard());
-        b.Dialogues.Confirmations.Enqueue(true);
         b.Document.Analyseur = (_, _) => throw new InvalidOperationException("secret : 1AJ 52 580 DUPONT");
         var avant = Instantane(b);
 

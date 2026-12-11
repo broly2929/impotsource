@@ -23,7 +23,8 @@ public sealed record DefinitionQuestion(
     IReadOnlyList<string>? CodesAssocies = null,
     string? LibelleChoixVide = null,
     string? Source = null,
-    string? TitrePartie = null);
+    string? TitrePartie = null,
+    string? Indication = null);
 
 /// <summary>Définition d'une section : titre et questions.</summary>
 public sealed record DefinitionSection(string Id, string Titre, IReadOnlyList<DefinitionQuestion> Questions);
@@ -40,4 +41,10 @@ public sealed record RenvoiVueExperte(string Theme, string Onglet, IReadOnlyList
 {
     /// <summary>Phrase affichée : « Thème (cases …) : à saisir dans la vue experte, onglet … ».</summary>
     public string Texte => Theme + " (" + (Codes.Count > 1 ? "cases " : "case ") + string.Join(", ", Codes) + ") : à saisir dans la vue experte, onglet " + Onglet + ".";
+
+    /// <summary>Destination du lien (J50) : la vue experte de l'IR, sur l'onglet de l'entrée.</summary>
+    public Modules.DestinationRenvoi Destination => new(Modules.Ir.ModuleIr.IdentifiantIr, Modules.VueRenvoi.Experte, Onglet);
+
+    /// <summary>Phrase en trois segments (J50) : texte, lien « la vue experte, onglet … », point ; remis bout à bout ils redonnent <see cref="Texte"/>.</summary>
+    public TexteAvecLiens Segments => TexteAvecLiens.Decouper(Texte, "la vue experte, onglet " + Onglet);
 }

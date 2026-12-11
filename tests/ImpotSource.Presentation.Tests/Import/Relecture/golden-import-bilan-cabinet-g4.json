@@ -1,0 +1,43 @@
+{
+  "FoyerFictif": true,
+  "Cas": "G4 : studio, pages de bilan d'un cabinet comptable fictif (sans liasse) importées dans le module Location meublée ; second cas : liasse fictive importée dans un foyer sans logement",
+  "Source": "Foyer fictif du guide G4 (docs/guide/guide-lmnp.md, partie B) ; PDF fictifs générés en mémoire par BilanCabinetFictif et LiasseFictive (aucun montant réel, aucun nom de cabinet) ; valeurs attendues écrites à la main à partir des montants du guide, jamais d'une sortie du moteur",
+  "Logement": {
+    "Libelle": "Studio rue des Acacias",
+    "MiseEnService": "01/04/2022",
+    "Loyers": "7 200",
+    "Interets": "900",
+    "TaxeFonciere": "700",
+    "Copropriete": "800",
+    "Assurance": "120",
+    "OptionFrais": "Charge",
+    "CumulComptableSaisiAMain": "3960"
+  },
+  "Cabinet": {
+    "TerrainsBrut": "18 000",
+    "ConstructionsBrut": "72 000",
+    "Dotations": "1 440",
+    "ExerciceDu": "01/01/2025",
+    "ExerciceAu": "31/12/2025"
+  },
+  "Import": {
+    "TerrainValeurOrigine": "18000",
+    "ConstructionValeurOrigine": "72000",
+    "DotationAnneePleine": "1440",
+    "DureeProposee": 50
+  },
+  "Attendu": {
+    "Dotation": 1440,
+    "Limite": 4680,
+    "ResultatFiscal": 3240,
+    "CaseAffectation": "5NA",
+    "MontantAffecte": 3240,
+    "AmortDebutCalcule": 3964.93,
+    "EcartCumul": 4.93
+  },
+  "NouveauLogement": {
+    "Nom": "Studio du port",
+    "CumulComptable": "3960",
+    "NombreImmobilisations": 0
+  }
+}

@@ -1,0 +1,256 @@
+{
+  "FoyerFictif": true,
+  "Descripteur": "avis-taxe-fonciere-2026",
+  "Version": 1,
+  "Millesime": 2025,
+  "Source": "PDF fictif de 2 pages généré en mémoire par AvisTaxeFonciereFictif.Pdf() (avis simple : commune, intercommunalité, GEMAPI ; montants entièrement inventés, aucun avis réel ; mise en page relevée par le propriétaire d'un avis réel, intitulés seulement). Valeurs attendues écrites à la main à partir des montants inventés.",
+  "Valeurs": [
+    {
+      "Poste": "commune-taux",
+      "Cle": "tf.commune.tauxPourcent",
+      "Valeur": 23.45,
+      "Niveau": "Lu",
+      "Vide": false,
+      "Page": 2,
+      "ControleSeul": false
+    },
+    {
+      "Poste": "commune-base",
+      "Cle": "tf.commune.base",
+      "Valeur": 1250,
+      "Niveau": "Lu",
+      "Vide": false,
+      "Page": 2,
+      "ControleSeul": false
+    },
+    {
+      "Poste": "commune-cotisation",
+      "Cle": "tf.commune.cotisationAvis",
+      "Valeur": 293,
+      "Niveau": "Lu",
+      "Vide": false,
+      "Page": 2,
+      "ControleSeul": false
+    },
+    {
+      "Poste": "syndicat-taux",
+      "Cle": "tf.syndicat.tauxPourcent",
+      "Valeur": null,
+      "Niveau": "NonTrouve",
+      "Vide": true,
+      "Page": 2,
+      "ControleSeul": false
+    },
+    {
+      "Poste": "syndicat-base",
+      "Cle": "tf.syndicat.base",
+      "Valeur": null,
+      "Niveau": "NonTrouve",
+      "Vide": true,
+      "Page": 2,
+      "ControleSeul": false
+    },
+    {
+      "Poste": "syndicat-cotisation",
+      "Cle": "tf.syndicat.cotisationAvis",
+      "Valeur": null,
+      "Niveau": "NonTrouve",
+      "Vide": true,
+      "Page": 2,
+      "ControleSeul": false
+    },
+    {
+      "Poste": "intercommunalite-taux",
+      "Cle": "tf.epciFiscalitePropre.tauxPourcent",
+      "Valeur": 11.1,
+      "Niveau": "Lu",
+      "Vide": false,
+      "Page": 2,
+      "ControleSeul": false
+    },
+    {
+      "Poste": "intercommunalite-base",
+      "Cle": "tf.epciFiscalitePropre.base",
+      "Valeur": 1250,
+      "Niveau": "Lu",
+      "Vide": false,
+      "Page": 2,
+      "ControleSeul": false
+    },
+    {
+      "Poste": "intercommunalite-cotisation",
+      "Cle": "tf.epciFiscalitePropre.cotisationAvis",
+      "Valeur": 139,
+      "Niveau": "Lu",
+      "Vide": false,
+      "Page": 2,
+      "ControleSeul": false
+    },
+    {
+      "Poste": "tse-taux",
+      "Cle": "tf.tse.tauxPourcent",
+      "Valeur": null,
+      "Niveau": "NonTrouve",
+      "Vide": true,
+      "Page": 2,
+      "ControleSeul": false
+    },
+    {
+      "Poste": "tse-base",
+      "Cle": "tf.tse.base",
+      "Valeur": null,
+      "Niveau": "NonTrouve",
+      "Vide": true,
+      "Page": 2,
+      "ControleSeul": false
+    },
+    {
+      "Poste": "tse-cotisation",
+      "Cle": "tf.tse.cotisationAvis",
+      "Valeur": null,
+      "Niveau": "NonTrouve",
+      "Vide": true,
+      "Page": 2,
+      "ControleSeul": false
+    },
+    {
+      "Poste": "teom-taux",
+      "Cle": "tf.teom.tauxPourcent",
+      "Valeur": null,
+      "Niveau": "NonTrouve",
+      "Vide": true,
+      "Page": 2,
+      "ControleSeul": false
+    },
+    {
+      "Poste": "teom-base",
+      "Cle": "tf.teom.baseAvis",
+      "Valeur": null,
+      "Niveau": "NonTrouve",
+      "Vide": true,
+      "Page": 2,
+      "ControleSeul": false
+    },
+    {
+      "Poste": "teom-cotisation",
+      "Cle": "tf.teom.cotisationAvis",
+      "Valeur": null,
+      "Niveau": "NonTrouve",
+      "Vide": true,
+      "Page": 2,
+      "ControleSeul": false
+    },
+    {
+      "Poste": "gemapi-taux",
+      "Cle": "tf.gemapi.tauxPourcent",
+      "Valeur": 0.8,
+      "Niveau": "Lu",
+      "Vide": false,
+      "Page": 2,
+      "ControleSeul": false
+    },
+    {
+      "Poste": "gemapi-base",
+      "Cle": "tf.gemapi.base",
+      "Valeur": 1250,
+      "Niveau": "Lu",
+      "Vide": false,
+      "Page": 2,
+      "ControleSeul": false
+    },
+    {
+      "Poste": "gemapi-cotisation",
+      "Cle": "tf.gemapi.cotisationAvis",
+      "Valeur": 10,
+      "Niveau": "Lu",
+      "Vide": false,
+      "Page": 2,
+      "ControleSeul": false
+    },
+    {
+      "Poste": "total-cotisations",
+      "Cle": "controle.total-cotisations",
+      "Valeur": 442,
+      "Niveau": "Lu",
+      "Vide": false,
+      "Page": 2,
+      "ControleSeul": true
+    },
+    {
+      "Poste": "frais-de-gestion",
+      "Cle": "controle.frais-de-gestion",
+      "Valeur": 36,
+      "Niveau": "Lu",
+      "Vide": false,
+      "Page": 2,
+      "ControleSeul": true
+    },
+    {
+      "Poste": "degrevement-ecf",
+      "Cle": "controle.degrevement-ecf",
+      "Valeur": null,
+      "Niveau": "NonTrouve",
+      "Vide": true,
+      "Page": 2,
+      "ControleSeul": true
+    },
+    {
+      "Poste": "degrevement-ja-etat",
+      "Cle": "controle.degrevement-ja-etat",
+      "Valeur": null,
+      "Niveau": "NonTrouve",
+      "Vide": true,
+      "Page": 2,
+      "ControleSeul": true
+    },
+    {
+      "Poste": "degrevement-ja-collectivite",
+      "Cle": "controle.degrevement-ja-collectivite",
+      "Valeur": null,
+      "Niveau": "NonTrouve",
+      "Vide": true,
+      "Page": 2,
+      "ControleSeul": true
+    },
+    {
+      "Poste": "montant-impot",
+      "Cle": "tf.totalAvis",
+      "Valeur": 478,
+      "Niveau": "AVerifier",
+      "Vide": false,
+      "Page": 2,
+      "ControleSeul": false
+    },
+    {
+      "Poste": "montant-a-payer",
+      "Cle": "tf.montantAPayerAvis",
+      "Valeur": 478.0,
+      "Niveau": "Lu",
+      "Vide": false,
+      "Page": 1,
+      "ControleSeul": false
+    }
+  ],
+  "Controles": [
+    {
+      "Id": "somme-des-cotisations",
+      "Evaluable": true,
+      "Reussi": true
+    },
+    {
+      "Id": "base-taux-commune",
+      "Evaluable": true,
+      "Reussi": true
+    },
+    {
+      "Id": "base-taux-intercommunalite",
+      "Evaluable": true,
+      "Reussi": true
+    },
+    {
+      "Id": "base-taux-gemapi",
+      "Evaluable": true,
+      "Reussi": true
+    }
+  ]
+}

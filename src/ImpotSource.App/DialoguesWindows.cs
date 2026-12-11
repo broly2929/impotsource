@@ -4,13 +4,14 @@ using System.Windows;
 using ImpotSource.Presentation.Enregistrement;
 using ImpotSource.Presentation.Import;
 using ImpotSource.Presentation.Import.Empreinte;
+using ImpotSource.Presentation.Import.Relecture;
 using ImpotSource.Presentation.Modules;
 using Microsoft.Win32;
 
 namespace ImpotSource.App;
 
 /// <summary>
-/// Dialogues de l'enregistrement (D28), de l'import du PDF de la déclaration (D32) et de l'empreinte anonymisée (D34) : choix de fichier par les dialogues système, fenêtre de revue, fenêtres de protection et de mot de passe, confirmation et erreurs par
+/// Dialogues de l'enregistrement (D28), de l'import du PDF de la déclaration (D32), de la relecture d'un document importé (J36) et de l'empreinte anonymisée (D34) : choix de fichier par les dialogues système, fenêtre de revue, fenêtres de protection et de mot de passe, confirmation et erreurs par
 /// <see cref="MessageBox"/>. Aucune logique : toute décision est prise par <see cref="DocumentFoyer"/>. Aucun mot de passe n'est conservé, lié ni journalisé.
 /// </summary>
 internal sealed class DialoguesWindows(Window proprietaire) : IDialogues
@@ -29,11 +30,16 @@ internal sealed class DialoguesWindows(Window proprietaire) : IDialogues
 
     public string? ChoisirPdfAImporter(string dossierInitial)
     {
-        var dialogue = new OpenFileDialog { Filter = FiltrePdf, DefaultExt = ".pdf", CheckFileExists = true, InitialDirectory = dossierInitial, Title = "Importer une déclaration PDF" };
+        var dialogue = new OpenFileDialog { Filter = FiltrePdf, DefaultExt = ".pdf", CheckFileExists = true, InitialDirectory = dossierInitial, Title = "Choisir le PDF à importer" };
         return dialogue.ShowDialog(proprietaire) == true ? dialogue.FileName : null;
     }
 
     public bool AfficherRevueImport(RevueImport revue) => new FenetreRevueImport { Owner = proprietaire, DataContext = revue }.ShowDialog() == true;
+
+    public bool AfficherRelectureImport(RelectureImport relecture) => new FenetreRelectureImport { Owner = proprietaire, DataContext = relecture }.ShowDialog() == true;
+
+    public bool ConfirmerRemplacement(string libelleChamp, string ancienne, string nouvelle) =>
+        MessageBox.Show(proprietaire, $"Remplacer {ancienne} par {nouvelle} pour {libelleChamp} ?", Titre, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
 
     public string? ChoisirFichierEmpreinteAEnregistrer(string dossierInitial, string nomSuggere)
     {

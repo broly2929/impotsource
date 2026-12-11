@@ -1,0 +1,384 @@
+{
+  "id": "avis-taxe-fonciere-2026",
+  "titre": "Avis de taxe foncière 2026 (propriétés bâties)",
+  "version": 2,
+  "module": "TaxeFonciere",
+  "millesime": {
+    "anneeRevenus": 2025,
+    "anneeLue": 2026,
+    "libelle": "Date",
+    "page": "avis",
+    "forme": "DateJjMmAaaa",
+    "emplacement": "MemeLigne",
+    "apres": "à payer"
+  },
+  "reperesIdentite": [],
+  "pages": [
+    {
+      "id": "avis",
+      "reperesIdentite": [
+        "taxes foncières",
+        "à payer",
+        "montant de votre impôt"
+      ],
+      "tolereGlyphesHorsLignesLues": true
+    },
+    {
+      "id": "grille",
+      "reperesIdentite": [],
+      "grille": "grille-bati"
+    }
+  ],
+  "grilles": [
+    {
+      "id": "grille-bati",
+      "page": "grille",
+      "colonneTotal": "total",
+      "margeAmbiguite": 3,
+      "colonnes": [
+        {
+          "id": "commune",
+          "de": 84,
+          "a": 150
+        },
+        {
+          "id": "syndicat",
+          "de": 150,
+          "a": 217
+        },
+        {
+          "id": "intercommunalite",
+          "de": 217,
+          "a": 284
+        },
+        {
+          "id": "tse",
+          "de": 284,
+          "a": 351
+        },
+        {
+          "id": "teom",
+          "de": 351,
+          "a": 418
+        },
+        {
+          "id": "gemapi",
+          "de": 418,
+          "a": 485
+        },
+        {
+          "id": "total",
+          "de": 485,
+          "a": 552
+        }
+      ]
+    }
+  ],
+  "postes": [
+    {
+      "id": "commune-taux",
+      "champCible": "tf.commune.tauxPourcent",
+      "libellePoste": "Commune : taux 2026",
+      "page": "grille",
+      "synonymes": [],
+      "regle": {
+        "type": "CelluleDeGrille",
+        "grille": "grille-bati",
+        "parametre": "commune",
+        "rangee": "Taux"
+      }
+    },
+    {
+      "id": "commune-base",
+      "champCible": "tf.commune.base",
+      "libellePoste": "Commune : base",
+      "page": "grille",
+      "synonymes": [],
+      "regle": {
+        "type": "CelluleDeGrille",
+        "grille": "grille-bati",
+        "parametre": "commune",
+        "rangee": "Base"
+      }
+    },
+    {
+      "id": "commune-cotisation",
+      "champCible": "tf.commune.cotisationAvis",
+      "libellePoste": "Commune : cotisation",
+      "page": "grille",
+      "synonymes": [],
+      "regle": {
+        "type": "CelluleDeGrille",
+        "grille": "grille-bati",
+        "parametre": "commune",
+        "rangee": "Cotisation"
+      }
+    },
+    {
+      "id": "syndicat-taux",
+      "champCible": "tf.syndicat.tauxPourcent",
+      "libellePoste": "Syndicat de communes : taux 2026",
+      "page": "grille",
+      "synonymes": [],
+      "regle": {
+        "type": "CelluleDeGrille",
+        "grille": "grille-bati",
+        "parametre": "syndicat",
+        "rangee": "Taux"
+      }
+    },
+    {
+      "id": "syndicat-base",
+      "champCible": "tf.syndicat.base",
+      "libellePoste": "Syndicat de communes : base",
+      "page": "grille",
+      "synonymes": [],
+      "regle": {
+        "type": "CelluleDeGrille",
+        "grille": "grille-bati",
+        "parametre": "syndicat",
+        "rangee": "Base"
+      }
+    },
+    {
+      "id": "syndicat-cotisation",
+      "champCible": "tf.syndicat.cotisationAvis",
+      "libellePoste": "Syndicat de communes : cotisation",
+      "page": "grille",
+      "synonymes": [],
+      "regle": {
+        "type": "CelluleDeGrille",
+        "grille": "grille-bati",
+        "parametre": "syndicat",
+        "rangee": "Cotisation"
+      }
+    },
+    {
+      "id": "intercommunalite-taux",
+      "champCible": "tf.epciFiscalitePropre.tauxPourcent",
+      "libellePoste": "Intercommunalité (EPCI à fiscalité propre) : taux 2026",
+      "page": "grille",
+      "synonymes": [],
+      "regle": {
+        "type": "CelluleDeGrille",
+        "grille": "grille-bati",
+        "parametre": "intercommunalite",
+        "rangee": "Taux"
+      }
+    },
+    {
+      "id": "intercommunalite-base",
+      "champCible": "tf.epciFiscalitePropre.base",
+      "libellePoste": "Intercommunalité (EPCI à fiscalité propre) : base",
+      "page": "grille",
+      "synonymes": [],
+      "regle": {
+        "type": "CelluleDeGrille",
+        "grille": "grille-bati",
+        "parametre": "intercommunalite",
+        "rangee": "Base"
+      }
+    },
+    {
+      "id": "intercommunalite-cotisation",
+      "champCible": "tf.epciFiscalitePropre.cotisationAvis",
+      "libellePoste": "Intercommunalité (EPCI à fiscalité propre) : cotisation",
+      "page": "grille",
+      "synonymes": [],
+      "regle": {
+        "type": "CelluleDeGrille",
+        "grille": "grille-bati",
+        "parametre": "intercommunalite",
+        "rangee": "Cotisation"
+      }
+    },
+    {
+      "id": "tse-taux",
+      "champCible": "tf.tse.tauxPourcent",
+      "libellePoste": "Taxes spéciales : taux 2026",
+      "page": "grille",
+      "synonymes": [],
+      "regle": {
+        "type": "CelluleDeGrille",
+        "grille": "grille-bati",
+        "parametre": "tse",
+        "rangee": "Taux"
+      }
+    },
+    {
+      "id": "tse-base",
+      "champCible": "tf.tse.base",
+      "libellePoste": "Taxes spéciales : base",
+      "page": "grille",
+      "synonymes": [],
+      "regle": {
+        "type": "CelluleDeGrille",
+        "grille": "grille-bati",
+        "parametre": "tse",
+        "rangee": "Base"
+      }
+    },
+    {
+      "id": "tse-cotisation",
+      "champCible": "tf.tse.cotisationAvis",
+      "libellePoste": "Taxes spéciales : cotisation",
+      "page": "grille",
+      "synonymes": [],
+      "regle": {
+        "type": "CelluleDeGrille",
+        "grille": "grille-bati",
+        "parametre": "tse",
+        "rangee": "Cotisation"
+      }
+    },
+    {
+      "id": "teom-taux",
+      "champCible": "tf.teom.tauxPourcent",
+      "libellePoste": "Taxe d'enlèvement des ordures ménagères : taux 2026",
+      "page": "grille",
+      "synonymes": [],
+      "regle": {
+        "type": "CelluleDeGrille",
+        "grille": "grille-bati",
+        "parametre": "teom",
+        "rangee": "Taux"
+      }
+    },
+    {
+      "id": "teom-base",
+      "champCible": "tf.teom.baseAvis",
+      "libellePoste": "Taxe d'enlèvement des ordures ménagères : base",
+      "page": "grille",
+      "synonymes": [],
+      "regle": {
+        "type": "CelluleDeGrille",
+        "grille": "grille-bati",
+        "parametre": "teom",
+        "rangee": "Base"
+      }
+    },
+    {
+      "id": "teom-cotisation",
+      "champCible": "tf.teom.cotisationAvis",
+      "libellePoste": "Taxe d'enlèvement des ordures ménagères : cotisation",
+      "page": "grille",
+      "synonymes": [],
+      "regle": {
+        "type": "CelluleDeGrille",
+        "grille": "grille-bati",
+        "parametre": "teom",
+        "rangee": "Cotisation"
+      }
+    },
+    {
+      "id": "gemapi-taux",
+      "champCible": "tf.gemapi.tauxPourcent",
+      "libellePoste": "Taxe GEMAPI : taux 2026",
+      "page": "grille",
+      "synonymes": [],
+      "regle": {
+        "type": "CelluleDeGrille",
+        "grille": "grille-bati",
+        "parametre": "gemapi",
+        "rangee": "Taux"
+      }
+    },
+    {
+      "id": "gemapi-base",
+      "champCible": "tf.gemapi.base",
+      "libellePoste": "Taxe GEMAPI : base",
+      "page": "grille",
+      "synonymes": [],
+      "regle": {
+        "type": "CelluleDeGrille",
+        "grille": "grille-bati",
+        "parametre": "gemapi",
+        "rangee": "Base"
+      }
+    },
+    {
+      "id": "gemapi-cotisation",
+      "champCible": "tf.gemapi.cotisationAvis",
+      "libellePoste": "Taxe GEMAPI : cotisation",
+      "page": "grille",
+      "synonymes": [],
+      "regle": {
+        "type": "CelluleDeGrille",
+        "grille": "grille-bati",
+        "parametre": "gemapi",
+        "rangee": "Cotisation"
+      }
+    },
+    {
+      "id": "total-cotisations",
+      "controleSeul": true,
+      "libellePoste": "Total des cotisations du bien",
+      "page": "grille",
+      "synonymes": [],
+      "regle": {
+        "type": "CelluleDeGrille",
+        "grille": "grille-bati",
+        "parametre": "total",
+        "rangee": "Cotisation"
+      }
+    },
+    {
+      "id": "frais-de-gestion",
+      "controleSeul": true,
+      "libellePoste": "Frais de gestion de la fiscalité directe locale (total)",
+      "page": "grille",
+      "synonymes": [],
+      "regle": {
+        "type": "CelluleDeGrille",
+        "grille": "grille-bati",
+        "parametre": "total",
+        "rangee": "Frais"
+      }
+    },
+    {
+      "id": "montant-impot",
+      "champCible": "tf.totalAvis",
+      "libellePoste": "Montant de votre impôt",
+      "page": "grille",
+      "synonymes": [],
+      "regle": {
+        "type": "CelluleDeGrille",
+        "grille": "grille-bati",
+        "parametre": "total",
+        "rangee": "MontantImpot"
+      }
+    },
+    {
+      "id": "montant-a-payer",
+      "champCible": "tf.montantAPayerAvis",
+      "libellePoste": "Montant à payer",
+      "page": "avis",
+      "synonymes": [
+        {
+          "libelle": "à payer",
+          "origine": "ConstateSurEmpreinte",
+          "date": "2026-12-09",
+          "reference": "Partie lisible du libellé de la page 1 de l'avis (le mot qui précède est un mot masqué par l'empreinte, non deviné et non admis au vocabulaire) ; empreinte anonymisée du 2026-12-09 (D57, ajout du 2026-12-09)"
+        }
+      ],
+      "regle": {
+        "type": "SousLeLibelle"
+      }
+    }
+  ],
+  "controles": [
+    {
+      "id": "somme-des-cotisations",
+      "total": "total-cotisations",
+      "termes": [
+        "commune-cotisation",
+        "syndicat-cotisation",
+        "intercommunalite-cotisation",
+        "tse-cotisation",
+        "teom-cotisation",
+        "gemapi-cotisation"
+      ],
+      "videsVautZero": true
+    }
+  ]
+}

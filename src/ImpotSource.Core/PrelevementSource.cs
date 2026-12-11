@@ -29,8 +29,8 @@ public static class PrelevementSource
         var taux = TauxPas.CalculerFoyer(resultatImpot, foyer, parametres);
         var individualises = foyer.Situation.Situation == SituationFamiliale.Marie ? TauxPas.CalculerIndividualise(resultatImpot, foyer, parametres) : null;
         var assiette = resultatImpot.RevenuImposable.Foncier?.BasePs ?? 0m;
-        var acomptes = Acomptes.Calculer(assiette, taux.Taux, pas, parametres.Categories.PrelevementsSociaux);
-        var regularisation = RegularisationPas.Calculer(resultatImpot, foyer.PrelevementSource, parametres.ReductionsCredits.SeuilRecouvrement);
+        var acomptes = Acomptes.Calculer(assiette, taux.Taux, pas, parametres.Categories.PrelevementsSociaux, resultatImpot.RevenuImposable.PensionsAlimentairesPercuesNettes);
+        var regularisation = RegularisationPas.Calculer(resultatImpot, foyer.PrelevementSource, parametres.ReductionsCredits.SeuilRecouvrement, parametres.Recouvrement?.SeuilRecouvrementSolde);
 
         var trace = new List<LigneTrace>(taux.Trace);
         if (individualises is not null)

@@ -1,0 +1,1494 @@
+{
+  "id": "liasse-2033-2026",
+  "titre": "Liasse fiscale 2033 (tableaux 2033-B et 2033-C), exercice clos en 2025",
+  "version": 1,
+  "module": "LocationMeublee",
+  "millesime": {
+    "anneeRevenus": 2025,
+    "anneeLue": 2025,
+    "libelle": "N clos le",
+    "page": "2033-B",
+    "forme": "DateJjMmAaaa",
+    "emplacement": "SousLeLibelle",
+    "complements": [
+      {
+        "page": "2033-B",
+        "libelle": "2033-B-SD",
+        "anneeLue": 2026
+      },
+      {
+        "page": "2033-C",
+        "libelle": "2033-C-SD",
+        "anneeLue": 2026
+      }
+    ]
+  },
+  "reperesIdentite": [],
+  "codesDeLigne": [
+    "210",
+    "214",
+    "218",
+    "222",
+    "224",
+    "226",
+    "230",
+    "232",
+    "234",
+    "236",
+    "238",
+    "240",
+    "242",
+    "244",
+    "250",
+    "252",
+    "254",
+    "256",
+    "262",
+    "264",
+    "270",
+    "280",
+    "290",
+    "294",
+    "300",
+    "306",
+    "310",
+    "420",
+    "422",
+    "424",
+    "426",
+    "430",
+    "432",
+    "434",
+    "436",
+    "440",
+    "442",
+    "444",
+    "446",
+    "450",
+    "452",
+    "454",
+    "456",
+    "460",
+    "462",
+    "464",
+    "466",
+    "470",
+    "472",
+    "474",
+    "476",
+    "480",
+    "482",
+    "484",
+    "486",
+    "490",
+    "492",
+    "494",
+    "495",
+    "496",
+    "497",
+    "498",
+    "499",
+    "500",
+    "502",
+    "504",
+    "506",
+    "510",
+    "512",
+    "514",
+    "516",
+    "520",
+    "522",
+    "524",
+    "526",
+    "530",
+    "532",
+    "534",
+    "536",
+    "540",
+    "542",
+    "544",
+    "546",
+    "550",
+    "552",
+    "554",
+    "556",
+    "560",
+    "562",
+    "564",
+    "566",
+    "570",
+    "572",
+    "574",
+    "576"
+  ],
+  "codesDont": [
+    "209",
+    "215",
+    "217",
+    "243",
+    "255",
+    "259",
+    "260",
+    "380"
+  ],
+  "pages": [
+    {
+      "id": "2033-B",
+      "reperesIdentite": [
+        "COMPTE DE RÉSULTAT SIMPLIFIÉ DE L'EXERCICE",
+        "2033-B-SD"
+      ]
+    },
+    {
+      "id": "2033-C",
+      "reperesIdentite": [
+        "IMMOBILISATIONS – AMORTISSEMENTS – PLUS-VALUES – MOINS-VALUES",
+        "2033-C-SD"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "cadre-1",
+      "page": "2033-C",
+      "debut": "I IMMOBILISATIONS",
+      "fin": "II AMORTISSEMENTS"
+    },
+    {
+      "id": "cadre-2",
+      "page": "2033-C",
+      "debut": "II AMORTISSEMENTS"
+    }
+  ],
+  "postes": [
+    {
+      "id": "b-210",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Ventes de marchandises",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Ventes de marchandises",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 210"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "210",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-214",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Production vendue de biens",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Production vendue biens",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 214"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "214",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-218",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Production vendue de services",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Production vendue services",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 218"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "218",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-222",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Production stockée",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Production stockée",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 222"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "222",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-224",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Production immobilisée",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Production immobilisée",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 224"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "224",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-226",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Subventions d'exploitation reçues",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Subventions d'exploitation reçues",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 226"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "226",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-230",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Autres produits d'exploitation",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Autres produits",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 230"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "230",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-232",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Total des produits d'exploitation hors TVA (I)",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Total des produits d'exploitation hors TVA",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 232"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "232",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-234",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Achats de marchandises",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Achats de marchandises",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 234"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "234",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-236",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Variation de stock de marchandises",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Variation de stock (marchandises)",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 236"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "236",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-238",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Achats de matières premières et autres approvisionnements",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Achats de matières premières et autres approvisionnements",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 238"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "238",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-240",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Variation de stock de matières premières et d'approvisionnements",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Variation de stock (matières premières et approvisionnements)",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 240"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "240",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-242",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Autres charges externes",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Autres charges externes",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 242"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "242",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-244",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Impôts, taxes et versements assimilés",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Impôts, taxes et versements assimilés",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 244"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "244",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-250",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Rémunérations du personnel",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Rémunérations du personnel",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 250"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "250",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-252",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Cotisations sociales",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Cotisations sociales",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 252"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "252",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-254",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Dotations aux amortissements",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Dotations aux amortissements",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 254"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "254",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-256",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Dotations aux dépréciations",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Dotations aux dépréciations",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 256"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "256",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-262",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Autres charges",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Autres charges",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 262"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "262",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-264",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Total des charges d'exploitation (II)",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Total des charges d'exploitation",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 264"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "264",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-270",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Résultat d'exploitation (I - II)",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Résultat d'exploitation",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 270"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "270",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-280",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Produits financiers (III)",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Produits financiers",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 280"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "280",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-290",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Produits exceptionnels (IV)",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Produits exceptionnels",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 290"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "290",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-294",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Charges financières (V)",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Charges financières",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 294"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "294",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-300",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Charges exceptionnelles (VI)",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Charges exceptionnelles",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 300"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "300",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-306",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Impôt sur les bénéfices (VII)",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Impôt sur les bénéfices",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 306"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "306",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "b-310",
+      "controleSeul": true,
+      "libellePoste": "2033-B : Bénéfice ou perte de l'exercice",
+      "page": "2033-B",
+      "synonymes": [
+        {
+          "libelle": "Bénéfices ou pertes",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-B-SD p. 2, ligne 310"
+        },
+        {
+          "libelle": "Bénéfice ou perte",
+          "origine": "ConstateSurEmpreinte",
+          "date": "2026-12-07"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "310",
+        "colonne": "N clos le",
+        "videVautZero": true
+      }
+    },
+    {
+      "id": "c-420",
+      "champCible": "lmnp.terrain.valeurOrigine",
+      "libellePoste": "2033-C cadre I : terrains, valeur brute en début d'exercice",
+      "page": "2033-C",
+      "section": "cadre-1",
+      "synonymes": [
+        {
+          "libelle": "Terrains",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre I, case 420"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "420",
+        "colonne": "début",
+        "codeSuivant": "422"
+      }
+    },
+    {
+      "id": "c-430",
+      "champCible": "lmnp.construction.valeurOrigine",
+      "libellePoste": "2033-C cadre I : constructions, valeur brute en début d'exercice",
+      "page": "2033-C",
+      "section": "cadre-1",
+      "synonymes": [
+        {
+          "libelle": "Constructions",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre I, case 430"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "430",
+        "colonne": "début",
+        "codeSuivant": "432"
+      }
+    },
+    {
+      "id": "c-422",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre I : terrains, augmentations",
+      "page": "2033-C",
+      "section": "cadre-1",
+      "synonymes": [
+        {
+          "libelle": "Terrains",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre I, case 422"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "422",
+        "colonne": "augmentations",
+        "codeSuivant": "424"
+      }
+    },
+    {
+      "id": "c-424",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre I : terrains, diminutions",
+      "page": "2033-C",
+      "section": "cadre-1",
+      "synonymes": [
+        {
+          "libelle": "Terrains",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre I, case 424"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "424",
+        "colonne": "diminutions",
+        "codeSuivant": "426"
+      }
+    },
+    {
+      "id": "c-426",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre I : terrains, valeur brute en fin d'exercice",
+      "page": "2033-C",
+      "section": "cadre-1",
+      "synonymes": [
+        {
+          "libelle": "Terrains",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre I, case 426"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "426",
+        "colonne": "fin"
+      }
+    },
+    {
+      "id": "c-432",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre I : constructions, augmentations",
+      "page": "2033-C",
+      "section": "cadre-1",
+      "synonymes": [
+        {
+          "libelle": "Constructions",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre I, case 432"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "432",
+        "colonne": "augmentations",
+        "codeSuivant": "434"
+      }
+    },
+    {
+      "id": "c-434",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre I : constructions, diminutions",
+      "page": "2033-C",
+      "section": "cadre-1",
+      "synonymes": [
+        {
+          "libelle": "Constructions",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre I, case 434"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "434",
+        "colonne": "diminutions",
+        "codeSuivant": "436"
+      }
+    },
+    {
+      "id": "c-436",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre I : constructions, valeur brute en fin d'exercice",
+      "page": "2033-C",
+      "section": "cadre-1",
+      "synonymes": [
+        {
+          "libelle": "Constructions",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre I, case 436"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "436",
+        "colonne": "fin"
+      }
+    },
+    {
+      "id": "c-495",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre II : fonds commercial, amortissements au début d'exercice",
+      "page": "2033-C",
+      "section": "cadre-2",
+      "synonymes": [
+        {
+          "libelle": "Fonds commercial",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre II, case 495"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "495",
+        "colonne": "début",
+        "codeSuivant": "497"
+      }
+    },
+    {
+      "id": "c-497",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre II : fonds commercial, dotations de l'exercice",
+      "page": "2033-C",
+      "section": "cadre-2",
+      "synonymes": [
+        {
+          "libelle": "Fonds commercial",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre II, case 497"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "497",
+        "colonne": "dotations",
+        "codeSuivant": "498"
+      }
+    },
+    {
+      "id": "c-500",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre II : autres immobilisations incorporelles, amortissements au début d'exercice",
+      "page": "2033-C",
+      "section": "cadre-2",
+      "synonymes": [
+        {
+          "libelle": "Autres immobilisations incorporelles",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre II, case 500"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "500",
+        "colonne": "début",
+        "codeSuivant": "502"
+      }
+    },
+    {
+      "id": "c-502",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre II : autres immobilisations incorporelles, dotations de l'exercice",
+      "page": "2033-C",
+      "section": "cadre-2",
+      "synonymes": [
+        {
+          "libelle": "Autres immobilisations incorporelles",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre II, case 502"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "502",
+        "colonne": "dotations",
+        "codeSuivant": "504"
+      }
+    },
+    {
+      "id": "c-510",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre II : terrains, amortissements au début d'exercice",
+      "page": "2033-C",
+      "section": "cadre-2",
+      "synonymes": [
+        {
+          "libelle": "Terrains",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre II, case 510"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "510",
+        "colonne": "début",
+        "codeSuivant": "512"
+      }
+    },
+    {
+      "id": "c-512",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre II : terrains, dotations de l'exercice",
+      "page": "2033-C",
+      "section": "cadre-2",
+      "synonymes": [
+        {
+          "libelle": "Terrains",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre II, case 512"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "512",
+        "colonne": "dotations",
+        "codeSuivant": "514"
+      }
+    },
+    {
+      "id": "c-520",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre II : constructions, amortissements au début d'exercice",
+      "page": "2033-C",
+      "section": "cadre-2",
+      "synonymes": [
+        {
+          "libelle": "Constructions",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre II, case 520"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "520",
+        "colonne": "début",
+        "codeSuivant": "522"
+      }
+    },
+    {
+      "id": "c-522",
+      "champCible": "lmnp.construction.dotationAnneePleine",
+      "libellePoste": "2033-C cadre II : constructions, dotations de l'exercice",
+      "page": "2033-C",
+      "section": "cadre-2",
+      "synonymes": [
+        {
+          "libelle": "Constructions",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre II, case 522"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "522",
+        "colonne": "dotations",
+        "codeSuivant": "524"
+      }
+    },
+    {
+      "id": "c-524",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre II : constructions, diminutions",
+      "page": "2033-C",
+      "section": "cadre-2",
+      "synonymes": [
+        {
+          "libelle": "Constructions",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre II, case 524"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "524",
+        "colonne": "diminutions",
+        "codeSuivant": "526"
+      }
+    },
+    {
+      "id": "c-526",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre II : constructions, amortissements en fin d'exercice",
+      "page": "2033-C",
+      "section": "cadre-2",
+      "synonymes": [
+        {
+          "libelle": "Constructions",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre II, case 526"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "526",
+        "colonne": "fin"
+      }
+    },
+    {
+      "id": "c-530",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre II : installations techniques, amortissements au début d'exercice",
+      "page": "2033-C",
+      "section": "cadre-2",
+      "synonymes": [
+        {
+          "libelle": "Installations techniques",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre II, case 530"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "530",
+        "colonne": "début",
+        "codeSuivant": "532"
+      }
+    },
+    {
+      "id": "c-532",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre II : installations techniques, dotations de l'exercice",
+      "page": "2033-C",
+      "section": "cadre-2",
+      "synonymes": [
+        {
+          "libelle": "Installations techniques",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre II, case 532"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "532",
+        "colonne": "dotations",
+        "codeSuivant": "534"
+      }
+    },
+    {
+      "id": "c-540",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre II : installations générales, amortissements au début d'exercice",
+      "page": "2033-C",
+      "section": "cadre-2",
+      "synonymes": [
+        {
+          "libelle": "Installations générales, agencements, aménagements divers",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre II, case 540"
+        },
+        {
+          "libelle": "Installations générales, aménagements divers",
+          "origine": "ConstateSurEmpreinte",
+          "date": "2026-12-07"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "540",
+        "colonne": "début",
+        "codeSuivant": "542"
+      }
+    },
+    {
+      "id": "c-542",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre II : installations générales, dotations de l'exercice",
+      "page": "2033-C",
+      "section": "cadre-2",
+      "synonymes": [
+        {
+          "libelle": "Installations générales, agencements, aménagements divers",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre II, case 542"
+        },
+        {
+          "libelle": "Installations générales, aménagements divers",
+          "origine": "ConstateSurEmpreinte",
+          "date": "2026-12-07"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "542",
+        "colonne": "dotations",
+        "codeSuivant": "544"
+      }
+    },
+    {
+      "id": "c-550",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre II : matériel de transport, amortissements au début d'exercice",
+      "page": "2033-C",
+      "section": "cadre-2",
+      "synonymes": [
+        {
+          "libelle": "Matériel de transport",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre II, case 550"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "550",
+        "colonne": "début",
+        "codeSuivant": "552"
+      }
+    },
+    {
+      "id": "c-552",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre II : matériel de transport, dotations de l'exercice",
+      "page": "2033-C",
+      "section": "cadre-2",
+      "synonymes": [
+        {
+          "libelle": "Matériel de transport",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre II, case 552"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "552",
+        "colonne": "dotations",
+        "codeSuivant": "554"
+      }
+    },
+    {
+      "id": "c-560",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre II : autres immobilisations corporelles, amortissements au début d'exercice",
+      "page": "2033-C",
+      "section": "cadre-2",
+      "synonymes": [
+        {
+          "libelle": "Autres immobilisations corporelles",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre II, case 560"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "560",
+        "colonne": "début",
+        "codeSuivant": "562"
+      }
+    },
+    {
+      "id": "c-562",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre II : autres immobilisations corporelles, dotations de l'exercice",
+      "page": "2033-C",
+      "section": "cadre-2",
+      "synonymes": [
+        {
+          "libelle": "Autres immobilisations corporelles",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre II, case 562"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "562",
+        "colonne": "dotations",
+        "codeSuivant": "564"
+      }
+    },
+    {
+      "id": "c-570",
+      "champCible": "lmnp.bien.cumulComptable",
+      "libellePoste": "2033-C cadre II : total, amortissements au début d'exercice",
+      "page": "2033-C",
+      "section": "cadre-2",
+      "synonymes": [
+        {
+          "libelle": "TOTAL",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre II, case 570"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "570",
+        "colonne": "début",
+        "codeSuivant": "572"
+      }
+    },
+    {
+      "id": "c-572",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre II : total, dotations de l'exercice",
+      "page": "2033-C",
+      "section": "cadre-2",
+      "synonymes": [
+        {
+          "libelle": "TOTAL",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre II, case 572"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "572",
+        "colonne": "dotations",
+        "codeSuivant": "574"
+      }
+    },
+    {
+      "id": "c-574",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre II : total, diminutions",
+      "page": "2033-C",
+      "section": "cadre-2",
+      "synonymes": [
+        {
+          "libelle": "TOTAL",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre II, case 574"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "574",
+        "colonne": "diminutions",
+        "codeSuivant": "576"
+      }
+    },
+    {
+      "id": "c-576",
+      "controleSeul": true,
+      "libellePoste": "2033-C cadre II : total, amortissements en fin d'exercice",
+      "page": "2033-C",
+      "section": "cadre-2",
+      "synonymes": [
+        {
+          "libelle": "TOTAL",
+          "origine": "Officiel",
+          "date": "2026-12-07",
+          "reference": "cerfa 15948*08 (2033-SD 2026), 2033-C-SD p. 3, cadre II, case 576"
+        }
+      ],
+      "regle": {
+        "type": "CodeDeLigne",
+        "parametre": "576",
+        "colonne": "fin"
+      }
+    }
+  ],
+  "controles": [
+    {
+      "id": "b-232-somme",
+      "total": "b-232",
+      "termes": [
+        "b-210",
+        "b-214",
+        "b-218",
+        "b-222",
+        "b-224",
+        "b-226",
+        "b-230"
+      ],
+      "toleranceArrondi": true
+    },
+    {
+      "id": "b-264-somme",
+      "total": "b-264",
+      "termes": [
+        "b-234",
+        "b-236",
+        "b-238",
+        "b-240",
+        "b-242",
+        "b-244",
+        "b-250",
+        "b-252",
+        "b-254",
+        "b-256",
+        "b-262"
+      ],
+      "toleranceArrondi": true
+    },
+    {
+      "id": "b-270-difference",
+      "total": "b-270",
+      "termes": [
+        "b-232"
+      ],
+      "termesSoustraits": [
+        "b-264"
+      ],
+      "toleranceArrondi": true
+    },
+    {
+      "id": "b-310-resultat",
+      "total": "b-310",
+      "termes": [
+        "b-232",
+        "b-280",
+        "b-290"
+      ],
+      "termesSoustraits": [
+        "b-264",
+        "b-294",
+        "b-300",
+        "b-306"
+      ],
+      "toleranceArrondi": true
+    },
+    {
+      "id": "c-570-somme",
+      "total": "c-570",
+      "termes": [
+        "c-495",
+        "c-500",
+        "c-510",
+        "c-520",
+        "c-530",
+        "c-540",
+        "c-550",
+        "c-560"
+      ],
+      "toleranceArrondi": true
+    },
+    {
+      "id": "c-572-somme",
+      "total": "c-572",
+      "termes": [
+        "c-497",
+        "c-502",
+        "c-512",
+        "c-522",
+        "c-532",
+        "c-542",
+        "c-552",
+        "c-562"
+      ],
+      "toleranceArrondi": true
+    },
+    {
+      "id": "c-576-mouvement",
+      "total": "c-576",
+      "termes": [
+        "c-570",
+        "c-572"
+      ],
+      "termesSoustraits": [
+        "c-574"
+      ],
+      "toleranceArrondi": true
+    },
+    {
+      "id": "c-526-mouvement",
+      "total": "c-526",
+      "termes": [
+        "c-520",
+        "c-522"
+      ],
+      "termesSoustraits": [
+        "c-524"
+      ],
+      "toleranceArrondi": true
+    },
+    {
+      "id": "c-426-mouvement",
+      "total": "c-426",
+      "termes": [
+        "c-420",
+        "c-422"
+      ],
+      "termesSoustraits": [
+        "c-424"
+      ],
+      "toleranceArrondi": true
+    },
+    {
+      "id": "c-436-mouvement",
+      "total": "c-436",
+      "termes": [
+        "c-430",
+        "c-432"
+      ],
+      "termesSoustraits": [
+        "c-434"
+      ],
+      "toleranceArrondi": true
+    },
+    {
+      "id": "c-572-egal-b-254",
+      "total": "c-572",
+      "termes": [
+        "b-254"
+      ],
+      "informatif": true,
+      "toleranceArrondi": true
+    }
+  ]
+}

@@ -31,11 +31,11 @@ public class ParcoursLmnpPasseBTests
         var (_, m, _) = Nouvelle(attacher: false);
         var vueExperte = ModuleLmnp.LibelleVueExperte;
         var vueParcours = ModuleLmnp.LibelleParcours;
-        Assert.Equal("Vue experte", vueExperte);
-        Assert.Equal("Parcours par questions", vueParcours);
+        Assert.Equal("Afficher _toutes les cases", vueExperte);
+        Assert.Equal("Revenir aux _questions", vueParcours);
         Assert.True(m.VueParcoursActive);
         Assert.False(m.VueExperteActive);
-        Assert.Equal("Vue experte", m.LibelleBascule);
+        Assert.Equal("Afficher _toutes les cases", m.LibelleBascule);
         m.Parcours["A1N"].Reponse = "reel";
         Logement(m.Parcours, "Studio");
         var notifications = new List<string?>();
@@ -43,7 +43,7 @@ public class ParcoursLmnpPasseBTests
         m.BasculerVersVueExperte();
         Assert.False(m.VueParcoursActive);
         Assert.True(m.VueExperteActive);
-        Assert.Equal("Parcours par questions", m.LibelleBascule);
+        Assert.Equal("Revenir aux _questions", m.LibelleBascule);
         Assert.Contains("LibelleBascule", notifications);
         Assert.Equal("Studio", m.Biens.Single().Libelle.Texte);
         m.BasculerVersParcours();
